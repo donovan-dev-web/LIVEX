@@ -1,0 +1,154 @@
+---
+// SPDX-FileCopyrightText: 2026 Donovan Chartrain
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { url } from '../../utils/url';
+
+const frameworks = [
+  {
+    name: 'GAMA Platform',
+    body: "Ajoute au modèle une véritable gestion de l'espace et de la donnée géographique, avec son langage GAML. C'est le choix naturel pour un modèle territorial, écologique ou urbain.",
+  },
+  {
+    name: 'Mesa',
+    body: "Une bibliothèque Python : vous écrivez du Python ordinaire, avec les bibliothèques scientifiques que vous utilisez déjà. L'intégration est immédiate, la visualisation et l'expérimentation se construisent à côté, avec l'écosystème Python.",
+  },
+  {
+    name: 'Repast Simphony',
+    body: "Vise les modèles de grande taille et l'expérimentation systématique, dans un écosystème Java adossé à un laboratoire national. Il demande plus d'investissement initial.",
+  },
+  {
+    name: 'MASON',
+    body: "Une bibliothèque Java légère et rapide, pensée pour être embarquée. Elle laisse à votre charge davantage de briques d'observation et de visualisation.",
+  },
+];
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Alternatives à NetLogo',
+  numberOfItems: frameworks.length,
+  itemListElement: frameworks.map((framework, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: framework.name,
+  })),
+};
+---
+
+<BaseLayout
+  lang="fr"
+  title="Alternatives à NetLogo : quatre cadres ABM"
+  description="NetLogo n'est pas le seul cadre ABM. GAMA, Mesa, Repast Simphony et MASON comparés sur le langage, le type de modèle et la reproductibilité."
+  alternates={{}}
+  jsonLd={itemList}
+>
+  <PageHeader
+    index="29"
+    eyebrow="Comparatifs · NetLogo"
+    title="Quelles alternatives à NetLogo ?"
+    lead="Quatre cadres à considérer quand NetLogo devient contraignant : langage, échelle, intégration. Et les cas où il vaut mieux rester sur NetLogo."
+    crumbs={[{ label: 'Alternatives à NetLogo' }]}
+  >
+    <Fragment slot="actions">
+      <a class="bt p" href={url('comparatifs/outils-abm/')}>Le comparatif complet</a>
+      <a class="bt" href={url('technique/resultats/')}>La reproductibilité chez LIVEX</a>
+    </Fragment>
+  </PageHeader>
+
+  <section class="block">
+    <div class="w">
+      <p class="lead">
+        NetLogo est un excellent point de départ pour apprendre la simulation à base d'agents. Il arrive un moment où
+        son cadre devient contraignant : intégration à une chaîne scientifique existante, modèles de grande taille,
+        besoins d'observabilité spécifiques. Quatre cadres sont alors à considérer : GAMA Platform, Mesa, Repast
+        Simphony et MASON. Cette page dit ce que chacun apporte, et dans quel cas il vaut mieux rester sur NetLogo.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>29.1</b> Signaux</div>
+      <h2>Pourquoi chercher une alternative</h2>
+      <p>
+        Trois signaux reviennent le plus souvent. Le premier est le langage : vous voulez écrire votre modèle dans le
+        langage de votre équipe, en Python ou en Java, et non dans un langage dédié. Le deuxième est l'échelle : vous
+        dépassez ce que l'environnement guidé de NetLogo permet de conduire confortablement. Le troisième est
+        l'intégration : vous devez brancher le modèle sur une chaîne de traitement, une base de données ou un service
+        existant.
+      </p>
+      <p>
+        Aucun de ces signaux ne dit que NetLogo est mauvais. Ils disent qu'un outil d'apprentissage et un outil de
+        production n'ont pas la même forme.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>29.2</b> Les cadres</div>
+      <h2>Quatre cadres à considérer</h2>
+      <div class="g3">
+        {frameworks.map((framework) => (
+          <div class="pl br" style="padding:20px">
+            <h3 style="margin-top:0">{framework.name}</h3>
+            <p class="mu" style="margin:0">{framework.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>29.3</b> Langage</div>
+      <h2>NetLogo ou Mesa : le choix du langage</h2>
+      <p>
+        C'est la question la plus fréquente, et la réponse tient à votre contexte plus qu'à l'outil. NetLogo vous donne
+        un langage dédié, une syntaxe courte et une bibliothèque de modèles qui permet de comprendre un mécanisme en
+        quelques minutes. Mesa vous donne Python, ses bibliothèques, ses tests et votre outillage habituel, au prix de
+        plus de code à écrire pour le même résultat visuel.
+      </p>
+      <p>
+        Si l'objectif est d'enseigner ou de prototyper, NetLogo reste le chemin le plus court. Si l'objectif est de
+        publier un modèle intégré à une chaîne de traitement reproductible, le langage de votre équipe fera gagner plus
+        de temps qu'il n'en coûte. Sur NetLogo contre GAMA, la réponse est souvent la donnée : dès que le modèle dépend
+        de couches SIG, GAMA devient difficile à éviter.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>29.4</b> Limites</div>
+      <h2>Ce que ces outils ne feront pas à votre place</h2>
+      <p>
+        Aucun d'eux ne garantit à lui seul qu'un résultat est reproductible : la reproductibilité dépend de la façon
+        dont vous gérez les graines, l'ordre des mises à jour et les dépendances de version. Aucun d'eux ne décide
+        quelles mesures d'émergence sont pertinentes pour votre question. Et aucun d'eux ne remplace un protocole
+        d'expérimentation écrit avant de lancer les runs.
+      </p>
+      <p>
+        C'est précisément le sujet de LIVEX, qui n'est pas un outil de modélisation généraliste :
+        <a href={url('technique/resultats/')}>la page sur la reproductibilité</a> décrit la méthode employée ici, y
+        compris ses limites. Le <a href={url('comprendre/glossaire/#modele-a-base-d-agents-abm')}>glossaire</a> définit
+        le modèle à base d'agents, et le <a href={url('technique/syne/')}>moteur SYNE</a> détaille son horloge et son
+        contrat d'observabilité.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Aller plus loin"
+    title="Comparer les sept outils, pas seulement quatre."
+    lead="Le comparatif complet couvre GAMA, Mesa, NetLogo, CORMAS, AnyLogic, Repast et MASON, avec les mêmes critères."
+    primaryLabel="Comparatif complet des outils ABM"
+    primaryHref="comparatifs/outils-abm/"
+    secondaryLabel="Comprendre la reproductibilité"
+    secondaryHref="technique/resultats/"
+  />
+</BaseLayout>

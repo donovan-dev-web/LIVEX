@@ -16,12 +16,12 @@ import { url } from '../../utils/url';
 ---
 <BaseLayout
   title="Architecture LIVEX : SYNE, ECHOS, PRISM"
-  description="Architecture V2 de LIVEX : cognition SYNE, monde physique autoritaire PRISM et analyse ECHOS, reliés par des contrats versionnés et un socle livré."
+  description="Trois composants, trois responsabilités : SYNE décide, PRISM tient le monde physique, ECHOS analyse les traces. Explorez les contrats versionnés."
 >
   <PageHeader
     index="05"
     eyebrow="Architecture"
-    title="Trois composants, des responsabilités séparées."
+    title="L'architecture de LIVEX, composant par composant"
     lead="Dans l'architecture V2, SYNE porte la cognition, PRISM le monde physique et ECHOS l'observation. Le visualiseur PRISM lit le monde sans gouverner la simulation."
     crumbs={[{ label: 'Architecture' }]}
   />
@@ -132,6 +132,16 @@ import { url } from '../../utils/url';
           <h3>Reproductibilité et mesures</h3>
           <p class="mu">Tests, couverture et benchmarks : ce qui est affirmé est mesuré, daté et reproductible — ou signalé comme non vérifié.</p>
           <a class="bt" href={url('technique/resultats/')}>Voir les résultats →</a>
+        </div>
+        <div class="pl br" style="padding:20px">
+          <h3>Comparatif d'outils ABM</h3>
+          <p class="mu">Sept cadres de simulation multi-agents, six critères de choix, et ce que nous n'avons pas pu vérifier.</p>
+          <a class="bt" href={url('comparatifs/outils-abm/')}>Lire le comparatif →</a>
+        </div>
+        <div class="pl br" style="padding:20px">
+          <h3>Alternatives à NetLogo</h3>
+          <p class="mu">GAMA, Mesa, Repast Simphony et MASON, comparés sur le langage, le type de modèle et la reproductibilité.</p>
+          <a class="bt" href={url('comparatifs/netlogo-alternative/')}>Voir les alternatives →</a>
         </div>
       </div>
     </div>

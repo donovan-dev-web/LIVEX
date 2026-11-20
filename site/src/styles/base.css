@@ -33,7 +33,7 @@
    ========================================================================== */
 
 html {
-  scroll-padding-top: 4rem;
+  scroll-padding-top: calc(52px + 16px);
   scroll-behavior: smooth;
 }
 

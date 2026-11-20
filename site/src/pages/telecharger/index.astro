@@ -11,16 +11,21 @@ import { url } from '../../utils/url';
 import { SITE } from '../../data/site';
 ---
 <BaseLayout
-  title="LIVEX — Télécharger : releases et installation"
-  description="Télécharger LIVEX : release V1.0.0 disponible et V2.0.0 en préparation. État des versions, installation et dépôt GitHub."
+  title="Télécharger LIVEX : release 1.0.0 et sources"
+  description="LIVEX 1.0.0 est publiée, la V2.0.0 est en préparation. Accédez aux releases, au dépôt GitHub et au guide d'installation depuis les sources."
 >
   <PageHeader
     index="11"
     eyebrow="Télécharger"
-    title="V1 publiée, V2 en préparation."
+    title="Télécharger LIVEX : ce qui est disponible"
     lead="La release LIVEX 1.0.0 est disponible. La prochaine release majeure est V2.0.0 : PRISM V2 en devient l’autorité physique, avec un socle P0–P11 livré."
     crumbs={[{ label: 'Télécharger' }]}
-  />
+  >
+    <Fragment slot="actions">
+      <a class="bt p" href={url('telecharger/installation/')}>Guide d'installation</a>
+      <a class="bt" href={RELEASE.releasesUrl} rel="noopener">Releases GitHub ↗</a>
+    </Fragment>
+  </PageHeader>
 
   <section class="block">
     <div class="w">

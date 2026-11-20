@@ -1,0 +1,169 @@
+---
+// SPDX-FileCopyrightText: 2026 Donovan Chartrain
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { url } from '../../utils/url';
+
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Simulation multi-agents et agents LLM : ne pas confondre',
+  description:
+    "Deux familles portent le mot agent. Ce que recouvre un modèle à base d'agents classique, ce que font les agents LLM, et pourquoi la distinction change l'interprétation d'un résultat.",
+  datePublished: '2026-11-20',
+  dateModified: '2026-11-20',
+  inLanguage: 'fr',
+  author: { '@type': 'Person', name: 'Donovan Chartrain' },
+  image: new URL(url('media/og-livex.png'), Astro.site).href,
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': new URL(url('comprendre/simulation-multi-agents-vs-agents-llm/'), Astro.site).href,
+  },
+};
+---
+
+<BaseLayout
+  lang="fr"
+  title="Simulation multi-agents ou agents LLM ?"
+  description="Deux choses différentes portent le même nom. Ce que recouvre un modèle à base d'agents classique, ce que font les agents LLM, et pourquoi ça change tout."
+  alternates={{}}
+  jsonLd={article}
+>
+  <PageHeader
+    index="30"
+    eyebrow="Comprendre · Désambiguïsation"
+    title="Simulation multi-agents et agents LLM : ne pas confondre"
+    lead="Le mot agent recouvre deux mécaniques opposées. L'une décide par des règles écrites, l'autre par un modèle de langage. Cette différence décide de ce qu'un résultat peut prouver."
+    crumbs={[{ label: 'Comprendre', href: 'comprendre/' }, { label: 'Simulation et agents LLM' }]}
+  >
+    <Fragment slot="actions">
+      <a class="bt p" href={url('comprendre/')}>Comprendre la méthode de LIVEX</a>
+      <a class="bt" href={url('technique/syne/')}>Voir le moteur déterministe SYNE</a>
+    </Fragment>
+  </PageHeader>
+
+  <section class="block">
+    <div class="w">
+      <p class="lead">
+        « Simulation multi-agents » et « agents LLM » désignent deux choses différentes que le vocabulaire courant
+        mélange. La première fait vivre des entités dont la décision suit des règles écrites ; la seconde confie cette
+        décision à un modèle de langage. Le mot « agent » est commun, la mécanique ne l'est pas, et cette différence
+        décide de ce qu'un résultat peut prouver.
+      </p>
+      <p>
+        En anglais, la distinction se lit dans les termes : on parle d'<strong>agent-based model</strong> ou
+        d'<strong>agent-based modeling</strong> pour la première famille, et de <strong>LLM agents</strong> ou de
+        <strong>multi-agent systems</strong> pour la seconde. Écrire seulement « multi-agent system » en anglais
+        renvoie aujourd'hui, dans la plupart des contextes, à une orchestration d'agents LLM.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>30.1</b> Vocabulaire</div>
+      <h2>Deux familles, un même mot</h2>
+      <p>
+        Un agent, dans les deux cas, est une entité qui perçoit, décide et agit. Ce qui change est la nature de la
+        décision. Dans un modèle à base d'agents classique, la décision est une fonction écrite : des règles, des
+        seuils, une utilité, un état. Dans un système d'agents LLM, la décision est produite par un modèle de langage à
+        partir d'un contexte.
+      </p>
+      <p>
+        Les deux peuvent produire des comportements collectifs intéressants. Ils ne produisent pas le même type de
+        preuve, ni le même type de reproductibilité.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>30.2</b> ABM</div>
+      <h2>Le modèle à base d'agents classique</h2>
+      <p>
+        La tradition académique est ancienne et bien documentée. Elle regroupe des plateformes comme NetLogo, Mesa,
+        GAMA, Repast ou MASON, et des travaux de référence sur les systèmes complexes, les automates cellulaires ou la
+        ségrégation résidentielle. En France, AnyLogic et CORMAS sont des noms fréquemment rencontrés dans les cours et
+        les projets de modélisation, le premier pour la simulation d'entreprise et l'approche mixte, le second pour la
+        gestion des ressources naturelles.
+      </p>
+      <p>
+        Le point commun de cette famille : la règle de décision est explicite et inspectable. On peut lire pourquoi un
+        agent a agi, comparer deux runs et attribuer une différence à un paramètre.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>30.3</b> LLM</div>
+      <h2>Les agents LLM</h2>
+      <p>
+        Un agent LLM s'appuie sur un modèle de langage pour interpréter une situation et produire une réponse ou une
+        action. Ces systèmes sont utiles pour des tâches ouvertes : dialogue, planification, outils, jeux de rôle. Ils
+        sont aussi devenus un sujet de recherche en simulation sociale, où l'on fait interagir plusieurs agents dotés de
+        personnalités et de mémoires textuelles.
+      </p>
+      <p>
+        Leur limite, du point de vue de la méthode, est connue : la même entrée ne produit pas nécessairement la même
+        sortie, et le chemin qui mène à une décision n'est pas reconstructible ligne à ligne. Ce n'est pas un défaut en
+        soi, c'est une propriété à assumer quand on interprète un résultat.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>30.4</b> Conséquences</div>
+      <h2>Pourquoi la distinction change l'interprétation</h2>
+      <p>
+        Trois conséquences pratiques. <strong>La reproductibilité</strong> : un modèle à règles explicites peut
+        garantir un rejeu bit à bit ; un agent LLM, non, sauf à figer des paramètres qui réduisent l'intérêt du modèle.
+        <strong>L'explication</strong> : une décision à règles peut être rattachée à un état et à un seuil ; une
+        décision générée ne se décompose pas de la même façon. <strong>La comparaison</strong> : deux runs d'un modèle
+        déterministe isolent l'effet d'un paramètre ; deux runs d'un modèle génératif mélangent cet effet et la
+        variabilité du modèle.
+      </p>
+      <p>
+        Aucune des deux approches n'est supérieure dans l'absolu. Elles ne répondent pas à la même question, et
+        confondre leurs résultats conduit à des conclusions que ni l'une ni l'autre ne soutient.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>30.5</b> LIVEX</div>
+      <h2>Et LIVEX dans tout ça</h2>
+      <p>
+        LIVEX appartient à la première famille. Les agents sont des entités simulées dont la décision suit des règles
+        explicites, dans un moteur déterministe, avec un objectif de rejeu bit à bit. Le projet n'utilise pas de modèle
+        de langage pour décider à la place des agents, et ne se présente pas comme une simulation sociale générative.
+      </p>
+      <p>
+        Cette position a un coût : les comportements obtenus sont moins variés et moins surprenants qu'avec un modèle
+        génératif. Elle a un bénéfice : ce qui se produit peut être relu, discuté et reproduit. C'est le compromis
+        assumé du projet.
+      </p>
+      <p>
+        Pour comparer les outils de cette première famille, voir le
+        <a href={url('comparatifs/outils-abm/')}>comparatif des outils ABM</a>. Pour la méthode de rejeu, voir
+        <a href={url('technique/resultats/')}>les résultats mesurés</a>. Pour le vocabulaire,
+        <a href={url('comprendre/glossaire/#modele-a-base-d-agents-abm')}>le glossaire</a>.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Continuer"
+    title="Une seule mécanique, des règles lisibles."
+    lead="Le moteur SYNE et son contrat d'observabilité expliquent comment une décision est calculée et rejouée."
+    primaryLabel="Le moteur déterministe SYNE"
+    primaryHref="technique/syne/"
+    secondaryLabel="Comprendre l'émergence"
+    secondaryHref="comprendre/emergence/"
+  />
+</BaseLayout>

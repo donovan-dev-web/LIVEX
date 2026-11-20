@@ -11,13 +11,13 @@ import CtaBand from '../../components/CtaBand.astro';
 import { url } from '../../utils/url';
 ---
 <BaseLayout
-  title="SYNE : moteur de simulation déterministe"
-  description="SYNE, moteur de cognition multi-agents déterministe de LIVEX : agents, règles explicites, contrat d'observabilité 0.6.0 et rejouabilité bit-à-bit à partir d'une graine."
+  title="SYNE : moteur de simulation multi-agents"
+  description="SYNE, le moteur de cognition de LIVEX : règles explicites, contrat d'observabilité 0.6.0 et rejeu bit à bit depuis une graine. Lisez le détail."
 >
   <PageHeader
     index="06"
     eyebrow="Architecture · SYNE"
-    title="Le moteur."
+    title="SYNE, le moteur de simulation déterministe de LIVEX"
     lead="SYNE (Systems & Emergent Network Engine) porte la cognition des agents et l'horloge de la simulation. Il est déterministe : à partir de la même graine, un run se rejoue à l'identique."
     crumbs={[{ label: 'Architecture', href: 'technique/' }, { label: 'SYNE' }]}
   />
@@ -81,6 +81,12 @@ import { url } from '../../utils/url';
           </tbody>
         </table>
       </div>
+      <p style="margin-top:16px;max-width:74ch;color:var(--mu);font-size:0.9rem;line-height:1.7">
+        Le budget de 50 ms est tenu à cette échelle pour SYNE seul ; le tick couplé SYNE et PRISM est mesuré sur
+        <a href={url('technique/resultats/')}>la page des résultats</a>. La release 1.0.0 est publiée : la liste des
+        binaires qu'elle contient figure sur la page Releases du dépôt, qui fait foi, et aucune release 2.0.0 n'est
+        publiée à ce jour.
+      </p>
     </div>
   </section>
 
@@ -91,6 +97,10 @@ import { url } from '../../utils/url';
         <a class="bt" href={url('technique/echos/')}>ECHOS : observation →</a>
         <span style="display:inline-block;width:8px"></span>
         <a class="bt" href={url('technique/')}>Vue d'ensemble</a>
+        <span style="display:inline-block;width:8px"></span>
+        <a class="bt" href={url('comparatifs/netlogo-alternative/')}>Alternatives à NetLogo →</a>
+        <span style="display:inline-block;width:8px"></span>
+        <a class="bt" href={url('comprendre/simulation-multi-agents-vs-agents-llm/')}>Simulation et agents LLM →</a>
       </p>
     </div>
   </section>

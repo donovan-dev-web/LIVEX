@@ -3,21 +3,27 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { url } from '../../utils/url';
 import PageHeader from '../../components/PageHeader.astro';
 import StatusBadge from '../../components/StatusBadge.astro';
 import { PROJECT_STATE } from '../../data/release';
 ---
 <BaseLayout
-  title="LIVEX — Guide d'installation depuis les sources"
-  description="Installer LIVEX depuis les sources : prérequis (.NET, Python, Node.js), commande de démarrage de la pile SYNE et ECHOS, ports locaux et tests."
+  title="Installer LIVEX depuis les sources"
+  description="Prérequis (.NET, Python, Node.js), commande de démarrage de la pile SYNE et ECHOS, ports locaux et tests : le guide d'installation pas à pas."
 >
   <PageHeader
     index="12"
     eyebrow="Télécharger · Installation"
-    title="Démarrer LIVEX depuis les sources."
+    title="Installer LIVEX : les prérequis et la pile en une commande"
     lead="L'installateur V1.0.0 est livré (Windows x64, Linux x64). Voici aussi comment faire tourner la pile SYNE + ECHOS + PRISM depuis le dépôt, en local : un environnement de développement, pas un service public."
     crumbs={[{ label: 'Télécharger', href: 'telecharger/' }, { label: 'Installation' }]}
-  />
+  >
+    <Fragment slot="actions">
+      <a class="bt p" href="https://github.com/donovan-dev-web/LIVEX/blob/main/docs/INSTALLATION.md" rel="noopener" target="_blank">Guide d'installation complet ↗</a>
+      <a class="bt" href={url('telecharger/')}>Retour au téléchargement</a>
+    </Fragment>
+  </PageHeader>
 
   <section class="block">
     <div class="w">
