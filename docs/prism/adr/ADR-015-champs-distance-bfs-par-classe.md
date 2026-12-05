@@ -1,8 +1,8 @@
 # ADR-015 : Champs de distance BFS par classe de cible, en complément de l'A\*
 
 **Composant** : PRISM (noyau, navigation)
-**Statut** : [Proposed]
-**Dernière mise à jour** : 14 novembre 2026
+**Statut** : [Superseded] — décision retirée après mesure le 29 novembre 2026 ; voir [`../L6-REPORT.md`](../L6-REPORT.md)
+**Dernière mise à jour** : 29 novembre 2026
 **Dépend de** : ADR-013 (convention spatiale : le bloc est l'unité de monde), ADR-007 (déterminisme entier)
 **Tranche** : PRISM-143 ; complète PRISM-104 (recherche bornée et mutualisée)
 **Porte** : implémentation après G5, et après fermeture de PRISM-104
@@ -138,16 +138,26 @@ ticket), et le seuil d'acceptation est fixé d'avance — **phase `ApplyWrites` 
 ## Validation / rejet
 
 - **Étape 1 (faite, cet ADR)** : décision documentée, chiffres à l'appui.
-- **Étape 2** : BFS multi-sources par niveaux, entiers, par région et par classe, avec repli A\* pour
-  les cibles exactes. Tests : égalité du champ avec un BFS de référence sur carte ouverte, murs,
-  régions déconnectées ; déterminisme à deux exécutions ; invalidation par révision de région ;
-  silence de `PRISM_VERIFY_CACHES=1`.
-- **Étape 3** : mesure à 1 000 agents contre la baseline de PRISM-106, comparée aux résultats de
-  PRISM-104 ; **critère : `ApplyWrites` ≤ 90 ms**, aucun échec rejoué.
-- **Étape 4** : écart de trajectoire documenté, re-épinglage explicite et justifié si le champ est
-  retenu ; aucune suite affaiblie (PRISM et SYNE vertes).
-- **Réouverture** : si le critère de l'étape 3 n'est pas tenu, l'implémentation est retirée et la
-  décision repasse en `[Superseded]` avec la mesure qui l'a contredite.
+- **Étape 2 (faite, lot L6, 29 novembre 2026)** : BFS multi-sources par niveaux, entiers, avec
+  repli A* pour les cibles exactes. Le champ de guidage est construit **sur le graphe de mouvement**
+  (8 voisins, arêtes réelles : montée 1, descente 3, coupe de coin interdite), pas sur un voisinage
+  cardinal symétrique : le champ de niveau colonne est *optimiste* et ne peut servir qu'au rejet.
+  Tests : arêtes à sens unique, absence d'arête, pas diagonal, réutilisation du tampon, exactitude
+  de la montée/descente, pas le long d'une arête, refus d'une case non voisine, arrivée sans aucune
+  recherche, rafraîchissement au plus une fois par classe et par tick. 11 tests, tous verts.
+- **Étape 3 (faite, 29 novembre 2026)** : mesure à 1 000 agents contre la baseline du même jour.
+  **Le critère n'est pas tenu** : `ApplyWrites` vaut 202,4 ms (et non 90 ms) avant optimisation,
+  tandis qu'un champ complet coûte **≈ 36 ms par classe** ; les cinq classes du pack minimal
+  épuiseraient le budget visé. À 100 agents, le guidage **coûte** (+17,6 %, relevé non concluant à
+  27,7 % d'erreur-type, puis +24,9 % après suppression du second champ construit par classe) ; à
+  1 000 agents l'écart (−3,4 %) est dans le bruit. Méthode, chiffres et
+  limites dans [`../L6-REPORT.md`](../L6-REPORT.md).
+- **Étape 4** : sans gain mesurable, aucun re-épinglage n'est justifié ; les trajectoires du mode par
+  défaut sont inchangées (539/539 verts).
+- **Réouverture** : conséquence appliquée — la décision repasse en `[Superseded]`. Le code du champ
+  dirigé reste livré **derrière `PRISM_DISTANCE_FIELDS=movement`, désactivé par défaut** : la cause
+  du rejet est le coût par case de `CanStandAt`, pas l'algorithme, et le mécanisme coûte zéro quand
+  il est éteint. Sa suppression est un diff isolé si le projet ne veut aucun mécanisme non retenu.
 
 ---
 

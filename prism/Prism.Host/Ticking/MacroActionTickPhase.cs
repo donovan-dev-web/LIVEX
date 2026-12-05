@@ -302,6 +302,50 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
         }, label);
     }
 
+    /// <summary>
+    /// PRISM-143 (mode <c>movement</c>) : descente du champ de guidage pour la partie longue du
+    /// trajet. Le champ est construit sur le graphe de mouvement, donc chaque pas propose est une
+    /// arete reelle ; l'approche finale reste un A* vers la case exacte demandee, ce qui preserve
+    /// la cible choisie par SYNE (le lot ne change que l'itineraire, jamais la decision).
+    /// </summary>
+    private bool TryDescendGuidanceField(
+        ulong agentId,
+        MacroActionStep step,
+        DistanceField field,
+        AgentBody mover)
+    {
+        // Une cible qui n'est pas une source de la classe (station, conteneur, case nommee) n'a
+        // pas de distance nulle dans ce champ : l'A* garde la main pour l'approche exacte.
+        if (field.Get(step.Target.X, step.Target.Y) != 0)
+        {
+            return false;
+        }
+
+        var cellX = mover.Position.CellX;
+        var cellY = mover.Position.CellY;
+        if (field.Get(cellX, cellY) <= 1)
+        {
+            return false;
+        }
+
+        var next = field.NextStep(cellX, cellY);
+        if (next is null)
+        {
+            return false;
+        }
+
+        if (!_lifecycle!.TryStepTo(
+                agentId,
+                new BlockCoordinate(next.Value.x, next.Value.y, mover.Position.FeetZ),
+                out _))
+        {
+            _lifecycle.CountGuidanceFallback();
+            return false;
+        }
+
+        return true;
+    }
+
     private StepExecution ExecuteStep(
         WorldTickContext context,
         ulong agentId,
@@ -324,7 +368,15 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
                 var classSources = sources.Where(s => s.Tags.Contains(targetClassKey!))
                     .Select(s => s.Position)
                     .ToArray();
-                var field = _lifecycle.TryGetDistanceField(targetClassKey!, classSources);
+
+                // En mode movement, le champ dirige (graphe 2.5D) est plus exact que le champ
+                // optimiste de niveau colonne : il sert au rejet comme au guidage, et le second
+                // champ n'est plus construit du tout (deux constructions par classe et par tick
+                // etaient payees, mesure du 29/11).
+                var guidance = _lifecycle.DistanceFields == DistanceFieldMode.Guidance
+                    ? _lifecycle.TryGetGuidanceField(targetClassKey!, classSources, context.Tick)
+                    : null;
+                var field = guidance ?? _lifecycle.TryGetDistanceField(targetClassKey!, classSources);
                 if (field is not null && field.Get(mover.Position.CellX, mover.Position.CellY) == DistanceField.Unreachable)
                 {
                     moveError = "path_not_found";
@@ -332,7 +384,15 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
                 }
                 else
                 {
-                    moved = _lifecycle.TryMoveOneStep(agentId, step.Target, out moveError);
+                    // Lot L6 : la partie longue du trajet peut suivre le champ de guidage
+                    // (mode movement). Un pas refuse ou un contact avec la classe retombe
+                    // sur l'A*, qui reste seul juge de l'approche exacte.
+                    moved = guidance is not null && TryDescendGuidanceField(
+                        agentId, step, guidance, mover);
+                    if (!moved)
+                    {
+                        moved = _lifecycle.TryMoveOneStep(agentId, step.Target, out moveError);
+                    }
                 }
             }
             else

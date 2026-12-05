@@ -82,7 +82,7 @@ En cas d'échec, la génération **réessaie avec une graine dérivée** (`attem
 - Monde (tableaux de chunks), `WorldMetadata{ worldGenVersion, attempt, zoneMap, spawnSites[], contentHash }`.
 - **Empreinte du monde généré** (hachage ordonné des chunks) : référence de test (« mondes dorés », `TESTING.md` §3).
 
-L'orchestrateur fournit le sélecteur d'apparition et les tentatives dérivées. `WorldGenerationResult` expose la seed initiale, l'index de tentative, les sites sélectionnés, le hash de contenu et une empreinte intégrant ces métadonnées. Les planchers globaux de ressources sont vérifiés avant la recherche (code motivé `world.resources.below_floor`) ; la matrice CI exécute déjà les empreintes sous Windows et Linux, et il reste à publier une empreinte du monde **`WorldGenVersion 2`** pour clore G2. Trois empreintes de référence locales sont couvertes par tests.
+L'orchestrateur fournit le sélecteur d'apparition et les tentatives dérivées. `WorldGenerationResult` expose la seed initiale, l'index de tentative, les sites sélectionnés, le hash de contenu et une empreinte intégrant ces métadonnées. Les planchers globaux de ressources sont vérifiés avant la recherche (code motivé `world.resources.below_floor`) ; la matrice CI exécute les empreintes sous Windows et Linux. Depuis le 29 novembre 2026, quatre empreintes de référence sont couvertes par tests : les trois graines synthétiques `WorldGenVersion 1` de `DeterministicCoreTests` et, pour le **pack minimal livré**, les trois graines `WorldGenVersion 2` épinglées par `WorldV2FingerprintTests` ([`G2-REPORT.md`](G2-REPORT.md)). **G2 est franchie** : l'empreinte v2 est publiée, datée et rejouée par la CI.
 
 ## 6. Performance attendue
 

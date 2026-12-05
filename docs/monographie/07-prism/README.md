@@ -53,8 +53,10 @@ le run R2 couplé de 5 000 ticks est reproductible sur trois hôtes et la repris
 commune est bit-identique ; R3 (100 agents × 5 000 ticks) est également produite
 et reproductible. Le viewer est livré (P11, 15 novembre 2026 : modes
 client/embarqué/rejeu, atlas, entités live, inspecteur et sept calques,
-interventions journalisées). Restent les validations interplateformes (G2),
-les mesures de rendu (B8) et la validation graphique Linux. ECHOS ingère
+interventions journalisées). G2 est franchie le 29 novembre 2026 (empreinte de
+monde `WorldGenVersion 2` épinglée sur trois graines, rapport daté
+[`G2-REPORT.md`](../../prism/G2-REPORT.md), identité Windows/Linux rejouée par
+la CI). Restent les mesures de rendu (B8) et la validation graphique Linux. ECHOS ingère
 désormais le flux PRISM en production (`POST /ingest/prism`, analyse et
 métriques) et les cinq chaînes sont jouées de bout en bout par des bots (G4). La performance mesurée
 après optimisation est un résultat local, pas une porte de viabilité franchie.

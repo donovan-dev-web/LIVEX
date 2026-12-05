@@ -131,6 +131,26 @@ Les deux timings de cet A/B sont **rejetés par le harnais** (variance 14,4 % su
 
 **Ce que le volume coûte encore, mesuré.** Un tick à 1 000 agents reste 41 Mo de JSON, servis en 5 réponses de ~8,3 Mo ; côté client `parse` coûte 110 à 160 ms **par réponse**, soit ≈ 600 ms par tick — plus que la perception de l'hôte. Ce coût suit le nombre de jetons : `JsonElement.ParseValue`, qui supprime la copie intermédiaire, n'a rien changé de mesurable (155/142/128/112 ms contre 161/141/138/110 avant). Compacter les noms de champs du diff (`change`/`entry`/`kind`/`materialId`… lus par SYNE) réduirait les octets d'environ 40 %, soit ≈ 250 ms de parse par tick, mais c'est une **rupture de protocole** : version de contrat, format de checkpoint et lecteurs SYNE à faire évoluer ensemble. Décision du 14 novembre : non, pas maintenant — le levier restant est le tick hôte (582 ms) et la perception (178 ms), pas l'encodage.
 
+### 2 quater. État au 29 novembre 2026 — lot L6 (champs de distance par classe)
+
+Mesure du lot L6 sur la même machine, harnais PRISM-106, graine 7, pack minimal, **2 runs** par
+scénario et par mode (le harnais en exige 2 au minimum ; deux scénarios dépassent 10 % d'erreur-type
+et ne sont donc pas concluants) :
+
+| Scénario | Mode champ | Tick | Perception | `ApplyWrites` | Macros |
+| :-- | :-- | --: | --: | --: | --: |
+| 100 agents × 25 ticks | désactivé | 552,2 ms | 18,4 ms | 494,0 ms | 19,3 ms |
+| 100 agents × 25 ticks | `movement` | 649,3 ms (var. 27,7 %) | 23,6 ms | 598,7 ms | 20,1 ms |
+| 1 000 agents × 8 ticks | désactivé | 1 116,0 ms | 278,5 ms | 202,4 ms | 224,6 ms |
+| 1 000 agents × 8 ticks | `movement` | 1 077,6 ms (var. 10,1 %) | 252,9 ms | 200,0 ms | 192,0 ms |
+
+Coût direct d'un champ complet sur le monde livré (256 × 256, 3 168 sources) : **31–42 ms** mémo
+`CanStandAt` chaud, 171 ms froid ; 58–92 ms pour la variante symétrique à quatre voisins.
+Conséquences retenues : le pathfinding n'est plus le poste dominant à 1 000 agents
+(18 % du tick), et un champ par classe coûte l'ordre de grandeur du budget visé par G1. Verdict et
+décision : [`L6-REPORT.md`](L6-REPORT.md), ADR-015 en `[Superseded]`. Le prochain profil G1 doit
+donc viser la perception (278 ms), les macros (225 ms) et les ≈ 410 ms restantes.
+
 ### Mesures de production du tick (4 novembre 2026)
 
 Windows, Release, pack minimal 256×256 (593 245 surcharges, 256 régions), `prism-bots --timings` et profilage `PRISM_TICK_PROFILE=1` :

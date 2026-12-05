@@ -111,4 +111,57 @@ public sealed class DistanceFieldTests
         Assert.Equal(DistanceField.Unreachable, field.Get(3, 0));
         Assert.Equal(DistanceField.Unreachable, field.Get(0, 3));
     }
+
+    [Fact]
+    public void DirectedField_FollowsOneWayEdges()
+    {
+        // Le graphe ne permet que d'aller vers la droite : la source est a x = 2, donc les
+        // cases a sa gauche la rejoignent et la case a sa droite est injoignable.
+        Func<int, int, int, int, bool> canStep = (fromX, _, toX, _) => toX == fromX + 1;
+        var field = DistanceField.ComputeDirected(
+            4, 1, [(2, 0)], canStep);
+
+        Assert.Equal(0, field.Get(2, 0));
+        Assert.Equal(1, field.Get(1, 0));
+        Assert.Equal(2, field.Get(0, 0));
+        Assert.Equal(DistanceField.Unreachable, field.Get(3, 0));
+    }
+
+    [Fact]
+    public void DirectedField_DoesNotInventAnEdge()
+    {
+        var field = DistanceField.ComputeDirected(4, 4, [(0, 0)], (_, _, _, _) => false);
+
+        Assert.Equal(0, field.Get(0, 0));
+        Assert.Equal(1, field.ReachableCount);
+        Assert.Equal(DistanceField.Unreachable, field.Get(1, 0));
+    }
+
+    [Fact]
+    public void DirectedField_DescentUsesDiagonalEdges()
+    {
+        // Une seule arete diagonale : le pas propose doit etre diagonal, pas cardinal.
+        Func<int, int, int, int, bool> canStep = (fromX, fromY, toX, toY) =>
+            fromX == 0 && fromY == 0 && toX == 1 && toY == 1;
+        var field = DistanceField.ComputeDirected(3, 3, [(1, 1)], canStep);
+
+        Assert.Equal(1, field.Get(0, 0));
+        var step = field.NextStep(0, 0);
+        Assert.NotNull(step);
+        Assert.Equal((1, 1), step!.Value);
+    }
+
+    [Fact]
+    public void Recompute_ReusesTheBufferAndClearsTheOldField()
+    {
+        var field = DistanceField.Compute(5, 1, (x, _) => x == 4, (_, _) => true);
+        var buffer = field.Distances;
+        Assert.Equal(4, field.Get(0, 0));
+
+        field.Recompute((x, _) => x == 0, (_, _) => true);
+
+        Assert.Same(buffer, field.Distances);
+        Assert.Equal(0, field.Get(0, 0));
+        Assert.Equal(4, field.Get(4, 0));
+    }
 }

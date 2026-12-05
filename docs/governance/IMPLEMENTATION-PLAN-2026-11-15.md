@@ -20,15 +20,15 @@ Deux conséquences :
 
 | Composant | Suites | État fonctionnel |
 | :-- | :-- | :-- |
-| PRISM V2 | **525/525** | P0–P11 livrées ; hôte, contrat `1.0.0`, persistance, bots, chaînes, viewer complet |
+| PRISM V2 | **539/539** (29 novembre 2026, soir) | P0–P11 livrées ; hôte, contrat `1.0.0`, persistance, bots, chaînes, viewer complet ; **G2 franchie le 29 novembre 2026** (lot L5) ; **L6 mesuré et PRISM-143 retiré comme levier de G1** (G1 reste ouverte) |
 | SYNE | **813/813** | `0.18.0`, contrat d'observabilité `0.6.0`, monde extrait, R3 reproductible |
 | ECHOS | **419 + 14 ignorés** | API et analyse V1 ; **ingestion PRISM de production** (`POST /ingest/prism`), analyse et comparaison de runs livrés |
 | Launcher | **236 + 4 cas dynamiques** | Orchestration V1 ; manifeste PRISM V2 accepté, modes **Hôte**/**Viewer** et plan de contrôle opérationnels, `--check` 5/5 |
 | Installateur | **120** | Release V1 ; artefacts V2 distribués (`prism-host`, `prism-viewer`, pack) |
 | `syne-mock` | **51 + 2 ignorés** | Outil de test historique, hors produit livré |
-| **Total projet** | **2 164 réussis / 16 ignorés / 2 184 collectés** | 4 cas Launcher dynamiques (`LIVEX_SYNE_PUBLISHED_ROOT` absent) |
+| **Total projet** | **2 178 réussis / 16 ignorés / 2 198 collectés** | 4 cas Launcher dynamiques (`LIVEX_SYNE_PUBLISHED_ROOT` absent) ; total actualisé le 29 novembre 2026 par les 3 tests du lot L5 puis les 11 tests du lot L6 (autres suites non réexécutées, comptées au 15/11) |
 
-Portes : G0, G3, G4, G5 franchies ; G1 ouverte et **non bloquante** ; G2 quasi couverte (hash de monde v2 et rapport daté manquants) ; G6 ouverte ; G7/G8 reportées.
+Portes : G0, **G2 (franchie le 29 novembre 2026)**, G3, G4, G5 franchies ; G1 ouverte et **non bloquante** ; G6 ouverte ; G7/G8 reportées.
 
 ## 3. Lots d'implémentation, dans l'ordre
 
@@ -67,11 +67,13 @@ L'ordre suit les dépendances réelles : l'observabilité avant la présentation
 - La matrice CI Windows/Linux existe déjà : la comparaison interplateforme est structurelle, il manque le hash v2 et sa trace.
 - **Composants** : PRISM, CI. **Taille** : S.
 - **Sortie** : G2 franchie, hash v2 cité dans le rapport et dans les tests.
+- *(Réalisé le 29/11 : `WorldV2FingerprintTests` épingle les empreintes `WorldGenVersion 2` du pack minimal livré sur les graines 12345, 424242 et 999, avec reproductibilité intra-build et jouabilité (`Attempt = 0`, site d'apparition dès la première tentative). Rapport daté [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md). PRISM **528/528** (Content 51 → 54). La comparaison Windows/Linux reste portée par la matrice CI `prism-dotnet` ; la mesure locale n'a été produite que sous Windows, ce qui est déclaré dans le rapport.)*
 
 ### L6 — Performance de l'hôte et G1 (PRISM-143, puis PRISM-140/141)
 
 - Activer et mesurer les champs de distance BFS par classe (`PRISM_DISTANCE_FIELDS=1`) : ils suppriment les recherches rejouées qui échouent, coût indépendant du nombre d'agents.
 - Critère fixé d'avance : `ApplyWrites` ≤ 90 ms à 1 000 agents, sans changer les empreintes de trajectoire.
+- *(Mesuré le 29/11, décision rendue : le critère n'est pas atteint — le champ complet coûte ≈ 36 ms par classe et cinq classes épuiseraient le budget ; à 100 agents le guidage coûte +17,6 % (erreur-type 27,7 %, non concluant) et à 1 000 agents l'écart (−3,4 %) est dans le bruit. Le profil du jour déplace le goulot hors du pathfinding (perception 278 ms, macros 225 ms, pathfinding 202 ms sur 1 116 ms). Le code du champ de guidage reste livré derrière `PRISM_DISTANCE_FIELDS=movement`, désactivé par défaut ; ADR-015 passe en `[Superseded]`. PRISM 528 → **539** (11 tests). Rapport : [`../prism/L6-REPORT.md`](../prism/L6-REPORT.md). Le lot se poursuit par **un nouveau profil G1** visant perception, macros et les phases restantes, et non par la navigation.)*
 - PRISM-140 (parallélisme par agent) et le reste de PRISM-141 (pools) restent **après** cette mesure, et seulement si elle ne suffit pas.
 - **Composants** : PRISM. **Taille** : M.
 - **Sortie** : décision documentée (ADR-015) et mesure avant/après ; G1 franchie ou écart documenté et accepté.
@@ -136,4 +138,6 @@ Un lot n'est clos que si :
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 29 novembre 2026 | **L6 mesuré, PRISM-143 retiré comme levier de G1** : champ de guidage sur le graphe de mouvement livré et testé (11 tests), mesure avant/après aux deux tailles (100 agents : 552,2 → 649,3 ms ; 1 000 : 1 116,0 → 1 077,6 ms), critère `ApplyWrites` ≤ 90 ms non atteint (baseline 202,4 ms, champ ≈ 36 ms/classe), ADR-015 `[Superseded]`, mécanisme derrière un drapeau éteint, PRISM 528 → 539 ; G1 reste ouverte | Le propriétaire avait retenu « mouvement par classe encadré » sous condition de mesure : la mesure contredit l'hypothèse de coût de l'ADR et montre que le pathfinding ne pèse plus que 18 % du tick à 1 000 agents |
+| 29 novembre 2026 | **L5 clos, G2 franchie** : empreintes de monde `WorldGenVersion 2` épinglées sur trois graines (pack minimal livré) et rapport `G2-REPORT.md` daté ; PRISM 525 → 528 tests | La porte ne manquait pas de code mais de preuve versionnée : le monde du pack livré n'avait aucune empreinte, seules les configurations synthétiques en avaient |
 | 15 novembre 2026 | Création du plan d'implémentation | Résorber les liens morts des documents PRISM et ordonner le reste à faire sans mêler calibrage et rapports |
