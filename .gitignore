@@ -72,6 +72,10 @@ echos/data/
 .agentsroom/transfer-context-*.txt
 .agents/mcp.json
 
+# Configuration locale de l'équipe SEO et ses artefacts d'exécution
+.seo-team.env
+.seo-team-run/
+
 # Documentation generee (graphe du codebase) - non suivie, deplacee avant commit
 docs/codebase/
 .agentsroom/handoff-context-*.txt

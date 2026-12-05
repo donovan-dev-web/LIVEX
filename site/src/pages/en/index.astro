@@ -32,8 +32,8 @@ const softwareJsonLd = {
 ---
 <BaseLayout
   lang="en"
-  title="LIVEX — deterministic multi-agent simulation"
-  description="Deterministic SYNE engine, ECHOS observation, PRISM rendering: a research platform for reproducible, openly documented multi-agent simulation."
+  title="LIVEX agent-based simulation: deterministic models"
+  description="Discover LIVEX, an experimental open-source multi-agent simulation project. Learn how it works, what it can show, and where its limits are."
   jsonLd={softwareJsonLd}
 >
   <div class="w">
@@ -41,10 +41,9 @@ const softwareJsonLd = {
     <section class="hero">
       <div>
         <p class="ey">Living Intelligent Virtual Ecosystem eXperience</p>
-        <h1>Observe what <i>emerges.</i></h1>
+        <h1>Explore collective behavior with LIVEX</h1>
         <p class="l">
-          An experimental multi-agent simulation platform: SYNE owns cognition, PRISM the physical world (V2, foundation
-          delivered), and ECHOS observation and analysis. LIVEX studies collective emergence, not individual agent learning.
+          LIVEX is an experimental agent-based simulation project. It explores how explicit rules and local interactions can give rise to collective behavior. The project separates simulation, observation of its traces, and visual representation.
         </p>
         <div class="hero-badges" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px">
           <span class="badge br" style="font-size:0.78rem;padding:4px 10px">Target version V2.0.0</span>
@@ -53,8 +52,8 @@ const softwareJsonLd = {
           <span class="badge br" style="font-size:0.78rem;padding:4px 10px">ECHOS coverage {PROJECT_STATE_EN.coverage.echos}</span>
         </div>
         <div class="cta">
-          <a class="bt p" href={url('technique/prism/', 'en')}>Explore PRISM V2</a>
-          <a class="bt" href={url('documentation/', 'en')}>Read the documentation</a>
+          <a class="bt p" href={url('comprendre/', 'en')}>Understand agent-based modeling</a>
+          <a class="bt" href={url('technique/', 'en')}>Explore the technology</a>
           <a class="bt" href={url('participer/', 'en')}>Contribute</a>
         </div>
       </div>
@@ -154,15 +153,15 @@ const softwareJsonLd = {
         observation).
       </p>
       <ul style="margin:16px 0 0 20px;color:var(--mu);font-size:0.88rem;line-height:1.7">
-        <li><strong>Deterministic</strong> — same seed, same configuration, same trajectory.</li>
-        <li><strong>Separated</strong> — simulate, measure, make visible: three independent layers.</li>
-        <li><strong>Documented</strong> — every published figure has a dated internal source.</li>
+        <li><strong>Deterministic</strong>: same seed, same configuration, same trajectory.</li>
+        <li><strong>Separated</strong>: simulate, measure, make visible: three independent layers.</li>
+        <li><strong>Documented</strong>: every published figure has a dated internal source.</li>
       </ul>
       <div class="g3 br" style="margin-top:28px">
         <div>
           <div class="n">03</div>
           <h3>components</h3>
-          <p>An engine, an observation system, a rendering module — independent, linked by explicit contracts.</p>
+          <p>An engine, an observation system, a rendering module: independent, linked by explicit contracts.</p>
         </div>
         <div>
           <div class="n">01</div>
@@ -205,8 +204,8 @@ const softwareJsonLd = {
         </div>
       ))}
 
-      <div class="ct">Public interface contracts — SYNE observability 0.6.0 · run_id “run-&lt;seed&gt;-&lt;12hex&gt;” · snapshot schemaVersion 5 · ECHOS SQLite v9</div>
-      <p class="mu" style="font-size:0.7rem">The ECHOS capture shows the V1 work-in-progress version. The PRISM capture is the V2 viewer in embedded mode, taken on 15 November 2026 (256×256 world, eight agents) with the <code>--screenshot</code> module; it documents rendering, not the B8 reading or Linux graphical validation, which remain to be produced. For SYNE, a conceptual schema — an engine has no interface to capture.</p>
+      <div class="ct">Public interface contracts: SYNE observability 0.6.0 · run_id “run-&lt;seed&gt;-&lt;12hex&gt;” · snapshot schemaVersion 5 · ECHOS SQLite v9</div>
+      <p class="mu" style="font-size:0.7rem">The ECHOS capture shows the V1 work-in-progress version. The PRISM capture is the V2 viewer in embedded mode, taken on 15 November 2026 (256×256 world, eight agents) with the <code>--screenshot</code> module; it documents rendering, not the B8 reading or Linux graphical validation, which remain to be produced. For SYNE, a conceptual schema: an engine has no interface to capture.</p>
     </div>
   </section>
 
@@ -229,7 +228,7 @@ const softwareJsonLd = {
     lang="en"
     eyebrow="04 · Conversion"
     title="Follow LIVEX, at your own pace."
-    lead="The site is the durable source; GitHub, the place for technical transparency. No account, no cookie, no tracker — just links."
+    lead="The site is the durable source; GitHub, the place for technical transparency. No account, no cookie, no tracker: just links."
     primaryLabel="Follow the project"
     primaryHref="suivre/"
     secondaryLabel="GitHub repository ↗"

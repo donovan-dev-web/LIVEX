@@ -1,0 +1,12 @@
+# Un chemin représentatif par type de page, pour le site publié.
+# Les deux premières pages après l'accueil sont des pages à fort enjeu.
+/
+/comprendre/emergence/
+/technique/syne/
+/comprendre/
+/comparatifs/netlogo-alternative/
+/telecharger/
+/actualites/
+/actualites/reproductibilite-et-determinisme-au-coeur-de-livex/
+/en/
+/en/technique/syne/

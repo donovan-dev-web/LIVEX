@@ -11,14 +11,14 @@ import CtaBand from '../../components/CtaBand.astro';
 import { url } from '../../utils/url';
 ---
 <BaseLayout
-  title="SYNE : moteur de simulation multi-agents"
-  description="SYNE, le moteur de cognition de LIVEX : règles explicites, contrat d'observabilité 0.6.0 et rejeu bit à bit depuis une graine. Lisez le détail."
+  title="Simulation déterministe multi-agents : SYNE"
+  description="Découvrez SYNE, moteur de cognition d'une simulation multi-agents déterministe. Comprenez le rejeu, ses conditions et ses limites."
 >
   <PageHeader
     index="06"
     eyebrow="Architecture · SYNE"
-    title="SYNE, le moteur de simulation déterministe de LIVEX"
-    lead="SYNE (Systems & Emergent Network Engine) porte la cognition des agents et l'horloge de la simulation. Il est déterministe : à partir de la même graine, un run se rejoue à l'identique."
+    title="Comment SYNE exécute une simulation multi-agents déterministe"
+    lead="SYNE est le moteur de cognition de LIVEX. Il fait évoluer les décisions des agents et tient l'horloge de simulation. Dans l'architecture V2 décrite par le projet, PRISM porte le monde physique et renvoie les observations appliquées; SYNE prend ensuite ses décisions selon les règles du modèle."
     crumbs={[{ label: 'Architecture', href: 'technique/' }, { label: 'SYNE' }]}
   />
 
@@ -50,12 +50,12 @@ import { url } from '../../utils/url';
 
       <p>
         Un moteur n'a pas d'interface : il n'y a donc aucune capture d'écran à montrer. Là où une image est utile, on
-        montre un <strong>schéma conceptuel</strong> — comme le hero de l'accueil.
+        montre un <strong>schéma conceptuel</strong>: comme le hero de l'accueil.
       </p>
 
       <div class="pl br" style="margin-top:20px">
         <SyneSchema lang="fr" variant="full" />
-        <small><b>Fig. 1</b> — Boucle de calcul de SYNE : monde, perception locale, décision, action, puis les traces produites. <strong>Illustration conceptuelle, pas une capture.</strong></small>
+        <small><b>Fig. 1</b>: Boucle de calcul de SYNE : monde, perception locale, décision, action, puis les traces produites. <strong>Illustration conceptuelle, pas une capture.</strong></small>
       </div>
     </div>
   </section>

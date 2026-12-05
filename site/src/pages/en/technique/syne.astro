@@ -11,16 +11,15 @@ import { url } from '../../../utils/url';
 ---
 <BaseLayout
   lang="en"
-  translated
-  title="SYNE: the deterministic agent-based model engine"
-  description="SYNE is LIVEX's deterministic agent-based model engine: explicit rules, a 0.6.0 observability contract and bit-for-bit replay from a seed."
+  title="Deterministic multi-agent simulation: SYNE"
+  description="Learn how SYNE powers deterministic multi-agent simulation in LIVEX, with documented replay conditions, limits, and an observability contract."
 >
   <PageHeader
     lang="en"
     index="06"
     eyebrow="Architecture · SYNE"
-    title="SYNE, the deterministic engine behind LIVEX"
-    lead="SYNE (Systems & Emergent Network Engine) owns agent cognition and the simulation clock. It is deterministic: from the same seed, a run replays identically."
+    title="How SYNE runs a deterministic multi-agent simulation"
+    lead="SYNE is LIVEX's agent-cognition engine. It runs agent decisions and keeps the simulation clock. In the V2 architecture described by the project, PRISM owns the physical world and returns applied observations; SYNE then makes decisions according to the model's rules."
     crumbs={[{ label: 'Architecture', href: 'technique/' }, { label: 'SYNE' }]}
   />
 
@@ -51,12 +50,12 @@ import { url } from '../../../utils/url';
 
       <p>
         An engine has no interface: there is therefore no screenshot to show. Where an image helps, the site shows a
-        <strong>conceptual schema</strong> — as the home hero does.
+        <strong>conceptual schema</strong>: as the home hero does.
       </p>
 
       <div class="pl br" style="margin-top:20px">
         <SyneSchema lang="en" variant="full" />
-        <small><b>Fig. 1</b> — The SYNE computation loop: world, local perception, decision, action, and the traces it produces. <strong>Conceptual illustration, not a capture.</strong></small>
+        <small><b>Fig. 1</b>: The SYNE computation loop: world, local perception, decision, action, and the traces it produces. <strong>Conceptual illustration, not a capture.</strong></small>
       </div>
     </div>
   </section>

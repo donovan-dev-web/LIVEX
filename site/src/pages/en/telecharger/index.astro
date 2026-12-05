@@ -10,15 +10,16 @@ import { url } from '../../../utils/url';
 ---
 <BaseLayout
   lang="en"
-  title="LIVEX — Download: releases and source install"
-  description="Download LIVEX: V1.0.0 release available and V2.0.0 in preparation. Component versions, installation and the GitHub repository."
+  title="LIVEX: download open-source ABM software"
+  description="Download LIVEX, open-source agent-based modeling software. Check the published version, available files, and installation guide."
+  alternates={{ fr: 'telecharger/', en: 'telecharger/' }}
 >
   <PageHeader
     lang="en"
     index="11"
     eyebrow="Download"
-    title="V1 released, V2 in preparation."
-    lead="LIVEX 1.0.0 is the first public release. The next global target is V2.0.0, with a complete PRISM redesign."
+    title="Download the published LIVEX agent-based modeling software"
+    lead="LIVEX is an experimental open-source agent-based modeling (ABM) project. This page lists only versions and files available in public releases."
     crumbs={[{ label: 'Download' }]}
   />
 
@@ -31,7 +32,7 @@ import { url } from '../../../utils/url';
         <p>See <a href={RELEASE.releasesUrl} rel="noopener">GitHub Releases</a> for published versions.</p>
         <div class="cta">
           <a class="bt" href={url('versions/', 'en')}>Version status</a>
-          <a class="bt" href={url('telecharger/installation/', 'en')}>Installation guide</a>
+          <a class="bt" href={RELEASE.releasesUrl} rel="noopener">Download published release files</a>
           <a class="bt" href={RELEASE.releasesUrl} rel="noopener">GitHub Releases ↗</a>
         </div>
       </div>
@@ -69,7 +70,7 @@ import { url } from '../../../utils/url';
       </p>
       <div class="cta">
         <a class="bt p" href={url('documentation/', 'en')}>Documentation</a>
-        <a class="bt" href={url('telecharger/installation/', 'en')}>Install from source</a>
+        <a class="bt" href={url('versions/', 'en')}>Check version status</a>
         <a class="bt" href="https://github.com/donovan-dev-web/LIVEX" rel="noopener">GitHub repository ↗</a>
       </div>
     </div>
