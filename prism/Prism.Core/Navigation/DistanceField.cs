@@ -4,6 +4,20 @@ using Prism.Core.World;
 namespace Prism.Core.Navigation;
 
 /// <summary>
+/// Mode d'exploitation des champs de distance (PRISM-143, lot L6). <c>Off</c> : rien.
+/// <c>Rejection</c> : le champ de classe ne sert qu'a ecarter une cible dont la classe est
+/// entierement injoignable, les trajectoires sont inchangees. <c>Guidance</c> : les agents
+/// descendent en plus le champ sur le graphe de mouvement pour la partie longue du trajet,
+/// ce qui change les itineraires (pas les cibles).
+/// </summary>
+public enum DistanceFieldMode
+{
+    Off,
+    Rejection,
+    Guidance,
+}
+
+/// <summary>
 /// Champ de distance entier, multi-source, vers la cellule de surface la plus proche
 /// satisfaisant un predicat (classe de cible). Un pas = une case adjacente praticable.
 /// Valeur -1 = injoignable. 0 = source. (PRISM-143)
@@ -75,35 +89,120 @@ public sealed class DistanceField
         Func<int, int, bool> isWalkable,
         int maxDistance = 0)
     {
+        var field = new DistanceField(width, height);
+        field.Recompute(isSource, isWalkable, maxDistance);
+        return field;
+    }
+
+    /// <summary>
+    /// Ordre canonique des huit voisins, identique a celui du graphe de mouvement : le
+    /// departage d'un pas de descente ne depend ni de l'ordre d'iteration d'un dictionnaire
+    /// ni du timing (ADR-007).
+    /// </summary>
+    private static readonly (int dx, int dy)[] NeighborOffsets =
+    [
+        (1, 0),
+        (0, -1),
+        (-1, 0),
+        (0, 1),
+        (-1, -1),
+        (1, -1),
+        (-1, 1),
+        (1, 1),
+    ];
+
+    /// <summary>
+    /// Recalcule le champ sur place, sans reallouer <see cref="Distances"/> : un champ
+    /// reconstruit a chaque tick allouait 256 Kio par classe et par reconstruction, ce qui
+    /// pesait sur la pression memoire du tick (PRISM-141).
+    /// </summary>
+    public void Recompute(
+        Func<int, int, bool> isSource,
+        Func<int, int, bool> isWalkable,
+        int maxDistance = 0)
+    {
         ArgumentNullException.ThrowIfNull(isSource);
         ArgumentNullException.ThrowIfNull(isWalkable);
 
-        var field = new DistanceField(width, height);
-        var queue = new Queue<int>(width * height / 4 + 16);
-
-        // Enfilement des sources dans l'ordre canonique Z/Y/X -> ici Y puis X (surface).
-        for (var y = 0; y < height; y++)
+        Array.Fill(Distances, Unreachable);
+        var queue = new Queue<int>(Width * Height / 4 + 16);
+        for (var y = 0; y < Height; y++)
         {
-            for (var x = 0; x < width; x++)
+            for (var x = 0; x < Width; x++)
             {
                 if (isSource(x, y) && isWalkable(x, y))
                 {
-                    var idx = field.IndexOf(x, y);
-                    field.Distances[idx] = 0;
+                    var idx = IndexOf(x, y);
+                    Distances[idx] = 0;
                     queue.Enqueue(idx);
                 }
             }
         }
 
-        // Voisins cardinaux dans l'ordre fixe : est, nord, ouest, sud.
-        ReadOnlySpan<(int dx, int dy)> neighbors = [(1, 0), (0, -1), (-1, 0), (0, 1)];
+        ReadOnlySpan<(int dx, int dy)> cardinal = [(1, 0), (0, -1), (-1, 0), (0, 1)];
+        Propagate(queue, cardinal, isWalkable, maxDistance);
+    }
 
+    /// <summary>
+    /// Recalcule le champ sur le <b>graphe de mouvement</b> : chaque pas est une arete reelle
+    /// (montee, descente, coupe de coin), et non un voisinage cardinal symetrique. Le champ
+    /// est construit a rebours depuis les sources, donc <see cref="NextStep"/> ne propose que
+    /// des aretes qui existent : un agent guide par ce champ ne peut pas se bloquer.
+    /// </summary>
+    /// <param name="sources">Cases des sources ; les doublons sont sans effet.</param>
+    /// <param name="canStep">Arete du graphe : (departX, departY, arriveeX, arriveeY).</param>
+    /// <param name="maxDistance">Borne de propagation (0 = pas de borne).</param>
+    public void RecomputeDirected(
+        IEnumerable<(int X, int Y)> sources,
+        Func<int, int, int, int, bool> canStep,
+        int maxDistance = 0)
+    {
+        ArgumentNullException.ThrowIfNull(sources);
+        ArgumentNullException.ThrowIfNull(canStep);
+
+        Array.Fill(Distances, Unreachable);
+        var queue = new Queue<int>(Width * Height / 4 + 16);
+        foreach (var (x, y) in sources)
+        {
+            if (!InBounds(x, y) || Distances[IndexOf(x, y)] != Unreachable)
+            {
+                continue;
+            }
+
+            Distances[IndexOf(x, y)] = 0;
+            queue.Enqueue(IndexOf(x, y));
+        }
+
+        PropagateDirected(queue, canStep, maxDistance);
+    }
+
+    /// <summary>
+    /// Construit un champ dirige neuf (tests et usages hors du cache du cycle de vie).
+    /// </summary>
+    public static DistanceField ComputeDirected(
+        int width,
+        int height,
+        IEnumerable<(int X, int Y)> sources,
+        Func<int, int, int, int, bool> canStep,
+        int maxDistance = 0)
+    {
+        var field = new DistanceField(width, height);
+        field.RecomputeDirected(sources, canStep, maxDistance);
+        return field;
+    }
+
+    private void Propagate(
+        Queue<int> queue,
+        ReadOnlySpan<(int dx, int dy)> neighbors,
+        Func<int, int, bool> isWalkable,
+        int maxDistance)
+    {
         while (queue.Count > 0)
         {
             var idx = queue.Dequeue();
-            var x = idx % width;
-            var y = idx / width;
-            var dist = field.Distances[idx];
+            var x = idx % Width;
+            var y = idx / Width;
+            var dist = Distances[idx];
             if (maxDistance > 0 && dist >= maxDistance)
             {
                 continue;
@@ -113,28 +212,58 @@ public sealed class DistanceField
             {
                 var nx = x + dx;
                 var ny = y + dy;
-                if (!field.InBounds(nx, ny))
+                if (!InBounds(nx, ny))
                 {
                     continue;
                 }
 
-                var nidx = field.IndexOf(nx, ny);
-                if (field.Distances[nidx] != Unreachable)
+                var nidx = IndexOf(nx, ny);
+                if (Distances[nidx] != Unreachable || !isWalkable(nx, ny))
                 {
                     continue;
                 }
 
-                if (!isWalkable(nx, ny))
-                {
-                    continue;
-                }
-
-                field.Distances[nidx] = dist + 1;
+                Distances[nidx] = dist + 1;
                 queue.Enqueue(nidx);
             }
         }
+    }
 
-        return field;
+    private void PropagateDirected(
+        Queue<int> queue,
+        Func<int, int, int, int, bool> canStep,
+        int maxDistance)
+    {
+        while (queue.Count > 0)
+        {
+            var idx = queue.Dequeue();
+            var x = idx % Width;
+            var y = idx / Width;
+            var dist = Distances[idx];
+            if (maxDistance > 0 && dist >= maxDistance)
+            {
+                continue;
+            }
+
+            foreach (var (dx, dy) in NeighborOffsets)
+            {
+                var px = x + dx;
+                var py = y + dy;
+                if (!InBounds(px, py))
+                {
+                    continue;
+                }
+
+                var pidx = IndexOf(px, py);
+                if (Distances[pidx] != Unreachable || !canStep(px, py, x, y))
+                {
+                    continue;
+                }
+
+                Distances[pidx] = dist + 1;
+                queue.Enqueue(pidx);
+            }
+        }
     }
 
     /// <summary>
@@ -156,7 +285,7 @@ public sealed class DistanceField
 
         (int x, int y)? best = null;
         var bestDist = current;
-        ReadOnlySpan<(int dx, int dy)> neighbors = [(1, 0), (0, -1), (-1, 0), (0, 1)];
+        ReadOnlySpan<(int dx, int dy)> neighbors = NeighborOffsets;
         foreach (var (dx, dy) in neighbors)
         {
             var nx = fromX + dx;

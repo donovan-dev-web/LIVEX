@@ -10,7 +10,9 @@
 > renumérotation ; les tickets V2 sont désormais `ECHOS-120…123` et
 > `ECHOS-130`. Voir [`LIVEX-CURRENT-STATUS.md`](LIVEX-CURRENT-STATUS.md) et
 > [`IMPLEMENTATION-PLAN-2026-11-15.md`](IMPLEMENTATION-PLAN-2026-11-15.md) pour
-> l'état courant.
+> l'état courant. **Mise à jour du 29 novembre 2026** : le manque nommé en §8 et
+> §5 (« une empreinte de monde v2 et un rapport daté » pour G2) est comblé —
+> [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md), G2 franchie.
 
 ---
 

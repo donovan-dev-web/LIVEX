@@ -90,8 +90,41 @@ public sealed class AgentLifecycleSystem
     /// la mesure n'est pas faite.
     /// </summary>
     private readonly Dictionary<string, (long Revision, int SourceHash, DistanceField Field)> _distanceFields = new();
-    private static readonly bool DistanceFieldsEnabled =
-        Environment.GetEnvironmentVariable("PRISM_DISTANCE_FIELDS") == "1";
+
+    /// <summary>
+    /// Champs de guidage par classe (PRISM-143, lot L6), construits sur le graphe de mouvement.
+    /// Distincts de <see cref="_distanceFields"/> : le champ de rejet doit etre exact au sens
+    /// strict (une cible declaree injoignable l'est vraiment), donc il reste indexe sur la
+    /// revision du monde ; celui de guidage n'est qu'une aide au deplacement, il est rafraichi
+    /// au plus une fois par classe et par tick et un refus de pas retombe sur l'A*. La entree
+    /// conserve l'instance du champ pour reutiliser son tableau, au lieu d'allouer 256 Kio par
+    /// classe et par recalcul.
+    /// </summary>
+    private readonly Dictionary<string, (int SourceHash, long Revision, long Tick, DistanceField Field)> _guidanceFields = new();
+
+    public static DistanceFieldMode ParseDistanceFieldMode(string? value) => value?.Trim().ToLowerInvariant() switch
+    {
+        "1" or "on" or "reject" or "rejection" => DistanceFieldMode.Rejection,
+        "2" or "movement" or "guidance" => DistanceFieldMode.Guidance,
+        _ => DistanceFieldMode.Off,
+    };
+
+    /// <summary>
+    /// Mode des champs de distance (PRISM-143). Lu depuis <c>PRISM_DISTANCE_FIELDS</c> a la
+    /// construction, puis reglable (tests et harnais de mesure) : <c>1</c> = rejet seul,
+    /// <c>movement</c> = rejet + guidage.
+    /// </summary>
+    public DistanceFieldMode DistanceFields { get; set; } = ParseDistanceFieldMode(
+        Environment.GetEnvironmentVariable("PRISM_DISTANCE_FIELDS"));
+
+    /// <summary>Champs de guidage construits depuis la creation (diagnostic, jamais lu par la simulation).</summary>
+    public long DistanceFieldBuilds { get; private set; }
+
+    /// <summary>Pas effectues en descendant un champ de guidage (diagnostic).</summary>
+    public long GuidanceSteps { get; private set; }
+
+    /// <summary>Pas de guidage refuses par le graphe, retombes sur l'A* (diagnostic).</summary>
+    public long GuidanceFallbacks { get; private set; }
     /// <summary>
     /// Résultats de recherche partagés par tous les agents (PRISM-104). Deux agents qui
     /// interrogent la même (case de départ, cible) ne développent plus les nœuds deux fois, et
@@ -960,7 +993,7 @@ public sealed class AgentLifecycleSystem
         Func<int, int, bool> isWalkable,
         int maxDistance = 0)
     {
-        if (!DistanceFieldsEnabled || string.IsNullOrEmpty(classKey))
+        if (DistanceFields == DistanceFieldMode.Off || string.IsNullOrEmpty(classKey))
         {
             return null;
         }
@@ -984,7 +1017,7 @@ public sealed class AgentLifecycleSystem
     /// </summary>
     public DistanceField? TryGetDistanceField(string? classKey, IEnumerable<BlockCoordinate> sources)
     {
-        if (!DistanceFieldsEnabled || string.IsNullOrEmpty(classKey))
+        if (DistanceFields == DistanceFieldMode.Off || string.IsNullOrEmpty(classKey))
         {
             return null;
         }
@@ -1019,7 +1052,115 @@ public sealed class AgentLifecycleSystem
     }
 
     /// <summary>Invalide explicitement tous les champs (ex. apres une ecriture hors revision).</summary>
-    public void InvalidateDistanceFields() => _distanceFields.Clear();
+    public void InvalidateDistanceFields()
+    {
+        _distanceFields.Clear();
+        _guidanceFields.Clear();
+    }
+
+    /// <summary>
+    /// Champ de guidage vers la classe de cible (PRISM-143, mode <c>movement</c>). Construit sur
+    /// le graphe de mouvement, donc chaque pas propose par <see cref="DistanceField.NextStep"/> est
+    /// une arete reelle : montee 1, descente 3 et coupe de coin comprises. Le champ est rafraichi
+    /// au plus une fois par classe et par tick ; dans le meme tick, une ecriture le laisse tel
+    /// quel (l'agent peut alors rater son pas, et le host retombe sur l'A*). Rien ici ne peut
+    /// rendre un resultat non deterministe : la cle est (classe, hash des sources, revision,
+    /// tick), jamais une duree ni un ordre d'arrivee.
+    /// </summary>
+    public DistanceField? TryGetGuidanceField(
+        string? classKey,
+        IEnumerable<BlockCoordinate> sources,
+        long tick)
+    {
+        if (DistanceFields != DistanceFieldMode.Guidance || string.IsNullOrEmpty(classKey))
+        {
+            return null;
+        }
+
+        var sourceList = sources as IReadOnlyList<BlockCoordinate> ?? sources.ToArray();
+        if (sourceList.Count == 0)
+        {
+            return null;
+        }
+
+        var sourceHash = 0;
+        foreach (var source in sourceList)
+        {
+            sourceHash = HashCode.Combine(sourceHash, source.X, source.Y, source.Z);
+        }
+
+        DistanceField? field = null;
+        if (_guidanceFields.TryGetValue(classKey!, out var cached))
+        {
+            if (cached.SourceHash == sourceHash)
+            {
+                // Deja rafraichi dans ce tick : une ecriture du meme tick ne le reconstruit pas
+                // (borne de cout, deterministe : la cle porte le tick, pas une duree).
+                if (cached.Tick == tick)
+                {
+                    return cached.Field;
+                }
+
+                if (cached.Revision == _world.Revision)
+                {
+                    _guidanceFields[classKey!] = (sourceHash, cached.Revision, tick, cached.Field);
+                    return cached.Field;
+                }
+            }
+
+            // Autre ensemble de sources (la perception a bouge) : on reconstruit, meme dans le
+            // meme tick — un champ construit pour d'autres sources n'est pas « un peu perime »,
+            // il repond a une autre question.
+            field = cached.Field;
+        }
+
+        field ??= new DistanceField(_world.Width, _world.Height);
+
+        // Pas de nouvelle generation de memo ici : `CanStandAt` est deja protege par la revision
+        // de la region de la case, comme le cache A*. Rouvrir la generation a chaque classe
+        // repayait 65 536 evaluations de colonne par construction (mesure du 29/11 : 150 ms au
+        // lieu de 40 ms) ; le memo partage est verifie par PRISM_VERIFY_CACHES=1.
+        var canStep = new Func<int, int, int, int, bool>(_movement.CanStep);
+        field.RecomputeDirected(sourceList.Select(static source => (source.X, source.Y)), canStep);
+        _guidanceFields[classKey!] = (sourceHash, _world.Revision, tick, field);
+        DistanceFieldBuilds++;
+        return field;
+    }
+
+    /// <summary>
+    /// Avance l'agent d'une case exactement, si et seulement si le graphe de mouvement contient
+    /// l'arete (PRISM-143, mode <c>movement</c>). C'est le pas d'une descente de champ : il ne
+    /// lance aucune recherche et ne peut pas produire un chemin plus long que l'arete choisie.
+    /// Le chemin memorise de l'agent est oublie, sa case de depart n'etant plus la sienne.
+    /// </summary>
+    public bool TryStepTo(ulong agentId, BlockCoordinate cell, out string? errorCode)
+    {
+        errorCode = null;
+        if (!_agents.TryGet(agentId, out var agent))
+        {
+            errorCode = "agent_not_found";
+            return false;
+        }
+
+        var fromX = agent!.Position.CellX;
+        var fromY = agent.Position.CellY;
+        if (!_movement.CanStep(fromX, fromY, cell.X, cell.Y))
+        {
+            errorCode = "step_blocked";
+            return false;
+        }
+
+        _movement.CanStandAt(cell.X, cell.Y, out var feetZ);
+        EnsureRevisionAvailable();
+        agent.Position = AgentPosition.AtCell(cell.X, cell.Y, feetZ);
+        _revision++;
+        _paths.Remove(agentId);
+        GuidanceSteps++;
+        return true;
+    }
+
+    /// <summary>Compte un repli de guidage sur l'A* (diagnostic).</summary>
+    public void CountGuidanceFallback() => GuidanceFallbacks++;
 
     public AgentBody Incarnate(ulong agentId, AgentPosition position, AgentBodyProfile profile)
     {

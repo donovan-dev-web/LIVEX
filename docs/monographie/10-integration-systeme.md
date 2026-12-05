@@ -73,17 +73,20 @@ simultanément le monde PRISM et l'état cognitif SYNE.
 
 > **Depuis, ces preuves ont été produites.** R2 (50 agents × 5 000 ticks) est
 > reproductible (`0bf833f4bcfc1e5e` × 3 hôtes) et la reprise couplée est
-> bit-identique ; au 15 novembre 2026, les suites comptent **813/813** pour SYNE
-> et **525/525** pour PRISM. Voir le
+> bit-identique ; au 29 novembre 2026, les suites comptent **813/813** pour SYNE
+> et **528/528** pour PRISM (empreintes de monde v2, lot L5). Voir le
 > [statut transversal](../governance/LIVEX-CURRENT-STATUS.md).
 
 La preuve d'intégration R2 est donc acquise : 5 000 ticks, au moins trois
 exécutions identiques, comparaison d'empreintes bit à bit et reprise partagée.
 Ce critère est plus exigeant qu'un test de connexion : il vérifie l'identité de
-la trajectoire complète après l'échange entre les moteurs. Restent, hors
-implémentation fonctionnelle, l'empreinte de monde `WorldGenVersion 2` et le
-rapport interplateforme daté (G2), puis le calibrage et les ablations, différés
-après la livraison complète.
+la trajectoire complète après l'échange entre les moteurs. Depuis le
+29 novembre 2026, l'empreinte de monde `WorldGenVersion 2` est épinglée sur le
+pack minimal livré (trois graines) et le rapport interplateforme daté
+([`G2-REPORT.md`](../prism/G2-REPORT.md)) est publié : **G2 est franchie**,
+l'identité Windows/Linux étant vérifiée par la matrice CI. Restent, hors
+implémentation fonctionnelle, le calibrage et les ablations, différés après la
+livraison complète.
 
 ## 4. ECHOS reçoit le flux V2, sans analyser encore le run complet
 

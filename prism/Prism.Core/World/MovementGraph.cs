@@ -289,6 +289,36 @@ public sealed class MovementGraph
         return true;
     }
 
+    /// <summary>
+    /// Vrai si le graphe contient une arête d'une case a une case voisine (PRISM-143). Sert au
+    /// champ de distance : ses pas doivent etre des aretes reelles, montee 1 / descente 3 et
+    /// coupe de coin comprises, sinon l'agent descendrait vers une source qu'il ne peut pas
+    /// atteindre.
+    /// </summary>
+    public bool CanStep(int fromX, int fromY, int toX, int toY)
+    {
+        var offsetX = toX - fromX;
+        var offsetY = toY - fromY;
+        if (offsetX is < -1 or > 1 || offsetY is < -1 or > 1 || (offsetX == 0 && offsetY == 0))
+        {
+            return false;
+        }
+
+        if ((uint)fromX >= (uint)World.Width || (uint)fromY >= (uint)World.Height ||
+            (uint)toX >= (uint)World.Width || (uint)toY >= (uint)World.Height)
+        {
+            return false;
+        }
+
+        if (!CanStandAt(fromX, fromY, out var feetZ))
+        {
+            return false;
+        }
+
+        var cost = offsetX == 0 || offsetY == 0 ? 1000 : 1414;
+        return TryGetNeighbor(new MovementNode(fromX, fromY, feetZ), offsetX, offsetY, cost, out _);
+    }
+
     public MovementNode? GetNode(int x, int y)
     {
         return CanStandAt(x, y, out var feetZ)
