@@ -112,6 +112,16 @@ public sealed class JsonConsume
     /// <summary>Option CLI qui reçoit l'URL résolue du point d'accès.</summary>
     [JsonPropertyName("launchArgument")]
     public string LaunchArgument { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Consommation facultative : sans producteur démarré, le consommateur est lancé
+    /// <b>sans</b> l'option plutôt que refusé (cas d'ECHOS, qui analyse une campagne
+    /// SYNE seule et ne prend le flux PRISM que lorsqu'il existe). Faux par défaut :
+    /// le contrat LAUNCHER-202 reste strict, une consommation non marquée exige son
+    /// producteur.
+    /// </summary>
+    [JsonPropertyName("optional")]
+    public bool Optional { get; set; }
 }
 
 /// <summary>Exécutable déclaré : chaîne simple, ou par plateforme.</summary>

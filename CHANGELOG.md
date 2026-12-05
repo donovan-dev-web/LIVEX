@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (général)
 **Statut** : [DRAFT]
-**Dernière mise à jour** : 6 novembre 2026
+**Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `VERSIONING.md`
 
 Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement : SemVer (`livex-vX.Y.Z` = triplet SYNE + ECHOS + PRISM).
@@ -13,6 +13,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / P9 — désirs instrumentaux et sécurité alimentaire (SYNE-222)** : nouveau désir `SecureFood` — un agent dont la faim *projetée* atteindra son seuil à l'horizon d'anticipation, et dont la réserve de nourriture est sous le niveau visé, va constituer un **stock** (poursuite vers la source connue, puis `Take`) au lieu d'attendre d'avoir faim. Section `agents.desires.instrumental` (désactivée par défaut, refusée sans inventaire) ; bénéfice tiré du manque de réserve, formule d'utilité inchangée ; `Eat`/`Drink` savent consommer la réserve portée hors de portée d'un gisement. Trajectoire de référence bit-à-bit identique.
 
 ### Changed
+- **LAUNCHER / ECHOS — flux PRISM facultatif** : `echos/component.json` déclare la consommation `readStream` vers `prism-host` (l'identifiant réel du host V2) avec `"optional": true` ; le Launcher lance ECHOS sans `--prism-stream` quand PRISM n'est pas démarré au lieu de refuser, et lui transmet l'URL résolue quand il l'est. Sans ce correctif, le profil Analyse (SYNE + ECHOS) exigeait PRISM et deux E2E J3 échouaient.
 - **SYNE / PRISM — boucle de refus du write-back** : les refus durables de PRISM (`path_not_found`, `source_not_found`) sont attribués à leur consigne et ne sont plus réémis pendant 300 ticks ; sur le scénario couplé, `path_not_found` passe de 12 à 2 et 260 réémissions disparaissent, empreinte inchangée.
 - **SYNE / PRISM — write-back élargi (étape 3b de SYNE-220)** : SYNE émet désormais de vraies macro-actions — `ObtenirObjet` (tag `edible`, indice borné) pour la faim et `Consommer { item }` pour manger un objet porté identifié par le catalogue de contenu PRISM, `Aller` restant le repli. Les objets comestibles perçus au sol deviennent des cibles `resource-food-<id>`. Run couplé de contrôle : 0 commande refusée pour payload invalide.
 - **SYNE / P9 — snapshot scindé (étape 3a de SYNE-220)** : le snapshot SYNE peut désormais porter la **cognition seule** (`CaptureCognition`, `worldReference`) ; le point de reprise couplé n'embarque plus le monde, qui appartient à PRISM. `Restore` et la persistance SQLite refusent explicitement un snapshot sans monde au lieu de reconstruire une boucle vide. Format et trajectoire d'un run local inchangés.

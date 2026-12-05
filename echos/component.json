@@ -23,8 +23,9 @@
   ],
   "consumes": {
     "readStream": {
-      "from": "prism",
-      "launchArgument": "--prism-stream"
+      "from": "prism-host",
+      "launchArgument": "--prism-stream",
+      "optional": true
     }
   },
   "health": {

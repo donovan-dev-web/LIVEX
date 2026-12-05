@@ -342,7 +342,10 @@ le composant. **LAUNCHER-201 et LAUNCHER-202 sont livrés.** Le paquet `.livexp`
 le lecteur expose ; un composant déclare au manifeste les points d'accès qu'il
 consomme (`consumes`), le Launcher lui transmet l'URL résolue du producteur
 (`--prism-stream` pour ECHOS) et refuse de le lancer si le producteur n'est pas
-démarré ; l'ordre de démarrage se déduit des `requires` et des `consumes`, et
+démarré — sauf consommation marquée `"optional": true`, lancée alors sans
+l'option (ECHOS consomme le flux de `prism-host` de façon facultative : une
+campagne SYNE seule reste analysable sans PRISM) ; l'ordre de démarrage se
+déduit des `requires` et des `consumes`, et
 l'arrêt reste l'inverse strict, avec le délai de grâce du manifeste. Le viewer
 V2 est désormais orchestrable : `prism/viewer.component.json` déclare `control`
 HTTP (`/health/ready`, `/info`, `POST /control/shutdown`), `requires`

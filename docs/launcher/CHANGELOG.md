@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [DRAFT]
-**Dernière mise à jour** : 15 novembre 2026
+**Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `../../VERSIONING.md`
 
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Versionnement :
@@ -15,6 +15,7 @@ portes externes P1 – P5 restant de côté des composants.
 ## [Unreleased]
 
 ### Changed
+- **Consommation du flux PRISM facultative pour ECHOS (5 décembre 2026)** : `echos/component.json` pointe désormais vers `prism-host` — l'identifiant réel du host V2 ; `"prism"` ne correspondait à aucun composant du registre, donc l'URL n'aurait jamais été trouvée — et marque la consommation `"optional": true`. Le Launcher lance alors ECHOS **sans** `--prism-stream` quand PRISM n'est pas démarré, au lieu de refuser et de libérer les ports : une campagne SYNE seule reste analysable, et une session qui démarre PRISM continue de recevoir l'URL résolue. Une consommation non marquée reste stricte (LAUNCHER-202). Preuves : E2E `J3RealComponentsEndToEndTests` (2 tests, rouges avant le correctif), suites Launcher unitaires et d'intégration inchangées.
 - **Scénario `prism` retiré du formulaire de campagne** : `WellKnownSimulations.Prism` disparaît, le champ « Scénario » n'accepte plus que `reference` (défaut, ou vide) et le refus est explicite côté VM. L'écran PRISM continue de démarrer le moteur en **posture pilotée** mais sans imposer de scénario : la géométrie du monde vient de l'instantané PRISM (ADR-013), un profil dédié ne portait plus rien que le défaut ne fournisse. `ProfileSelectionTests` verrouille le refus, l'E2E `PrismPilotedPosture` vérifie que la commande moteur ne contient plus `--simulation prism`.
 
 ### Added

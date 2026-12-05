@@ -1052,6 +1052,17 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
                 var producer = _orchestration.Registry.FindByComponent(consume.From);
                 if (producer is null || !producer.Endpoints.TryGetValue(kind, out var stream))
                 {
+                    // Consommation facultative (ECHOS sans PRISM) : le consommateur
+                    // démarre sans l'option. Aucune adresse n'est inventée pour autant,
+                    // c'est le manifeste qui déclare ce flux comme un bonus.
+                    if (consume.Optional)
+                    {
+                        _journal.Warn(
+                            "Consume",
+                            $"« {kind} » de {DisplayName(consume.From)} absent : {componentId} démarre sans cette source");
+                        continue;
+                    }
+
                     // Aucune adresse n'est inventée : lancer un consommateur sans
                     // producteur ne produirait qu'un composant sain qui ne reçoit rien.
                     _ports.Release(instanceId);
