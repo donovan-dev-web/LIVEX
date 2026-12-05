@@ -8,15 +8,15 @@ import { url } from '../../../utils/url';
 ---
 <BaseLayout
   lang="en"
-  title="Understanding LIVEX — method and limits"
-  description="What LIVEX is, its method (deterministic, separated, documented) and the limits it accepts: a multi-agent simulation research project."
+  title="Agent-based modeling: how it works"
+  description="Learn how agent-based models represent interactions, what LIVEX simulations can show, and where their limits lie."
 >
   <PageHeader
     lang="en"
     index="01"
     eyebrow="Understand"
-    title="A living archive of a simulated world."
-    lead="LIVEX starts from a simple question: can a collective behaviour that no one programmed by hand be made observable? What the project produces is not a story, but a record."
+    title="Understand agent-based modeling"
+    lead="Agent-based modeling, or ABM, represents a system through simulated entities, rules, and an environment. Each agent acts according to its state and the information it perceives. Repeated interactions let a simulation show how the system changes at group scale."
     crumbs={[{ label: 'Understand' }]}
   />
 
@@ -27,7 +27,7 @@ import { url } from '../../../utils/url';
       <p>
         Many simulations settle for playing out a planned sequence. You see in them exactly what was put in. LIVEX aims
         for the opposite: place agents, rules and an environment, then <strong>let it run</strong> and record what
-        happens — including the unexpected, including what does not work.
+        happens: including the unexpected, including what does not work.
       </p>
       <p>
         The subject is <strong>weak collective emergence</strong>: group patterns arising from local interactions whose
@@ -36,8 +36,8 @@ import { url } from '../../../utils/url';
       </p>
       <p>This imposes two requirements:</p>
       <ul style="margin:8px 0 0 20px;color:var(--mu);font-size:0.9rem;line-height:1.7">
-        <li><strong>Determinism</strong> — from the same seed, a run replays identically, tick after tick.</li>
-        <li><strong>Separation</strong> — what happens (the engine) and what is said about it (the observation) are never conflated, on pain of narrating what one hoped to see.</li>
+        <li><strong>Determinism</strong>: from the same seed, a run replays identically, tick after tick.</li>
+        <li><strong>Separation</strong>: what happens (the engine) and what is said about it (the observation) are never conflated, on pain of narrating what one hoped to see.</li>
       </ul>
     </div>
   </section>
@@ -86,6 +86,8 @@ import { url } from '../../../utils/url';
       <div class="toc" style="margin-top:22px">
         <a href={url('comprendre/limites/', 'en')}>Limitations and scope →</a>
         <a href={url('comprendre/emergence/', 'en')}>Emergence explained →</a>
+        <a href={url('understanding/agent-based-modeling-vs-llm-agents/', 'en')}>Simulated agents and LLM agents →</a>
+        <a href={url('comparisons/abm-tools/', 'en')}>Compare ABM tools →</a>
         <a href={url('comprendre/glossaire/', 'en')}>Glossary →</a>
         <a href={url('technique/', 'en')}>Architecture →</a>
         <a href={url('faq/', 'en')}>FAQ →</a>

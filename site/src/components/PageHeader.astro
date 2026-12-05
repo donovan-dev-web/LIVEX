@@ -54,6 +54,19 @@ const breadcrumbJsonLd = {
     <div class="sh"><b>{index}</b> {eyebrow}</div>
     <h1 class="ptitle">{title}</h1>
     {lead && <p class="lead">{lead}</p>}
+    {Astro.slots.has('actions') && (
+      <div class="ph-actions">
+        <slot name="actions" />
+      </div>
+    )}
   </section>
 </div>
+<style>
+  .ph-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 18px 0 0;
+  }
+</style>
 <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />

@@ -146,6 +146,12 @@ const langCodes: Record<Lang, string> = { fr: 'FR', en: 'EN' };
         });
       }
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var outside = document.querySelectorAll('main, footer.site, .skip');
+      for (var i = 0; i < outside.length; i++) {
+        if (open) outside[i].setAttribute('inert', '');
+        else outside[i].removeAttribute('inert');
+      }
+      document.documentElement.style.overflow = open ? 'hidden' : '';
     }
     btn.addEventListener('click', function () {
       set(!header.hasAttribute('data-nav-open'));
