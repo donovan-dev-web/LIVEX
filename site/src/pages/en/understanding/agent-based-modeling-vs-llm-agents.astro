@@ -1,0 +1,66 @@
+---
+// SPDX-FileCopyrightText: 2026 Donovan Chartrain
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { url } from '../../../utils/url';
+---
+<BaseLayout
+  lang="en"
+  title="ABM vs LLM agents: key differences"
+  description="Learn how rule-based simulated agents differ from LLM agents, what each approach is used for, and how to interpret its limits."
+  alternates={{ fr: 'comprendre/simulation-multi-agents-vs-agents-llm/', en: 'understanding/agent-based-modeling-vs-llm-agents/' }}
+>
+  <PageHeader
+    lang="en"
+    index="30"
+    eyebrow="Understand · Agent terminology"
+    title="How simulated agents differ from LLM agents"
+    lead={'The word "agent" is used for several approaches. In an agent-based model (ABM), each entity acts according to rules defined in the model. In an LLM-agent system, a language model helps produce responses or actions. The terminology overlaps, but the mechanisms and research questions differ.'}
+    crumbs={[{ label: 'Understand', href: 'comprendre/' }, { label: 'ABM and LLM agents' }]}
+  >
+    <Fragment slot="actions">
+      <a class="bt p" href={url('comprendre/', 'en')}>Understand agent-based modeling</a>
+      <a class="bt" href={url('technique/syne/', 'en')}>How SYNE works</a>
+    </Fragment>
+  </PageHeader>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>30.1</b> Rule-based models</div>
+      <h2>Explicit rules and interactions</h2>
+      <p>An ABM lets researchers examine explicit rules, states, and interactions. They can change parameters and observe what changes, provided the setup and execution are documented. Tools in this family include NetLogo, Mesa, GAMA, and Repast.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>30.2</b> Language-model agents</div>
+      <h2>Generated responses and actions</h2>
+      <p>An LLM agent uses a language model to interpret an instruction or context and generate an output. This approach can suit open-ended tasks such as dialogue or planning. Variability and traceability depend on the model, parameters, and environment used; they need to be characterised for each experiment.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>30.3</b> Choosing an approach</div>
+      <h2>Start from the research question</h2>
+      <p>Neither approach is universally better. The choice depends on the question, the desired level of control, and how results will be evaluated.</p>
+      <p>LIVEX uses rule-based agent simulation. It does not present its agents as LLMs. The project explores collective behavior in an experimental setting and documents limits on interpretation. Claims about deterministic replay apply to the versions and conditions that have actually been tested.</p>
+      <p><a href={url('comprendre/emergence/', 'en')}>Read about collective emergence</a> or consult <a href={url('comprendre/limites/', 'en')}>LIVEX limitations</a>.</p>
+    </div>
+  </section>
+
+  <CtaBand
+    lang="en"
+    eyebrow="Continue"
+    title="Explore the LIVEX model"
+    lead="Read how SYNE runs the simulation and which conditions apply to deterministic replay."
+    primaryLabel="SYNE technical overview"
+    primaryHref="technique/syne/"
+    secondaryLabel="Understand agent-based modeling"
+    secondaryHref="comprendre/"
+  />
+</BaseLayout>

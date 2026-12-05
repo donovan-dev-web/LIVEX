@@ -22,6 +22,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / PRISM — un seul profil de simulation (`reference`)** : le profil `prism` (256 × 256, cellule 16, 6 TPS, 5 s/tick, décor en disques) est retiré du moteur, du CLI (`--simulation`), du Launcher et de `syne-mock`. PRISM n'est plus un monde Unreal mais un module du projet : la géométrie de son monde est lue dans l'instantané PRISM (ADR-013), donc un profil dédié ne dupliquait plus qu'une calibration SYNE (et ralentissait les désirs). Le mode couplé résout le profil de référence ; l'échelle temporelle reste réglable par `simulation.simulatedSecondsPerTick`.
 
 ### Documentation
+- **Site, SEO vague 1** : titres, descriptions et structures de pages harmonisés sur le plan bilingue ; création des routes anglaises ABM/LLM et comparatif ABM, alternates réciproques, liens de release mis en avant.
 - Mise à jour de la documentation générale pour présenter la cible PRISM V2 : autorité du monde physique, noyau .NET headless, contrat SYNE↔PRISM et visualiseur facultatif ; PRISM Unreal/PRISM-LDK est explicitement replacé dans l'historique V1.
 - Précision du périmètre scientifique de LIVEX : émergence collective dite faible, distincte de l'apprentissage ou de l'amélioration individuelle des agents.
 - Refonte des pages FR/EN du site autour de la cible PRISM V2 ; séparation claire entre V1.0.0 publiée et V2.0.0 prévue, mise à jour des rôles, contrats, versions et descriptions de PRISM.

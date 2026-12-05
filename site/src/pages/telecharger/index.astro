@@ -11,18 +11,18 @@ import { url } from '../../utils/url';
 import { SITE } from '../../data/site';
 ---
 <BaseLayout
-  title="Télécharger LIVEX : release 1.0.0 et sources"
-  description="LIVEX 1.0.0 est publiée, la V2.0.0 est en préparation. Accédez aux releases, au dépôt GitHub et au guide d'installation depuis les sources."
+  title="Logiciel de simulation multi-agents à télécharger"
+  description="Consultez la version publiée de LIVEX, ses fichiers disponibles et le guide d'installation avant de télécharger."
 >
   <PageHeader
     index="11"
     eyebrow="Télécharger"
-    title="Télécharger LIVEX : ce qui est disponible"
+    title="Télécharger le logiciel de simulation multi-agents LIVEX"
     lead="La release LIVEX 1.0.0 est disponible. La prochaine release majeure est V2.0.0 : PRISM V2 en devient l’autorité physique, avec un socle P0–P11 livré."
     crumbs={[{ label: 'Télécharger' }]}
   >
     <Fragment slot="actions">
-      <a class="bt p" href={url('telecharger/installation/')}>Guide d'installation</a>
+      <a class="bt p" href={RELEASE.releasesUrl} rel="noopener">Télécharger les fichiers publiés</a>
       <a class="bt" href={RELEASE.releasesUrl} rel="noopener">Releases GitHub ↗</a>
     </Fragment>
   </PageHeader>
@@ -36,7 +36,7 @@ import { SITE } from '../../data/site';
         <p>Consultez la page <a href={RELEASE.releasesUrl} rel="noopener">Releases GitHub</a> pour les versions publiées.</p>
         <div class="cta">
           <a class="bt" href={url('versions/')}>État des versions</a>
-          <a class="bt" href={url('telecharger/installation/')}>Guide d'installation</a>
+          <a class="bt" href={RELEASE.releasesUrl} rel="noopener">Fichiers de la release publiée</a>
           <a class="bt" href={RELEASE.releasesUrl} rel="noopener">Releases GitHub ↗</a>
         </div>
       </div>
@@ -74,7 +74,7 @@ import { SITE } from '../../data/site';
       </p>
       <div class="cta">
         <a class="bt p" href={url('documentation/')}>Documentation</a>
-        <a class="bt" href={url('telecharger/installation/')}>Installer depuis les sources</a>
+        <a class="bt" href={url('versions/')}>Consulter l'état des versions</a>
         <a class="bt" href="https://github.com/donovan-dev-web/LIVEX" rel="noopener">Dépôt GitHub ↗</a>
       </div>
     </div>

@@ -1,0 +1,87 @@
+---
+// SPDX-FileCopyrightText: 2026 Donovan Chartrain
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import CtaBand from '../../../components/CtaBand.astro';
+import { url } from '../../../utils/url';
+
+const tools = ['NetLogo', 'GAMA', 'Mesa', 'Repast', 'MASON', 'CORMAS', 'AnyLogic'];
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Agent-based modeling software comparison',
+  numberOfItems: tools.length,
+  itemListElement: tools.map((name, index) => ({ '@type': 'ListItem', position: index + 1, name })),
+};
+---
+<BaseLayout
+  lang="en"
+  title="Agent-based modeling tools: a comparison guide"
+  description="Compare ABM tools by approach, audience, documentation, and verified status. Use your modeling needs to guide the choice."
+  alternates={{ fr: 'comparatifs/outils-abm/', en: 'comparisons/abm-tools/' }}
+  jsonLd={itemList}
+>
+  <PageHeader
+    lang="en"
+    index="28"
+    eyebrow="Comparisons · ABM tools"
+    title="Compare agent-based modeling tools"
+    lead="Choosing agent-based modeling software depends on your model, your team, and your working environment. This comparison covers NetLogo, GAMA, Mesa, Repast, MASON, CORMAS, and AnyLogic using descriptive criteria. It does not name a winner."
+    crumbs={[{ label: 'Comparisons' }, { label: 'ABM tools' }]}
+  />
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>28.1</b> Method and date</div>
+      <h2>Compare criteria, not rankings</h2>
+      <p>Each profile should state the tool's intended use, language or environment, observation options, documentation, and license status as verified on the date shown. These details change. Each criterion must link to an official source that has been checked and dated. Current prices, licenses, versions, and supported platforms must be verified against recent official sources before publication.</p>
+      <p class="mu">Review date: 22 November 2026. This page describes comparison criteria and links to official project sources. Confirm current versions, licenses, prices, and supported platforms on the linked project sites before choosing.</p>
+      <p>The table covers projects with different licensing models. AnyLogic is included only as a commercial reference; check each project's official licensing terms before choosing.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>28.2</b> Tool profiles</div>
+      <h2>Official project resources</h2>
+      <div class="ov">
+        <table class="tb">
+          <caption>Agent-based modeling tools and official project documentation</caption>
+          <thead><tr><th scope="col">Tool</th><th scope="col">Official source</th><th scope="col">What to verify</th></tr></thead>
+          <tbody>
+            <tr><td>NetLogo</td><td><a href="https://www.netlogo.org/about/" rel="noopener">Project overview</a></td><td>Modeling environment, documentation, licensing and supported platforms.</td></tr>
+            <tr><td>GAMA</td><td><a href="https://gama-platform.org/wiki/Overview" rel="noopener">Project overview</a></td><td>Modeling features, extensions, documentation and licensing.</td></tr>
+            <tr><td>Mesa</td><td><a href="https://github.com/mesa/mesa" rel="noopener">Project repository</a></td><td>Current Python package status, documentation and license.</td></tr>
+            <tr><td>Repast</td><td><a href="https://repast.github.io/" rel="noopener">Repast Suite</a></td><td>Available toolkits, supported environments and licensing.</td></tr>
+            <tr><td>MASON</td><td><a href="https://people.cs.gmu.edu/~eclab/projects/mason/" rel="noopener">Project site</a></td><td>Current project status, documentation and license.</td></tr>
+            <tr><td>CORMAS</td><td><a href="https://cormas.org/" rel="noopener">Project site</a></td><td>Current project status, documentation and license.</td></tr>
+            <tr><td>AnyLogic (commercial reference)</td><td><a href="https://www.anylogic.com/" rel="noopener">Product site</a></td><td>Product editions, pricing, license and supported platforms.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>As broad reference points, NetLogo is often used for learning and prototyping; Mesa works within the Python ecosystem; GAMA focuses on spatial models; Repast and MASON offer Java environments. Check these descriptions against each project's official documentation before publication and update them for the version reviewed.</p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>28.3</b> LIVEX scope</div>
+      <h2>An experimental project with a distinct scope</h2>
+      <p>LIVEX is an experimental project, not a general-purpose modeling environment ready to replace these tools. It is not listed as a functional equivalent. To decide whether its approach is relevant to you, read about its <a href={url('comprendre/', 'en')}>scope and method</a>.</p>
+      <p>This comparison does not measure scientific quality or relative performance. It presents no shared benchmark. Make a final choice using the documentation and a trial suited to your research question.</p>
+    </div>
+  </section>
+
+  <CtaBand
+    lang="en"
+    eyebrow="Continue"
+    title="Understand agent-based modeling"
+    lead="Start with the concepts, then assess which tool fits your model and team."
+    primaryLabel="Understand ABM"
+    primaryHref="comprendre/"
+    secondaryLabel="Read about SYNE"
+    secondaryHref="technique/syne/"
+  />
+</BaseLayout>
