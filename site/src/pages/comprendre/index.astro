@@ -8,14 +8,14 @@ import CtaBand from '../../components/CtaBand.astro';
 import { url } from '../../utils/url';
 ---
 <BaseLayout
-  title="Comprendre LIVEX — méthode et limites"
-  description="Ce qu'est LIVEX, sa méthode (déterministe, séparée, documentée) et ses limites assumées : un projet de recherche en simulation multi-agents."
+  title="Modélisation basée agents : comprendre l'ABM"
+  description="Comprenez la modélisation basée agents, les interactions entre agents simulés et ce que LIVEX permet d'observer, avec ses limites."
 >
   <PageHeader
     index="01"
     eyebrow="Comprendre"
-    title="Une archive vivante d'un monde simulé."
-    lead="LIVEX part d'une question simple : peut-on rendre observable un comportement collectif que personne n'a programmé à la main ? Ce que le projet produit n'est pas une histoire, mais un relevé."
+    title="Comprendre la modélisation basée agents"
+    lead="La modélisation basée agents (ABM) représente un système à l'aide d'entités simulées, de règles et d'un environnement. Découvrez comment les interactions produisent des observations et ce que LIVEX permet d'étudier."
     crumbs={[{ label: 'Comprendre' }]}
   />
 
@@ -26,7 +26,7 @@ import { url } from '../../utils/url';
       <p>
         Beaucoup de simulations se contentent de jouer une séquence prévue. On y voit ce qu'on y a mis. LIVEX vise
         l'inverse : poser des agents, des règles et un environnement, puis <strong>laisser faire</strong> et enregistrer
-        ce qui se produit — y compris l'inattendu, y compris ce qui ne fonctionne pas.
+        ce qui se produit: y compris l'inattendu, y compris ce qui ne fonctionne pas.
       </p>
       <p>
         Le sujet est l'<strong>émergence collective dite faible</strong> : des motifs de groupe issus d'interactions
@@ -35,9 +35,15 @@ import { url } from '../../utils/url';
       </p>
       <p>Cela impose deux exigences :</p>
       <ul style="margin:8px 0 0 20px;color:var(--mu);font-size:0.9rem;line-height:1.7">
-        <li><strong>Déterminisme</strong> — à partir de la même graine, un run se rejoue à l'identique, tick après tick.</li>
-        <li><strong>Séparation</strong> — ce qui se passe (le moteur) et ce qu'on en dit (l'observation) ne se confondent jamais, sous peine de raconter ce qu'on espérait voir.</li>
+        <li><strong>Déterminisme</strong>: à partir de la même graine, un run se rejoue à l'identique, tick après tick.</li>
+        <li><strong>Séparation</strong>: ce qui se passe (le moteur) et ce qu'on en dit (l'observation) ne se confondent jamais, sous peine de raconter ce qu'on espérait voir.</li>
       </ul>
+      <p style="margin-top:18px;max-width:74ch;color:var(--mu);font-size:0.9rem;line-height:1.7">
+        Une précision utile, parce que le vocabulaire se mélange vite : un modèle à base d'agents classique n'est pas un
+        système d'agents LLM. Le premier décide selon des règles écrites et inspectables. Le second fait appel à un modèle
+        de langage pour produire ses réponses. Les deux peuvent simuler un collectif, mais seul le premier promet une
+        trajectoire reproductible bit à bit.
+      </p>
     </div>
   </section>
 
@@ -79,8 +85,8 @@ import { url } from '../../utils/url';
         </p>
       </div>
       <p>
-        La release V1.0.0 est disponible. La cible V2.0.0 prévoit notamment la refonte de PRISM en autorité du monde
-        physique ; les états de réalisation affichés sont datés séparément.
+        La release V1.0.0 est disponible. La V2.0.0 porte PRISM V2, autorité du monde physique dont le socle P0–P11 est
+        livré ; les états de réalisation affichés sont datés séparément.
       </p>
       <div class="toc" style="margin-top:22px">
         <a href={url('comprendre/limites/')}>Limites et portée →</a>
