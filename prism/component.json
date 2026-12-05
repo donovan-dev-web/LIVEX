@@ -2,7 +2,7 @@
   "schema": 1,
   "id": "prism-host",
   "name": "PRISM World Host",
-  "type": "world",
+  "type": "immersion",
   "version": "2.0.0-preview.1",
   "runtime": "native",
   "executable": {
@@ -10,6 +10,10 @@
     "linux": "bin/prism-host"
   },
   "workingDirectory": ".",
+  "arguments": [
+    "--seed",
+    "12345"
+  ],
   "endpoints": {
     "control": {
       "transport": "http"
@@ -22,7 +26,8 @@
   },
   "capabilities": [
     "headless",
-    "snapshotStream"
+    "snapshotStream",
+    "renderCadence"
   ],
   "health": {
     "probe": "http",
@@ -34,6 +39,8 @@
     "shutdownMs": 5000
   },
   "protocolVersion": 1,
-  "contributesTo": [],
+  "contributesTo": [
+    "immersion"
+  ],
   "requires": []
 }

@@ -21,6 +21,13 @@
     "headless",
     "analytics"
   ],
+  "consumes": {
+    "readStream": {
+      "from": "prism-host",
+      "launchArgument": "--prism-stream",
+      "optional": true
+    }
+  },
   "health": {
     "probe": "http",
     "path": "/health/ready",

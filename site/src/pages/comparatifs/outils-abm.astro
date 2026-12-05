@@ -1,0 +1,190 @@
+---
+// SPDX-FileCopyrightText: 2026 Donovan Chartrain
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { url } from '../../utils/url';
+
+const tools = [
+  {
+    name: 'NetLogo',
+    body: "Le point de départ le plus courant en enseignement. Son langage dédié, sa bibliothèque de modèles et sa courbe d'apprentissage courte en font un excellent outil pour apprendre et prototyper. Sa limite est la même que sa force : un environnement très guidé, moins adapté à une architecture logicielle sur mesure.",
+  },
+  {
+    name: 'Mesa',
+    body: "Une bibliothèque Python : le modèle est du code Python ordinaire, ce qui facilite l'intégration à un écosystème scientifique existant. C'est un bon choix quand l'équipe est déjà Python et veut garder la main sur chaque composant.",
+  },
+  {
+    name: 'GAMA Platform',
+    body: "Vise les modèles spatialisés et les systèmes d'information géographique, avec un langage dédié, GAML. C'est un outil sérieux pour l'écologie, l'urbanisme ou l'épidémiologie spatiale, avec un coût d'entrée plus élevé que NetLogo.",
+  },
+  {
+    name: 'Repast Simphony',
+    body: "Développé dans un contexte de laboratoire national, il vise des modèles de grande taille, avec un écosystème Java et des outils d'expérimentation. Sa documentation est dense, ce qui se paie au démarrage.",
+  },
+  {
+    name: 'MASON',
+    body: "Une bibliothèque Java légère, pensée pour la performance et l'embarquement dans d'autres applications. Elle demande de construire soi-même davantage de briques d'observation et de visualisation.",
+  },
+  {
+    name: 'CORMAS',
+    body: "Un cadre orienté Smalltalk, historiquement lié à la gestion des ressources naturelles et aux systèmes multi-agents de type companion modelling. Sa communauté est plus restreinte, son adéquation à un projet donné demande une vérification préalable.",
+  },
+  {
+    name: 'AnyLogic',
+    body: "Le seul outil commercial de cette liste. Il propose une approche mixte, agents, événements discrets et dynamique des systèmes, avec un éditeur visuel abouti. La contrepartie est un coût de licence et une dépendance à un éditeur.",
+  },
+];
+
+const itemList = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: "Comparatif d'outils de simulation multi-agents",
+  numberOfItems: tools.length,
+  itemListElement: tools.map((tool, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: tool.name,
+  })),
+};
+---
+
+<BaseLayout
+  lang="fr"
+  title="Comparatif d'outils ABM : GAMA, Mesa, NetLogo"
+  description="Sept cadres de simulation multi-agents, six critères de choix, aucun classement vendu, et ce que nous n'avons pas pu vérifier."
+  alternates={{}}
+  jsonLd={itemList}
+>
+  <PageHeader
+    index="28"
+    eyebrow="Comparatifs · Outils ABM"
+    title="Comparer les outils de simulation multi-agents"
+    lead="Sept cadres utilisés en recherche et en enseignement, six critères vérifiables, aucun classement vendu. Ce que chaque outil fait bien, ce qu'il coûte et ce qu'il ne garantit pas."
+    crumbs={[{ label: "Comparatif d'outils ABM" }]}
+  >
+    <Fragment slot="actions">
+      <a class="bt p" href={url('comparatifs/netlogo-alternative/')}>Voir les alternatives à NetLogo</a>
+      <a class="bt" href={url('technique/')}>L'architecture de LIVEX</a>
+    </Fragment>
+  </PageHeader>
+
+  <section class="block">
+    <div class="w">
+      <p class="lead">
+        Comparer des outils de simulation multi-agents n'a de sens qu'à critères égaux. Cette page compare sept cadres
+        utilisés en recherche et en enseignement : GAMA, Mesa, NetLogo, CORMAS, AnyLogic, Repast et MASON. Elle ne
+        désigne pas un gagnant : elle expose ce que chaque outil fait bien, ce qu'il coûte et ce qu'il ne garantit pas,
+        pour que le choix se fasse sur votre question de recherche et non sur une note globale.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>28.1</b> Méthode</div>
+      <h2>Comment nous comparons</h2>
+      <p>
+        Six critères, tous vérifiables dans la documentation officielle de chaque projet. <strong>Licence</strong> :
+        libre ou commerciale, et sous quelles conditions d'usage. <strong>Langage de modélisation</strong> : un langage
+        dédié, un langage généraliste ou une interface graphique. <strong>Type de modèle</strong> : agents seuls, ou
+        approche mixte avec événements discrets et dynamique des systèmes. <strong>Observabilité</strong> : ce que
+        l'outil expose des états internes, sans instrumenter le modèle soi-même. <strong>Reproductibilité</strong> : ce
+        que l'outil garantit réellement entre deux exécutions. <strong>Coût d'entrée</strong> : temps nécessaire pour
+        obtenir un premier modèle qui tourne.
+      </p>
+      <p>
+        Deux règles d'honnêteté. Aucun de ces outils n'est payé pour figurer ici, et aucun classement n'est vendu. Les
+        versions, licences et plateformes changent : aucune licence ni version n'est affirmée ici sans un lien officiel
+        daté, et chaque fiche porte sa date de vérification à la publication.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>28.2</b> Les outils</div>
+      <h2>Les sept outils, un par un</h2>
+      <div class="g3">
+        {tools.map((tool) => (
+          <div class="pl br" style="padding:20px">
+            <h3 style="margin-top:0">{tool.name}</h3>
+            <p class="mu" style="margin:0">{tool.body}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mu" style="font-size:0.8rem;margin-top:14px">
+        Licences exactes et versions courantes : à vérifier fiche par fiche à la date de publication. Aucune note de
+        performance n'est publiée ici, faute de benchmark commun.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>28.3</b> Choix</div>
+      <h2>Quel outil pour quel besoin</h2>
+      <p>
+        Trois questions suffisent souvent à trancher. Voulez-vous <strong>apprendre ou enseigner</strong> la simulation
+        à base d'agents ? NetLogo reste le chemin le plus court. Voulez-vous <strong>intégrer la simulation à une
+        chaîne scientifique existante</strong> en Python ou en Java ? Mesa, Repast ou MASON s'imposent selon votre
+        langage. Voulez-vous <strong>modéliser un territoire</strong> avec de la donnée géographique ? GAMA et CORMAS
+        sont conçus pour cela.
+      </p>
+      <p>
+        Une quatrième question arrive vite : que voulez-vous <strong>prouver</strong> ? Si la réponse est « qu'un
+        résultat se rejoue à l'identique », le critère de reproductibilité passe devant tous les autres, et il mérite
+        une vérification dans la documentation de l'outil, pas une supposition.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>28.4</b> Périmètre</div>
+      <h2>Pourquoi LIVEX ne figure pas dans ce comparatif</h2>
+      <p>
+        LIVEX n'est pas un outil généraliste de modélisation. C'est un prototype de recherche, publié en 1.0.0 mais
+        sans release V2, dont l'objet est l'émergence collective faible et la reproductibilité bit à bit. Il ne propose
+        ni langage de modélisation, ni éditeur graphique, ni bibliothèque de modèles prêts à l'emploi. Le comparer aux
+        sept outils ci-dessus serait flatteur pour lui et trompeur pour vous.
+      </p>
+      <p>
+        Ce qu'il partage avec eux est plus étroit : une question de recherche, un moteur, une observation séparée. Si
+        c'est cette séparation qui vous intéresse, <a href={url('technique/')}>la page d'architecture</a> décrit les
+        contrats et les versions ; si vous cherchez un outil pour modéliser votre propre terrain, restez sur les outils
+        ci-dessus.
+      </p>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="w">
+      <div class="sh"><b>28.5</b> Limites</div>
+      <h2>Ce que ce comparatif ne dit pas</h2>
+      <p>
+        Il ne dit pas quel outil produit les meilleurs résultats scientifiques : cela dépend du modèle, des données et
+        du protocole, pas du logiciel. Il ne donne pas de note de performance comparée, faute de benchmark commun mené
+        dans les mêmes conditions. Il ne prétend pas être exhaustif : d'autres cadres existent, et certains sont plus
+        adaptés à un usage précis que ceux retenus ici.
+      </p>
+      <p>
+        Pour la question inverse, celle qui distingue un modèle à base d'agents d'une orchestration d'agents LLM, lire
+        <a href={url('comprendre/simulation-multi-agents-vs-agents-llm/')}>agents LLM et simulation multi-agents</a>.
+        Pour la méthode de rejeu employée ici, voir <a href={url('technique/resultats/')}>les résultats mesurés</a>.
+      </p>
+    </div>
+  </section>
+
+  <CtaBand
+    eyebrow="Continuer"
+    title="Un comparatif, pas un classement."
+    lead="Les fiches détaillées de chaque outil pointent leur documentation officielle. Les alternatives à NetLogo ont leur propre page."
+    primaryLabel="Alternatives à NetLogo"
+    primaryHref="comparatifs/netlogo-alternative/"
+    secondaryLabel="Télécharger LIVEX"
+    secondaryHref="telecharger/"
+  />
+</BaseLayout>

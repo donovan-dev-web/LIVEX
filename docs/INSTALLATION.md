@@ -2,10 +2,10 @@
 
 **Composant** : LIVEX (général)
 **Statut** : [STABLE]
-**Dernière mise à jour** : 31 octobre 2026
+**Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `governance/ROADMAP.md`, `COMMUNICATION.md`
 
-> **Versions courantes** : moteur **SYNE 0.17.0** (défauts intégrés calibrés B1,
+> **Versions de la release V1 (référence datée)** : moteur **SYNE 0.17.0** (défauts intégrés calibrés B1,
 > ADR-016, profil de référence ADR-015 — voir
 > `syne/adr/ADR-016-calibration-stabilite-2500-ticks.md`),
 > contrat d'observabilité SYNE **0.5.0** (champ `seed` et `simulatedTimeSeconds`
@@ -13,14 +13,19 @@
 > format canonique des runs pilotés `run-<seed>-<12hex>`), stockage d'analyse
 > ECHOS **schéma v6**. Les versions évoluent indépendamment par composant
 > (`../VERSIONING.md`).
+>
+> **Développement courant (branche V2, 15 novembre 2026)** : SYNE est en
+> **0.18.0** avec le contrat d'observabilité **0.6.0** ; PRISM V2 vise `2.0.0`
+> et le contrat SYNE↔PRISM `1.0.0`. Les chiffres de la release V1 ci-dessus ne
+> décrivent donc pas l'arbre de travail : voir
+> [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md).
 
 LIVEX **1.0.0** est également disponible en installateurs Windows et Linux dans la [release publique](https://github.com/donovan-dev-web/LIVEX/releases/tag/livex-v1.0.0). Pour installer la version publiée, suivez le [guide utilisateur de l'installateur](installer/GUIDE-UTILISATEUR.md). Ce guide-ci décrit le démarrage local depuis les sources de **SYNE**, **ECHOS**, `syne-mock` et du **Launcher**.
 
-> **PRISM / Unreal** : PRISM est le projet Unreal final de LIVEX ; il intègre
-> le plugin **PRISM-LDK** (`Plugins/PrismLdk`). Dans le checkout courant,
-> `../prism/LDK/LDK.uproject` sert d'hôte technique pour compiler et tester ce
-> plugin, sans être un projet produit distinct. Voir la
-> [documentation PRISM](prism/README.md) pour le workflow Blueprint.
+> **Deux versions PRISM coexistent dans la documentation.** PRISM V1/PRISM-LDK
+> est le projet Unreal historique de la release 1.0.0. PRISM V2 est une
+> simulation .NET headless dont le socle est implémenté ; elle constitue la voie
+> de développement actuelle. Le guide Unreal ci-dessous ne concerne que V1.
 
 ## Prérequis
 
@@ -38,7 +43,7 @@ npm --version
 curl --version
 ```
 
-## Développer l'intégration PRISM sans SYNE
+## Développer l'intégration V1 avec `syne-mock`
 
 Pour avancer sur l'intégration Unreal sans démarrer le moteur .NET complet,
 lancez le serveur Node.js de simulation du contrat :
@@ -46,15 +51,17 @@ lancez le serveur Node.js de simulation du contrat :
 ```bash
 cd syne-mock
 npm ci
-npm start -- config_prism.json   # miroir du profil `prism` du moteur
+npm start -- config_example.json  # monde de référence du moteur
 ```
 
 Le mock écoute par défaut sur `127.0.0.1:5181` (HTTP de contrôle) et
 `127.0.0.1:5180` (WebSocket), avec 50 agents et un maximum de 400 ticks par
 défaut. Ses ports et le scénario sont configurables dans le JSON — un
-`config_prism.json` livre le miroir du profil `prism` du moteur
-(2 240 × 2 240, cellule 32, 6 TPS, 5 s/tick, 100 agents), et un chemin de
-fichier introuvable arrête le démarrage au lieu de retomber sur les défauts. Consultez
+`config_example.json` livre le monde de référence du moteur (500 × 500 unités,
+cellule 10, 10 TPS, 60 s simulées par tick, 50 agents — convention ADR-013 :
+1 unité = 1 bloc = 1 m), et un chemin de fichier introuvable arrête le démarrage
+au lieu de retomber sur les défauts. Le profil `prism` que le mock miroitait
+a été retiré : PRISM est autoritaire sur la géométrie de son monde. Consultez
 [`../syne-mock/README.md`](../syne-mock/README.md) pour les routes, événements,
 options et commandes de validation.
 
@@ -63,10 +70,29 @@ initial et les snapshots, mais simplifie plusieurs comportements du vrai SYNE
 (notamment la délibération et le pathfinding). Il ne doit pas servir à produire
 des résultats scientifiques ni remplacer les tests avec le vrai moteur.
 
-## PRISM et son plugin PRISM-LDK
+## Développer PRISM V2
+
+PRISM V2 est le host .NET headless et le monde physique autoritaire de la
+nouvelle architecture. Pour construire ou exécuter ses suites depuis le
+dossier `prism/` :
+
+```console
+dotnet restore Prism.sln
+dotnet build Prism.sln --no-restore --configuration Release --warnaserror
+dotnet test Prism.sln --no-build --configuration Release
+```
+
+Le mode viewer ouvre un aperçu autonome ; il n'affiche pas encore une session
+PRISM live par défaut. Pour son lancement et les exigences du système
+graphique, consulter [`../prism/README.md`](../prism/README.md). Le couplage
+SYNE utilise le paramètre `--prism-url` dans le CLI SYNE ; son transport a été
+exercé sur 1 000 ticks, puis R2 (5 000 ticks) est reproductible et R3
+(100 agents × 5 000 ticks) est produit.
+
+## PRISM V1 et son plugin PRISM-LDK (historique)
 
 **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*) est le projet
-complet. **PRISM** est le projet Unreal final de LIVEX ; il intègre le plugin
+complet. **PRISM V1** est le projet Unreal historique de LIVEX ; il intègre le plugin
 **PRISM-LDK** (*LIVEX Development Kit*, nom technique du module `PrismLdk`).
 LDK désigne ce plugin, pas un projet complet distinct.
 
@@ -75,8 +101,8 @@ technique utilisé pour ouvrir/compiler/tester le plugin. Il n'est ni le projet
 LIVEX complet ni un second produit. PRISM-LDK expose les contrats et événements
 utiles à Blueprint, et garde le C++ au minimum pour la connexion, le transport
 et la conversion des messages. Pour l'ordre d'initialisation du monde et le
-câblage des événements, suivre
-[`prism/PRISM_UNREAL_IMPLEMENTATION.md`](prism/PRISM_UNREAL_IMPLEMENTATION.md).
+câblage des événements du host V2, suivre
+[`prism/ARCHITECTURE.md`](prism/ARCHITECTURE.md).
 
 ### Démarrage complet : SYNE, ECHOS et interface d’analyse
 

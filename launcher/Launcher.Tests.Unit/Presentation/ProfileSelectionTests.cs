@@ -50,19 +50,20 @@ public sealed class ProfileSelectionTests
     }
 
     [Fact]
-    public void Campagne_accepte_le_scenario_prism_ADR_017()
+    public void Campagne_refuse_le_scenario_prism_retire()
     {
-        // le scénario « prism » est désormais sélectionnable dans le
-        // formulaire de campagne (additif — `reference` reste le défaut).
+        // Le profil « prism » est retiré : PRISM fournit la géométrie et les
+        // obstacles de son monde, un scénario dédié n'avait plus de contenu.
         var viewModel = new MainWindowViewModel(new ScriptedProfileFacade());
 
-        viewModel.SimulationId = WellKnownSimulations.Prism;
+        viewModel.SimulationId = "prism";
+
+        Assert.False(viewModel.CanCreateCampaign);
+
+        // La validation tolère les espaces de bord : « reference » reste accepté.
+        viewModel.SimulationId = WellKnownSimulations.Reference + " ";
 
         Assert.True(viewModel.CanCreateCampaign);
-
-        viewModel.SimulationId = WellKnownSimulations.Prism + " ";
-
-        Assert.True(viewModel.CanCreateCampaign); // la validation tolère les espaces de bord
     }
 
     [Fact]
@@ -202,6 +203,16 @@ public sealed class ProfileSelectionTests
 
         public Task<PrismEngineStart> StartEnginePrismAsync() =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
+
+        public Task<PrismEngineStart> StartPrismHostAsync() =>
+            Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
+
+        public Task<PrismEngineStart> StartPrismViewerSessionAsync() =>
+            Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
+
+        public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
+
+        public Task StopPrismSessionAsync() => Task.CompletedTask;
 
         public ResourceSnapshot SampleResources() => new(double.NaN, double.NaN, 31);
 

@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [DRAFT]
-**Dernière mise à jour** : 30 septembre 2026
+**Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `COMPONENTS.md`, `ARCHITECTURE.md`, `OBSERVABILITY.md`, `NETWORK.md`
 **Source Monographie** : —
 
@@ -28,10 +28,20 @@ contrat ne crée aucune dépendance.
 > mais le parcours paquet complet n'est pas accepté. ECHOS expose les trois
 > routes headless du §10.1 contre sa base analytique ; le Launcher prépare
 > `experiment.json`, mais la chaîne d'ingestion reste à valider.
-> `syne-mock` reste une émulation de développement Linux non scientifique ;
-> PRISM n'a pas de manifeste Launcher accepté. Les statuts et portes par rôle
-> sont suivis dans la [matrice des capacités](../../launcher/V1-CAPABILITY-MATRIX.md)
-> et la [roadmap de réalisation](../../launcher/ROADMAP-V1.md).
+> `syne-mock` reste une émulation de développement non scientifique.
+> `prism/component.json` déclare le host PRISM V2 et son flux de lecture
+> `/data/read`, et il satisfait désormais les vérifications §11.1 (`type`
+> `immersion`, `contributesTo` `immersion`, capacités `snapshotStream` et
+> `renderCadence`, contrôle déclaré) : le verrou Immersion n'a plus de cause
+> manifeste.
+> Le viewer V2 est un composant distinct, orchestrable depuis le 15 novembre 2026 :
+> `prism/viewer.component.json` déclare un `control` HTTP, consomme `readStream`
+> de `prism-host` et le requiert. L'écran PRISM propose les modes **Hôte** et
+> **Viewer** (hôte préparé → SYNE en attente → viewer) ; le profil `immersion-v2`
+> a été retiré de la liste. Il reste l'archivage du flux par run.
+> Les statuts et portes par rôle sont suivis dans la
+> [matrice des capacités](../../launcher/V1-CAPABILITY-MATRIX.md) et la
+> [roadmap de réalisation](../../launcher/ROADMAP-V1.md).
 
 Ce document a deux lectures :
 
@@ -289,6 +299,9 @@ en bout. Machine de référence V0.1 : **Ubuntu x86-64, Python 3.14.4, pip 26.2.
 
 ## 11. Exigences propres à PRISM
 
+Les exigences V1 ci-dessous décrivent le mode Immersion Unreal et son rendu.
+Elles ne sont pas le contrat de distribution du host PRISM V2.
+
 | Exigence | Précision |
 | :-- | :-- |
 | **Consommer le flux de simulation** | Sans modifier la simulation. |
@@ -315,6 +328,35 @@ arrêté n'interrompt ni le moteur ni une campagne, `TESTING.md` §6).
 Tant qu'une seule vérification échoue, le mode Immersion reste verrouillé, avec
 **la cause exacte** affichée (§3.4 de `USER_INTERFACE.md`). Le déverrouillage est
 la conséquence d'un manifeste conforme, jamais d'une constante de code.
+
+### 11.2 État de l'intégration du host PRISM V2
+
+Le manifeste `prism/component.json` déclare le host `prism-host`, son endpoint
+WebSocket `readStream` (`/data/read`) et, depuis le lot P10, les exigences
+§11.1 : `type: immersion`, `contributesTo: ["immersion"]`, capacités
+`snapshotStream` et `renderCadence`, contrôle HTTP déclaré. `PrismRequirements`
+ne renvoie donc plus aucune cause et PRISM V2 n'est plus verrouillé côté
+manifeste. Le CLI accepte `--read-port` ; le Launcher générique peut découvrir
+le composant. **LAUNCHER-201 et LAUNCHER-202 sont livrés.** Le paquet `.livexp` porte
+`world.json` (composant autoritaire `prism-host`, `contentHash`, graine, pack) que
+le lecteur expose ; un composant déclare au manifeste les points d'accès qu'il
+consomme (`consumes`), le Launcher lui transmet l'URL résolue du producteur
+(`--prism-stream` pour ECHOS) et refuse de le lancer si le producteur n'est pas
+démarré — sauf consommation marquée `"optional": true`, lancée alors sans
+l'option (ECHOS consomme le flux de `prism-host` de façon facultative : une
+campagne SYNE seule reste analysable sans PRISM) ; l'ordre de démarrage se
+déduit des `requires` et des `consumes`, et
+l'arrêt reste l'inverse strict, avec le délai de grâce du manifeste. Le viewer
+V2 est désormais orchestrable : `prism/viewer.component.json` déclare `control`
+HTTP (`/health/ready`, `/info`, `POST /control/shutdown`), `requires`
+`prism-host` et consomme son `readStream` (`--connect`). L'écran PRISM propose deux modes : **Hôte** (`prism-host` seul) et **Viewer**
+(`prism-host --prepare` → `syne --prism-standby` → `prism-viewer`). En mode
+viewer, le Launcher attend la readiness de l'hôte puis de SYNE avant d'ouvrir la
+fenêtre ; le run reste au tick `-1` jusqu'au **Play** du viewer, qui relaie
+`play|pause|stop|quit` à l'hôte via son endpoint `control`. Session gatée jouée le
+15 novembre 2026 avec les binaires publiés : hôte `ready` tick `-1`, SYNE `ready`
+sans tick, Play → 338, Pause → 343 stable, reprise → 499, Stop → `stopped` 503.
+Reste l'archivage du flux PRISM par run.
 
 ## 12. Reproductibilité — engagements des composants
 

@@ -8,15 +8,18 @@
 using System.Globalization;
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Simulation.Console.Batch;
 using Simulation.Console.Control;
 using Simulation.Console.Integration;
+using Simulation.Core.Cognition;
 using Simulation.Core.Configuration;
 using Simulation.Core.Entities;
 using Simulation.Core.Loop;
 using Simulation.Core.Observability;
 using Simulation.Core.Performance;
 using Simulation.Core.Prng;
+using Simulation.Core.World;
 using Prism.Contracts;
 
 namespace Simulation.Console;
@@ -30,6 +33,13 @@ namespace Simulation.Console;
 /// </summary>
 public static class Program
 {
+    /// <summary>
+    /// Intervalle de ré-émission d'une commande couplée identique (write-back P9) :
+    /// une intention stable n'est pas renvoyée à chaque tick, mais elle n'est pas
+    /// perdue non plus si PRISM a abandonné l'ordre (obstacle, reprise).
+    /// </summary>
+    private const int PrismCommandRefreshTicks = 30;
+
     public static async Task<int> Main(string[] args)
     {
         try
@@ -56,14 +66,17 @@ public static class Program
                 return 2;
             }
 
-            if (cli.ControlPort is not null)
-            {
-                return await RunSupervisedAsync(options, cli);
-            }
-
+            // Le mode couplé prime sur la supervision : le Launcher fournit
+            // toujours --control-port, mais c'est PRISM qui pilote les ticks. La
+            // surface de contrôle reste exposée en santé seule par le run couplé.
             if (cli.PrismUrl is not null)
             {
                 return await RunPrismCoupledAsync(cli);
+            }
+
+            if (cli.ControlPort is not null)
+            {
+                return await RunSupervisedAsync(options, cli);
             }
 
             if (cli.Observe == true)
@@ -111,10 +124,6 @@ public static class Program
     {
         ArgumentNullException.ThrowIfNull(cli);
         SimulationOptions options = ConfigLoader.LoadDefaults();
-        if (string.Equals(cli.Simulation, SimulationProfiles.PrismId, StringComparison.Ordinal))
-        {
-            options = ConfigLoader.MergeJson(options, SimulationProfiles.PrismJson());
-        }
 
         if (cli.ConfigPath is not null)
         {
@@ -142,12 +151,130 @@ public static class Program
             options.Simulation.MaxTicks = ticks;
         }
 
+        if (cli.ExternalWorld == true)
+        {
+            options.World.ExternalWorld = true;
+        }
+
         if (cli.Seed is { } seed)
         {
             options.Random.Seed = seed;
         }
 
+        if (!string.IsNullOrWhiteSpace(cli.Production))
+        {
+            options.Agents.Desires.Production.Enabled = true;
+            options.Agents.Desires.Production.Goals = cli.Production
+                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList();
+        }
+
         return options;
+    }
+
+    /// <summary>
+    /// Lit la grille du monde PRISM (dimensions en blocs, cases d'incarnation)
+    /// dans la première enveloppe du flux de lecture <c>/data/read</c>. PRISM est
+    /// autoritaire sur la géométrie (ADR-013) : SYNE adopte ses dimensions au lieu
+    /// de les déclarer.
+    /// </summary>
+    private static async Task<PrismWorldGrid> ReadPrismWorldGridAsync(Uri baseUri)
+    {
+        var endpoint = new UriBuilder(baseUri)
+        {
+            Scheme = baseUri.Scheme == Uri.UriSchemeHttps ? "wss" : "ws",
+            Path = "/data/read",
+        };
+        await using var stream = new PrismReadStreamClient(endpoint.Uri);
+        await stream.ConnectAsync().ConfigureAwait(false);
+        await foreach (PrismReadStreamEnvelope envelope in stream.ReadAllAsync().ConfigureAwait(false))
+        {
+            if (!PrismWorldGrid.TryParse(envelope.Payload, out PrismWorldGrid? grid, out string? error))
+            {
+                throw new InvalidOperationException(error);
+            }
+
+            return grid!;
+        }
+
+        throw new InvalidOperationException(
+            "Le flux de lecture PRISM s'est fermé sans instantané de monde.");
+    }
+
+    /// <summary>
+    /// Run gaté : la cognition est prête mais le monde n'avance pas tant que
+    /// l'utilisateur n'a pas lancé la simulation depuis le viewer.
+    /// </summary>
+    private static async Task WaitForHostRunningAsync(
+        PrismClient client,
+        CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            PrismClientStatus status = await client.GetStatusAsync(cancellationToken).ConfigureAwait(false);
+            if (string.Equals(status.State, "running", StringComparison.OrdinalIgnoreCase))
+            {
+                return;
+            }
+
+            if (string.Equals(status.State, "stopped", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(status.State, "failed", StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    $"PRISM est {status.State} : le run ne peut pas démarrer ({status.Error}).");
+            }
+
+            await Task.Delay(250, cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Un pas pendant une pause est refusé par l'hôte : au lieu d'abandonner le
+    /// run, attendre la reprise. Un arrêt ou une panne remonte tel quel et termine
+    /// le run.
+    /// </summary>
+    private static async Task<TickResult> StepWhenRunningAsync(
+        PrismClient client,
+        TickRequest request,
+        CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            try
+            {
+                return await client.StepAsync(request, cancellationToken).ConfigureAwait(false);
+            }
+            catch (PrismClientException exception)
+                when (exception.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                PrismClientStatus status = await client.GetStatusAsync(cancellationToken).ConfigureAwait(false);
+                if (string.Equals(status.State, "paused", StringComparison.OrdinalIgnoreCase))
+                {
+                    await Task.Delay(200, cancellationToken).ConfigureAwait(false);
+                    continue;
+                }
+
+                throw;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Gisements connus de SYNE : blocs ressource de l'instantané de monde PRISM,
+    /// typés par le pack de contenu (seule table qui dise ce qu'un matériau est).
+    /// </summary>
+    private static PrismResourceSites BuildResourceSites(
+        PrismWorldGrid grid,
+        string? contentDirectory,
+        out string summary)
+    {
+        IReadOnlyDictionary<ushort, ResourceKind> materials = PrismContentMaterials.Load(contentDirectory);
+        PrismResourceSites sites = PrismResourceSites.Build(grid, materials);
+        summary = string.IsNullOrWhiteSpace(contentDirectory)
+            ? $"SYNE — contenu PRISM : aucun répertoire de contenu, {sites.Count} gisement(s) exposé(s)."
+            : $"SYNE — contenu PRISM : {materials.Count} matériau(x) ressource, {sites.Count} gisement(s) " +
+              $"exposé(s) dont {sites.DrinkableCount} buvable(s).";
+        return sites;
     }
 
     private static async Task<int> RunPrismCoupledAsync(CliOptions cli)
@@ -172,33 +299,564 @@ public static class Program
         string sessionToken = Environment.GetEnvironmentVariable("LIVEX_SESSION_TOKEN") ?? "dev-token";
         var client = new PrismClient(httpClient, sessionToken);
 
+        // Lancé par le Launcher, SYNE reçoit --control-port : on expose la santé et
+        // l'arrêt sur ce port, sans exposer les commandes de contrôle locales (le
+        // pilotage appartient au run couplé). Sans ce serveur, le Launcher verrait
+        // le composant défaillant alors que le run tourne.
+        Control.ControlServer? controlServer = null;
+        if (cli.ControlPort is { } controlPort)
+        {
+            try
+            {
+                controlServer = new Control.ControlServer(
+                    controlPort,
+                    sessionToken: Environment.GetEnvironmentVariable("LIVEX_SESSION_TOKEN"),
+                    instanceId: cli.InstanceId ?? "syne",
+                    // En attente du viewer, la pile n'est « ready » qu'une fois la
+                    // cognition construite : le Launcher attend ce signal avant
+                    // d'ouvrir le viewer, donc avant tout démarrage possible.
+                    initiallyReady: !cli.PrismStandby,
+                    healthOnly: true);
+                controlServer.Start();
+                _ = Task.Run(async () =>
+                {
+                    await controlServer.ShutdownRequested;
+                    System.Console.WriteLine("SYNE couplé : arrêt demandé par le Launcher.");
+                    Environment.Exit(0);
+                });
+            }
+            catch (Exception exception) when (exception is System.Net.HttpListenerException or InvalidOperationException)
+            {
+                System.Console.Error.WriteLine($"SYNE couplé : surface de contrôle indisponible : {exception.Message}");
+            }
+        }
+
         if (cli.PrismSeed is { } seed && cli.PrismContentHash is { } contentHash)
         {
             var prepared = await client.PrepareAsync(seed, contentHash, cli.PrismContentDir);
             System.Console.WriteLine($"PRISM prepare : {prepared.State} (tick {prepared.LastCompletedTick})");
         }
 
-        if (cli.PrismTicks is not null)
+        long startTick = 0;
+        // Tick du snapshot SYNE restauré : le checkpoint contient le dernier tick
+        // ACHEVÉ (2499), alors que le premier tick à demander est le suivant (2500,
+        // sinon PRISM répond « unexpected_tick »). Les deux valeurs sont distinctes
+        // et l'alignement du snapshot SYNE se vérifie sur celle du checkpoint.
+        long restoredCheckpointTick = 0;
+        ulong? restoredSeed = null;
+        bool restoredFromCheckpoint = false;
+        if (!string.IsNullOrWhiteSpace(cli.PrismRestoreCheckpoint))
         {
-            var started = await client.StartAsync(maxTicks: ticks);
-            System.Console.WriteLine($"PRISM start : {started.State}");
+            var restored = await client.RestoreCheckpointAsync(
+                cli.PrismRestoreCheckpoint!,
+                cli.PrismContentHash ?? string.Empty);
+            restoredCheckpointTick = restored.LastCompletedTick;
+            // Reprise sans `--prism-seed` (le host est déjà préparé par le
+            // checkpoint) : la graine vient du host restauré, sinon SYNE se
+            // reconstruirait avec une autre graine et la reprise divergerait de
+            // la trajectoire d'origine pour une raison étrangère au checkpoint.
+            restoredSeed = restored.Seed;
+            restoredFromCheckpoint = true;
+            startTick = CoupledCheckpointStore.NextTickAfterRestore(restoredCheckpointTick);
+            ticks = (int)Math.Max(0, ticks - startTick);
+            System.Console.WriteLine(
+                $"PRISM restauration : {restored.State} (dernier tick achevé {restoredCheckpointTick}, reprise à {startTick})");
         }
+
+        if (!cli.PrismStandby && cli.PrismTicks is not null && ticks > 0)
+        {
+            try
+            {
+                var started = await client.StartAsync(maxTicks: ticks + (int)startTick);
+                System.Console.WriteLine($"PRISM start : {started.State}");
+            }
+            catch (PrismClientException exception)
+                when (exception.StatusCode == System.Net.HttpStatusCode.Conflict)
+            {
+                // Hôte déjà préparé et démarré (--autostart) : le run couplé le
+                // pilote sans le redémarrer, sinon chaque lancement Launcher
+                // échouerait sur un monde pourtant prêt.
+                System.Console.WriteLine("PRISM déjà démarré : pilotage couplé repris.");
+            }
+        }
+
+        // Point de reprise couplé (SYNE-225) : répertoire des snapshots SYNE.
+        string checkpointDirectory = cli.PrismCheckpointDir ?? CoupledCheckpointStore.DefaultDirectory;
 
         SimulationLoop? loop = null;
         Dictionary<ulong, Entity>? entitiesById = null;
+        PrismWorldSynchronizer? synchronizer = null;
+        IReadOnlyList<(ulong AgentId, PrismSpawnCell Cell)>? incarnation = null;
+        PrismResourceSites resourceSites = PrismResourceSites.Empty;
+        // Étape 3b : ce que l'hôte sait obtenir. Sans pack de contenu lisible, le
+        // pont retombe sur le vocabulaire minimal (Aller / Consommer à la source).
+        PrismItemCatalog itemCatalog = PrismItemCatalog.Empty;
+        // Famille de gisement de chaque objet récoltable (prospection SYNE-223).
+        IReadOnlyDictionary<string, ResourceKind> gatherKinds =
+            new Dictionary<string, ResourceKind>(StringComparer.Ordinal);
+        IReadOnlyList<ProductionRecipe> productionRecipes = [];
+        PrismProductionExecutive? production = null;
+        var carriedByKey = new Dictionary<ulong, IReadOnlyDictionary<string, int>>();
+        var selfFeet = new Dictionary<ulong, PrismBlockPosition>();
+        var recentCells = new Dictionary<ulong, List<PrismBlockPosition>>();
+        var stationCells = new Dictionary<ulong, PrismBlockPosition>();
+        var placementBlacklist = new Dictionary<ulong, HashSet<PrismBlockPosition>>();
+        var pendingProduction = new Dictionary<string, (ulong AgentId, ProductionCommand Command, PrismBlockPosition Cell)>();
+        // Trace du plan de production : sans elle, un abandon ne dit pas quelle
+        // étape a dérivé (les compteurs d'issues ne portent pas l'étape).
+        bool productionTrace =
+            Environment.GetEnvironmentVariable("PRISM_DEBUG_PRODUCTION") == "1";
+        var emptyCarried = new Dictionary<string, int>(StringComparer.Ordinal);
         int agents = cli.PrismAgents ?? 0;
         if (agents > 0)
         {
-            var options = ConfigLoader.LoadDefaults();
+            // ADR-013 : le monde SYNE *est* la grille PRISM. Dimensions et cases
+            // d'incarnation se lisent dans l'instantané de monde publié par PRISM
+            // — aucune constante de monde, aucune échelle. Sans cet instantané,
+            // le run couplé serait aveugle (constat R2 du 6 novembre 2026).
+            PrismWorldGrid worldGrid;
+            try
+            {
+                worldGrid = await ReadPrismWorldGridAsync(baseUri);
+            }
+            catch (Exception exception)
+            {
+                System.Console.Error.WriteLine(
+                    $"SYNE — instantané de monde PRISM illisible : {exception.Message}");
+                return 3;
+            }
+
+            // SYNE-220 étape 2 (bascule par profil) : en mode couplé, SYNE ne
+            // génère plus de monde local — il lit celui de PRISM par
+            // PrismWorldAdapter. Le profil est celui de référence : un mode
+            // couplé n'a plus de calibration propre (l'ancien profil `prism` ne
+            // portait que la géométrie d'Unreal, désormais lue dans l'instantané
+            // de PRISM, et une cadence qui ralentissait les désirs sans
+            // contrepartie côté PRISM).
+            SimulationOptions options = ResolveOptions(cli);
+            options.World.ExternalWorld = true;
             options.Agents.InitialCount = agents;
-            options.Random.Seed = cli.PrismSeed ?? 1UL;
-            (_, _, loop, _) = BuildSimulation(options, (ulong)agents, options.Random.Seed);
+            options.Random.Seed = cli.PrismSeed ?? restoredSeed ?? 1UL;
+            options.Simulation.WorldWidth = worldGrid.Width;
+            options.Simulation.WorldHeight = worldGrid.Height;
+
+            // Production (SYNE-223) : le graphe de recettes est une propriété du
+            // pack de contenu. Sans recette lisible, le désir serait un vœu pieux :
+            // on le désactive avant de construire la cognition plutôt que de
+            // laisser les agents demander des objets que rien ne produit.
+            if (options.Agents.Desires.Production.Enabled)
+            {
+                productionRecipes = PrismContentRecipes.Load(cli.PrismContentDir);
+                if (productionRecipes.Count == 0)
+                {
+                    System.Console.Error.WriteLine(
+                        "SYNE — production activée mais aucune recette lisible dans le pack : production désactivée.");
+                    options.Agents.Desires.Production.Enabled = false;
+                }
+                else
+                {
+                    production = new PrismProductionExecutive(
+                        productionRecipes,
+                        options.Agents.Desires.Production.MaxPlanNodes,
+                        options.Agents.Desires.Production.RetryTicks);
+                    System.Console.WriteLine(
+                        $"SYNE — production : {productionRecipes.Count} recette(s), " +
+                        $"{options.Agents.Desires.Production.Goals.Count} objectif(s) " +
+                        $"[{string.Join(", ", options.Agents.Desires.Production.Goals)}].");
+                }
+            }
+
+            (_, Simulation.Core.World.IWorld world, loop, _) =
+                BuildSimulation(options, (ulong)agents, options.Random.Seed);
+            if (world is not Simulation.Core.World.PrismWorldAdapter externalWorld)
+            {
+                throw new InvalidOperationException(
+                    "Le run couplé exige le monde externe PRISM (world.externalWorld).");
+            }
+
+            synchronizer = new PrismWorldSynchronizer(externalWorld);
             entitiesById = loop!.World.Entities.ToDictionary(e => e.Id.Value);
-            System.Console.WriteLine($"SYNE cognition : {agents} agent(s) initialisé(s).");
+
+            // Points d'eau (P9) : PRISM est la seule autorité sur ses sources, et
+            // le pack de contenu est la seule table qui dise qu'un matériau se
+            // boit. Sans contenu, le monde n'expose aucun gisement — dégradation
+            // visible au diagnostic, jamais une source inventée.
+            resourceSites = BuildResourceSites(worldGrid, cli.PrismContentDir, out string contentSummary);
+            // SYNE-220 étape 3c : plus de gisement local (PRISM publie les ressources).
+            System.Console.WriteLine(contentSummary);
+            itemCatalog = PrismItemCatalog.Load(cli.PrismContentDir);
+            gatherKinds = PrismContentMaterials.LoadDropItemKinds(cli.PrismContentDir);
+            System.Console.WriteLine(
+                itemCatalog.HasFood
+                    ? $"SYNE — objets PRISM : {itemCatalog.FoodItemIds.Count} comestible(s), " +
+                      $"{itemCatalog.DrinkItemIds.Count} buvable(s) — acquisition par tag « {PrismItemCatalog.FoodTag} »."
+                    : $"SYNE — objets PRISM : aucun comestible déclaré, la faim reste un simple déplacement.");
+
+            // Affectation déterministe agent ↔ case, puis alignement du monde SYNE
+            // sur les positions que PRISM attribuera : la cognition du tick 0 lit
+            // déjà le bon endroit. Aucune ré-incarnation lors d'une reprise, les
+            // agents existent dans le checkpoint.
+            if (!restoredFromCheckpoint)
+            {
+                IReadOnlyList<PrismSpawnCell> cells = worldGrid.PlanSpawns(agents);
+                var assignments = new List<(ulong AgentId, PrismSpawnCell Cell)>(agents);
+                int index = 0;
+                foreach (Entity entity in loop.World.Entities.OrderBy(e => e.Id.Value))
+                {
+                    if (index >= cells.Count)
+                    {
+                        break;
+                    }
+
+                    assignments.Add((entity.Id.Value, cells[index++]));
+                }
+
+                incarnation = assignments;
+                externalWorld.ApplyAgentStates(assignments.Select(static assignment =>
+                    (assignment.AgentId,
+                     WorldSpace.CellCenter(assignment.Cell.X, assignment.Cell.Y))));
+                System.Console.WriteLine(
+                    $"SYNE cognition : {assignments.Count} agent(s) — monde PRISM {worldGrid.Width}×{worldGrid.Height} blocs (ADR-013).");
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(cli.PrismRestoreCheckpoint) && loop is not null)
+        {
+            long expectedTick = restoredFromCheckpoint ? restoredCheckpointTick : startTick;
+            CoupledCheckpointLoad load = CoupledCheckpointStore.Load(
+                checkpointDirectory, cli.PrismRestoreCheckpoint!, expectedTick);
+            if (!load.Succeeded)
+            {
+                System.Console.Error.WriteLine($"SYNE — reprise couplée refusée : {load.Error}");
+                return 2;
+            }
+
+            Simulation.Core.Persistence.SimulationSnapshot restored =
+                Simulation.Core.Persistence.SimulationSnapshotCodec.FromJson(load.Checkpoint!.SnapshotJson);
+            Simulation.Core.Persistence.SimulationSnapshotRestorer.RestoreCognition(loop, restored);
+            entitiesById = loop.World.Entities.ToDictionary(e => e.Id.Value);
+            System.Console.WriteLine(
+                $"SYNE — cognition restaurée : {restored.Minds.Count} esprit(s) depuis {load.Path} (tick {load.Checkpoint.Tick}, empreinte {load.Checkpoint.Fingerprint}).");
+        }
+
+        // Le checkpoint PRISM et le snapshot SYNE sont écrits au même identifiant
+        // et au même tick ; le snapshot SYNE est validé avant toute reprise — un
+        // désalignement est refusé plutôt que corrigé en silence.
+        Func<string, long, CancellationToken, Task>? saveCheckpoint = null;
+        if (!string.IsNullOrWhiteSpace(cli.PrismCheckpointId))
+        {
+            saveCheckpoint = async (id, tick, ct) =>
+            {
+                await client.SaveCheckpointAsync(id, ct).ConfigureAwait(false);
+                if (loop is not null)
+                {
+                    string path = CoupledCheckpointStore.Save(checkpointDirectory, id, tick, loop);
+                    System.Console.WriteLine($"SYNE — snapshot couplé : {path} (tick {tick})");
+                }
+            };
+        }
+
+        // Position SYNE → case PRISM d'approche. L'altitude n'entre pas dans le
+        // cheminement PRISM (A* en 2D, `StartMoveOrder` ne contrôle que x/y), elle
+        // n'est donc pas devinée ici ; seule une consommation porte un z exact.
+        PrismBlockPosition MapApproachCell(Position position) => new(
+            WorldSpace.BlockOf(position.X),
+            WorldSpace.BlockOf(position.Y),
+            0);
+
+        // Boire : la cible cognitive est la case d'approche, le bloc à viser est le
+        // bloc d'eau lui-même (adjacence à distance 1 côté PRISM).
+        PrismBlockPosition? MapDrinkSource(GoalTarget target) =>
+            resourceSites.TrySource(target.Label, out PrismBlockPosition source) ? source : null;
+
+        // Inventaire porté, en identifiants de contenu (SYNE-223) : la cognition
+        // raisonne sur « log », « plank », « stone_pickaxe », pas sur des indices
+        // d'un registre qu'elle ne connaît pas.
+        IReadOnlyDictionary<string, int> CarriedKeys(ulong agentId) =>
+            carriedByKey.TryGetValue(agentId, out IReadOnlyDictionary<string, int>? known) ? known : emptyCarried;
+
+        static string DescribeCarried(IReadOnlyDictionary<string, int> carried) =>
+            carried.Count == 0
+                ? "-"
+                : string.Join(
+                    ";",
+                    carried
+                        .Where(pair => pair.Value > 0)
+                        .OrderBy(pair => pair.Key, StringComparer.Ordinal)
+                        .Select(pair => string.Concat(
+                            pair.Key,
+                            ":",
+                            pair.Value.ToString(System.Globalization.CultureInfo.InvariantCulture))));
+
+        // Case libre pour poser une station. L'agent ne connaît pas la géométrie
+        // du monde : on lui rend ce qu'il sait vraiment — les cases qu'il vient
+        // d'occuper (donc libres à sa hauteur) et, à défaut, les quatre voisines
+        // dans un ordre fixe. Un refus `block_occupied` blackliste la case et le
+        // réessai suivant en propose une autre.
+        PrismBlockPosition? ChoosePlacementCell(ulong agentId)
+        {
+            if (!selfFeet.TryGetValue(agentId, out PrismBlockPosition feet))
+            {
+                return null;
+            }
+
+            placementBlacklist.TryGetValue(agentId, out HashSet<PrismBlockPosition>? blacklist);
+            if (recentCells.TryGetValue(agentId, out List<PrismBlockPosition>? cells))
+            {
+                for (int index = cells.Count - 1; index >= 0; index--)
+                {
+                    PrismBlockPosition candidate = cells[index];
+                    if (candidate.Z != feet.Z || candidate == feet)
+                    {
+                        continue;
+                    }
+
+                    int distance = Math.Abs(candidate.X - feet.X) + Math.Abs(candidate.Y - feet.Y);
+                    if (distance == 1 && blacklist?.Contains(candidate) != true)
+                    {
+                        return candidate;
+                    }
+                }
+            }
+
+            (int Dx, int Dy)[] neighbours = [(1, 0), (0, 1), (-1, 0), (0, -1)];
+            foreach ((int dx, int dy) in neighbours)
+            {
+                var candidate = new PrismBlockPosition(feet.X + dx, feet.Y + dy, feet.Z);
+                if (blacklist?.Contains(candidate) != true)
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+
+
+        // Prospection (SYNE-223) : une récolte refusée `source_not_found` dit « je
+        // ne perçois aucune source ». L'agent se rend alors au gisement connu le
+        // plus proche de cette matière — une direction qu'il sait atteindre, pas
+        // une matière devinée. Arrivé à portée, il laisse la récolte reprendre.
+        bool TryMapSearchCommand(long tick, ulong agentId, string item, out CommandEnvelope? command)
+        {
+            command = null;
+            if (!gatherKinds.TryGetValue(item, out ResourceKind kind) ||
+                !selfFeet.TryGetValue(agentId, out PrismBlockPosition feet) ||
+                !resourceSites.TryNearest(kind, feet.X, feet.Y, out PrismBlockPosition approach))
+            {
+                return false;
+            }
+
+            if (Math.Abs(approach.X - feet.X) + Math.Abs(approach.Y - feet.Y) <= 1)
+            {
+                return false;
+            }
+
+            command = new CommandEnvelope(
+                ProtocolVersion.Current.ToString(),
+                tick,
+                string.Concat(
+                    "syne:",
+                    tick.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ":",
+                    agentId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ":prospect-",
+                    item),
+                agentId,
+                "Aller",
+                JsonSerializer.SerializeToElement(
+                    new { target = new { x = approach.X, y = approach.Y, z = 0 } },
+                    ProtocolJson.Options));
+            return true;
+        }
+
+        // Write-back BDI → PRISM (P9) : chaque décision traduisible devient une
+        // commande du tick. Une commande n'est re-émise que si sa cible change, ou
+        // toutes les `PrismCommandRefreshTicks` — sinon PRISM repaie un A* par agent
+        // et par tick pour réordonner un trajet identique.
+        var lastCommands = new Dictionary<ulong, (string Kind, string Payload, long Tick)>();
+        // Inventaire observé par agent (étape 3b) : la seule source honnête de « ce
+        // que je porte » en mode couplé, puisque l'inventaire local n'est pas autoritaire.
+        var carriedItems = new Dictionary<ulong, IReadOnlyList<ushort>>();
+        var decisionsByKind = new Dictionary<DesireKind, int>();
+        int decisionsSeen = 0;
+        int decisionsWithTarget = 0;
+        int commandsSent = 0;
+        int commandsSuppressed = 0;
+        var commandOutcomes = new Dictionary<string, int>(StringComparer.Ordinal);
+
+        // Mémoire des refus durables : une cible que PRISM vient de déclarer
+        // inatteignable n'est pas redemandée à chaque fenêtre de rafraîchissement.
+        var failureMemory = new PrismCommandFailureMemory();
+
+        if (cli.PrismStandby)
+        {
+            controlServer?.MarkReady();
+            System.Console.WriteLine("SYNE — pile chargée, en attente du démarrage demandé par le viewer...");
+            await WaitForHostRunningAsync(client, CancellationToken.None);
+            System.Console.WriteLine("SYNE — démarrage demandé : pilotage du run.");
         }
 
         var runner = new PrismCoupledRunner(
-            (request, ct) => client.StepAsync(request, ct),
+            (request, ct) => StepWhenRunningAsync(client, request, ct),
+            decide: (tick, observed) =>
+            {
+                var commands = new List<CommandEnvelope>();
+                if (incarnation is not null && tick == startTick)
+                {
+                    commands.AddRange(PrismIncarnation.Build(tick, incarnation));
+                    return commands;
+                }
+
+                // Aucune observation reçue : l'agent n'a rien perçu, il n'y a rien à
+                // décider (le premier tick d'un run sert à incarner).
+                if (loop is null || observed.Count == 0)
+                {
+                    return commands;
+                }
+
+                IReadOnlyList<DecisionRecord> decisions = loop.Cognition.StepCoupled((ulong)tick);
+                decisionsSeen += decisions.Count;
+                foreach (DecisionRecord decision in decisions)
+                {
+                    decisionsByKind[decision.Chosen] = decisionsByKind.GetValueOrDefault(decision.Chosen) + 1;
+                    if (decision.Target is not null)
+                    {
+                        decisionsWithTarget++;
+                    }
+
+                    PrismCommandVocabulary? decisionVocabulary = itemCatalog.HasFood
+                        ? new PrismCommandVocabulary(itemCatalog, carriedItems.GetValueOrDefault(decision.EntityId))
+                        : null;
+
+                    // Production (SYNE-223) : le désir porte un OBJET ; l'exécutif
+                    // choisit l'étape suivante du plan de recettes (prélever,
+                    // fabriquer, poser) et le pont la traduit. Ce chemin n'est pas
+                    // soumis au rafraîchissement : une macro-action dure des
+                    // dizaines de ticks et l'exécutif n'émet rien tant qu'elle est
+                    // en vol.
+                    if (decision.Chosen == DesireKind.Produce)
+                    {
+                        if (production is null || string.IsNullOrWhiteSpace(decision.Target?.Label))
+                        {
+                            continue;
+                        }
+
+                        string goal = decision.Target!.Value.Label;
+
+                        // Matière manquante : aller la chercher prime sur un
+                        // réessai qui ne peut pas aboutir depuis la même case.
+                        if (production.TrySearch(decision.EntityId, tick, out string missingItem) &&
+                            TryMapSearchCommand(tick, decision.EntityId, missingItem, out CommandEnvelope? searchCommand))
+                        {
+                            string searchPayload = searchCommand!.Payload.GetRawText();
+                            if (lastCommands.TryGetValue(searchCommand.AgentId, out var lastSearch) &&
+                                lastSearch.Kind == searchCommand.Kind &&
+                                string.Equals(lastSearch.Payload, searchPayload, StringComparison.Ordinal) &&
+                                tick - lastSearch.Tick < PrismCommandRefreshTicks)
+                            {
+                                continue;
+                            }
+
+                            lastCommands[searchCommand.AgentId] = (
+                                searchCommand.Kind,
+                                searchPayload,
+                                tick);
+                            commands.Add(searchCommand);
+                            commandsSent++;
+                            continue;
+                        }
+
+                        if (!production.TryNext(
+                                decision.EntityId,
+                                goal,
+                                CarriedKeys(decision.EntityId),
+                                tick,
+                                out ProductionCommand productionCommand))
+                        {
+                            continue;
+                        }
+
+                        PrismBlockPosition? cell = productionCommand switch
+                        {
+                            PlaceProductionCommand => ChoosePlacementCell(decision.EntityId),
+                            CraftProductionCommand { StationItem: not null } =>
+                                stationCells.TryGetValue(decision.EntityId, out PrismBlockPosition station) ? station : null,
+                            _ => null,
+                        };
+                        bool needsCell = productionCommand is PlaceProductionCommand ||
+                                         productionCommand is CraftProductionCommand { StationItem: not null };
+                        if (needsCell && cell is null)
+                        {
+                            continue;
+                        }
+
+                        int stepIndex = production.CurrentStepIndex(decision.EntityId);
+                        string productionCommandId = PrismProductionCommandMapper.CommandId(
+                            tick, decision.EntityId, stepIndex, productionCommand);
+                        CommandEnvelope? productionEnvelope = PrismProductionCommandMapper.Map(
+                            tick,
+                            decision.EntityId,
+                            productionCommandId,
+                            productionCommand,
+                            cell,
+                            itemCatalog);
+                        if (productionEnvelope is null)
+                        {
+                            continue;
+                        }
+
+                        production.MarkIssued(decision.EntityId, productionCommandId);
+                        pendingProduction[productionCommandId] = (
+                            decision.EntityId,
+                            productionCommand,
+                            cell ?? default);
+                        if (productionTrace)
+                        {
+                            System.Console.Error.WriteLine(
+                                $"[prod] tick {tick} agent {decision.EntityId} step {stepIndex} " +
+                                $"{productionCommand.GetType().Name} " +
+                                $"carried={DescribeCarried(CarriedKeys(decision.EntityId))}");
+                        }
+
+                        commands.Add(productionEnvelope);
+                        commandsSent++;
+                        continue;
+                    }
+
+                    CommandEnvelope? command = PrismDecisionCommandMapper.MapOne(
+                        tick,
+                        decision,
+                        MapApproachCell,
+                        MapDrinkSource,
+                        decisionVocabulary);
+                    if (command is null)
+                    {
+                        continue;
+                    }
+
+                    string payload = command.Payload.GetRawText();
+                    if (lastCommands.TryGetValue(command.AgentId, out var previous) &&
+                        previous.Kind == command.Kind &&
+                        string.Equals(previous.Payload, payload, StringComparison.Ordinal) &&
+                        tick - previous.Tick < PrismCommandRefreshTicks)
+                    {
+                        continue;
+                    }
+
+                    if (failureMemory.IsSuppressed(command.AgentId, command.Kind, payload, tick))
+                    {
+                        commandsSuppressed++;
+                        continue;
+                    }
+
+                    lastCommands[command.AgentId] = (command.Kind, payload, tick);
+                    commands.Add(command);
+                    commandsSent++;
+                }
+
+                return commands;
+            },
             onObservations: (agentId, obs, tick) =>
             {
                 if (loop is not null && entitiesById is not null &&
@@ -206,10 +864,203 @@ public static class Program
                 {
                     loop.Cognition.ApplyExternalObservations(entity, obs, (ulong)tick);
                 }
+            },
+            saveCheckpointAsync: saveCheckpoint,
+            onEnvelope: (envelope, tick) =>
+            {
+                // Monde externe puis mémoire spatiale (SYNE-220 étape 2, SYNE-221) :
+                // les deux lisent l'état du tick qui vient d'être reçu.
+                synchronizer?.Apply(envelope);
+
+                // Inventaire observé, en deux vues : les identifiants PRISM pour
+                // le pont (manger), les noms de contenu pour la cognition
+                // (planifier une recette). Une pile inconnue du catalogue est
+                // ignorée : mieux vaut ne rien savoir que deviner un nom.
+                IReadOnlyDictionary<ushort, int> prismCarried =
+                    PrismObservationMapper.ToCarriedQuantities(envelope);
+                carriedItems[envelope.AgentId] = prismCarried.Keys.Order().ToList();
+                var keys = new Dictionary<string, int>(StringComparer.Ordinal);
+                foreach ((ushort itemTypeId, int quantity) in prismCarried)
+                {
+                    if (itemCatalog.TryGetKey(itemTypeId, out string key))
+                    {
+                        keys[key] = keys.GetValueOrDefault(key) + quantity;
+                    }
+                }
+
+                carriedByKey[envelope.AgentId] = keys;
+
+                // Une chaîne est accomplie quand l'objet final est <b>observé</b>
+                // dans l'inventaire, pas seulement au prochain désir de
+                // production : l'objet satisfait le désir, donc plus aucune
+                // décision `Produce` ne suivrait et l'accomplissement passerait
+                // inaperçu.
+                production?.ObserveInventory(envelope.AgentId, keys);
+
+                if (PrismWorldSynchronizer.TryReadSelfFeet(envelope.Self, out PrismBlockPosition feet))
+                {
+                    selfFeet[envelope.AgentId] = feet;
+                    if (!recentCells.TryGetValue(envelope.AgentId, out List<PrismBlockPosition>? trail))
+                    {
+                        trail = [];
+                        recentCells[envelope.AgentId] = trail;
+                    }
+
+                    if (trail.Count == 0 || trail[^1] != feet)
+                    {
+                        trail.Add(feet);
+                        if (trail.Count > 12)
+                        {
+                            trail.RemoveAt(0);
+                        }
+                    }
+                }
+
+                if (loop is not null &&
+                    entitiesById is not null &&
+                    entitiesById.TryGetValue(envelope.AgentId, out Entity? observed))
+                {
+                    loop.Cognition.ApplyExternalInventory(observed, keys);
+                    IReadOnlyList<Simulation.Core.Perception.SpatialChunkObservation> chunks =
+                        PrismObservationMapper.ToSpatialChunks(envelope);
+                    if (chunks.Count > 0)
+                    {
+                        loop.Cognition.ApplyExternalSpatialObservations(observed, chunks, (ulong)tick);
+                    }
+                }
+            },
+            resourceSites: resourceSites,
+            itemCatalog: itemCatalog,
+            onTickResult: result =>
+            {
+                // Issues de commandes publiées par PRISM : une commande refusée
+                // (`invalid_payload`, `path_not_found`, `not_adjacent`…) doit se
+                // voir. Sans ce compteur, le write-back paraît fonctionner alors
+                // que PRISM n'exécute rien.
+                foreach (EventEnvelope envelope in result.Events)
+                {
+                    string reason = envelope.Payload.ValueKind == JsonValueKind.Object &&
+                                    envelope.Payload.TryGetProperty("reason", out JsonElement reasonElement) &&
+                                    reasonElement.ValueKind == JsonValueKind.String
+                        ? reasonElement.GetString()!
+                        : string.Empty;
+
+                    // Une commande de production n'avance que sur un fait publié :
+                    // la **fin** d'une macro-action franchit l'étape, `action_failed`
+                    // la réarme (ou l'abandonne après trop de refus). Attention : une
+                    // macro-commande acceptée est publiée `action_completed` avec
+                    // `result.started`. La prendre pour une fin faisait avancer le
+                    // plan pendant que la macro marchait encore (`input_missing`,
+                    // `action_already_active`) — voir `IsProductionStepCompleted`.
+                    if (envelope.Payload.ValueKind == JsonValueKind.Object &&
+                        envelope.Payload.TryGetProperty("commandId", out JsonElement productionIdElement) &&
+                        productionIdElement.ValueKind == JsonValueKind.String &&
+                        pendingProduction.TryGetValue(
+                            productionIdElement.GetString()!,
+                            out (ulong AgentId, ProductionCommand Command, PrismBlockPosition Cell) pending))
+                    {
+                        string productionId = productionIdElement.GetString()!;
+                        if (PrismProductionCommandMapper.IsCompletion(
+                                envelope.Kind,
+                                envelope.Payload,
+                                pending.Command))
+                        {
+                            pendingProduction.Remove(productionId);
+                            if (pending.Command is PlaceProductionCommand)
+                            {
+                                stationCells[pending.AgentId] = pending.Cell;
+                            }
+
+                            if (productionTrace)
+                            {
+                                int acquired = envelope.Payload.ValueKind == JsonValueKind.Object &&
+                                               envelope.Payload.TryGetProperty("quantityAcquired", out JsonElement acquiredElement) &&
+                                               acquiredElement.TryGetInt32(out int quantity)
+                                    ? quantity
+                                    : -1;
+                                System.Console.Error.WriteLine(
+                                    $"[prod] tick {result.Tick} agent {pending.AgentId} " +
+                                    $"OK {pending.Command.GetType().Name} acquired={acquired}");
+                            }
+
+                            production?.MarkCompleted(pending.AgentId, productionId, result.Tick);
+                        }
+                        else if (envelope.Kind == "action_failed")
+                        {
+                            pendingProduction.Remove(productionId);
+                            if (pending.Command is PlaceProductionCommand)
+                            {
+                                if (!placementBlacklist.TryGetValue(
+                                        pending.AgentId,
+                                        out HashSet<PrismBlockPosition>? blacklist))
+                                {
+                                    blacklist = [];
+                                    placementBlacklist[pending.AgentId] = blacklist;
+                                }
+
+                                blacklist.Add(pending.Cell);
+                            }
+
+                            if (productionTrace)
+                            {
+                                System.Console.Error.WriteLine(
+                                    $"[prod] tick {result.Tick} agent {pending.AgentId} " +
+                                    $"KO {pending.Command.GetType().Name} reason={reason}");
+                            }
+
+                            production?.MarkFailed(pending.AgentId, productionId, reason, result.Tick);
+                        }
+                    }
+
+                    string key = reason.Length == 0
+                        ? envelope.Kind
+                        : string.Concat(envelope.Kind, ":", reason);
+                    commandOutcomes[key] = commandOutcomes.GetValueOrDefault(key) + 1;
+                }
+            },
+            onCommandFailed: (agentId, kind, payload, reason, failureTick) =>
+            {
+                // Refus durable (`path_not_found`, `source_not_found`) : la cible
+                // sort du write-back pour la fenêtre de réessai.
+                failureMemory.Record(agentId, kind, payload, reason, failureTick);
             });
 
-        System.Console.WriteLine($"SYNE — boucle couplée PRISM : {ticks} ticks...");
-        var run = await runner.RunAsync(ticks);
+        System.Console.WriteLine($"SYNE — boucle couplée PRISM : {ticks} ticks (départ {startTick})...");
+        var run = await runner.RunAsync(
+            ticks,
+            startTick: startTick,
+            checkpointId: cli.PrismCheckpointId,
+            checkpointEvery: cli.PrismCheckpointEvery ?? 0);
+        run.Profile?.Report(System.Console.Out);
+        if (run.Profile is not null)
+        {
+            PrismHttpProfile.Report(System.Console.Out);
+            // Relevé machine du run (PRISM-106) : le harnais agrège ce fichier
+            // avec le JSONL de l'hôte au lieu de relire la console.
+            string? profileJson = Environment.GetEnvironmentVariable(
+                PrismCoupledProfile.JsonEnvironmentVariable);
+            if (!string.IsNullOrWhiteSpace(profileJson))
+            {
+                try
+                {
+                    run.Profile.WriteJson(profileJson);
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    System.Console.Error.WriteLine(
+                        $"SYNE — relevé JSON du profil couplé non écrit : {exception.Message}");
+                }
+            }
+        }
+
+        if (run.LastCheckpointId is not null)
+        {
+            System.Console.WriteLine($"SYNE — dernier checkpoint couplé : {run.LastCheckpointId} (tick {run.LastCheckpointTick})");
+        }
+        if (run.RestoredCheckpointId is not null)
+        {
+            System.Console.WriteLine($"SYNE — checkpoint restauré : {run.RestoredCheckpointId} (tick {run.RestoredCheckpointTick})");
+        }
 
         try
         {
@@ -227,6 +1078,65 @@ public static class Program
         if (run.Succeeded)
         {
             System.Console.WriteLine($"SYNE — boucle couplée terminée : {run.TicksCompleted}/{ticks} ticks OK.");
+            if (loop is not null)
+            {
+                // PRISM-082 (run R2) : l'empreinte rend la reproductibilité
+                // vérifiable — trois passes de même graine doivent la reproduire.
+                // L'empreinte porte le tick absolu (départ + ticks exécutés) : un
+                // run repris après un checkpoint doit produire celle du run
+                // continu de même horizon, sinon la reprise n'est pas comparable.
+                System.Console.WriteLine(
+                    $"SYNE — empreinte couplée : {CoupledFingerprint.Compute(loop, (ulong)(startTick + run.TicksCompleted))}");
+                if (synchronizer is not null)
+                {
+                    // Critère de succès du couplage : une position effectivement
+                    // appliquée prouve que PRISM a incarné les agents et publie
+                    // leurs observations (un run sans incarnation laisse ces
+                    // compteurs à zéro — c'est le constat qui a invalidé R2).
+                    int minds = loop.World.Entities.Count(entity => loop.Cognition.HasMind(entity.Id.Value));
+                    System.Console.WriteLine(
+                        $"SYNE — couplage effectif : {synchronizer.AppliedTotal} observation(s) positionnée(s), " +
+                        $"{synchronizer.MovedTotal} déplacement(s), {minds}/{loop.World.Entities.Count} esprit(s).");
+
+                    // Write-back : sans ces deux compteurs, un run où SYNE ne dit
+                    // jamais rien à PRISM ressemblerait encore à un succès.
+                    string kinds = string.Join(
+                        ", ",
+                        decisionsByKind
+                            .OrderByDescending(pair => pair.Value)
+                            .ThenBy(pair => pair.Key)
+                            .Take(5)
+                            .Select(pair => $"{pair.Key}={pair.Value}"));
+                    string outcomes = commandOutcomes.Count == 0
+                        ? "aucune issue publiée"
+                        : string.Join(
+                            ", ",
+                            commandOutcomes
+                                .OrderByDescending(pair => pair.Value)
+                                .ThenBy(pair => pair.Key, StringComparer.Ordinal)
+                                .Take(6)
+                                .Select(pair => $"{pair.Key}={pair.Value}"));
+                    System.Console.WriteLine(
+                        $"SYNE — write-back : {decisionsSeen} décision(s) dont {decisionsWithTarget} ciblée(s) " +
+                        $"[{kinds}], {commandsSent} commande(s) émise(s), {resourceSites.Count} gisement(s) " +
+                        $"dont {resourceSites.DrinkableCount} buvable(s) — " +
+                        $"issues PRISM : {outcomes} ; refus durables : {failureMemory.Describe()}, " +
+                        $"{commandsSuppressed} commande(s) non réémise(s).");
+                    if (production is not null)
+                    {
+                        string unsupported = production.UnsupportedGoals.Count == 0
+                            ? string.Empty
+                            : $" ; objectifs sans recette : {string.Join(", ", production.UnsupportedGoals)}";
+                        string completed = production.CompletedGoals.Count == 0
+                            ? string.Empty
+                            : $" [{string.Join(", ", production.CompletedGoals)}]";
+                        System.Console.WriteLine(
+                            $"SYNE — production : {production.CompletedRuns} chaîne(s) terminée(s){completed}, " +
+                            $"{production.AbandonedRuns} abandon(s){unsupported}.");
+                    }
+                }
+            }
+
             return 0;
         }
 
@@ -312,7 +1222,7 @@ public static class Program
             {
                 ulong seed = seeds[s];
                 var budgets = TickBudgetCollector.CreateEnabled();
-                (_, Simulation.Core.World.World world, SimulationLoop loop, _) = BuildSimulation(options, population, seed, budgets);
+                (_, Simulation.Core.World.IWorld world, SimulationLoop loop, _) = BuildSimulation(options, population, seed, budgets);
 
                 var sw = System.Diagnostics.Stopwatch.StartNew();
                 loop.Run(ticks);
@@ -331,7 +1241,7 @@ public static class Program
         {
             foreach (ulong seed in seeds)
             {
-                (_, Simulation.Core.World.World world, SimulationLoop loop, _) = BuildSimulation(options, population, seed);
+                (_, Simulation.Core.World.IWorld world, SimulationLoop loop, _) = BuildSimulation(options, population, seed);
                 loop.Run(ticks);
                 System.Console.WriteLine($"  N={population,-5} seed={seed,-5} → 0x{ChecksumState(loop, population, ticks):x16}");
             }
@@ -472,10 +1382,10 @@ public static class Program
         }
 
         // Configuration **effectivement appliquée** (profil de scénario +
-        // surcouche + flags CLI) : le contrôleur reçoit le résolu
-        // complet au prepare — sinon `--simulation prism` perdrait son profil
-        // (le prepare du contrôleur mergerait la seule surcouche sur le profil
-        // de référence par défaut).
+        // surcouche + flags CLI) : le contrôleur reçoit le résolu complet au
+        // prepare — sinon le prepare du contrôleur mergerait la seule surcouche
+        // sur le profil de référence par défaut, et perdrait le scénario
+        // demandé.
         string configJson = ConfigLoader.ToJson(options);
         Observability.ObservabilityServer? observability = cli.AutoStart && cli.ObservePort is null
             ? null
@@ -612,12 +1522,12 @@ public static class Program
         }
     }
 
-    private static (Xoshiro256StarStar Rng, Simulation.Core.World.World World, SimulationLoop Loop, EntityTemplate Template) BuildSimulation(SimulationOptions options)
+    private static (Xoshiro256StarStar Rng, Simulation.Core.World.IWorld World, SimulationLoop Loop, EntityTemplate Template) BuildSimulation(SimulationOptions options)
     {
         return BuildSimulation(options, (ulong)options.Agents.InitialCount, options.Random.Seed, budgets: null);
     }
 
-    private static (Xoshiro256StarStar Rng, Simulation.Core.World.World World, SimulationLoop Loop, EntityTemplate Template) BuildSimulation(
+    private static (Xoshiro256StarStar Rng, Simulation.Core.World.IWorld World, SimulationLoop Loop, EntityTemplate Template) BuildSimulation(
         SimulationOptions options,
         ulong population,
         ulong seed)
@@ -625,23 +1535,44 @@ public static class Program
         return BuildSimulation(options, population, seed, budgets: null);
     }
 
-    private static (Xoshiro256StarStar Rng, Simulation.Core.World.World World, SimulationLoop Loop, EntityTemplate Template) BuildSimulation(
+    private static (Xoshiro256StarStar Rng, Simulation.Core.World.IWorld World, SimulationLoop Loop, EntityTemplate Template) BuildSimulation(
         SimulationOptions options,
         ulong population,
         ulong seed,
         TickBudgetCollector? budgets)
     {
         Xoshiro256StarStar rng = Xoshiro256StarStar.Create(seed);
-        var world = new Simulation.Core.World.World(
-            new Simulation.Core.World.WorldSize(options.Simulation.WorldWidth, options.Simulation.WorldHeight),
-            options.Agents.Perception.SpatialCellSize);
+        Simulation.Core.World.IWorld world;
 
         EntityTemplate template = EntityTemplate.DefaultA;
-        // Même peuplement que le serveur de contrôle (layout d'obstacles posé
-        // avant les entités, aucune entité dans une case bloquée) : une seule
-        // implémentation, pour que le run CLI et le run supervisé ne puissent pas
-        // diverger sur le monde initial.
-        rng = Simulation.Console.Control.SimulationFactory.Populate(world, options, population, rng);
+        if (options.World.ExternalWorld)
+        {
+            // SYNE-220 étape 2 : bascule par profil — SYNE ne génère plus de
+            // monde local, il s'appuie sur l'adaptateur externe (PRISM).
+            world = new Simulation.Core.World.PrismWorldAdapter(
+                new Simulation.Core.World.WorldSize(options.Simulation.WorldWidth, options.Simulation.WorldHeight),
+                options.Agents.Perception.SpatialCellSize);
+
+            for (ulong i = 0; i < population; i++)
+            {
+                (Simulation.Core.Entities.Entity entity, Xoshiro256StarStar next) =
+                    Simulation.Core.Entities.EntityFactory.CreateNext(template, world, rng, i + 1, bornAt: 0);
+                rng = next;
+                world.AddEntity(entity);
+            }
+        }
+        else
+        {
+            var localWorld = new Simulation.Core.World.PrismWorldAdapter(
+                new Simulation.Core.World.WorldSize(options.Simulation.WorldWidth, options.Simulation.WorldHeight));
+
+            // Même peuplement que le serveur de contrôle (layout d'obstacles posé
+            // avant les entités, aucune entité dans une case bloquée) : une seule
+            // implémentation, pour que le run CLI et le run supervisé ne puissent pas
+            // diverger sur le monde initial.
+            rng = Simulation.Console.Control.SimulationFactory.Populate(localWorld, options, population, rng);
+            world = localWorld;
+        }
 
         var loop = new SimulationLoop(world, rng, options, budgets);
         return (rng, world, loop, template);
@@ -657,7 +1588,7 @@ public static class Program
         var summary = new System.Text.StringBuilder();
         var clock = Simulation.Core.Configuration.SimulationClock.From(options.Simulation);
         summary.AppendLine($"SYNE — boucle minimale ({template.Species}) :");
-        summary.AppendLine($"  monde : {options.Simulation.WorldWidth} x {options.Simulation.WorldHeight} | grille : {loop.World.Grid.CellCountX}x{loop.World.Grid.CellCountY}");
+        summary.AppendLine($"  monde : {options.Simulation.WorldWidth} x {options.Simulation.WorldHeight}");
         summary.AppendLine($"  PRNG : {options.Random.Engine}, seed : {options.Random.Seed}");
 
         if (loop.CurrentTick > 0)

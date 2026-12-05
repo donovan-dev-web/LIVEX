@@ -2,7 +2,7 @@
 
 **Composant** : ECHOS
 **Statut** : [DRAFT]
-**Dernière mise à jour** : 31 octobre 2026
+**Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `ARCHITECTURE.md`, `METRICS_SPEC.md`, `REFERENCE_SCENARIOS.md`
 **Source Monographie** : §4.9.2 (instrumentation du prototype V1), Annexe I.3 (couverture ≥ 80 %)
 
@@ -12,11 +12,10 @@
 
 Garantir la **correction et la stabilité des métriques**. Objectif de couverture : **≥ 80 %** (Annexe I.3).
 
-Dernier résultat d'exécution consigné, le **19/10/2026** : **397 cas** (383 réussis,
-14 ignorés, 0 échec), couverture **91,32 %** (`pytest-cov`). Les tests d'intégration
-SYNE et `syne-mock` sont compris parmi les 14 ignorés. Ce résultat est daté et n'a
-pas été relancé lors de la mise à jour documentaire du 31/10. Voir l'inventaire
-global dans [`../governance/LIVEX-STATUS.md`](../governance/LIVEX-STATUS.md#4-inventaire-des-tests).
+Dernier résultat d'exécution consigné, le **15/11/2026** : **433 cas** (419 réussis,
+14 ignorés, 0 échec), couverture **91,14 %** (`pytest-cov`). Les tests d'intégration
+SYNE et `syne-mock` sont compris parmi les 14 ignorés. Voir l'inventaire
+global dans [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md#comptabilité-des-tests--total-projet).
 
 ## 2. Référence validée dans le prototype V1 (Annexe §4.9.2)
 
@@ -360,8 +359,11 @@ et Parquet, puis vérifie les décisions, métriques et endpoints REST, dont le
 rapport post-run de calibration. Le test est activé par `LIVEX_SYNE_E2E=1` et
 exécuté par le job CI transverse quand les sources SYNE ou ECHOS changent.
 Ce test valide uniquement SYNE→ECHOS (ingestion, persistance, API et rapport).
-Il ne compile ni ne teste le plugin Unreal PRISM-LDK (`PrismLdk`) ni le projet
-Unreal PRISM qui l'intègre ; voir `../prism/TESTING.md`.
+Il ne compile ni ne teste le host PRISM V2 ou le plugin Unreal PRISM-LDK
+(`PrismLdk`) de la release V1. Les tests du flux PRISM dans ECHOS valident le
+parseur, l'ingestion et la persistance côté ECHOS seulement ; ils ne valident
+pas le producteur PRISM ni son intégration en run supervisé. Voir
+`../prism/TESTING.md` pour les tests du host.
 
 ### 4.6 Intégration `syne-mock` → ECHOS
 

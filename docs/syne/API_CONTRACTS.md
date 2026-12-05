@@ -2,7 +2,7 @@
 
 **Composant** : SYNE
 **Statut** : [STABLE]
-**Dernière mise à jour** : 12 octobre 2026
+**Dernière mise à jour** : 4 novembre 2026
 **Dépend de** : `../COMMUNICATION.md`, `DATA_MODEL.md`
 **Source Monographie** : §2.4 (contrats de transport), §5.4 (PRISM), §3.24 (événements), ADR-003/ADR-004
 
@@ -10,11 +10,13 @@
 
 ## 1. Objectif
 
-Définit les **contrats de données** exposés par le moteur .NET SYNE aux
-consommateurs, dont ECHOS et PRISM (projet Unreal) via le plugin PRISM-LDK
-(`PrismLdk`). Les
-consommateurs affichent ou pilotent le moteur ; SYNE reste l'autorité pour la
-simulation et les décisions. Toute évolution est gérée par `../../VERSIONING.md`.
+Définit les **contrats de données** exposés par le moteur SYNE autonome aux
+consommateurs V1, dont ECHOS et PRISM Unreal via PRISM-LDK (`PrismLdk`). Dans
+le couplage PRISM V2, le contrat SYNE↔PRISM distinct est versionné en `1.0.0`
+et décrit dans [`../prism/API_CONTRACTS.md`](../prism/API_CONTRACTS.md). Le
+couplage actuel mappe les observations PRISM vers la cognition SYNE ; il ne
+transforme pas les anciens snapshots SYNE en source de vérité du monde V2.
+Toute évolution est gérée par `../../VERSIONING.md`.
 
 Le service séparé `../../syne-mock/` simule une partie de ces contrats et flux
 pour développer le plugin sans démarrer le moteur. Il facilite l'intégration,
@@ -29,7 +31,7 @@ Avant tout `snapshot`, SYNE émet `world_initialized` avec `version`, `seed` et
 `cellCountY`, `agents[]`, `cells[]`,
 `obstacles[]`, `resources[]` et `regions[]`.
 **Version de description 1.1 (ADR-017, contrat 0.4.0)** : `simulatedSecondsPerTick`
-(entier, 60 par défaut — 1 tick = 1 minute simulée ; 5 pour le profil `prism`)
+(entier, 60 par défaut — 1 tick = 1 minute simulée ; toute valeur de `[1, 3600]` peut être déclarée par configuration)
 et `metersPerUnit` (double informatif, défaut 1,0) sont **additifs** ; les champs
 antérieurs sont inchangés et une référence à `"1.0"` reste acceptée par les
 consommateurs qui comparent les versions. Chaque obstacle initial contient
@@ -201,6 +203,10 @@ Exemple :
 ```
 
 > Événements typés du prototype : `tick_summary`, `agent_spawned`, `agent_died`, `decision_made` (ADR-004).
+> **Ajout additif (SYNE-222, lot 0.6.0)** : `action`/`intention` peut valoir `SecureFood`, désir
+> instrumental (aller vers une source de nourriture connue pour constituer un stock). Aucun champ
+> n'est ajouté ni renommé : les clients qui ignorent cette valeur continuent de fonctionner, elle
+> n'apparaît que si `agents.desires.instrumental.enabled` est vrai (faux par défaut).
 > **V0.1 émet** `tick_summary` (1/tick, `value.aliveCount`) et `decision_made` (1/entité/tick,
 > `value = {intention, utility, deliberated, interrupted}`, `cause = "hunger=…,thirst=…,fatigue=…"`).
 > `deliberated`/`interrupted` (bool, jalon SYNE ph3) indiquent si le tick a délibéré (fréquence

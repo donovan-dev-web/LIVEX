@@ -67,8 +67,23 @@ if (-not $SkipComponents) {
 
     Invoke-Step "Publication de SYNE" {
         Publish-DotNet (Join-Path $Root "syne/Simulation.Console/Simulation.Console.csproj") (Join-Path $Staging "syne")
-        # Le manifeste de composant accompagne toujours le binaire publié.
+        # Le manifeste de composant accompagne toujours le binaire publié. Le staging
+        # est à plat : ses chemins d'exécutable doivent l'être aussi, sinon le
+        # Launcher cherche un binaire sous bin/Release/... qui n'existe pas.
         Copy-Item -LiteralPath (Join-Path $Root "syne/component.json") -Destination (Join-Path $Staging "syne/component.json") -Force
+        & $Python (Join-Path $Root "scripts/release/flatten_staging_manifest.py") (Join-Path $Staging "syne/component.json") --windows Simulation.Console.exe --linux Simulation.Console
+        if ($LASTEXITCODE -ne 0) { throw "Réécriture du manifeste SYNE impossible" }
+    }
+
+    # Composants V2 facultatifs : une machine sans les packs .NET nécessaires les
+    # laisse absents plutôt que d'échouer, et la distribution les déclare alors
+    # « indisponibles » (même règle que les actifs externes).
+    Invoke-Step "Publication de PRISM V2 (hôte, viewer, pack de contenu)" {
+        & $Python (Join-Path $Root "scripts/release/publish_prism_v2.py") --rid $Rid --staging $Staging
+        if ($LASTEXITCODE -ne 0) {
+            Write-Warning "PRISM V2 n'a pas pu être publié ; composants marqués indisponibles."
+            $global:LASTEXITCODE = 0
+        }
     }
 
     Invoke-Step "Staging d'ECHOS" {

@@ -8,13 +8,13 @@ import CtaBand from '../../components/CtaBand.astro';
 import { url } from '../../utils/url';
 ---
 <BaseLayout
-  title="Comprendre LIVEX — méthode et limites"
-  description="Ce qu'est LIVEX, sa méthode (déterministe, séparée, documentée) et ses limites assumées : un projet de recherche en simulation multi-agents."
+  title="Comprendre la simulation multi-agents de LIVEX"
+  description="Ce qu'est LIVEX, sa méthode déterministe et ses limites assumées, sans promesse. Environ dix minutes de lecture pour situer le projet et ses résultats."
 >
   <PageHeader
     index="01"
     eyebrow="Comprendre"
-    title="Une archive vivante d'un monde simulé."
+    title="Comprendre LIVEX : une simulation multi-agents expliquée"
     lead="LIVEX part d'une question simple : peut-on rendre observable un comportement collectif que personne n'a programmé à la main ? Ce que le projet produit n'est pas une histoire, mais un relevé."
     crumbs={[{ label: 'Comprendre' }]}
   />
@@ -38,6 +38,12 @@ import { url } from '../../utils/url';
         <li><strong>Déterminisme</strong> — à partir de la même graine, un run se rejoue à l'identique, tick après tick.</li>
         <li><strong>Séparation</strong> — ce qui se passe (le moteur) et ce qu'on en dit (l'observation) ne se confondent jamais, sous peine de raconter ce qu'on espérait voir.</li>
       </ul>
+      <p style="margin-top:18px;max-width:74ch;color:var(--mu);font-size:0.9rem;line-height:1.7">
+        Une précision utile, parce que le vocabulaire se mélange vite : un modèle à base d'agents classique n'est pas un
+        système d'agents LLM. Le premier décide selon des règles écrites et inspectables. Le second fait appel à un modèle
+        de langage pour produire ses réponses. Les deux peuvent simuler un collectif, mais seul le premier promet une
+        trajectoire reproductible bit à bit.
+      </p>
     </div>
   </section>
 
@@ -79,8 +85,8 @@ import { url } from '../../utils/url';
         </p>
       </div>
       <p>
-        La release V1.0.0 est disponible. La cible V2.0.0 prévoit notamment la refonte de PRISM en autorité du monde
-        physique ; les états de réalisation affichés sont datés séparément.
+        La release V1.0.0 est disponible. La V2.0.0 porte PRISM V2, autorité du monde physique dont le socle P0–P11 est
+        livré ; les états de réalisation affichés sont datés séparément.
       </p>
       <div class="toc" style="margin-top:22px">
         <a href={url('comprendre/limites/')}>Limites et portée →</a>

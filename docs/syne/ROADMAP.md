@@ -2,13 +2,19 @@
 
 **Composant** : SYNE
 **Statut** : [STABLE]
-**Dernière mise à jour** : 18 octobre 2026
+**Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `../ROADMAP.md` (racine)
 **Source Monographie** : Annexe J (feuille de route V2), §3.24 (fondations V0.1)
 
 ---
 
 ## 1. Principes
+
+> Cette roadmap décrit les phases internes de SYNE, jusqu'à la version de
+> travail 0.18.0 (release V1 : 0.17.0). L'extraction complète du monde SYNE est
+> livrée ; la reprise couplée et le run R2 de 5 000 ticks sont franchis, et R3
+> (100 agents × 5 000 ticks) est produite et reproductible. Voir le
+> [statut transversal](../governance/LIVEX-CURRENT-STATUS.md).
 
 - Road map **en ordre, sans dates** (décision utilisateur) ; l'ordre reflète les dépendances techniques.
 - Alignée sur la feuille de route V2 de la Monographie (Annexe J), prolongée par les fondations V0.1.
