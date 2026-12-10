@@ -100,6 +100,13 @@ interaction locale et calcul d'observation**, consignée ici plutôt que corrig�
 > instrumentée** (max/moyenne par groupe, `null` = non mesuré). Le principe de D3
 > (observateur agrégateur central, déclaré) est **confirmé**. Exécution,
 > preuves et gate : `AdrGroupObserverTests` + changelog engineVersion 0.17.0.
+>
+> **Cadrage d'alignement LIVEX (phase 1)** : l'observation collective reste
+> distincte de l'utilité individuelle. Un consensus actif peut fournir un
+> candidat d'action de repli uniquement lorsqu'aucune décision individuelle
+> valide n'existe; il n'ajoute aucun bonus de score et n'est pas persisté comme
+> objectif mental individuel. Les actions sans cible résoluble localement ne
+> sont pas forcées.
 
 ### D4 — Preuve d'émergence : critères observables, pas d'illustration
 

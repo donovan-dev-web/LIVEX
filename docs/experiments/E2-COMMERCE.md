@@ -1,0 +1,142 @@
+# E2 — Commerce
+
+**Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Références** : REV-15, R1, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
+
+## 1. Hypothèse
+
+Des agents dotés des mêmes règles, placés dans un monde où deux zones offrent des ressources
+complémentaires, peuvent échanger spontanément et entretenir un flux mutuel **sans monnaie, sans
+valeur d'échange programmée et sans règle « faire du commerce »**. Le mécanisme générique attendu
+est celui déjà implémenté : les agents formulent une offre ciblée à partir de leur surplus et de
+leur besoin le plus urgent, l'acceptation dépend de l'utilité propre du destinataire, puis le
+règlement physique est appliqué par PRISM.
+
+**Hypothèse nulle** : le flux observé n'est pas supérieur à celui du bras sans communication, ou
+les échanges ne sont pas spatialement liés à la complémentarité des zones (ils seraient alors
+produits par une autre cause, par exemple un brassage aléatoire).
+
+## 2. Variables
+
+| Variable | Bras expérimental | Bras de contrôle/ablation |
+| :-- | :-- | :-- |
+| Monde | Deux zones à ressources complémentaires (ouest : bois et nourriture; est : pierre, fer, charbon) | Même monde |
+| Communication | `maxSendsPerTick = 2`, `maxReceivesPerTick = 2` | Émission et réception à zéro (`e2-trade-no-communication.json`) |
+| Groupes | Actifs | Actifs |
+| Monnaie / valeur d'échange | Aucune règle, aucun champ | Aucune |
+
+Variables dépendantes : offres formulées, offres acceptées, échanges réglés, volume et sens des
+flux, dépendance mutuelle, spécialisation par zone. Les agents ne reçoivent aucune consigne de
+spécialisation : celle-ci doit venir de l'expérience (ressources rencontrées) et des traits.
+
+## 3. Profils et versions
+
+- Surcouche SYNE : `configs/simulation/experiments/e2-trade-specialized.json`.
+- Ablation : `configs/simulation/experiments/e2-trade-no-communication.json`.
+- Pack PRISM : `livex_e2_trade` version `0.1.0`, dossier `prism/content/e2-trade-specialized/`.
+- `contentHash` mesuré le 5 décembre 2026 :
+  `7C7147D3D1B1E14058925DFC0620BA32732EFE66B608FE72604D117BEA5970C9`.
+  Toute modification du pack change ce hash et exige de re-préenregistrer le protocole.
+- Horizon : **50 000 ticks**, cinq graines : `4201, 4202, 4203, 4204, 4205` (stratégie `derived`,
+  `baseSeed = 4201`, `runCount = 5`).
+- Agents : **100** pour la campagne de découverte; une passe à **500** est prévue uniquement comme
+  contrôle de charge, pas comme extension automatique du résultat.
+- Monde : graine PRISM fixe par campagne (`seedStrategy = fixed`), par exemple `seed = 1201`.
+
+## 4. Métriques et règle de décision
+
+Sources : flux SYNE (`decision_made`, `message_sent`, `message_received`, `action_completed`),
+flux PRISM (`action_completed` de kind `Echanger`, `entity_snapshot`), analyse ECHOS archivée dans
+le paquet. Les noms de champs exacts doivent être confirmés par un run technique court (à faire).
+
+| Métrique | Définition | Unité |
+| :-- | :-- | :-- |
+| `offers_made` | Messages d'offre d'échange émis par tick, agrégés par run | offres / run |
+| `offers_accepted` | Offres acceptées par le destinataire | offres / run |
+| `settlements` | Règlements `Echanger` terminés côté PRISM | échanges / run |
+| `trade_volume` | Nombre total d'objets transférés par item | objets / run |
+| `trade_flow_west_east` | Objets transférés d'ouest en est, et inversement | objets / run |
+| `mutual_dependency` | Part des agents dont un besoin déclenché a été satisfait par un échange reçu | proportion |
+| `zone_specialization` | Part des inventaires d'une zone composée des items de cette zone | proportion |
+| `exchange_per_agent` | Échanges réglés divisés par le nombre d'agents vivants moyens | échanges / agent |
+
+**Règle de décision (à préenregistrer)** : un run est positif si `settlements > 0`, si
+`mutual_dependency` et `zone_specialization` atteignent leurs seuils, et si les échanges sont
+concentrés entre zones complémentaires, selon des seuils **figés avant le premier run**. Ces
+valeurs sont *à faire* : elles seront mesurées sur le bras de contrôle puis consignées dans le
+fichier de préenregistrement; elles ne peuvent plus changer après observation. L'expérience est
+positive si au moins une des cinq graines satisfait la règle. Aucun score composite ECHOS n'est
+utilisé seul.
+
+## 5. Contrôles et ablations
+
+1. **Ablation communication** : mêmes monde et profil, émission et réception à zéro. Sans canal,
+   aucune offre ne peut être formulée : `settlements` doit rester à zéro. C'est le contrôle qui
+   vérifie que le commerce observé dépend du mécanisme social et non d'un artefact.
+2. **Contrôle de symétrie** (à faire) : un monde où les deux zones offrent les mêmes ressources
+   doit faire chuter ou disparaître le flux directionnel. Il exige un pack de contrôle dédié.
+3. **Contrôle de conservation** : l'audit de conservation PRISM doit rester vert sur chaque run;
+   un échange ne crée ni ne détruit de matière.
+4. **Contrôle d'absence de monnaie** : vérifier dans le pack et la surcouche qu'aucun item,
+   recette ou champ ne code une monnaie ou une valeur d'échange.
+
+## 6. Exclusions
+
+Sont exclus du calcul : les ticks précédant le premier agent vivant, les runs dont l'empreinte
+initiale diffère du profil gelé, les runs ayant subi une reprise non validée, et les observations
+ECHOS en échec d'ingestion. Un run invalide est rapporté comme tel, jamais corrigé a posteriori.
+
+## 7. Lancement (préparé, non exécuté)
+
+```json
+{
+  "schema": 1,
+  "id": "e2-commerce",
+  "title": "E2 — Commerce",
+  "profile": "analyse",
+  "simulation": "reference",
+  "runCount": 5,
+  "ticks": 50000,
+  "ticksPerSecond": 1000,
+  "agentCount": 100,
+  "seedStrategy": "derived",
+  "baseSeed": 4201,
+  "failurePolicy": "continue",
+  "world": {
+    "contentHash": "7C7147D3D1B1E14058925DFC0620BA32732EFE66B608FE72604D117BEA5970C9",
+    "seed": 1201,
+    "seedStrategy": "fixed",
+    "packId": "livex_e2_trade",
+    "packVersion": "0.1.0"
+  },
+  "config": {
+    "communication": { "maxSendsPerTick": 2, "maxReceivesPerTick": 2 },
+    "groups": { "enabled": true }
+  }
+}
+```
+
+L'ablation reprend la même définition avec `config.communication.maxSendsPerTick = 0`,
+`maxReceivesPerTick = 0`, `relayEnabled = false`.
+
+## 8. Données et exports
+
+Par run : `experiment.json`, `config.resolved.json`, `run.json`, `provenance.json`,
+`stream.jsonl` SYNE, `data/prism/prism-read.jsonl` et son résumé, checkpoint PRISM de fin de run,
+rapport ECHOS et fichiers agrégés. Le paquet `.livexp` scellé est l'unité d'archive.
+
+## 9. Rejeu
+
+Rejouer une graine positive sur la **même machine, même build, même profil, même seed et même
+`contentHash`**. Comparer tick, commandes, événements, état cognitif et empreintes PRISM/SYNE au
+run d'origine. Une divergence est attribuée au premier tick/champ divergent et archivée; aucune
+généralisation avant confirmation indépendante.
+
+## 10. À faire avant exécution
+
+- [ ] Tests et fixtures synthétiques des compteurs d'offres, d'acceptations et de règlements.
+- [ ] Confirmation des champs de métriques sur un run technique court.
+- [ ] Seuils numériques de la règle de décision, figés dans un fichier de préenregistrement.
+- [ ] Pack de contrôle à monde symétrique.
+- [ ] Vérification du calcul de spécialisation et de dépendance mutuelle par ECHOS.
+- [ ] Campagne et mesures (phase 2, autre agent).

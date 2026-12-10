@@ -103,7 +103,7 @@ Détaillé dans `COMMUNICATION.md`. Résumé contractuel :
 | SYNE ↔ PRISM V2 | HTTP de contrôle et WebSocket de tick/lecture, contrat versionné | Configuré par le host | Commandes, observations, événements et resynchronisation ; boucle couplée reproductible sur 5 000 ticks (R2) et à 100 agents (R3) |
 | PRISM → ECHOS / viewer V2 | WebSocket de lecture ; ingestion ECHOS dédiée | Configuré par le host | Snapshots, deltas, entités, métriques et chantiers ; ingestion ECHOS persistante, production continue à raccorder |
 | SYNE → ECHOS (V1) | WebSocket | 5180 par défaut | `world_initialized` 1.1, snapshots et événements (contrat 0.5.0 de la release V1 ; développement courant : contrat 0.6.0) |
-| Contrôle de SYNE | HTTP REST | 5181 par défaut | `prepare/ready/start/pause/resume/stop/reset`, état (moteur **0.17.0** en release V1 ; **0.18.0** sur la branche V2) |
+| Contrôle de SYNE | HTTP REST | 5181 par défaut | `prepare/ready/start/pause/resume/stop/reset`, état (moteur **0.17.0** en release V1 ; **0.19.0** sur la branche V2) |
 | ECHOS API | HTTP REST | 5000 (V0.1 FastAPI) | runs (avec `outcome` de population), métriques, export, comparaison (`?light=1`) |
 
 Les valeurs par défaut ne remplacent pas la configuration du serveur. Le détail

@@ -1,0 +1,134 @@
+# E5 — Résilience
+
+**Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Références** : REV-18, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
+
+## 1. Hypothèse
+
+À partir d'un état initial stable, une **sécheresse contrôlée** (retrait de l'eau du monde au tick
+préenregistré) provoque une hausse mesurable de la mortalité, puis une réorganisation observable :
+déplacement des agents vers les zones encore praticables, changement des comportements de
+recherche d'eau et de nourriture, et altération durable des réseaux d'interaction. Le contrôle
+sans perturbation, au même état initial, ne doit pas produire ces effets.
+
+**Hypothèse nulle** : après le tick de perturbation, la mortalité et les comportements du bras
+sécheresse ne diffèrent pas de ceux du contrôle au-delà de la variabilité entre graines.
+
+## 2. Variables
+
+| Variable | Bras expérimental | Bras de contrôle |
+| :-- | :-- | :-- |
+| Monde | `livex_e5_resilience` : état stable, puis sécheresse au tick 10 000 | `livex_e5_resilience_control` : mêmes ressources, aucune perturbation |
+| Surcouche SYNE | `e5-resilience.json`, identique dans les deux bras | Identique |
+| Perturbation | `clear` du matériau `water` sur tout le monde au tick 10 000 | Aucune |
+
+La perturbation est exogène : elle n'est demandée ni par SYNE ni par un agent, et elle est
+appliquée par PRISM dans la phase des mises à jour planifiées. Elle ne modifie ni l'inventaire ni
+le ledger de matière (seuls des blocs sont retirés), ce qui préserve l'audit de conservation.
+
+## 3. Profils et versions
+
+- Surcouche SYNE : `configs/simulation/experiments/e5-resilience.json`.
+- Pack PRISM expérimental : `livex_e5_resilience` `0.1.0`, dossier `prism/content/e5-resilience/`,
+  `contentHash` mesuré le 5 décembre 2026 :
+  `716C25DA1AB584A0A88ED81AAC8A89C5BD883113162402FB23936C4FBA381D77`.
+- Pack PRISM de contrôle : `livex_e5_resilience_control` `0.1.0`, dossier
+  `prism/content/e5-resilience-control/`, `contentHash` mesuré :
+  `0E9DFFC8F0116C9B748DA244DBAA9BED4CC3451D1CB710CAD7D650A3B290078A`.
+- Horizon : **50 000 ticks**, cinq graines : `5201` à `5205` (`derived`, `baseSeed = 5201`).
+- Agents : **100**; monde : graine PRISM fixe par campagne (par exemple `seed = 1501`).
+- Le tick de sécheresse (`10 000`) et sa portée sont inscrits dans le pack : les changer change le
+  `contentHash` et exige un nouveau préenregistrement.
+
+## 4. Métriques et règle de décision
+
+Sources : flux SYNE (`agent_died`, `decision_made`, `action_completed`, `message_sent`), flux PRISM
+(`entity_snapshot`, `perturbation_applied`, `metrics`), analyse ECHOS. Les champs exacts sont à
+confirmer sur un run technique court (à faire).
+
+| Métrique | Définition | Fenêtre |
+| :-- | :-- | :-- |
+| `mortality_rate` | Morts par tick pour 100 agents vivants | avant / après 10 000 |
+| `survival_horizon` | Tick moyen de mort des agents du run | run complet |
+| `water_seek_share` | Part des décisions `SeekWater` dans les décisions non absentes | avant / après |
+| `displacement` | Distance moyenne parcourue par agent et par 1 000 ticks | avant / après |
+| `reorganization_ticks` | Délai entre la perturbation et le retour du taux de décisions valides à son niveau d'avant | après 10 000 |
+| `interaction_rewiring` | Variation des liens de confiance persistants (apparitions/disparitions) | avant / après |
+| `perturbation_application_tick` | Tick où `perturbation_applied` est émis | contrôle de provenance |
+
+**Règle de décision (à préenregistrer)** : le bras sécheresse est positif sur une graine si
+`mortality_rate` après perturbation dépasse celle du contrôle d'un écart figé, si
+`reorganization_ticks` reste sous un plafond figé, et si `water_seek_share` ou `displacement`
+augmente significativement. Les valeurs sont *à faire* : elles seront fixées après le contrôle et
+avant le premier run expérimental, puis recopiées dans le fichier de préenregistrement. Un résultat
+positif sur au moins une des cinq graines est l'objectif de découverte; il ne prouve pas une
+résilience générale.
+
+## 5. Contrôles et ablations
+
+1. **Contrôle sans perturbation** : même pack de ressources, mêmes graines, aucune sécheresse.
+   C'est le contrôle principal; il isole l'effet de la perturbation de la saisonnalité et du
+   vieillissement.
+2. **Contrôle de provenance** : l'événement `perturbation_applied` doit être émis exactement une
+   fois, au tick 10 000, avec `mode = clear` et le nombre de blocs retirés.
+3. **Contrôle de conservation** : l'audit de matière PRISM reste vert (aucun item détruit).
+4. **Contrôle d'intégrité du monde** : l'empreinte PRISM avant le tick 10 000 est identique entre
+   les deux bras; seule la suite diverge.
+
+## 6. Exclusions
+
+Les runs dont l'état initial ou le `contentHash` diffèrent du profil gelé, les runs sans événement
+de perturbation, les reprises non validées et les ingestions ECHOS incomplètes sont exclus. La
+fenêtre d'analyse commence au tick 0; aucun tick n'est retiré après observation.
+
+## 7. Lancement (préparé, non exécuté)
+
+```json
+{
+  "schema": 1,
+  "id": "e5-resilience",
+  "title": "E5 — Résilience",
+  "profile": "analyse",
+  "simulation": "reference",
+  "runCount": 5,
+  "ticks": 50000,
+  "ticksPerSecond": 1000,
+  "agentCount": 100,
+  "seedStrategy": "derived",
+  "baseSeed": 5201,
+  "failurePolicy": "continue",
+  "world": {
+    "contentHash": "716C25DA1AB584A0A88ED81AAC8A89C5BD883113162402FB23936C4FBA381D77",
+    "seed": 1501,
+    "seedStrategy": "fixed",
+    "packId": "livex_e5_resilience",
+    "packVersion": "0.1.0"
+  },
+  "config": {
+    "communication": { "maxSendsPerTick": 2, "maxReceivesPerTick": 2 },
+    "groups": { "enabled": true }
+  }
+}
+```
+
+Le contrôle reprend la définition avec le `contentHash` et le `packId` du pack
+`livex_e5_resilience_control`.
+
+## 8. Données et exports
+
+Mêmes artefacts que pour E2, avec en plus l'événement `perturbation_applied` dans le flux PRISM et
+les séries de mortalité calculées par ECHOS. Le paquet conserve les deux flux et le rapport.
+
+## 9. Rejeu
+
+Même machine, build, profil, seed et `contentHash`. Le tick de perturbation doit être identique et
+l'empreinte PRISM doit diverger exactement au tick 10 000 dans le bras expérimental, pas avant.
+Toute divergence antérieure est un défaut à documenter, pas un résultat.
+
+## 10. À faire avant exécution
+
+- [ ] Test technique de l'application unique de la perturbation (tick, idempotence après reprise).
+- [ ] Fixtures synthétiques des métriques de mortalité, déplacement et réorganisation.
+- [ ] Seuils numériques figés avant le premier run.
+- [ ] Confirmation que le retrait de l'eau ne laisse aucune source résiduelle non voulue.
+- [ ] Campagne et mesures (phase 2, autre agent).

@@ -14,7 +14,7 @@
       "enum": [
         "Incarner", "Retirer", "Aller", "Miner", "Labourer", "Recolter",
         "Poser", "Fabriquer", "FabriquerMacro", "Planter", "Consommer",
-        "Transferer", "Prendre", "Deposer", "DefinirAccesConteneur",
+        "Transferer", "Echanger", "Prendre", "Deposer", "DefinirAccesConteneur",
         "DemarrerChantier", "Contribuer", "DefinirAcces", "ObtenirObjet",
         "Cultiver", "Annuler"
       ]

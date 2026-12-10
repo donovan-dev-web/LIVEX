@@ -11,7 +11,7 @@
 ## 1. Principes
 
 > Cette roadmap décrit les phases internes de SYNE, jusqu'à la version de
-> travail 0.18.0 (release V1 : 0.17.0). L'extraction complète du monde SYNE est
+> travail 0.19.0 (release V1 : 0.17.0). L'extraction complète du monde SYNE est
 > livrée ; la reprise couplée et le run R2 de 5 000 ticks sont franchis, et R3
 > (100 agents × 5 000 ticks) est produite et reproductible. Voir le
 > [statut transversal](../governance/LIVEX-CURRENT-STATUS.md).
@@ -41,7 +41,7 @@
 
 ### État du réalignement SYNE 0.17.0
 
-La phase de réalignement cognitif est **réalisée** selon ADR-018 : le profil de référence est localisé après gate de viabilité; la cognition active s’appuie sur croyances et mémoire rappelée, les objectifs ont des cibles révisables, et l’ordre causal du tick est vérifié. L’arbitrage A0-3 expose les décisions collectives comme observation sans injection dans l’utilité individuelle. Les versions associées sont `engineVersion` 0.17.0, `schemaVersion` 5 et contrat d’observabilité 0.5.0.
+La phase de réalignement cognitif est **réalisée** selon ADR-018 : le profil de référence est localisé après gate de viabilité; la cognition active s’appuie sur croyances et mémoire rappelée, les objectifs ont des cibles révisables, et l’ordre causal du tick est vérifié. L’arbitrage A0-3 expose les décisions collectives sans injection dans l’utilité individuelle; selon le cadrage d’alignement LIVEX, un consensus actif peut toutefois être utilisé comme repli lorsque l’agent n’a pas de décision individuelle valide. Les versions associées sont `engineVersion` 0.17.0, `schemaVersion` 5 et contrat d’observabilité 0.5.0.
 
 Le gate localisé (3 graines, 2 500 ticks) et les campagnes de reproductibilité ont franchi les critères consignés dans le [rapport expérimental de gouvernance](../governance/realignment/EXPERIMENTAL-VALIDATION-2026-10.md). Ils ne valident pas les horizons supérieurs, la raréfaction ou l’hiver; ces travaux restent dans les étapes futures des ressources/environnement. Les décisions de conception et résultats détaillés sont dans le [rapport SYNE 0.17.0](../governance/realignment/SYNE-REALIGNMENT-0.17.0.md) et la [cartographie d’accès](../governance/realignment/ACCESS-DECISIONS-0.17.0.md).
 

@@ -23,7 +23,7 @@
 1. **Seed unique** du run, dérivée en **graines de flux nommés** par `Mix64(runSeed, hash(nom))`.
 2. **Arithmétique entière / virgule fixe** pour tout ce qui influence l'état.
 3. **Hasard à compteur** (sans état) pour ce qui doit être indépendant de l'ordre ou parallèle ; `xoshiro256**` seulement pour les processus séquentiels.
-4. **Ordre causal strict** : l'ordre fixe de `SIMULATION_LOOP.md` §2 ; identifiants croissants ; clés de priorité stateless.
+4. **Ordre causal strict** : l'ordre fixe de `SIMULATION_LOOP.md` §2 ; commandes dispatchées dans l'ordre canonique `(agentId, commandId, kind)` ; clés de priorité stateless pour les conflits qui le requièrent.
 5. **Aucune source d'aléa implicite** : pas d'horloge, pas d'itération sur un dictionnaire non trié, pas d'identités d'objets, pas de threads qui écrivent.
 
 ## 3. Flux de hasard
@@ -74,7 +74,7 @@ Les empreintes sont publiées dans `checksum` (flux de lecture) et consignées d
 | Parallélisme | Même run avec 1, 2, 8 threads → empreintes identiques |
 | Plateformes | Windows et Linux → mêmes empreintes (job CI dédié) |
 | Reprise | Run interrompu au tick `t`, restauré, poursuivi → empreintes identiques à un run continu |
-| Ordre | Permutation des commandes d'un tick (même ensemble) → même résultat (l'ordre vient des clés de priorité) |
+| Ordre | Permutation des commandes d'un tick (même ensemble) → même résultat (dispatch canonique par `(agentId, commandId, kind)`) |
 | Analyseur | Refus de `float`/`double`, `DateTime.Now`, `Random`, `Dictionary` itéré sans tri dans `Prism.Core` |
 | Caches | `PRISM_VERIFY_CACHES=1` recalcule sans mémo la fenêtre de perception, le masque de région et `CanStandAt`, et échoue sur la première divergence (PRISM-108) |
 | Indépendance du rendu | Run avec et sans visualiseur connecté → mêmes empreintes |

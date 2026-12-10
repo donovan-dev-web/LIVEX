@@ -209,6 +209,49 @@ Le tag `fuel` couvre `log`, `plank` et `coal` dans le pack v0 : une recette qui 
 
 Toutes les valeurs ci-dessous sont des **hypothèses de départ**. Elles vivent dans `params.json` (pack) et `CONFIGURATION.md` (profil).
 
+Un pack peut également déclarer des piles d'objets initiales dans `params.json` :
+
+```json
+{
+  "initialResources": [
+    { "id": "food-west", "item": "wheat", "quantity": 1, "count": 128, "area": [8, 8, 96, 240] },
+    { "id": "food-east", "item": "flatbread", "quantity": 1, "count": 96, "area": [152, 8, 96, 240] }
+  ]
+}
+```
+
+`area` est `[x, y, largeur, hauteur]` en colonnes, avec origine `(0,0)` au coin du monde.
+`count` est le nombre de piles, `quantity` leur quantité (positive et au plus `maxStack`),
+et chaque champ a un `id` unique et une référence d'objet existante. PRISM choisit sans
+remplacement au sein du champ des positions de sol libres dans l'aire avec un flux déterministe
+indépendant par `id` (des champs distincts peuvent occuper la même case); si le terrain ne
+fournit pas assez de cases libres, la préparation échoue. La
+fraîcheur initiale utilise `shelfLifeTicks` de l'objet et commence au tick zéro. Les piles
+entrent dans l'état des objets au sol et dans le stock initial du ledger de conservation.
+La configuration appartient au `contentHash`; cette capacité ne constitue pas un profil
+E1/E2 prêt à lancer et ne lance aucune campagne.
+
+Un pack peut aussi déclarer des **perturbations exogènes planifiées**, appliquées une seule fois
+au tick indiqué par la phase des mises à jour programmées :
+
+```json
+{
+  "perturbations": [
+    { "id": "drought", "tick": 10000, "mode": "clear", "area": [0, 0, 256, 256], "z": [0, 63], "material": "water" },
+    { "id": "isolation-wall", "tick": 0, "mode": "fill", "area": [128, 0, 1, 256], "z": [0, 63], "material": "stone" },
+    { "id": "corridor-opening", "tick": 5000, "mode": "clear", "area": [128, 96, 1, 64], "z": [0, 63], "material": "stone" }
+  ]
+}
+```
+
+`mode = fill` pose `material` sur toute l'aire et toute la plage `z` (inclusive); `mode = clear`
+retire les surcharges de blocs de l'aire, filtrées par `material` quand il est fourni. `z` est
+facultatif (par défaut toutes les altitudes). Chaque `id` est unique, `tick` est positif ou nul,
+l'aire et la plage restent dans les bornes du monde, et un `material` inconnu fait échouer la
+préparation. L'application est déterministe (ordre `(tick, id)`), émet un événement
+`perturbation_applied` et ne touche pas au ledger de matière. Les blocs modifiés persistent dans
+l'instantané et les checkpoints du monde; une perturbation déjà appliquée n'est pas rejouée.
+
 | Paramètre | Défaut | Unité | Sensibilité attendue |
 | :-- | :-- | :-- | :-- |
 | `world.size` | 256 × 256 colonnes, altitude 0…63 | blocs | Densité d'agents |

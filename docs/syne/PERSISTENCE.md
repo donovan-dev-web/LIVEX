@@ -76,6 +76,7 @@ Les livres (SYNE-121) sont inclus dans le `WorldSnapshotDto` (contenu, auteur, t
 | **Mémoire spatiale par chunk** (SYNE-221) | `Spatial` par esprit : `chunkX`, `chunkY`, `tagMask`, `confidence`, `lastSeenTick` | Absente quand vide ⇒ empreintes des runs sans résumé de région **inchangées** |
 | **Croyance durable** (SYNE-222/224) | Drapeau `durable` sur `BeliefSnapshotDto` | Sérialisé seulement quand vrai (`WhenWritingDefault`) ⇒ aucune croyance ordinaire alourdie |
 | **Inventaire** (D8) | Quantités par `ResourceKind` | Déjà persisté ; restauré seulement si l'inventaire est actif |
+| **Négociation SYNE↔PRISM** | Offres pendantes, offres traitées (anti-rejeu) et règlements acceptés non terminés | `exchanges` absent quand vide; les identifiants de règlement restent stables à la reprise |
 
 ### 4.3 Snapshot scindé : cognition seule (étape 3a de SYNE-220, 6 novembre 2026)
 
@@ -88,7 +89,8 @@ Le snapshot ne suppose plus que SYNE possède le monde. `SimulationSnapshot.Worl
 | `CaptureCognition(loop, contentHash?)` | **absent** | run **couplé** : le monde appartient à PRISM, seul l'état que l'hôte ne peut pas reconstruire est persisté |
 
 - Un snapshot cognitif porte à la place une **référence de monde** `worldReference { width, height, cellSize, contentHash? }` :
-  dimensions et cellule attendues, et l'empreinte du contenu PRISM quand l'appelant la fournit. Ce n'est pas un monde —
+  dimensions et cellule attendues, et l'empreinte du contenu PRISM quand l'appelant la fournit. Le magasin de checkpoints
+  couplés exige désormais cette empreinte et la vérifie contre le host avant sauvegarde et reprise. Ce n'est pas un monde —
   aucune entité, aucun gisement — donc il ne peut pas être restauré à la place du monde autoritaire.
 - `SimulationSnapshotRestorer.Restore` **refuse explicitement** un snapshot sans monde (il reconstruirait une boucle vide
   et la ferait passer pour une reprise) ; le chemin couplé passe par `RestoreCognition`, qui ne touche pas au monde.
@@ -105,10 +107,13 @@ Le snapshot ne suppose plus que SYNE possède le monde. `SimulationSnapshot.Worl
 En mode couplé, deux sauvegardes doivent rester **alignées** : le checkpoint PRISM (qui contient le monde) et le snapshot SYNE (qui contient la cognition).
 
 - `CoupledCheckpointStore.Save` écrit `<checkpointId>.syne.json` de façon **atomique** (fichier `.tmp` puis remplacement) : un arrêt brutal ne laisse jamais un snapshot tronqué à la place d'un point de reprise valide. Depuis l'étape 3a, ce fichier porte un snapshot **cognitif seul** (`CaptureCognition`, §4.3) — le monde ne voyage plus en double.
-- L'enveloppe porte `schema` (= 1), `checkpointId`, `tick`, l'**empreinte couplée** (`CoupledFingerprint`) et le **hash du snapshot** (`SimulationSnapshotCodec.Hash`).
-- `Load` **refuse** — explicitement, jamais silencieusement — un snapshot dont le tick ne correspond pas au checkpoint PRISM restauré, dont le hash de contenu ne correspond pas (fichier corrompu ou édité), ou qui est absent.
+- Après que PRISM a confirmé son checkpoint et que SYNE a écrit le sien, SYNE écrit atomiquement `<checkpointId>.pair.json` comme **marqueur de commit de la paire**. Le chargement exige ce manifeste et vérifie qu'il correspond au snapshot SYNE, au tick et au `contentHash`; les fichiers orphelins laissés par un arrêt/échec intermédiaire ne sont pas reprenables. Les identifiants déjà utilisés sont immuables et doivent être remplacés par un nouvel ID.
+- L'enveloppe porte `schema` (= 2), `checkpointId`, `tick`, l'**empreinte couplée** (`CoupledFingerprint`), le **hash du snapshot** (`SimulationSnapshotCodec.Hash`) et les observations PRISM du tick sauvegardé, protégées par leur propre hash. Ces observations alimentent la première décision après reprise; leur absence ferait diverger le run repris du run continu.
+- `Load` **refuse** — explicitement, jamais silencieusement — un snapshot dont le tick ou le `contentHash` ne correspond pas au checkpoint PRISM restauré, dont le hash du snapshot ou des observations ne correspond pas, dont les observations ne sont pas alignées sur le tick sauvegardé, ou qui est absent. `RestoreCognition` vérifie également la version du moteur, le hash de configuration SYNE, les dimensions du monde et la taille de cellule avant d'altérer la cognition. Le schéma 1, qui ne stocke pas les observations, est refusé pour éviter une reprise incomplète.
 - Le snapshot contient le dernier tick **achevé**, que PRISM refuse de rejouer (`unexpected_tick`) : la reprise demande `NextTickAfterRestore(lastCompletedTick)`.
-- La reprise restaure la **cognition seule** (les entités du monde viennent de PRISM) et est vérifiée bit-à-bit : un run couplé reprit redonne l'empreinte du run continu.
+- La reprise restaure la cognition SYNE **sans le monde PRISM**, ainsi que le tick local, l'état PRNG et les observations du dernier tick avant la première décision reprise. Le `contentHash`, les dimensions/cellule du monde, le hash de configuration SYNE et la version du moteur doivent correspondre avant la mutation de l'état. Les écritures PRISM et SYNE ne forment pas une transaction distribuée : une erreur sur un côté peut laisser un fichier orphelin, mais le contrôle de tick, de contenu et d'identité doit le rendre impropre à une reprise silencieuse. La validation bit-à-bit de bout en bout après arrêt/redémarrage reste un jalon différé pour l'agent de validation.
+- En mode Viewer du Launcher, `POST /api/control/checkpoint` place une demande bornée en file; `PrismCoupledRunner` l'exécute après un tick achevé afin que PRISM et SYNE enregistrent le même tick. Le retour HTTP indique que la demande est mise en file, pas que l'écriture a déjà fini.
+- `--prism-restore-checkpoint <id>` restaure la paire avant le run. Sans `--prism-ticks`, le runner reste ouvert jusqu'à l'arrêt du host; `--prism-ticks-per-second` ne cadence que le temps réel, pas les calculs déterministes du tick.
 
 ## 5. Sauvegarde automatique
 

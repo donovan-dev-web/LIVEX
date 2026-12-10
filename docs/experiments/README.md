@@ -1,0 +1,66 @@
+# Protocoles d'expérience LIVEX — phase 1 (préparation)
+
+**Statut global** : préparation seule. **Aucun run scientifique, aucune mesure et aucun test de campagne n'a été exécuté.**
+**Références** : [roadmap d'alignement](../reviews/ROADMAP-ALIGNEMENT-LIVEX.md) (R5, REV-08 et REV-14 à REV-20), [backlog de revue](../reviews/BACKLOG-REVUE-LIVEX.md).
+
+Cette bibliothèque contient les protocoles **préenregistrables** des expériences prioritaires
+préparées à ce stade : E2 (commerce), E5 (résilience), E6 (économie) et E7 (coopération/conflit).
+E1 et E3 disposent déjà de surcouches moteur mais pas encore de protocole rédigé; E4 reste
+différée jusqu'aux mécanismes de population et de transmission intergénérationnelle.
+
+Chaque protocole fixe :
+
+- l'hypothèse et les variables indépendantes ;
+- les profils exacts (surcouche SYNE, pack PRISM, version, `contentHash` mesuré) ;
+- les métriques, leur source et la règle de décision ;
+- les contrôles et ablations ;
+- le nombre de seeds (cinq), les horizons et le nombre d'agents ;
+- les commandes de lancement et le manifeste des données exportées ;
+- la procédure de rejeu ;
+- ce qui reste **à faire** avant l'exécution : seuils numériques à préenregistrer, tests et
+  fixtures synthétiques, campagne et mesures.
+
+## Règles communes
+
+- **Aucun seuil d'émergence n'est inventé ici.** La définition quantitative d'un résultat positif
+  est une procédure : les seuils sont figés dans le protocole, puis recopiés tels quels dans le
+  fichier de préenregistrement du paquet, **avant** le premier run. Tant qu'un seuil porte la
+  mention *à faire*, l'expérience n'est pas exécutable comme preuve.
+- **Un score composite ECHOS n'est jamais une preuve à lui seul.** Les métriques citées sont
+  indépendantes du score, ou explicitement marquées exploratoires.
+- **Un résultat nul est publiable.** Le résultat positif visé (au moins une seed sur cinq) est un
+  objectif de découverte, jamais une condition d'acceptation du code.
+- **Provenance obligatoire** : build, plateforme, machine, profil, seed, `contentHash`, versions
+  des composants et empreintes sont archivés par run.
+- **Aucune campagne en phase 1.** Les commandes ci-dessous sont préparées et vérifiées plus tard,
+  par l'agent de validation.
+
+## Correspondance protocole ↔ fichiers
+
+| Expérience | Surcouche SYNE | Pack PRISM (`packId`, version) | Horizon | Graines de base |
+| :-- | :-- | :-- | --: | :-- |
+| E2 — Commerce | `configs/simulation/experiments/e2-trade-specialized.json` (ablation : `e2-trade-no-communication.json`) | `livex_e2_trade` 0.1.0 | 50 000 | 4201–4205 |
+| E5 — Résilience | `configs/simulation/experiments/e5-resilience.json` | `livex_e5_resilience` 0.1.0 (contrôle : `livex_e5_resilience_control`) | 50 000 | 5201–5205 |
+| E6 — Économie | `configs/simulation/experiments/e6-economy-scarce.json` | `livex_e6_economy` 0.1.0 (contrôle : `livex_e6_economy_abundant`) | 50 000 | 6201–6205 |
+| E7 — Coopération/conflit | `configs/simulation/experiments/e7-cooperation-conflict.json` | `livex_e7_cooperation` 0.1.0 (contrôle : `livex_e7_cooperation_control`) | 10 000 | 7201–7205 |
+
+Les packs PRISM vivent sous `prism/content/<dossier>/`. Le Launcher les sélectionne par
+`world.packId` et `world.packVersion` sous le répertoire `content/` de l'installation de
+`prism-host`; un pack absent ou ambigu fait échouer le run explicitement.
+
+## Prérequis techniques à vérifier (à faire)
+
+- Compiler les packs et confirmer les `contentHash` ci-dessus avec :
+  `dotnet run --project prism/Prism.Host -- --content-hash prism/content/<dossier>`.
+- Vérifier que les packs d'expérience sont bien déployés sous `content/` par la chaîne de
+  publication (aujourd'hui seule l'installation du pack minimal est décrite).
+- Vérifier la présence des champs de métriques cités dans chaque protocole sur un run technique
+  court (hors campagne scientifique).
+- Écrire les fixtures synthétiques des calculs et exports ECHOS, puis figer les seuils.
+
+## Documents
+
+- [E2 — Commerce](E2-COMMERCE.md)
+- [E5 — Résilience](E5-RESILIENCE.md)
+- [E6 — Économie](E6-ECONOMIE.md)
+- [E7 — Coopération/conflit](E7-COOPERATION-CONFLIT.md)

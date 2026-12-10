@@ -41,6 +41,15 @@ PRISM-033 échantillonne des filons via un bruit de valeurs 3D avec un flux prop
 | 5 | **Eau** | Nappes : bassins sous `seaLevelZ = 26` remplis de `water` (bloc source statique) ; **lacs** dans les cuvettes par seuil local | `seaLevelZ`, `lakeMinDepth` |
 | 6 | **Forêts** | Arbres (gabarits de `templates/trees`) placés en surcharges clairsemées sur une grille à gigue (cellule 5 × 5) avec densité par zone | `forestDensity` par zone, `treeSpacing` |
 | 7 | **Sites d'apparition** | Cases de départ choisies en plaine, à portée d'eau, de bois et de roche | `spawnMinSpacing`, `spawnCandidates` |
+| 8 | **Ressources initiales** | Piles d'objets configurées par `initialResources` dans `params.json`, placées sur des cases libres au sol | `id`, `item`, `quantity`, `count`, `area` |
+
+La couche 8 utilise un flux dérivé de la seed et de l'identifiant unique du champ, afin qu'un
+champ ajouté ne décale pas les placements des autres. Les positions et piles sont exposées
+dans l'instantané du monde par PRISM et persistent dans les checkpoints. Elles sont incluses
+dans le stock initial du ledger de conservation, et non comptées comme une production par
+les agents. Le `WorldHash` historique porte sur le terrain et ses métadonnées; la provenance
+des ressources initiales est déterminée par la seed, `contentHash` (qui comprend `params.json`)
+et `worldGenVersion`.
 
 ### 3.1 Bordure
 
@@ -80,6 +89,7 @@ En cas d'échec, la génération **réessaie avec une graine dérivée** (`attem
 ## 5. Sorties
 
 - Monde (tableaux de chunks), `WorldMetadata{ worldGenVersion, attempt, zoneMap, spawnSites[], contentHash }`.
+- Piles d'objets initiaux dans l'instantané des entités; elles sont distinctes des surcharges de blocs.
 - **Empreinte du monde généré** (hachage ordonné des chunks) : référence de test (« mondes dorés », `TESTING.md` §3).
 
 L'orchestrateur fournit le sélecteur d'apparition et les tentatives dérivées. `WorldGenerationResult` expose la seed initiale, l'index de tentative, les sites sélectionnés, le hash de contenu et une empreinte intégrant ces métadonnées. Les planchers globaux de ressources sont vérifiés avant la recherche (code motivé `world.resources.below_floor`) ; la matrice CI exécute les empreintes sous Windows et Linux. Depuis le 29 novembre 2026, quatre empreintes de référence sont couvertes par tests : les trois graines synthétiques `WorldGenVersion 1` de `DeterministicCoreTests` et, pour le **pack minimal livré**, les trois graines `WorldGenVersion 2` épinglées par `WorldV2FingerprintTests` ([`G2-REPORT.md`](G2-REPORT.md)). **G2 est franchie** : l'empreinte v2 est publiée, datée et rejouée par la CI.
@@ -96,6 +106,7 @@ Les valeurs de bruit (fréquences, seuils) se fixent par itération visuelle dan
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 5 décembre 2026 | Ajout des ressources initiales configurables, déterministes, persistées et prises en compte par l'audit de conservation | Préparation technique des mondes E1/E2; aucune campagne exécutée |
 | 3 novembre 2026 | Planchers globaux de ressources documentés comme vérifiés avant la recherche (`world.resources.below_floor`) | Audit de cohérence avec le code |
 | 2 novembre 2026 | Bruit entier, relief, zones/strates, filons, nappes statiques et placement d'arbres implémentés ; apparition, jouabilité, mondes dorés et viewer restent à faire | PRISM-030/035 |
 | 2 novembre 2026 | Sélecteur de sites et retries déterministes intégrés au pipeline ; trois empreintes dorées locales ajoutées | PRISM-036/037 (socle ; contrôles globaux et CI multiplateforme en attente) |

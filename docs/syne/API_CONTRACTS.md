@@ -288,8 +288,17 @@ dans Unreal ; Monographie §5.4.2) :
 | POST | `/api/control/pause` | — |
 | POST | `/api/control/resume` | — |
 | POST | `/api/control/reset` | `{ seed?, config?, maxTicks? }` |
+| POST | `/api/control/speed` | `{ ticksPerSecond }` (run couplé uniquement) |
 | GET | `/api/control/status` | — |
 
+- **Cadence à chaud (REV-13)** : en run couplé (`healthOnly`), `POST
+  /api/control/speed` accepte `{ "ticksPerSecond": 0..1000 }` et répond
+  `{ ok, ticksPerSecond, appliesAt: "next-tick" }`. La boucle couplée relit la
+  cadence à chaque tick : le réglage s'applique à la frontière suivante, sans
+  interrompre le tick en cours, sans changer l'ordre des décisions ni les
+  empreintes. `0` signifie « aussi vite que possible » (pas une pause); pause et
+  reprise restent les commandes de l'hôte PRISM. Hors run couplé, l'endpoint
+  répond `404`.
 - Binding local par défaut : `127.0.0.1:5181`. Le port HTTP se configure avec
   `--serve-port`; le port WebSocket avec `--observe-port` (défauts 5181 et
   5180). Vérifier la configuration effective plutôt que supposer des ports fixes.

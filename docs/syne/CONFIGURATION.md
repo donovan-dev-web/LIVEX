@@ -111,7 +111,38 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
 }
 ```
 
-## 3. Flags expérimentaux (ligne de commande)
+## 3. Plages des traits initiaux
+
+`agents.traitRanges` permet de définir les bornes de chaque trait tiré
+à la création d'un agent. Le tirage suit `[min, max)`; une plage dégénérée
+(`min` égal à `max`) rend ce trait identique pour tous les agents initiaux sans
+modifier la consommation du PRNG.
+Les traits non indiqués conservent la plage historique `[0.5, 1.5]`. Par exemple,
+pour partir avec le vecteur de traits neutre et identique :
+
+```json
+{
+  "agents": {
+    "traitRanges": {
+      "bravery": { "min": 1.0, "max": 1.0 },
+      "curiosity": { "min": 1.0, "max": 1.0 },
+      "sociability": { "min": 1.0, "max": 1.0 },
+      "greed": { "min": 1.0, "max": 1.0 },
+      "pessimism": { "min": 1.0, "max": 1.0 },
+      "aggression": { "min": 1.0, "max": 1.0 },
+      "strength": { "min": 1.0, "max": 1.0 },
+      "speed": { "min": 1.0, "max": 1.0 }
+    }
+  }
+}
+```
+
+Cette option rend les traits initiaux identiques, pas les positions ni les
+interactions ultérieures. Les valeurs scalaires historiques de `agents.traits`
+restent acceptées et validées, mais ne pilotent pas l'initialisation; utiliser
+`agents.traitRanges` pour définir les traits tirés des entités.
+
+## 4. Flags expérimentaux (ligne de commande)
 
 | Flag | Valeur | Effet |
 | :-- | :-- | :-- |
@@ -130,7 +161,7 @@ constantes d'intégration. `--serve` active aussi le flux WebSocket ; utiliser
 `--observe-port` pour le configurer. Ces options concernent le moteur .NET :
 le mock séparé `syne-mock` dispose de sa propre configuration.
 
-## 4. Configuration par espèce (Monographie §3.12.5)
+## 5. Configuration par espèce (Monographie §3.12.5)
 
 ```json
 {
@@ -144,7 +175,7 @@ le mock séparé `syne-mock` dispose de sa propre configuration.
 
 > V0.1 : paramétrages (« Entité A » / « Entité B ») plutôt que classes codées en dur (cf. `DATA_MODEL.md`).
 
-## 5. Priorité de chargement
+## 6. Priorité de chargement
 
 1. `config.json` défaut intégré.
 2. `--config <fichier>` (surcouche).
@@ -169,6 +200,7 @@ le mock séparé `syne-mock` dispose de sa propre configuration.
   - `resources.<type>.initial` ≥ 0 ; `regenerationRate` ≥ 0 ; `degradationTick` > 0 ou absent (SYNE-070).
   - dimensions `worldWidth`/`worldHeight` > 0 ; `maxTicks` > 0 ; traits dans [0, 2] ; moteur `"xoshiro256**"` exclusif.
 - Une configuration invalide stoppe avec un message d'erreur explicite (code de sortie 2).
+- Une propriété inconnue ou mal orthographiée est refusée lors du chargement/fusion JSON au lieu d'être ignorée silencieusement; les noms suivent exactement le camelCase du contrat.
 
 ### 6.1 Clés de décision — Décision + Utilité (jalon SYNE ph3)
 
@@ -223,6 +255,12 @@ inchangés)** :
 | `agents.actions.salience.interruptionConditionWeight` | 2.0 | D2 | Poids d'une condition d'interruption remplie (réservé, la condition critique force déjà SEUIL_MAX) |
 | `agents.actions.salience.forcedReconsiderationTicks` | 50 | D2 | Filet de sécurité : reconsidération forcée tous les N ticks sans saillance (0 = désactivé) |
 | `agents.actions.commitments.enabled` | false | D5 | Engagements communicationnels : Request/Response → `Commitment` → objectif candidat pondéré par la confiance |
+
+En mode couplé SYNE↔PRISM, l'échange `Trade` est activé seulement lorsque les
+plans et l'inventaire sont actifs et que le pack PRISM permet de classifier les
+objets. Il suit une négociation bilatérale ciblée, une unité excédentaire contre
+une unité répondant au besoin; `tradeAmount` continue de régler la primitive
+locale historique et ne pilote pas cette politique couplée.
 | `agents.actions.commitments.expiryTicks` | 100 | D5 | Durée de validité : non honoré au-delà → Broken (pénalité de confiance) |
 | `agents.trust.commitmentBonus` | 0.10 | D5 | Bonus de confiance d'un engagement tenu (`Fulfilled`) |
 | `agents.trust.commitmentPenalty` | 0.15 | D5 | Pénalité de confiance d'un engagement rompu/expiré — distincte du mensonge factuel (`liePenalty`) |

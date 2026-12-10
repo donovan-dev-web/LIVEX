@@ -2,7 +2,7 @@
 
 **Composant** : SYNE
 **Statut** : [STABLE]
-**Dernière mise à jour** : 12 octobre 2026
+**Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `DATA_MODEL.md`, `COGNITIVE_ARCHITECTURE.md`
 **Source Monographie** : §3.16 (communication inter-entités), ADR-008 (communication non confidentielle), Annexe H (config communication)
 
@@ -33,7 +33,9 @@ La communication est un **signal lumineux public**, local et dégradable :
 | **Trading** | Proposer un échange | « 5 nourriture pour 3 eau » |
 | **Acknowledgement** | Confirmer la réception | ack vers un ID de message |
 
-Le moteur implémente le type **Information** en V0.1 (les autres types arrivent avec l'analyse/les besoins sociaux, jalon ph6+) ; l'enum `MessageType` liste les 7 pour le contrat de messages.
+Le type **Information** porte les observations partageables. **Trading** porte
+désormais le protocole bilatéral d'échange en mode SYNE↔PRISM; les autres usages
+sociaux conservent leurs traitements propres.
 
 (Monographie §3.16 ; prototype V2 §07-COMMUNICATION-PROTOCOL)
 
@@ -88,7 +90,41 @@ La calibration a ramené ces coefficients à zéro : à la fréquence d'émissio
 1. Les messages entrants sont mis en file (`CommunicationState`), bornée par `maxReceivesPerTick`.
 2. À la réception, la **confiance du message** est ajustée par la **confiance du récepteur envers l'émetteur** (`TrustWith`).
 3. L'interaction est marquée (`Relationships.Interact`) : première rencontre → confiance initiale, relation connue → renforcement (véracité), décroissance `× agents.trust.decayFactorPerTick` par tick sans interaction.
-4. **V0.1** : la file entrante est consommée comme **trace d'activité du tick** (relais, observabilité) — la **révision des croyances par messages** (alignement / conflit / sources multiples) arrive avec l'analyse/les besoins sociaux (jalon ph6+).
+4. Les messages **Information** compris alimentent croyances et mémoire. Les messages **Trading** valides sont traités par le protocole ci-dessous avant le parseur générique des observations.
+
+## 7.1 Négociation d'échange SYNE↔PRISM
+
+Le protocole est offre ciblée → acceptation/refus → règlement atomique dans PRISM.
+L'enveloppe reste publiquement interceptable, mais le récepteur vérifie que son
+identifiant correspond au destinataire déclaré. Les messages malformed, expirés,
+rejoués ou adressés à un autre agent ne déclenchent pas d'action.
+
+- SYNE ne crée une offre qu'à partir d'une décision `Trade`, avec les réglages
+  `agents.actions.plans.enabled` et `agents.actions.inventory.enabled` actifs,
+  un pair de confiance, un besoin faim/soif déclenché et un objet PRISM connu
+  porté à au moins 2 exemplaires. L'offre transfère 1 exemplaire, donc conserve
+  au moins une unité de surplus.
+- Le destinataire accepte seulement si l'objet offert répond à au moins un de
+  ses besoins faim/soif déclenchés et s'il possède au moins 2 exemplaires d'un
+  objet répondant au besoin demandé. Le choix est déterministe : clé d'objet
+  ordinalement la plus petite. Sinon, il envoie un refus explicite.
+- Le demandeur choisit son besoin déclenché le plus élevé (égalité : faim).
+  L'objet offert peut aussi répondre à un besoin propre si sa quantité observée
+  laisse une unité excédentaire. La réponse d'acceptation
+  identifie l'objet précis que le destinataire cédera; SYNE vérifie de nouveau
+  le destinataire, l'offre, le besoin et l'inventaire observé avant de créer le
+  règlement.
+- Les objets sont classés par les tags PRISM `edible` et `drinkable`. La quantité
+  est de 1 par côté; aucune monnaie, valeur d'objet, utilité économique globale
+  ou résultat scientifique n'est programmé.
+- Les offres expirent après `agents.actions.commitments.expiryTicks` (minimum
+  technique : 1 tick). Les offres, réponses déjà traitées et règlements acceptés
+  non terminés sont inclus dans le snapshot cognitif. L'identifiant de commande
+  PRISM est stable par offre; l'état est effacé uniquement après un résultat
+  explicite de règlement.
+- PRISM reste l'autorité physique : `Echanger` vérifie proximité, perception,
+  disponibilité des deux lots et capacité, puis valide les deux inventaires
+  atomiquement. SYNE n'anticipe pas l'échange dans son inventaire observé.
 
 (Monographie §3.16, prototype V2 §07)
 
@@ -102,4 +138,3 @@ La calibration a ramené ces coefficients à zéro : à la fréquence d'émissio
 ## Points restés ouverts dans ce document
 - **Latence de signal** (durée de traversée) : valeur à choisir — paramètre configurable (optionnel).
 - Coûts/bénéfices des livres (décisions n°18/19) et modèles d'héritage — hors protocole mais liés à la transmission de connaissance.
-- Révision des croyances par messages (intégration cognitive complète) — V0.1 consomme la file comme trace d'activité ; production de messages Request/Warning/Trading avec les besoins sociaux (jalon ph6+).

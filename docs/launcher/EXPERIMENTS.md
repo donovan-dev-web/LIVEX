@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [DRAFT]
-**Dernière mise à jour** : 30 septembre 2026
+**Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `PACKAGE_FORMAT.md`, `COMPONENTS.md`, `adr/ADR-003-analyse-propriete-de-echos.md`
 **Source Monographie** : —
 
@@ -54,16 +54,100 @@ paquet au moment de sa création.
 | `id` | Identifiant stable de la campagne | `calibration-saison-3` |
 | `title` | Libellé affichable | `Calibration saison 3` |
 | `profile` | Profil d'exécution | `analyse` |
-| `config` | Configuration du moteur, référencée ou incluse | `base.json` |
+| `config` | Surcouche JSON partielle incluse dans la définition | `{"communication":{"relayEnabled":false}}` |
 | `runCount` | Nombre de runs | `12` |
 | `ticks` | Horizon de ticks par run | `5000` |
 | `seedStrategy` | Stratégie de dérivation des graines | `derived` |
 | `baseSeed` | Graine de base | `1000` |
 | `failurePolicy` | Comportement en cas d'échec | `continue` |
+| `world` | Monde PRISM engagé (optionnel) | graine, empreinte du pack, identifiant/version |
 | `notes` | Note libre de l'utilisateur | texte |
 
 La définition est **complète et autosuffisante** : le fichier suffit à rejouer la
 campagne, sans leLauncher, si le moteur et les composants sont disponibles.
+`config` est un objet JSON embarqué (pas un chemin de fichier) et est archivé dans
+`experiment.json`. Le Launcher le transmet comme surcouche partielle. Les champs
+`agents.initialCount` et `simulation.ticksPerSecond` sont contrôlés par les champs
+de campagne et remplacés par leurs valeurs effectives; le moteur fusionne ensuite
+la surcouche sur ses valeurs par défaut et valide le résultat avant le run. Les
+autres propriétés restent à la charge du schéma SYNE.
+
+Des surcouches expérimentales partielles réutilisables sont fournies dans
+`configs/simulation/experiments/` :
+
+- `e1-colonies-no-group-system.json` et
+  `e1-colonies-generic-group-system.json` forment les deux bras E1. Tous deux
+  coupent l'émission et la réception (`maxSendsPerTick` et `maxReceivesPerTick`
+  à zéro) ainsi que le relais; seul `groups.enabled` diffère.
+- `e3-identical-initial-traits.json` fixe les huit traits initiaux à leur valeur
+  neutre. Il ne prescrit aucun leader.
+
+Ces fichiers sont des surcouches SYNE uniquement : le JSON doit être incorporé
+dans `config` (le chemin du fichier n'est pas transmis au moteur). Pour E1, la
+distribution spatiale des ressources doit être préparée séparément dans le pack
+PRISM. Les surcouches ne règlent pas l'horizon, le nombre de runs ou les graines;
+ces paramètres et les critères de mesure restent à fixer dans le protocole avant
+toute campagne. Elles ne constituent pas des résultats scientifiques.
+
+Les expériences E2, E5, E6 et E7 disposent en plus d'un protocole de
+préenregistrement et d'un pack PRISM dédié :
+
+| Expérience | Surcouche SYNE | Pack PRISM (`packId`) |
+| :-- | :-- | :-- |
+| E2 — Commerce | `e2-trade-specialized.json` (ablation `e2-trade-no-communication.json`) | `livex_e2_trade` |
+| E5 — Résilience | `e5-resilience.json` | `livex_e5_resilience` (contrôle `livex_e5_resilience_control`) |
+| E6 — Économie | `e6-economy-scarce.json` | `livex_e6_economy` (contrôle `livex_e6_economy_abundant`) |
+| E7 — Coopération/conflit | `e7-cooperation-conflict.json` | `livex_e7_cooperation` (contrôle `livex_e7_cooperation_control`) |
+
+Un run couplé sélectionne le pack par `world.packId` et `world.packVersion` sous
+le répertoire `content/` de l'installation de `prism-host`; un pack absent ou
+ambigu fait échouer le run explicitement. Les protocoles, seuils à figer,
+contrôles, exports et procédures de rejeu sont dans
+[`docs/experiments/`](../experiments/README.md). Les tests, seuils numériques,
+campagnes et mesures restent **à faire** : aucun run scientifique n'est lancé.
+
+Quand `world` est présent, il déclare le `contentHash` du pack compilé par PRISM,
+la graine indépendante de génération du monde et, facultativement, l'identité du
+pack :
+
+```json
+{
+  "contentHash": "0123456789abcdef",
+  "seed": 42,
+  "seedStrategy": "fixed",
+  "packId": "livex_minimal",
+  "packVersion": "0.1.0"
+}
+```
+
+`seedStrategy` vaut `fixed` par défaut : chaque run réutilise le même monde, ce qui
+isole les variations de graine SYNE. Avec `derived`, la graine PRISM du run est
+`seed + indexDuRun` (index à partir de zéro), ce qui produit une séquence de mondes
+reproductible. `world.json` archive la graine de base et sa stratégie; le
+`config.resolved.json` de chaque run archive la graine PRISM effectivement transmise
+à l'hôte et à ECHOS. Les graines hors de la plage des entiers 64 bits sont refusées
+avant la création de campagne.
+
+Le formulaire Launcher exige une empreinte hexadécimale de 16 à 128 caractères.
+L'empreinte de l'exemple ci-dessus illustre uniquement le format : elle doit être
+remplacée par celle du pack réellement installé.
+L'hôte PRISM vérifie l'empreinte en compilant le pack avant de préparer le monde;
+un hash incohérent fait échouer le run explicitement. Les chemins locaux du pack
+ne sont pas archivés : le replay retrouve le pack par son identifiant/version dans
+l'installation et refuse les correspondances absentes ou ambiguës.
+
+Pour un run couplé, le Launcher démarre l'ingestion du flux de lecture PRISM dans
+ECHOS avec l'identité analytique du run, la graine du monde et l'empreinte du pack.
+Après l'arrêt de l'hôte PRISM, il attend la fin de l'ingestion et de l'analyse du
+flux avant de poursuivre l'archivage. ECHOS reste un observateur : une indisponibilité
+ou un échec d'ingestion est consigné, mais ne transforme pas un run moteur réussi en
+échec; les journaux et artefacts PRISM locaux restent conservés.
+À l'archivage, le paquet `.livexp` conserve également, sous `runs/<runId>/data/`,
+le flux de lecture ECHOS au format JSONL (`prism-read.jsonl`) et son résumé
+(`prism-read-summary.json`). Le Launcher parcourt toutes les pages et refuse
+d'archiver un flux dont l'identité, le curseur, les séquences, l'instantané initial
+ou la dernière séquence ne concordent pas avec le résumé ECHOS. Cette conservation
+de données brutes est un artefact de provenance, pas un résultat scientifique.
 
 ## 4. Exécution séquentielle
 
@@ -71,7 +155,8 @@ En V0.1, les runs d'une campagne s'exécutent **l'un après l'autre**.
 
 | Règle | Justification |
 | :-- | :-- |
-| **Un seul moteur actif** | Un seul SYNE sert toute la campagne |
+| **Un run à la fois** | Les runs ne se chevauchent pas |
+| **Instances isolées** | Quand `world` est défini, un hôte PRISM dédié est lancé et arrêté pour chaque run |
 | **Pas de chevauchement** | Un run n'est jamais lancé tant que le précédent n'est pas terminé |
 | **Ordre stable** | Les runs sont numérotés et exécutés dans l'ordre numérique |
 | **Pas de partage de graine** | Chaque run a une graine distincte |
@@ -222,6 +307,11 @@ Le Launcher collecte, il ne produit pas.
 | **Classe** | Le Launcher range les artefacts selon la structure du paquet |
 | **Archive** | Le Launcher écrit les empreintes et met à jour le manifeste |
 
+Pour un run couplé, l'hôte PRISM est arrêté proprement après SYNE et avant la
+collecte. Le paquet inclut alors le flux SYNE et les artefacts PRISM écrits dans
+`data/prism/` (dont le checkpoint de fin de run), ainsi que les journaux des deux
+processus. Le manifeste enregistre les versions de SYNE et de `prism-host`.
+
 Le Launcher **ne lit pas le contenu scientifique** des artefacts. Il vérifie leur
 intégrité, leur provenance et leur rattachement à un run, rien de plus. Toute
 interprétation d'un résultat est hors périmètre, conformément à
@@ -254,12 +344,15 @@ que la condition ci-dessus exclut précisément :
 | :-- | :-- |
 | `campaign` | la définition demandée par l'opérateur |
 | `run` | les paramètres résolus du run : `runId`, tentative, **graine dérivée**, `ticks`, `agentCount`, `simulation` |
-| `engine` | ce que le Launcher a transmis : la surcouche `configOverlay` effectivement remise au moteur, le mode `headless`/`autoStart`/`exportStream`, et l'identité analytique du run |
+| `engine` | ce que le Launcher a transmis : la surcouche `configOverlay`, le mode `headless`/`autoStart`/`exportStream`, l'identité analytique et, si couplé, l'identité, la graine et le hash du monde PRISM |
 
 La surcouche écrite dans `launcher-config.json` et celle archivée dans
 `config.resolved.json` sont produites par le même type (`RunEngineProfile`) à partir
-du seul `RunSpec` : le paquet ne peut donc pas attester une configuration différente
-de celle qui a été appliquée.
+du `RunSpec`, qui porte aussi la surcouche incluse dans la définition : le paquet ne
+peut donc pas attester une surcouche différente de celle qui a été appliquée. Il
+s'agit du JSON partiel transmis, pas d'une expansion de tous les défauts internes
+du moteur; la graine, le nombre d'agents et la cadence effectifs sont aussi archivés
+dans les blocs `run` et `engine.configOverlay`.
 
 Les valeurs de transport — port de contrôle, jeton de session, identifiant de
 corrélation, horodatages, chemins — sont **délibérément absentes** : elles varient

@@ -47,7 +47,7 @@ campagne.livexp
 ├── experiment.json                # définition : profil, graines, config résolue
 ├── journal.ndjson                 # journal d'exécution, ajout seul
 ├── provenance.json                # qui, quand, quelles versions, quelle plateforme
-├── world.json                     # monde PRISM engagé : contentHash, graine, pack (absent hors immersion)
+├── world.json                     # monde PRISM engagé : contentHash, graine de base, stratégie, pack (absent hors immersion)
 ├── README.md                      # note de lecture, générée à la création
 ├── runs/
 │   ├── index.json                 # index des runs et de leur état
@@ -55,6 +55,8 @@ campagne.livexp
 │   │   ├── run.json               # graine, versions, dérivation, empreinte
 │   │   ├── config.resolved.json   # configuration effective complète
 │   │   ├── data/                  # artefacts de données du run
+│   │   │   ├── prism-read.jsonl   # flux PRISM brut archivé si run couplé
+│   │   │   └── prism-read-summary.json # résumé ECHOS du flux, si run couplé
 │   │   ├── logs/                  # journaux corrélés au run
 │   │   └── integrity.json         # tailles et empreintes SHA-256
 │   └── RUN-0002/
@@ -74,7 +76,7 @@ celui produit dans `Experiments/<id>/analysis` sur le disque. Voir
 | :-- | :-- | :-- |
 | `manifest.json` | Launcher | **Point de commit.** Identité, état, schéma, inventaire |
 | `experiment.json` | Launcher | Définition déclarative de la campagne |
-| `world.json` | Launcher | Monde PRISM engagé : `contentHash`, graine, pack. Absent d'une campagne sans monde |
+| `world.json` | Launcher | Monde PRISM engagé : `contentHash`, graine de base, stratégie fixe/dérivée, pack. Absent d'une campagne sans monde |
 | `journal.ndjson` | Launcher | Journal d'exécution, une ligne par événement |
 | `provenance.json` | Launcher | Traçabilité de la production |
 | `README.md` | Launcher | Note de lecture, pour qui ouvre le paquet sans le Launcher |
@@ -82,7 +84,7 @@ celui produit dans `Experiments/<id>/analysis` sur le disque. Voir
 | `runs/index.json` | Launcher | État de chaque run, pour reprise sans relire les répertoires |
 | `runs/RUN-nnnn/run.json` | Launcher | Métadonnées d'exécution d'un run |
 | `runs/RUN-nnnn/config.resolved.json` | Launcher | Configuration effective, sans valeur par défaut implicite |
-| `runs/RUN-nnnn/data` | ECHOS | Artefacts de données produits pour ce run |
+| `runs/RUN-nnnn/data` | Launcher (sources moteurs et ECHOS) | Artefacts de données produits ou collectés pour ce run; le flux brut PRISM n'existe que pour un run couplé |
 | `runs/RUN-nnnn/logs` | SYNE et ECHOS | Journaux corrélés au run |
 | `runs/RUN-nnnn/integrity.json` | Launcher | Empreintes des entrées du run |
 | `analysis/individual` | ECHOS | Résultats d'analyse par run |
@@ -228,9 +230,12 @@ Le document porte un `schema`, puis quatre blocs :
 | `schema` | version du format, alignée sur celle du manifeste |
 
 `configOverlay` n'est pas une reformulation de `campaign` : c'est le document que le
-Launcher a réellement écrit dans `launcher-config.json` avant le lancement. Le même
-type (`RunEngineProfile`) produit les deux à partir du seul `RunSpec`, si bien que le
-paquet ne peut pas attester une configuration différente de celle qui a été appliquée.
+Launcher a réellement écrit dans `launcher-config.json` avant le lancement, incluant
+la surcouche `campaign.config` et les valeurs effectives d'agents et de cadence. Le
+même type (`RunEngineProfile`) produit les deux à partir du `RunSpec`, si bien que le
+paquet ne peut pas attester une surcouche différente de celle qui a été appliquée.
+Le document reste une surcouche partielle fusionnée par SYNE sur ses défauts intégrés;
+il ne prétend pas sérialiser l'expansion complète des valeurs par défaut du moteur.
 
 Le document enregistre les décisions du Launcher. Il ne décrit pas les réglages
 internes du moteur, qui restent la propriété du composant : le Launcher ne les

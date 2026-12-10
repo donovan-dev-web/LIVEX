@@ -6,9 +6,10 @@
 **Dépend de** : `ARCHITECTURE.md`, `PACKAGE_FORMAT.md`, `COMPONENTS.md`
 **Source Monographie** : —
 
-> **Relevé du 15 novembre 2026 (branche V2)** : **236 réussis, 4 cas dynamiques en échec**
-> (Unit 181, Integration 20, EndToEnd 35/39). Les 4 cas restants sont dynamiques
-> (`LIVEX_SYNE_PUBLISHED_ROOT` absent), pas des régressions.
+> **Validation actuelle** : build de `Launcher.App` réussi (0 avertissement), Unit
+> 183/183, Integration 20/20 et EndToEnd 35 réussis + 4 ignorés. Les tests exigeant
+> un SYNE publié ou l'environnement ECHOS sont ignorés à la découverte si leurs
+> prérequis sont absents; ils ne sont pas déclarés réussis ni remplacés par des stubs.
 >
 > **Relevé historique du 19/10/2026 (release V1)** : Unit 174/174, Integration
 > 20/20 et EndToEnd 33/33 avec SYNE publié, soit 227 cas. Ce résultat n'a pas

@@ -18,6 +18,8 @@ docs/
 ├── codebase/         # Cartographie interactive des fichiers, symboles et relations
 ├── presentation/     # Vision, FAQ, glossaire, périmètre éthique
 ├── governance/       # Feuille de route, état du dépôt, gitflow, plan de refonte
+├── reviews/          # Revues transverses, risques et propositions de backlog
+├── experiments/      # Protocoles préenregistrables des expériences E2/E5/E6/E7
 ├── adr/              # ADR transverses (filtre : Accepted + implémenté)
 ├── syne/  echos/  launcher/  prism/   # Documentation par composant
 ├── website/          # Site vitrine : architecture, pages, design, i18n, déploiement
@@ -39,6 +41,11 @@ CONTRIBUTING…) restent à la racine du dépôt.
   projets Unreal.
 - [Vision](presentation/VISION.md) · [Feuille de route](governance/ROADMAP.md) ·
   [Glossaire](presentation/GLOSSARY.md).
+- [Revue des fondations SYNE/PRISM](reviews/REVUE-FONDATIONS-SYNE-PRISM.md) ·
+  [Roadmap d’alignement](reviews/ROADMAP-ALIGNEMENT-LIVEX.md) ·
+  [Backlog proposé](reviews/BACKLOG-REVUE-LIVEX.md) — revue d’alignement
+- [Protocoles d’expérience](experiments/README.md) — préparation E2/E5/E6/E7; campagnes et tests à faire
+  technique et scientifique; les tickets `REV-*` ne sont pas des issues GitHub.
 - [Captures](captures/README.md) — captures d'écran de présentation.
 - [Convention de nommage](NAMING_CONVENTIONS.md) — identifiants en anglais,
   commentaires en français, règles par langage (C#, Python, JS, C++/Unreal) et

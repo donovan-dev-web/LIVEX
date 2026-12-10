@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [DRAFT]
-**Dernière mise à jour** : 15 novembre 2026
+**Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `../governance/ROADMAP.md` (racine), `VISION.md`, `adr`
 **Source Monographie** : —
 
@@ -182,6 +182,36 @@ composants réels fonctionnent sans interface.
 - Lecture du manifeste de PRISM, validation de ses exigences publiées.
 - Cycle de vie de PRISM piloté comme tout autre composant.
 - Retrait du verrou, la conception et l'interface étant déjà en place.
+
+### 6.9 Session PRISM V2 (host + viewer) — état et travaux restants
+
+**État au 5 décembre 2026.** Le parcours manuel Launcher → `prism-host` → SYNE → `Prism.Viewer`
+a été exécuté depuis un bundle externe (`D:\LIVEX-e2e`, Launcher dans `core/launcher`,
+composants dans `components/`) : les cinq composants sont détectés et valides, le viewer
+signale la pile prête, Play démarre le run couplé et les ticks PRISM avancent. Le parcours
+complet (défilement prolongé, pause/reprise, checkpoint) reste à rejouer sur ce build
+(REV-21). Deux défauts de séance ont été corrigés : les boutons Play/Pause/Stop/Quitter étaient tous désactivés
+(`CommandParameter` absent) et le rafraîchissement intégral des listes toutes les 800 ms
+faisait crasher Avalonia en page défilée (ancre de `ScrollContentPresenter` retirée pendant
+un arrange). Le détail et les preuves sont dans le `CHANGELOG.md` et le
+[backlog de revue](../reviews/BACKLOG-REVUE-LIVEX.md).
+
+**Reste à faire — rien ci-dessous n'est déclaré réalisé :**
+
+1. Rejouer le parcours manuel complet (Démarrer → Play → défiler le journal et les cartes
+   pendant au moins cinq minutes → Pause → reprise → Stop → Quitter) et confirmer l'absence
+   de nouveau dump et de fermeture intempestive.
+2. Vérifier l'arrêt propre de bout en bout : codes de sortie viewer/SYNE/host à 0, aucun
+   processus orphelin, ports libérés, puis relance immédiate possible.
+3. Rejouer une sauvegarde manuelle puis une reprise après arrêt complet, et comparer au run
+   continu (porte R6, ticket REV-12).
+4. Nettoyer le manifeste viewer : `endpoints.readStream` déclare encore un fournisseur avec
+   `--connect`, ce qui produit `--connect <port>` avant l'URL réelle ; la dernière valeur
+   gagne, mais le contrat reste ambigu (REV-22).
+5. Mesurer la cadence réellement soutenue et séparer cadence de rendu et cadence des ticks
+   (REV-13, porte R7) ; aucune mesure n'a été exécutée.
+6. Rejouer les suites Launcher et le parcours réel après chaque republication du bundle ;
+   les tests ciblés du 5 décembre ne valent que pour le build publié ce jour-là.
 
 ## 7. Définition de terminé pour V1
 

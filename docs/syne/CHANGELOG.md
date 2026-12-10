@@ -2,12 +2,30 @@
 
 **Composant** : SYNE
 **Statut** : [DRAFT]
-**Dernière mise à jour** : 6 novembre 2026
+**Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `../../VERSIONING.md`
 
 Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement : SemVer (`syne-vX.Y.Z`).
 
 ## [Unreleased]
+
+### Added — **négociation bilatérale SYNE↔PRISM (5 décembre 2026)**
+
+- `Trade` émet une offre ciblée à partir d'un surplus observé (au moins 2 unités,
+  1 proposée) et d'un besoin faim/soif déclenché. Le destinataire accepte
+  uniquement si l'objet reçu lui est utile et s'il peut fournir une unité
+  excédentaire répondant au besoin demandé; les refus sont explicites.
+- L'acceptation porte les identifiants de l'offre et des deux agents; SYNE valide
+  la provenance et les stocks observés avant d'émettre `Echanger`. PRISM garde
+  l'autorité sur la disponibilité réelle et valide atomiquement les deux
+  inventaires. Aucun prix, monnaie ni objectif économique n'est programmé.
+- Offres en attente, identifiants anti-rejeu et règlements acceptés non achevés
+  sont persistés dans le snapshot cognitif. Un résultat PRISM explicite clôt le
+  règlement; une reprise réutilise le même identifiant de commande.
+- Activation couplée par `agents.actions.plans.enabled` +
+  `agents.actions.inventory.enabled`; classification d'items via les tags
+  `edible`/`drinkable` du pack PRISM. Moteur porté à 0.19.0, schéma snapshot
+  inchangé (champ additif absent quand vide).
 
 ### Added — **boucle de refus du write-back (suite de l'étape 3b, 6 novembre 2026)**
 
