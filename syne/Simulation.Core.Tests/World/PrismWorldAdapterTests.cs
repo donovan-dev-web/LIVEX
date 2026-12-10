@@ -46,6 +46,28 @@ public sealed class PrismWorldAdapterTests
         Assert.Contains(tracked, world.Grid.QueryCircle(new Position(180, 180), 5));
     }
 
+    [Fact]
+    public void RepeatedAddAndRemoveKeepTheSpatialGridInSync()
+    {
+        // REV-06 : la grille doit suivre l'état réel à chaque cycle, pas seulement au premier.
+        var world = new WorldType(new WorldSize(500, 500), spatialCellSize: 50);
+
+        for (var round = 0; round < 3; round++)
+        {
+            Entity entity = CreateEntity(1, new Position(20, 20));
+            world.AddEntity(entity);
+            Assert.Contains(entity, world.Grid.QueryCircle(new Position(20, 20), 5));
+
+            Assert.Equal(1, world.ApplyAgentStates([(1, new Position(180, 180))]));
+            Assert.Empty(world.Grid.QueryCircle(new Position(20, 20), 5));
+            Assert.Contains(entity, world.Grid.QueryCircle(new Position(180, 180), 5));
+
+            Assert.True(world.TryRemoveEntity(1));
+            Assert.Empty(world.Grid.QueryCircle(new Position(180, 180), 5));
+            Assert.False(world.TryRemoveEntity(1));
+        }
+    }
+
     private static Entity CreateEntity(ulong id, Position position) =>
         new(new EntityId(id), "Agent", null, position, TraitSet.NeutralAll, bornAt: 0);
 }
