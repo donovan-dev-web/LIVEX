@@ -93,7 +93,7 @@ restent à écrire.
 | Population, naissance, mort, transmission (M10) | D4. REV-17 dépend d'un cadre non ouvert. |
 | Déclaration de population fixe dans les métadonnées | Métadonnée de run, aucun effet d'empreinte : à traiter avec la persistance/provenance (REV-12), pas ici. |
 | Relais (M11) | Configuration ; changer le défaut changerait le volume de messages sans décision associée. |
-| Portée 50 blocs (C3) | REV-39. REV-02 ne touche pas la valeur 55 et n'écrit aucun test qui la fige. |
+| Portée 50 blocs (C3) | REV-39. REV-02 ne touche pas la valeur 55 et n'écrit aucun test qui la fige. Corrigé en REV-39 le 10 décembre 2026 : le défaut vaut 50. |
 | Décroissance unique (C1) | REV-39. REV-02 n'ajoute **aucune** assertion qui figerait 0,81. |
 | Trait de vitesse à l'incarnation (C2), `Aller` en une complétion (D6) | REV-39. |
 | Arbitrage équitable (D5, option B) | REV-03. |
@@ -178,7 +178,7 @@ la confiance. Le contraste prévu par REV-14 serait vide par construction.
 | §5 D1 — SYNE seul propriétaire de la communication, PRISM n'apprend rien | vrai | **conforme** |
 | §9 — aucun message ne traverse le contrat | vrai | **conforme** |
 | §9 — un message reçu à `t` agit au plus tôt à `t+1` | vrai (S5 après S3) | **conforme**, à prouver par un test de latence |
-| §9 — portée 50 blocs, positions `t−1` | le code vaut 55 ; en couplé les positions du miroir sont celles du tick `t−1` | **écart C3, REV-39** ; les positions, elles, sont conformes |
+| §9 — portée 50 blocs, positions `t−1` | le code valait 55 ; en couplé les positions du miroir sont celles du tick `t−1` | **écart C3, corrigé en REV-39 le 10 décembre 2026** ; les positions, elles, sont conformes |
 | §3.4 C1 — une seule décroissance par tick | deux décroissances | **écart C1, REV-39** |
 | §4 — groupes, liens, décisions collectives appartiennent à SYNE | vrai | **conforme** |
 | §10 — population fixe pendant le run | vrai (`managePopulation: false`) | **conforme** |
@@ -449,8 +449,8 @@ Chacune ne change ni la vision ni le contrat déjà décidé ; elle est donc tra
 3. **Le drapeau d'activation est `communication.shareObservedFacts`, faux par défaut** : c'est la
    convention du dépôt (« désactivé par défaut ⇒ empreintes inchangées »), et cela garde REV-02
    hors de la passe de recalage.
-4. **La portée reste 55 dans le code** : la valeur 50 est une décision de REV-39 (C3). Écrire 50
-   ici créerait un second recalage.
+4. **La portée valait 55 dans le code** : la valeur 50 est appliquée par REV-39 (C3, 10 décembre
+   2026). Écrire 50 ici aurait créé un second recalage.
 5. **Le relais reste coupé** : la décision n'existe pas, et il multiplierait les messages d'un
    facteur non mesuré.
 6. **Les groupes ne changent pas de règle** : la condition de liaison reste la confiance

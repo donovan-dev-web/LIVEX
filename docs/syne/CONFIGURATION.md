@@ -313,9 +313,10 @@ alentours du tick 300, c'est mesuré et documenté (ADR-016).
 | `communication.receiveEnergyCost` | 0 (B1) | n°9, ADR-016 | Coût de réception d'une pulsation |
 | `communication.receiveEnergyPayloadFactor` | 0 (B1) | n°9, ADR-016 | Coût de réception par caractère de payload |
 
-> `transmissionRange` défaut **55** depuis le jalon SYNE ph6 (calibration : à 20 u. les pulsations
-> du scénario défaut n'atteignaient aucune entité — aucun tapis de confiance ne se formait
-> (SYNE-060) ; à 55 u. la confiance réciproque émerge au voisinage percepçable). Validation en
+> `transmissionRange` défaut **50** depuis REV-39 (10 décembre 2026) : le contrat écrit
+> (`AGENT_INTERFACE.md` §6, `API_CONTRACTS-2.0.0.md` §9) annonce 50 blocs, le code s'aligne sur le
+> texte. Historique : 20 u. au prototype (les pulsations du scénario défaut n'atteignaient aucune
+> entité, SYNE-060), puis 55 u. au jalon ph6. Validation en
 > **bornes indépendantes** : `transmissionRange` ∈ [1, 70] et `agents.perception.radius` ∈ [20, 70]
 > — la portée de pulsation peut donc dépasser le rayon de perception sans violation de config.
 

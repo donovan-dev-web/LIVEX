@@ -487,7 +487,7 @@ Chaque ligne est vérifiée dans le code au 10 décembre 2026. Aucune n'est corr
 | E8 | `API_CONTRACTS.md` §4 | six événements (`action_interrupted`, `block_changed_nearby`, `site_progress`, `structure_completed`, `structure_damaged`, `agent_status_changed`) | aucun n'est émis nulle part dans `prism/**/*.cs` | **haute** pour un consommateur qui les attend |
 | E9 | `API_CONTRACTS.md` §4 | liste des événements | `crop_withered`, `item_spoiled`, `macro_step_deferred`, `perturbation_applied` sont émis mais non listés | moyenne |
 | E10 | `API_CONTRACTS.md` §3 (chantiers) | `DemarrerChantier`, `Contribuer`, `DefinirAcces` dispatchées de façon idempotente | vrai côté hôte, mais SYNE n'émet jamais ces kinds ; aucun producteur cognitif | moyenne, à dire dans la limite |
-| E11 | `AGENT_INTERFACE.md` §6 | communication rayon **50 blocs** | `CommunicationSettings.TransmissionRange` vaut **55** par défaut, et `reference.json` ne le surcharge pas | moyenne |
+| E11 | `AGENT_INTERFACE.md` §6 | communication rayon **50 blocs** | `CommunicationSettings.TransmissionRange` vaut **55** par défaut, et `reference.json` ne le surcharge pas — **corrigé le 10 décembre 2026 (REV-39)** : le défaut vaut 50 | moyenne |
 | E12 | `SIMULATION_LOOP.md` §8 | le trait `speed` SYNE est transmis à l'incarnation en permille | `PrismIncarnation.Build` n'envoie aucun `profile` ; PRISM applique son profil de corps par défaut | **haute** pour le déterminisme des trajectoires |
 | E13 | `AGENT_INTERFACE.md` §6, `RESPONSIBILITIES.md` §2 | PRISM reçoit des listes d'identifiants autorisés et applique les ACL | l'hôte passe `groupMembership: null` en perception : une ACL de groupe est stockée mais jamais applicable | **haute** |
 | E14 | `REVUE-FONDATIONS-SYNE-PRISM.md` F-01 | `StepCoupled` exclut communication, groupes, naissances, mortalité | communication, messages, engagements et groupes **tournent** ; seules naissances et mortalité sont exclues | **haute** (constat de revue périmé) |
@@ -611,6 +611,8 @@ annonce 50 blocs, le défaut de `CommunicationSettings.TransmissionRange` vaut 5
 portée plus courte garde la communication locale, donc l'information locale. La correction
 s'applique dans la passe REV-39, pas maintenant ; elle change le comportement, donc elle
 recale les empreintes dans cette même passe.
+
+**Fait le 10 décembre 2026 (REV-39)** : `CommunicationSettings.TransmissionRange` vaut 50.
 
 **C4 — Inventaire des kinds.** `CommandKinds.All` en publie 22, le texte en annonce 21. Le
 comptage est un défaut documentaire : il ne recale rien. Un ajout ou un retrait de kind, lui,

@@ -81,7 +81,7 @@ déjà produit une décision est marqué `success` à sa dissolution.
   les liens.
 - **Confiance** : `Relationships` (Relationships.cs) fournit `TrustWith` ; la confiance
   décroît ×`decayFactorPerTick` sans interaction et se renforce à chaque pulsation reçue —
-  la **portée de pulsation** (défaut 55 u. depuis le jalon ph6) conditionne donc la densité
+  la **portée de pulsation** (défaut 50 u. depuis REV-39, 10 décembre 2026) conditionne donc la densité
   du graphe.
 
 ## 7. Déterminisme

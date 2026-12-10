@@ -11,7 +11,7 @@ Cette distinction est la première chose à comprendre, parce qu'elle est une so
 La communication est un signal lumineux.
 
 - **Public.** Il est visible de quiconque le perçoit. Il n'existe pas de canal privé. Une entité qui intercepte un message peut le lire, quelle que soit la cible visée.
-- **Local.** Le signal est nul au-delà d'une portée effective, 55 unités par défaut. Cette portée est distincte de la portée de perception (50 unités) : on peut entendre un peu plus loin qu'on ne voit.
+- **Local.** Le signal est nul au-delà d'une portée effective, 50 unités par défaut. Cette portée est distincte de la portée de perception (50 unités) : les deux valeurs coïncident depuis REV-39, mais restent deux réglages séparés.
 - **Borné par la ligne de vue.** Un obstacle entre émetteur et récepteur interrompt la transmission.
 - **Dégradable.** Le message perd de la confiance à chaque saut, et il peut être mal compris.
 

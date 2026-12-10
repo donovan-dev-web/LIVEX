@@ -37,8 +37,8 @@ public sealed class CommunicationSettings
     /// <summary>Décroissance de confiance inter-entités (0.9, valeurs relatives au trust).</summary>
     public double TrustDecay { get; set; } = 0.9;
 
-    /// <summary>Portée effective de transmission d'une pulsation (20 u. héritées du prototype, configurable).</summary>
-    public int TransmissionRange { get; set; } = 55;
+    /// <summary>Portée effective de transmission d'une pulsation (50 u., valeur de référence REV-39).</summary>
+    public int TransmissionRange { get; set; } = 50;
 
     /// <summary>Relais entité-à-entité actif (SYNE-050) — neutralisé en calibration B1 avec les coûts énergétiques.</summary>
     public bool RelayEnabled { get; set; } = false;

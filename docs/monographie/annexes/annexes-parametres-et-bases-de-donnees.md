@@ -105,7 +105,7 @@ Deux seuils critiques commandent l'interruption : faim supérieure à 85, énerg
 | Bonus d'affinité par croyance partagée | 0,10 |
 | Bonus d'affinité par but partagé | 0,20 |
 | Quorum pondéré d'une décision collective | 0,5 |
-| Portée de pulsation | 55 unités |
+| Portée de pulsation | 50 unités |
 | Décroissance de confiance par saut | 0,9 |
 | Sauts maximaux | 2 |
 | Taux d'incompréhension | 0,05 |
