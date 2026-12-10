@@ -165,7 +165,11 @@ public sealed class AgentLifecycleCommandHandler : IWorldCommandHandler
             return CommandExecutionResult.Failure(errorCode ?? "path_not_found");
         }
 
-        return CommandExecutionResult.Success(JsonSerializer.SerializeToElement(
+        // D6 : `Aller` est acceptée, pas terminée. L'arrivée est publiée par
+        // `AdvanceMoveOrders` (`action_completed` avec `result.completed`), donc l'accusé de
+        // réception doit être `action_started` — un `action_completed` ici annonçait une arrivée
+        // qui n'avait pas eu lieu.
+        return CommandExecutionResult.Scheduled(JsonSerializer.SerializeToElement(
             new { agentId = command.AgentId, target, stepCount, accepted = true },
             ProtocolJson.Options));
     }

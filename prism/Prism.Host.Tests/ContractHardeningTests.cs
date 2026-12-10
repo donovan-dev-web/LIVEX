@@ -102,7 +102,8 @@ public sealed class ContractHardeningTests
                 "Aller",
                 move.RootElement.Clone())]));
         var accepted = Assert.Single(started.Events);
-        Assert.Equal("action_completed", accepted.Kind);
+        // D6 : l'acceptation d'un `Aller` est un démarrage, pas une arrivée.
+        Assert.Equal("action_started", accepted.Kind);
         Assert.True(accepted.Payload.GetProperty("result").GetProperty("accepted").GetBoolean());
 
         var agentX = origin.X;
