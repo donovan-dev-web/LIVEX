@@ -334,7 +334,7 @@ listées en §11, pas appliquées.
 - Il ne lance aucun test, aucun build, aucune campagne : les effets sur les empreintes sont
   annoncés comme **non mesurés** quand ils le sont.
 - Il ne recale aucune empreinte et ne touche ni `prism/content/*` ni les profils SYNE.
-- Il ne corrige pas les trois contradictions du §8.
+- Il ne corrige pas les trois contradictions du §8 : elles sont tranchées, pas réécrites (R4, §11).
 - Il ne traite pas le cas du déplacement simultané sur une même case (§3.2) : non lu jusqu'au bout.
 
 ---
