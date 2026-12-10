@@ -28,17 +28,22 @@ public sealed class DeterministicCampaignTests
     // 10 décembre 2026 (REV-39) : le budget de déplacement est dépensé par pas (1 000 cardinal,
     // 1 414 diagonal, divisé sur un chemin), donc un agent peut faire plusieurs pas par tick et
     // les trajectoires changent. Re-épinglage mesuré, pas deviné ; motif dans `ISSUES.md`.
+    // 10 décembre 2026 (REV-42) : la recherche de chemin d'un déplacement est bornée par la
+    // distance (64 nœuds par bloc + 1 024) au lieu du monde entier. Une exploration sans issue
+    // ne tient plus le tick couplé à 3 000 ms, mais un bot qui visait une case lointaine
+    // renonce plus tôt : les trois empreintes du bot `random` bougent, celles de `greedy` et
+    // `planner` ne bougent pas. Motif et anciennes valeurs : `ISSUES.md` et `TESTING.md`.
     [Theory]
-    [InlineData(1UL, "random", "af7f0e0ec8b3d7bb")]
+    [InlineData(1UL, "random", "d0f42a077f07c242")]
     // 9 novembre 2026 : le graphe de déplacement accepte la cellule d'un trou miné (PRISM-102),
     // une station se pose sur le sol de la colonne voisine et le bot outils ne perd plus la
     // chaîne sur `path_not_found`. Greedy et planner bougent, donc leurs empreintes bougent.
     [InlineData(1UL, "greedy", "172e14bab11e7e7e")]
     [InlineData(1UL, "planner", "ffde28674bbc6174")]
-    [InlineData(2UL, "random", "e494c4ae2c5c18f1")]
+    [InlineData(2UL, "random", "bec4160225be9ba4")]
     [InlineData(2UL, "greedy", "6896049703c9b10a")]
     [InlineData(2UL, "planner", "9ec59c6e8875c763")]
-    [InlineData(3UL, "random", "0363d6027604a6bf")]
+    [InlineData(3UL, "random", "91b7301c26fe0e2f")]
     [InlineData(3UL, "greedy", "0181f2dc0e0c3dc5")]
     [InlineData(3UL, "planner", "779321ec07449a5f")]
     public void ReducedGoldenCampaignKeepsItsFingerprint(ulong seed, string bot, string expected)
