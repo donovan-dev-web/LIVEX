@@ -197,6 +197,39 @@ public sealed class AgentLifecycleSystem
 
     public GroundItem[] SnapshotGroundItems() => _groundItems.Snapshot().ToArray();
 
+    public void InitializeGroundItems(IReadOnlyList<InitialGroundItemSpawn> items)
+    {
+        ArgumentNullException.ThrowIfNull(items);
+        if (_agents.Count != 0 || _groundItems.Count != 0 || _moveOrders.Count != 0 || _revision != 0)
+        {
+            throw new InvalidOperationException("Initial ground items can only be loaded into a new lifecycle system.");
+        }
+
+        foreach (var item in items)
+        {
+            if (item.Position.X < 0 ||
+                item.Position.X >= _world.Width ||
+                item.Position.Y < 0 ||
+                item.Position.Y >= _world.Height ||
+                item.Position.Z < 0 ||
+                item.Position.Z >= _world.VerticalSize ||
+                !item.Stack.HasValidState)
+            {
+                throw new InvalidDataException("Initial ground item has an invalid position or stack.");
+            }
+        }
+
+        foreach (var item in items)
+        {
+            _groundItems.AddItem(item.Stack, item.Position);
+        }
+
+        if (items.Count > 0)
+        {
+            _revision++;
+        }
+    }
+
     public bool TryGetAgent(ulong agentId, out AgentBody? agent) =>
         _agents.TryGet(agentId, out agent);
 

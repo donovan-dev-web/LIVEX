@@ -39,7 +39,8 @@ public static class GrassSpreadSystem
         if (sample.Tick < 0 ||
             sample.RegionId < 0 ||
             sample.Ordinal < 0 ||
-            !world.TryGetSurfaceColumn(sample.X, sample.Y, out var target))
+            !world.TryGetSurfaceColumn(sample.X, sample.Y, out var target) ||
+            target.SurfaceZ + 1 >= world.VerticalSize)
         {
             return null;
         }
@@ -65,6 +66,11 @@ public static class GrassSpreadSystem
             var neighborX = sample.X + offsetX;
             var neighborY = sample.Y + offsetY;
             if (!world.TryGetSurfaceColumn(neighborX, neighborY, out var neighbor))
+            {
+                continue;
+            }
+
+            if (neighbor.SurfaceZ + 1 >= world.VerticalSize)
             {
                 continue;
             }

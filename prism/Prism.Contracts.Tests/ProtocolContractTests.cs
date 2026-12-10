@@ -134,6 +134,18 @@ public sealed class ProtocolContractTests
             declared.OrderBy(kind => kind, StringComparer.Ordinal));
     }
 
+    [Fact]
+    public void ExchangeCommandRequiresAnOfferAcceptancePayload()
+    {
+        using var valid = JsonDocument.Parse(
+            """{"offerId":"offer-1","recipientAgentId":2,"offeredItem":"wheat","offeredQuantity":2,"requestedItem":"stone","requestedQuantity":1}""");
+        using var invalid = JsonDocument.Parse(
+            """{"recipientAgentId":2,"offeredItem":"wheat","offeredQuantity":0,"requestedItem":"stone","requestedQuantity":1}""");
+
+        Assert.True(CommandPayloadValidator.TryValidate("Echanger", valid.RootElement, out _));
+        Assert.False(CommandPayloadValidator.TryValidate("Echanger", invalid.RootElement, out _));
+    }
+
     private static string FindSchemasDirectory()
     {
         DirectoryInfo? directory = new(AppContext.BaseDirectory);

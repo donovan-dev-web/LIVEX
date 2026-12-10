@@ -16,6 +16,20 @@ public sealed class CheckpointContentMismatchException()
 public sealed class WorldCheckpointStore
 {
     private const int SchemaVersion = 2;
+    private const string InsertCheckpointSql = """
+        INSERT INTO checkpoints (checkpoint_id, tick, seed, content_hash, host_state, world_state)
+        VALUES ($checkpointId, $tick, $seed, $contentHash, $hostState, $worldState);
+        """;
+    private const string ReplaceCheckpointSql = """
+        INSERT INTO checkpoints (checkpoint_id, tick, seed, content_hash, host_state, world_state)
+        VALUES ($checkpointId, $tick, $seed, $contentHash, $hostState, $worldState)
+        ON CONFLICT(checkpoint_id) DO UPDATE SET
+            tick = excluded.tick,
+            seed = excluded.seed,
+            content_hash = excluded.content_hash,
+            host_state = excluded.host_state,
+            world_state = excluded.world_state;
+        """;
     private readonly string _connectionString;
 
     public WorldCheckpointStore(string databasePath)
@@ -36,7 +50,7 @@ public sealed class WorldCheckpointStore
         Initialize();
     }
 
-    public void Save(WorldCheckpoint checkpoint)
+    public void Save(WorldCheckpoint checkpoint, bool replaceExisting = false)
     {
         ArgumentNullException.ThrowIfNull(checkpoint);
         ValidateCheckpoint(checkpoint);
@@ -44,16 +58,7 @@ public sealed class WorldCheckpointStore
         using var transaction = connection.BeginTransaction();
         using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = """
-            INSERT INTO checkpoints (checkpoint_id, tick, seed, content_hash, host_state, world_state)
-            VALUES ($checkpointId, $tick, $seed, $contentHash, $hostState, $worldState)
-            ON CONFLICT(checkpoint_id) DO UPDATE SET
-                tick = excluded.tick,
-                seed = excluded.seed,
-                content_hash = excluded.content_hash,
-                host_state = excluded.host_state,
-                world_state = excluded.world_state;
-            """;
+        command.CommandText = replaceExisting ? ReplaceCheckpointSql : InsertCheckpointSql;
         command.Parameters.AddWithValue("$checkpointId", checkpoint.CheckpointId);
         command.Parameters.AddWithValue("$tick", checkpoint.Tick);
         command.Parameters.AddWithValue("$seed", checkpoint.Seed.ToString(System.Globalization.CultureInfo.InvariantCulture));
@@ -61,7 +66,17 @@ public sealed class WorldCheckpointStore
         command.Parameters.Add("$hostState", SqliteType.Blob).Value = checkpoint.HostState;
         command.Parameters.Add("$worldState", SqliteType.Blob).Value =
             checkpoint.WorldState is null ? DBNull.Value : checkpoint.WorldState;
-        command.ExecuteNonQuery();
+        try
+        {
+            command.ExecuteNonQuery();
+        }
+        catch (SqliteException exception) when (!replaceExisting && exception.SqliteErrorCode == 19)
+        {
+            throw new IOException(
+                $"Checkpoint identifier '{checkpoint.CheckpointId}' has already been used.",
+                exception);
+        }
+
         transaction.Commit();
     }
 

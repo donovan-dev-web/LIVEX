@@ -46,6 +46,7 @@ public static class WorldGenerationConfigCompiler
         var seaLevel = verticalSize * 26 / 64;
         var spawnResources = TryCreateSpawnResources(pack, waterMaterialId);
         var spawnConfig = spawnResources is null ? null : new SpawnSiteConfig();
+        var initialResources = ReadInitialResources(pack, width, height);
         return new WorldGenerationConfig(
             width,
             height,
@@ -66,7 +67,129 @@ public static class WorldGenerationConfigCompiler
             Forest: new ForestPlacementConfig(),
             SpawnResources: spawnResources,
             SpawnConfig: spawnConfig,
-            ContentHash: pack.ContentHash);
+            ContentHash: pack.ContentHash,
+            InitialResources: initialResources);
+    }
+
+    private static IReadOnlyList<InitialGroundResourceDefinition> ReadInitialResources(
+        CompiledContentPack pack,
+        int worldWidth,
+        int worldHeight)
+    {
+        if (pack.Parameters is not { ValueKind: JsonValueKind.Object } parameters ||
+            !parameters.TryGetProperty("initialResources", out var resources))
+        {
+            return [];
+        }
+
+        if (resources.ValueKind != JsonValueKind.Array)
+        {
+            throw new InvalidDataException("World parameter 'initialResources' must be an array.");
+        }
+
+        var result = new List<InitialGroundResourceDefinition>();
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var resource in resources.EnumerateArray())
+        {
+            if (resource.ValueKind != JsonValueKind.Object)
+            {
+                throw new InvalidDataException("Each initial resource must be a JSON object.");
+            }
+
+            var propertyNames = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var property in resource.EnumerateObject())
+            {
+                if (!propertyNames.Add(property.Name))
+                {
+                    throw new InvalidDataException(
+                        $"Initial resource contains duplicate property '{property.Name}'.");
+                }
+
+                if (property.Name is not ("id" or "item" or "quantity" or "count" or "area"))
+                {
+                    throw new InvalidDataException(
+                        $"Initial resource contains unknown property '{property.Name}'.");
+                }
+            }
+
+            if (!TryGetRequiredString(resource, "id", out var id) ||
+                !TryGetRequiredString(resource, "item", out var itemId) ||
+                !TryGetRequiredInt32(resource, "quantity", out var quantity) ||
+                !TryGetRequiredInt32(resource, "count", out var count))
+            {
+                throw new InvalidDataException(
+                    "Each initial resource must be an object with id, item, quantity, and count.");
+            }
+
+            var area = ReadIntegerArray(resource, "area", [0, 0, 0, 0], 4);
+            if (!ids.Add(id))
+            {
+                throw new InvalidDataException($"Initial resource id '{id}' is duplicated.");
+            }
+
+            if (string.IsNullOrWhiteSpace(itemId) ||
+                !pack.Registries.Items.TryGetId(itemId, out var itemTypeId))
+            {
+                throw new InvalidDataException($"Initial resource '{id}' references unknown item '{itemId}'.");
+            }
+
+            var item = pack.Items.FirstOrDefault(candidate =>
+                string.Equals(candidate.Id, itemId, StringComparison.Ordinal));
+            if (item is null)
+            {
+                throw new InvalidDataException($"Initial resource '{id}' references unknown item '{itemId}'.");
+            }
+
+            if (area[0] < 0 ||
+                area[1] < 0 ||
+                area[2] <= 0 ||
+                area[3] <= 0 ||
+                area[0] > worldWidth - area[2] ||
+                area[1] > worldHeight - area[3] ||
+                count <= 0 ||
+                (long)count > (long)area[2] * area[3] ||
+                quantity <= 0 ||
+                quantity > item.MaxStack ||
+                item.ShelfLifeTicks < 0 ||
+                item.ShelfLifeTicks > int.MaxValue / 1000)
+            {
+                throw new InvalidDataException($"Initial resource '{id}' has invalid quantity or area.");
+            }
+
+            result.Add(new InitialGroundResourceDefinition(
+                id,
+                itemTypeId,
+                item.MaxStack,
+                quantity,
+                count,
+                area[0],
+                area[1],
+                area[2],
+                area[3],
+                item.ShelfLifeTicks));
+        }
+
+        return result;
+    }
+
+    private static bool TryGetRequiredString(JsonElement parent, string propertyName, out string value)
+    {
+        value = string.Empty;
+        if (!parent.TryGetProperty(propertyName, out var property) ||
+            property.ValueKind != JsonValueKind.String)
+        {
+            return false;
+        }
+
+        value = property.GetString() ?? string.Empty;
+        return !string.IsNullOrWhiteSpace(value);
+    }
+
+    private static bool TryGetRequiredInt32(JsonElement parent, string propertyName, out int value)
+    {
+        value = 0;
+        return parent.TryGetProperty(propertyName, out var property) &&
+               property.TryGetInt32(out value);
     }
 
     private static (int Width, int Height, int VerticalSize, int RegionSize) ReadWorldSize(

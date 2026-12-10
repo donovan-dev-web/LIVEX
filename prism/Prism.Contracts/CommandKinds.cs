@@ -20,6 +20,7 @@ public static class CommandKinds
         "Planter",
         "Consommer",
         "Transferer",
+        "Echanger",
         "Prendre",
         "Deposer",
         "DefinirAccesConteneur",

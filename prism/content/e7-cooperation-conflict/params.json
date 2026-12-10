@@ -1,0 +1,28 @@
+{
+  "world": { "size": [256, 256, 64], "regionSize": [16, 16] },
+  "time": { "dayLengthTicks": 480, "seasonLengthDays": 4 },
+  "perception": { "nearRadius": 16, "midRadiusChunks": 3, "maxObservedPerAgent": 256 },
+  "agent": { "inventorySlots": 12, "moveBudgetPerTick": 1000 },
+  "movement": { "pathSpeedupPermille": 2000 },
+  "growth": { "wheat": { "stageTicks": 150, "jitterTicks": 25 }, "waterRadius": 4 },
+  "tools": { "stonePickaxe": { "durability": 60 }, "ironPickaxe": { "durability": 200 } },
+  "mining": { "baseTicksPerHardness": 10 },
+  "food": {
+    "rawWheat": { "nutrition": 10, "shelfLifeTicks": 600 },
+    "flatbread": { "nutrition": 30, "shelfLifeTicks": 2400 }
+  },
+  "granary": { "decaySlowdownPermille": 500 },
+  "mastery": { "gainPerActionPermille": 5, "maxSpeedupPermille": 500 },
+  "updates": { "randomTicksPerChunkPerTick": 3, "grassSpreadChancePermille": 100 },
+  "wear": { "structure": { "decayPerTickPermille": 0 } },
+  "initialResources": [
+    { "id": "west-food", "item": "flatbread", "quantity": 3, "count": 12, "area": [24, 64, 80, 128] },
+    { "id": "west-wood", "item": "log", "quantity": 8, "count": 28, "area": [16, 16, 96, 224] },
+    { "id": "east-food", "item": "flatbread", "quantity": 3, "count": 12, "area": [152, 64, 80, 128] },
+    { "id": "east-stone", "item": "stone", "quantity": 8, "count": 28, "area": [144, 16, 96, 224] }
+  ],
+  "perturbations": [
+    { "id": "isolation-wall", "tick": 0, "mode": "fill", "area": [128, 0, 1, 256], "z": [0, 63], "material": "stone" },
+    { "id": "corridor-opening", "tick": 5000, "mode": "clear", "area": [128, 96, 1, 64], "z": [0, 63], "material": "stone" }
+  ]
+}

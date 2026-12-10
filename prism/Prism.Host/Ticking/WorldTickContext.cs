@@ -7,11 +7,24 @@ public sealed class WorldTickContext
     private readonly List<ObservationEnvelope> _observations = [];
     private readonly List<EventEnvelope> _events = [];
     private readonly List<(Action Write, string Label)> _worldWrites = [];
+    private IReadOnlyList<CommandEnvelope> _commands;
 
-    internal WorldTickContext(TickRequest request) => Request = request;
+    internal WorldTickContext(TickRequest request)
+    {
+        Request = request;
+        _commands = request.Commands;
+    }
 
     public TickRequest Request { get; }
+    internal IReadOnlyList<CommandEnvelope> Commands => _commands;
     public long Tick => Request.Tick;
+
+    internal void CanonicalizeCommands() =>
+        _commands = Request.Commands
+            .OrderBy(static command => command.AgentId)
+            .ThenBy(static command => command.CommandId, StringComparer.Ordinal)
+            .ThenBy(static command => command.Kind, StringComparer.Ordinal)
+            .ToArray();
 
     public void AddObservation(ObservationEnvelope observation)
     {

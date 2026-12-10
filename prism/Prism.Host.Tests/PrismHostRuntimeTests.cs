@@ -775,6 +775,59 @@ public sealed class PrismHostRuntimeTests
         throw new DirectoryNotFoundException("Could not locate Prism.sln from the host test output directory.");
     }
 
+    [Fact]
+    public void HostSeedsConfiguredInitialResourcesAndRestoresThemFromCheckpoint()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"prism-initial-resources-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            CopyContentDirectory(Path.Combine(FindPrismRoot(), "content", "minimal"), directory);
+            var parametersPath = Path.Combine(directory, "params.json");
+            var parameters = JsonNode.Parse(File.ReadAllText(parametersPath))!.AsObject();
+            parameters["initialResources"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "food-west",
+                    ["item"] = "flatbread",
+                    ["quantity"] = 2,
+                    ["count"] = 8,
+                    ["area"] = new JsonArray(100, 100, 20, 20),
+                },
+            };
+            File.WriteAllText(parametersPath, JsonSerializer.Serialize(parameters, ProtocolJson.Options));
+
+            var compilation = new ContentPackCompiler().CompileDirectory(directory);
+            Assert.True(compilation.Succeeded, string.Join(Environment.NewLine, compilation.Errors));
+            var store = new WorldCheckpointStore(Path.Combine(directory, "world.sqlite"));
+            var runtime = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            runtime.Prepare(new PrepareWorldRequest(123, compilation.Pack!.ContentHash, directory));
+
+            var initialItems = runtime.WorldSnapshot!.GroundItems!;
+            Assert.Equal(8, initialItems.Length);
+            Assert.Equal(8, initialItems.Select(item => item.Position).Distinct().Count());
+            Assert.All(initialItems, item =>
+            {
+                Assert.Equal(compilation.Pack.Registries.Items.GetId("flatbread"), item.Stack.ItemTypeId);
+                Assert.Equal(2, item.Stack.Quantity);
+                Assert.NotNull(item.Stack.FreshnessPermilleTicks);
+            });
+            Assert.Empty(runtime.AuditConservation());
+
+            runtime.SaveCheckpoint("initial-resources");
+            var restored = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            restored.RestoreCheckpoint("initial-resources", compilation.Pack.ContentHash);
+
+            Assert.Equal(initialItems, restored.WorldSnapshot!.GroundItems);
+            Assert.Empty(restored.AuditConservation());
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     private static void CopyContentDirectory(string source, string destination)
     {
         foreach (var directory in Directory.GetDirectories(source, "*", SearchOption.AllDirectories))

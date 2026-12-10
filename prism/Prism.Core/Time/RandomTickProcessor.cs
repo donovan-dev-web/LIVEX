@@ -99,8 +99,14 @@ public static class RandomTickProcessor
             samplesProcessed += ticksPerRegion;
             foreach (var (sample, block) in regionResults)
             {
+                var targetZ = world.GetSurfaceColumn(sample.X, sample.Y).SurfaceZ + 1;
+                if (targetZ >= world.VerticalSize)
+                {
+                    continue;
+                }
+
                 world.SetBlockOverride(
-                    new BlockCoordinate(sample.X, sample.Y, world.GetSurfaceColumn(sample.X, sample.Y).SurfaceZ),
+                    new BlockCoordinate(sample.X, sample.Y, targetZ),
                     block);
                 blocksChanged++;
             }

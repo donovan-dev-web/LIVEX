@@ -13,7 +13,11 @@ public sealed class WorldActionStateTickPhase(
 {
     public WorldTickPhase Phase => WorldTickPhase.Arbitration;
 
-    public void Execute(WorldTickContext context) => ArgumentNullException.ThrowIfNull(context);
+    public void Execute(WorldTickContext context)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+        context.CanonicalizeCommands();
+    }
 
     public JsonElement CaptureState() =>
         JsonSerializer.SerializeToElement(

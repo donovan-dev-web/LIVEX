@@ -134,7 +134,7 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
         ArgumentNullException.ThrowIfNull(context);
         ResolveDueActions(context);
         var emittedCommands = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var command in context.Request.Commands)
+        foreach (var command in context.Commands)
         {
             var cancelled = false;
             if (command.Kind == "Annuler")

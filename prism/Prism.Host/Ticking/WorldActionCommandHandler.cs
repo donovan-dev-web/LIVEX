@@ -110,6 +110,7 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
         "Recolter",
         "Consommer",
         "Transferer",
+        "Echanger",
         "Deposer",
         "Prendre",
         "DefinirAccesConteneur",
@@ -167,6 +168,7 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
             "Recolter" => Harvest(command, allowDefer: true),
             "Consommer" => Consume(command, context, agent),
             "Transferer" => Transfer(command),
+            "Echanger" => Exchange(command),
             "Deposer" => TransferToContainer(command, agent, deposit: true),
             "Prendre" => TransferToContainer(command, agent, deposit: false),
             "DefinirAccesConteneur" => SetContainerAccess(command, agent),
@@ -652,6 +654,40 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
         return ToResult(result.Succeeded, result.ErrorCode, new { result.Quantity });
     }
 
+    private CommandExecutionResult Exchange(CommandEnvelope command)
+    {
+        if (!TryReadString(command.Payload, "offerId", out string offerId) ||
+            !TryReadUInt64(command.Payload, ["recipientAgentId"], out ulong recipientId) ||
+            !TryReadId(command.Payload, ["offeredItem"], _content.Registries.Items, out ushort offeredItemId) ||
+            !TryReadInt(command.Payload, "offeredQuantity", out int offeredQuantity) ||
+            !TryReadId(command.Payload, ["requestedItem"], _content.Registries.Items, out ushort requestedItemId) ||
+            !TryReadInt(command.Payload, "requestedQuantity", out int requestedQuantity))
+        {
+            return CommandExecutionResult.Failure("invalid_payload");
+        }
+
+        if (!_lifecycle.TryGetAgent(recipientId, out AgentBody? recipient))
+        {
+            return CommandExecutionResult.Failure("agent_not_found");
+        }
+
+        var result = ExchangeActionSystem.Exchange(
+            GetAgent(command.AgentId),
+            recipient!,
+            _blockRules,
+            offeredItemId,
+            offeredQuantity,
+            requestedItemId,
+            requestedQuantity,
+            recipientPerceived: _lifecycle.HasPerceivedAgent(command.AgentId, recipientId));
+        if (result.Succeeded)
+        {
+            _lifecycle.NotifyAgentMutation();
+        }
+
+        return ToResult(result.Succeeded, result.ErrorCode, new { offerId });
+    }
+
     private CommandExecutionResult TransferToContainer(
         CommandEnvelope command,
         AgentBody agent,
@@ -904,6 +940,20 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
         return payload.TryGetProperty(propertyName, out var property) &&
                property.ValueKind == JsonValueKind.Number &&
                property.TryGetInt32(out value);
+    }
+
+    private static bool TryReadString(JsonElement payload, string propertyName, out string value)
+    {
+        value = string.Empty;
+        if (!payload.TryGetProperty(propertyName, out JsonElement property) ||
+            property.ValueKind != JsonValueKind.String ||
+            string.IsNullOrWhiteSpace(property.GetString()))
+        {
+            return false;
+        }
+
+        value = property.GetString()!;
+        return true;
     }
 
     private static bool TryReadUInt64(

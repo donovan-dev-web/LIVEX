@@ -45,6 +45,12 @@ public static class CommandPayloadValidator
             "Transferer" => TryRequireId(payload, ["recipientAgentId", "recipientId"], out detail) &&
                             TryRequireId(payload, ItemNames, out detail) &&
                             TryRequirePositiveInt(payload, "quantity", out detail),
+            "Echanger" => TryRequireString(payload, "offerId", out detail) &&
+                          TryRequireId(payload, ["recipientAgentId"], out detail) &&
+                          TryRequireId(payload, ["offeredItem"], out detail) &&
+                          TryRequirePositiveInt(payload, "offeredQuantity", out detail) &&
+                          TryRequireId(payload, ["requestedItem"], out detail) &&
+                          TryRequirePositiveInt(payload, "requestedQuantity", out detail),
             "Prendre" or "Deposer" =>
                 TryRequireCoordinate(payload, ContainerNames, out detail) &&
                 TryRequireId(payload, ItemNames, out detail) &&

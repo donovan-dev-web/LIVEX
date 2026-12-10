@@ -702,6 +702,28 @@ public sealed class ContentPackCompiler
                 continue;
             }
 
+            if (path == "initialResources")
+            {
+                if (property.Value.ValueKind != JsonValueKind.Array)
+                {
+                    AddError(errors, "params.initial_resources.array.required", $"params.json:{path}",
+                        "Parameter 'initialResources' must be an array.");
+                }
+
+                continue;
+            }
+
+            if (path == "perturbations")
+            {
+                if (property.Value.ValueKind != JsonValueKind.Array)
+                {
+                    AddError(errors, "params.perturbations.array.required", $"params.json:{path}",
+                        "Parameter 'perturbations' must be an array.");
+                }
+
+                continue;
+            }
+
             if (property.Value.ValueKind == JsonValueKind.Object)
             {
                 if (!ParameterObjects.Contains(path))

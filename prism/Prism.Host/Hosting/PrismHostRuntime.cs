@@ -398,7 +398,9 @@ public sealed class PrismHostRuntime : IWorldHost
         }
     }
 
-    public void SaveCheckpoint(string checkpointId)
+    public void SaveCheckpoint(string checkpointId) => SaveCheckpoint(checkpointId, replaceExisting: false);
+
+    private void SaveCheckpoint(string checkpointId, bool replaceExisting)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(checkpointId);
         lock (_gate)
@@ -439,7 +441,7 @@ public sealed class PrismHostRuntime : IWorldHost
                             _construction,
                             _agentLifecycle),
                         ToContentDefinition(_compiledPack)),
-                    ProtocolJson.Options)));
+                    ProtocolJson.Options)), replaceExisting);
         }
     }
 
@@ -449,7 +451,8 @@ public sealed class PrismHostRuntime : IWorldHost
         ArgumentException.ThrowIfNullOrWhiteSpace(contentHash);
         lock (_gate)
         {
-            if (_state is not (PrismHostState.Idle or PrismHostState.Stopped))
+            if (_state is not (PrismHostState.Idle or PrismHostState.Stopped or PrismHostState.Ready) ||
+                _state == PrismHostState.Ready && _lastCompletedTick != -1)
             {
                 throw new HostLifecycleException("invalid_state", $"Cannot restore a host in state '{_state}'.");
             }
@@ -493,7 +496,8 @@ public sealed class PrismHostRuntime : IWorldHost
                 out var agentLifecycle,
                 out var matterLedger,
                 out var containerStore,
-                out var stationRegistry);
+                out var stationRegistry,
+                initializeGroundItems: false);
             if (host is not ICheckpointableWorldHost checkpointable)
             {
                 throw new HostLifecycleException(
@@ -966,7 +970,7 @@ public sealed class PrismHostRuntime : IWorldHost
 
         var prefix = $"auto:{_contentHash}:{_seed.Value}:";
         var checkpointId = $"{prefix}{_lastCompletedTick}";
-        SaveCheckpoint(checkpointId);
+        SaveCheckpoint(checkpointId, replaceExisting: true);
         _checkpointStore.PruneAutomaticCheckpoints(prefix, _automaticCheckpointsToKeep);
     }
 
@@ -1185,6 +1189,12 @@ public sealed class PrismHostRuntime : IWorldHost
             grid.SetBlockOverride(coordinate, block);
         }
 
+        var initialGroundItems = contentPack is null
+            ? []
+            : InitialGroundResourceGenerator.Generate(
+                grid,
+                snapshot.Seed,
+                Prism.Content.WorldGenerationConfigCompiler.Compile(contentPack).InitialResources ?? []);
         var restoredHash = WorldGridHasher.ComputeWorldHash(
             grid,
             snapshot.WorldGenVersion,
@@ -1211,7 +1221,8 @@ public sealed class PrismHostRuntime : IWorldHost
             snapshot.Attempt,
             snapshot.SpawnSites,
             snapshot.ContentHash,
-            snapshot.WorldHash);
+            snapshot.WorldHash,
+            initialGroundItems);
         return (world, contentPack);
     }
 
@@ -1234,7 +1245,8 @@ public sealed class PrismHostRuntime : IWorldHost
         out AgentLifecycleSystem? agentLifecycle,
         out MatterLedger? matterLedgerOut,
         out WorldContainerStore? containerStoreOut,
-        out CraftingStationRegistry? stationRegistryOut)
+        out CraftingStationRegistry? stationRegistryOut,
+        bool initializeGroundItems = true)
     {
         if (_customWorldHostFactory is not null)
         {
@@ -1256,7 +1268,8 @@ public sealed class PrismHostRuntime : IWorldHost
             out agentLifecycle,
             out matterLedgerOut,
             out containerStoreOut,
-            out stationRegistryOut);
+            out stationRegistryOut,
+            initializeGroundItems);
     }
 
     private static IWorldHost CreateDefaultWorldHost(
@@ -1269,7 +1282,8 @@ public sealed class PrismHostRuntime : IWorldHost
         out AgentLifecycleSystem? agentLifecycle,
         out MatterLedger? matterLedgerOut,
         out WorldContainerStore? containerStoreOut,
-        out CraftingStationRegistry? stationRegistryOut)
+        out CraftingStationRegistry? stationRegistryOut,
+        bool initializeGroundItems)
     {
         var wearDecayPermille = 0;
         if (compiledPack?.Parameters is { ValueKind: JsonValueKind.Object } wp &&
@@ -1300,12 +1314,27 @@ public sealed class PrismHostRuntime : IWorldHost
                 perceptionRules,
                 perceptionSettings,
                 VerifyCaches);
+        if (initializeGroundItems)
+        {
+            agentLifecycleSystem?.InitializeGroundItems(generatedWorld?.InitialGroundItems ?? []);
+        }
         agentLifecycle = agentLifecycleSystem;
         if (agentLifecycleSystem is not null && constructionSystem is not null)
         {
             agentLifecycleSystem.StructureEffects = new StructureEffectConsumer(constructionSystem);
         }
         var ledger = new MatterLedger();
+        if (initializeGroundItems && generatedWorld is not null)
+        {
+            foreach (var initialStock in generatedWorld.InitialGroundItems
+                         .GroupBy(static item => item.Stack.ItemTypeId)
+                         .OrderBy(static group => group.Key))
+            {
+                ledger.SetInitialCount(
+                    initialStock.Key,
+                    initialStock.Sum(static item => (long)item.Stack.Quantity));
+            }
+        }
         var stations = new CraftingStationRegistry();
         var containers = new WorldContainerStore();
         var containerDecayRules = compiledPack is null
@@ -1388,6 +1417,20 @@ public sealed class PrismHostRuntime : IWorldHost
             durations: actionDurations,
             resolutions: deferredResolutions);
         var actionState = new WorldActionStateTickPhase(ledger, stations, containers, mastery);
+        var randomTicksPerRegion = ReadRandomTicksPerRegion(compiledPack?.Parameters);
+        GrassSpreadRule? grassSpreadRule = null;
+        if (compiledPack is { } pack &&
+            pack.Registries.Materials.TryGetId("grass", out _) &&
+            pack.Registries.Materials.TryGetId("dirt", out _))
+        {
+            grassSpreadRule = GrassSpreadRuleRuntimeCompiler.Compile(pack);
+        }
+
+        var randomUpdates = new RandomUpdatesTickPhase(
+            generatedWorld?.Grid,
+            generatedWorld?.Seed ?? 0,
+            randomTicksPerRegion,
+            grassSpreadRule);
         var macroActions = new MacroActionTickPhase(
             macros,
             agentLifecycleSystem,
@@ -1401,6 +1444,9 @@ public sealed class PrismHostRuntime : IWorldHost
             actionDurations,
             deferredResolutions,
             dispatch);
+        var perturbations = compiledPack is null
+            ? Array.Empty<WorldPerturbationRule>()
+            : WorldPerturbationCompiler.Compile(compiledPack);
         var phases = Enum.GetValues<WorldTickPhase>()
             .Select(phase => phase switch
             {
@@ -1410,12 +1456,16 @@ public sealed class PrismHostRuntime : IWorldHost
                 WorldTickPhase.StartOrCancelActions => dispatch,
                 WorldTickPhase.AdvanceMacroActions => macroActions,
                 WorldTickPhase.ApplyWrites => new ApplyWorldWritesTickPhase(),
-                WorldTickPhase.ScheduledUpdates => new CropGrowthTickPhase(
+                WorldTickPhase.ScheduledUpdates => new ScheduledUpdatesTickPhase(
+                    new CropGrowthTickPhase(
+                        generatedWorld?.Grid,
+                        eventWheel,
+                        generatedWorld?.Seed ?? 0,
+                        calendar,
+                        cropActionRules?.CropRules.Select(static rule => rule.Growth).ToArray() ?? []),
                     generatedWorld?.Grid,
-                    eventWheel,
-                    generatedWorld?.Seed ?? 0,
-                    calendar,
-                    cropActionRules?.CropRules.Select(static rule => rule.Growth).ToArray() ?? []),
+                    perturbations),
+                WorldTickPhase.RandomUpdates => randomUpdates,
                 WorldTickPhase.Perception => new AgentPerceptionTickPhase(agentLifecycleSystem, constructionSystem),
                 WorldTickPhase.WearExpiryAndConstruction => new StructureConstructionTickPhase(
                     constructionSystem,
@@ -1453,6 +1503,25 @@ public sealed class PrismHostRuntime : IWorldHost
         }
 
         return result;
+    }
+
+    private static int ReadRandomTicksPerRegion(JsonElement? parameters)
+    {
+        if (parameters is not { ValueKind: JsonValueKind.Object } root ||
+            !root.TryGetProperty("updates", out var updates) ||
+            updates.ValueKind != JsonValueKind.Object ||
+            !updates.TryGetProperty("randomTicksPerChunkPerTick", out var value))
+        {
+            return 0;
+        }
+
+        if (!value.TryGetInt32(out var ticks) || ticks < 0)
+        {
+            throw new InvalidOperationException(
+                "Compiled parameter 'updates.randomTicksPerChunkPerTick' must be a non-negative integer.");
+        }
+
+        return ticks;
     }
 
     private static ContentPackDefinition? ToContentDefinition(CompiledContentPack? pack) =>

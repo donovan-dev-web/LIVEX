@@ -47,6 +47,7 @@ if (args.Length == 1 && args[0] is "--help" or "-h")
     Console.WriteLine("  --ticks-per-second <n>    Advance ticks automatically (0 = lockstep, default)");
     Console.WriteLine("  --read-port <1-65535>     Optional read-stream WebSocket port");
     Console.WriteLine("  --work-dir <path>         Instance data and checkpoint directory");
+    Console.WriteLine("  --checkpoint-dir <path>   Stable checkpoint store (defaults to --work-dir)");
     Console.WriteLine("  --instance-id <id>        Supervised instance identifier");
     Console.WriteLine("  --log-dir <path>          Component log directory");
     Console.WriteLine("  --correlation-id <id>     Operation correlation identifier");
@@ -68,7 +69,7 @@ for (var index = 0; index < args.Length; index++)
         continue;
     }
 
-    if (args[index] is not ("--control-port" or "--read-port" or "--work-dir" or "--instance-id"
+    if (args[index] is not ("--control-port" or "--read-port" or "--work-dir" or "--checkpoint-dir" or "--instance-id"
             or "--log-dir" or "--correlation-id" or "--content" or "--seed" or "--ticks-per-second")
         || index + 1 >= args.Length ||
         !values.TryAdd(args[index], args[index + 1]))
@@ -119,11 +120,21 @@ if (headless)
 }
 
 WorldCheckpointStore? checkpointStore = null;
+string? fullWorkDirectory = null;
 if (values.TryGetValue("--work-dir", out var workDirectory))
 {
-    var fullWorkDirectory = Path.GetFullPath(workDirectory);
+    fullWorkDirectory = Path.GetFullPath(workDirectory);
     Directory.CreateDirectory(fullWorkDirectory);
-    checkpointStore = new WorldCheckpointStore(Path.Combine(fullWorkDirectory, "world.sqlite"));
+}
+
+if (values.TryGetValue("--checkpoint-dir", out var explicitCheckpointDirectory) ||
+    fullWorkDirectory is not null)
+{
+    var checkpointDirectory = explicitCheckpointDirectory is not null
+        ? Path.GetFullPath(explicitCheckpointDirectory)
+        : fullWorkDirectory!;
+    Directory.CreateDirectory(checkpointDirectory);
+    checkpointStore = new WorldCheckpointStore(Path.Combine(checkpointDirectory, "world.sqlite"));
 }
 
 if (values.TryGetValue("--log-dir", out var logDirectory))

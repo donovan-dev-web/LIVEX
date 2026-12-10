@@ -17,7 +17,22 @@ public sealed record WorldGenerationConfig(
     ForestPlacementConfig Forest,
     WorldResourceMaterials? SpawnResources = null,
     SpawnSiteConfig? SpawnConfig = null,
-    string ContentHash = "");
+    string ContentHash = "",
+    IReadOnlyList<InitialGroundResourceDefinition>? InitialResources = null);
+
+public sealed record InitialGroundResourceDefinition(
+    string Id,
+    ushort ItemTypeId,
+    int MaxStackSize,
+    int Quantity,
+    int Count,
+    int X,
+    int Y,
+    int Width,
+    int Height,
+    int ShelfLifeTicks = 0);
+
+public sealed record InitialGroundItemSpawn(AgentItemStack Stack, BlockCoordinate Position);
 
 public sealed record WorldGenerationResult(
     WorldGrid Grid,
@@ -31,7 +46,8 @@ public sealed record WorldGenerationResult(
     int Attempt,
     IReadOnlyList<BlockCoordinate> SpawnSites,
     string ContentHash,
-    ulong WorldHash);
+    ulong WorldHash,
+    IReadOnlyList<InitialGroundItemSpawn> InitialGroundItems);
 
 public sealed class WorldGenerationException(
     string code,
@@ -97,6 +113,10 @@ public static class WorldGenerator
                 spawnSites = selection.Sites;
             }
 
+            var initialGroundItems = InitialGroundResourceGenerator.Generate(
+                surface.Grid,
+                seed,
+                config.InitialResources ?? []);
             var metadataHash = WorldGridHasher.ComputeWorldHash(
                 surface.Grid,
                 config.WorldGenVersion,
@@ -117,7 +137,8 @@ public static class WorldGenerator
                 attempt,
                 spawnSites,
                 config.ContentHash,
-                metadataHash);
+                metadataHash,
+                initialGroundItems);
         }
 
         throw new WorldGenerationException(

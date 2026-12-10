@@ -69,6 +69,26 @@ public sealed class GrassSpreadSystemTests
             WorldGridHasher.ComputeWorldHash(parallel));
     }
 
+    [Fact]
+    public void RandomTickProcessorAppliesSpreadToTheExposedBlockAboveSoil()
+    {
+        var world = CreateFlatWorld(2, 1, regionSize: 2);
+        world.SetBlockOverride(new BlockCoordinate(0, 0, 5), new BlockOverride(20, 0, false));
+        var rule = new GrassSpreadRule(GrassMaterialId: 20, SoilMaterialId: 10);
+
+        var result = RandomTickProcessor.Execute(
+            world,
+            19,
+            7,
+            2,
+            (grid, sample) => GrassSpreadSystem.TrySpread(grid, 19, sample, rule));
+
+        Assert.Equal(2, result.SamplesProcessed);
+        Assert.Equal(1, result.BlocksChanged);
+        Assert.True(world.TryGetBlockOverride(new BlockCoordinate(1, 0, 5), out var spread));
+        Assert.Equal(new BlockOverride(20, 0, false), spread);
+    }
+
     private static WorldGrid CreateFlatWorld(int width, int height, int regionSize = 4)
     {
         var world = new WorldGrid(width, height, regionSize, verticalSize: 16);

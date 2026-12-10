@@ -504,6 +504,8 @@ public sealed class ContentPackCompilerTests
 
     [Theory]
     [InlineData("""{"world":{"size":[256,256,64],"regionSize":[16,16]}}""", null)]
+    [InlineData("""{"initialResources":[]}""", null)]
+    [InlineData("""{"initialResources":{}}""", "params.initial_resources.array.required")]
     [InlineData("""{"world":{"size":[256,256]}}""", "params.dimension.invalid")]
     [InlineData("""{"world":{"size":[256,256,64],"regionSize":[16,0]}}""", "params.dimension.invalid")]
     [InlineData("""{"agent":{"inventorySlots":1.5}}""", "params.value.integer.required")]

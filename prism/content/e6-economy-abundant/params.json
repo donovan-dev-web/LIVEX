@@ -1,0 +1,28 @@
+{
+  "world": { "size": [256, 256, 64], "regionSize": [16, 16] },
+  "time": { "dayLengthTicks": 480, "seasonLengthDays": 4 },
+  "perception": { "nearRadius": 16, "midRadiusChunks": 3, "maxObservedPerAgent": 256 },
+  "agent": { "inventorySlots": 12, "moveBudgetPerTick": 1000 },
+  "movement": { "pathSpeedupPermille": 2000 },
+  "growth": { "wheat": { "stageTicks": 150, "jitterTicks": 25 }, "waterRadius": 4 },
+  "tools": { "stonePickaxe": { "durability": 60 }, "ironPickaxe": { "durability": 200 } },
+  "mining": { "baseTicksPerHardness": 10 },
+  "food": {
+    "rawWheat": { "nutrition": 10, "shelfLifeTicks": 600 },
+    "flatbread": { "nutrition": 30, "shelfLifeTicks": 2400 }
+  },
+  "granary": { "decaySlowdownPermille": 500 },
+  "mastery": { "gainPerActionPermille": 5, "maxSpeedupPermille": 500 },
+  "updates": { "randomTicksPerChunkPerTick": 3, "grassSpreadChancePermille": 100 },
+  "wear": { "structure": { "decayPerTickPermille": 0 } },
+  "initialResources": [
+    { "id": "scarce-food", "item": "flatbread", "quantity": 4, "count": 24, "area": [96, 96, 64, 64] },
+    { "id": "scarce-seeds", "item": "wheat_seed", "quantity": 2, "count": 24, "area": [96, 96, 64, 64] },
+    { "id": "scarce-wood", "item": "log", "quantity": 4, "count": 24, "area": [32, 32, 64, 64] },
+    { "id": "scarce-stone", "item": "stone", "quantity": 4, "count": 24, "area": [160, 160, 64, 64] },
+    { "id": "scarce-coal", "item": "coal", "quantity": 2, "count": 16, "area": [160, 32, 64, 64] },
+    { "id": "scarce-iron", "item": "iron_ore_chunk", "quantity": 2, "count": 16, "area": [32, 160, 64, 64] },
+    { "id": "scarce-buckets", "item": "wooden_bucket", "quantity": 1, "count": 16, "area": [96, 96, 64, 64] },
+    { "id": "storage-chests", "item": "chest", "quantity": 1, "count": 16, "area": [96, 96, 64, 64] }
+  ]
+}

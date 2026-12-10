@@ -86,6 +86,35 @@ public sealed class WorldCheckpointStoreTests
     }
 
     [Fact]
+    public void RestoreReplacesAnUntickedPreparedHost()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"prism-prepared-restore-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var store = new WorldCheckpointStore(Path.Combine(directory, "world.sqlite"));
+            var source = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            source.Prepare(new PrepareWorldRequest(123, "content-hash"));
+            source.Start(new StartWorldRequest());
+            _ = source.Step(new TickRequest(ProtocolVersion.Current.ToString(), 0, []));
+            source.SaveCheckpoint("prepared-restore");
+
+            var target = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            target.Prepare(new PrepareWorldRequest(123, "content-hash"));
+            target.RestoreCheckpoint("prepared-restore", "content-hash");
+
+            Assert.Equal("ready", target.Status.State);
+            Assert.Equal(0, target.Status.LastCompletedTick);
+            target.Start(new StartWorldRequest());
+            Assert.Equal(1, target.Step(new TickRequest(ProtocolVersion.Current.ToString(), 1, [])).Tick);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void RestoreRejectsContentHashMismatchWithoutChangingRuntimeState()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"prism-checkpoint-{Guid.NewGuid():N}");
@@ -144,6 +173,29 @@ public sealed class WorldCheckpointStoreTests
             var saved = store.Load("new", "content");
             Assert.Equal([2], saved.HostState);
             Assert.Equal([3], saved.WorldState);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void ManualCheckpointIdentifiersCannotOverwriteExistingState()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"prism-checkpoint-immutable-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var store = new WorldCheckpointStore(Path.Combine(directory, "world.sqlite"));
+            store.Save(new WorldCheckpoint("manual-1", 10, 123, "content", [1]));
+
+            var exception = Assert.Throws<IOException>(
+                () => store.Save(new WorldCheckpoint("manual-1", 11, 123, "content", [2])));
+
+            Assert.Contains("already been used", exception.Message, StringComparison.Ordinal);
+            Assert.Equal(10, store.Load("manual-1", "content").Tick);
+            Assert.Equal([1], store.Load("manual-1", "content").HostState);
         }
         finally
         {

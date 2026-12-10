@@ -98,6 +98,11 @@ public sealed class AgentInventory
 {
     private readonly AgentItemStack?[] _slots;
 
+    private AgentInventory(AgentItemStack?[] slots)
+    {
+        _slots = slots;
+    }
+
     public AgentInventory(int slotCount)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(slotCount);
@@ -362,6 +367,38 @@ public sealed class AgentInventory
         }
 
         removed = taken;
+        return true;
+    }
+
+    internal static bool TryExchange(
+        AgentInventory first,
+        ushort firstItemTypeId,
+        int firstQuantity,
+        AgentInventory second,
+        ushort secondItemTypeId,
+        int secondQuantity)
+    {
+        ArgumentNullException.ThrowIfNull(first);
+        ArgumentNullException.ThrowIfNull(second);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(firstQuantity);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(secondQuantity);
+        if (ReferenceEquals(first, second))
+        {
+            return false;
+        }
+
+        var firstStaged = new AgentInventory((AgentItemStack?[])first._slots.Clone());
+        var secondStaged = new AgentInventory((AgentItemStack?[])second._slots.Clone());
+        if (!firstStaged.TryTake(firstItemTypeId, firstQuantity, out IReadOnlyList<AgentItemStack> firstItems) ||
+            !secondStaged.TryTake(secondItemTypeId, secondQuantity, out IReadOnlyList<AgentItemStack> secondItems) ||
+            !firstStaged.TryAddStacks(secondItems) ||
+            !secondStaged.TryAddStacks(firstItems))
+        {
+            return false;
+        }
+
+        Array.Copy(firstStaged._slots, first._slots, first._slots.Length);
+        Array.Copy(secondStaged._slots, second._slots, second._slots.Length);
         return true;
     }
 
