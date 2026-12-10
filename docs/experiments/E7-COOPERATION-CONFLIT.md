@@ -21,6 +21,12 @@ celles du contrôle libre, ou aucune structure durable (alliance ou conflit) n'a
 | Surcouche SYNE | `e7-cooperation-conflict.json` | Identique |
 | Isolement | Mur plein (matériau `stone`) sur la colonne `x = 128`, toute la hauteur | Aucun |
 
+**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
+(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
+`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
+protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
+les activant. `Territory` et `Commitment` comptent ici : ils portent l'alliance et le conflit.
+
 La perturbation est exogène et déterministe : PRISM pose le mur dans la phase des mises à jour
 planifiées du tick 0, puis retire les blocs du corridor au tick 5 000. Aucun agent ne décide de
 l'isolement ni de l'ouverture. L'appartenance à un « groupe » n'est **jamais** programmée : elle

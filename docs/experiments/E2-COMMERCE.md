@@ -25,6 +25,12 @@ produits par une autre cause, par exemple un brassage aléatoire).
 | Groupes | Actifs | Actifs |
 | Monnaie / valeur d'échange | Aucune règle, aucun champ | Aucune |
 
+**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
+(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
+`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
+protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
+les activant.
+
 Variables dépendantes : offres formulées, offres acceptées, échanges réglés, volume et sens des
 flux, dépendance mutuelle, spécialisation par zone. Les agents ne reçoivent aucune consigne de
 spécialisation : celle-ci doit venir de l'expérience (ressources rencontrées) et des traits.

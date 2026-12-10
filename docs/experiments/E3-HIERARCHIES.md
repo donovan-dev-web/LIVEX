@@ -25,6 +25,12 @@ précèdent pas les décisions des autres plus souvent qu'un agent tiré au hasa
 | Communication | Active, valeurs par défaut du profil |
 | Groupes | Actifs (`groups.enabled = true`) |
 
+**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
+(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
+`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
+protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
+les activant. `CoPresenceTrust` compte ici : il crée des liens sans message.
+
 Variables dépendantes : centralité de degré, centralité d'intermédiation, part d'influence,
 concentration de l'influence (Gini), accord entre le `leaderId` du moteur et l'agent le plus
 influent mesuré.

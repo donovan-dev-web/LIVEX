@@ -21,6 +21,12 @@ celles du contrôle abondant.
 | Surcouche SYNE | `e6-economy-scarce.json` : besoins plus exigeants, communication et groupes actifs | Identique |
 | Monnaie / valeur | Aucune règle, aucun champ | Aucune |
 
+**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
+(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
+`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
+protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
+les activant. `Inventory` et `Production` comptent ici : ils portent le stockage et les recettes.
+
 ## 3. Profils et versions
 
 - Surcouche SYNE : `configs/simulation/experiments/e6-economy-scarce.json`.

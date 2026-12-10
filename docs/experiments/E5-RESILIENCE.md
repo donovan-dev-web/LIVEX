@@ -22,6 +22,12 @@ sécheresse ne diffèrent pas de ceux du contrôle au-delà de la variabilité e
 | Surcouche SYNE | `e5-resilience.json`, identique dans les deux bras | Identique |
 | Perturbation | `clear` du matériau `water` sur tout le monde au tick 10 000 | Aucune |
 
+**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
+(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
+`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
+protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
+les activant.
+
 La perturbation est exogène : elle n'est demandée ni par SYNE ni par un agent, et elle est
 appliquée par PRISM dans la phase des mises à jour planifiées. Elle ne modifie ni l'inventaire ni
 le ledger de matière (seuls des blocs sont retirés), ce qui préserve l'audit de conservation.
