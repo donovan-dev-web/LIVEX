@@ -10,7 +10,7 @@
 
 [![Version globale 1.0.0](https://img.shields.io/badge/LIVEX-1.0.0-315c9b?labelColor=090C16)](VERSIONING.md)
 [![Licence GPLv3](https://img.shields.io/badge/Licence-GPLv3-216e5a?logo=gplv3&logoColor=BD0000&labelColor=090C16)](LICENSE)
-[![Moteur SYNE 0.18.0](https://img.shields.io/badge/SYNE-0.18.0-3fb8ea?labelColor=090C16)](syne/component.json)
+[![Moteur SYNE 0.19.0](https://img.shields.io/badge/SYNE-0.19.0-3fb8ea?labelColor=090C16)](syne/component.json)
 [![Contrat SYNE↔PRISM 1.0.0](https://img.shields.io/badge/Contrat%20SYNE%E2%86%94PRISM-1.0.0-f0a846?labelColor=090C16)](docs/prism/API_CONTRACTS.md)
 
 [![CI](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml)

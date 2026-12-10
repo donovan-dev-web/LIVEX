@@ -93,8 +93,8 @@ release publiée. Le code PRISM V2 et son contrat ne doivent pas être confondus
 avec ces versions : PRISM V2 vise `2.0.0`, tandis que le contrat d'échange
 SYNE↔PRISM porte sa propre version `1.0.0`.
 
-> **Développement courant (branche V2, 15 novembre 2026)** : SYNE est passé à
-> **0.18.0** et son contrat d'observabilité à **0.6.0** ; ces versions ne sont
+> **Développement courant (branche V2, 5 décembre 2026)** : SYNE est passé à
+> **0.19.0** et son contrat d'observabilité à **0.6.0** ; ces versions ne sont
 > **pas** celles de la release V1 ci-dessus et ne seront publiées qu'avec LIVEX
 > `2.0.0`.
 
