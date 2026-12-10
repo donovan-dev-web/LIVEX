@@ -1,7 +1,7 @@
 # REV-04 — Phase `RandomUpdates` et host (préparation)
 
 **Document** : préparation de REV-04, ticket P1 du [backlog de revue](BACKLOG-REVUE-LIVEX.md)
-**Statut** : préparation documentaire ; option B déjà prise (`updates.enabled` obligatoire dans le profil, démarrage refusé sans le drapeau) ; **aucun code, aucun test, aucun profil modifié**
+**Statut** : préparation documentaire ; option B déjà prise (`updates.enabled` obligatoire dans le profil, démarrage refusé sans le drapeau) ; **huit décisions du propriétaire enregistrées le 10 décembre 2026 (§12)** ; **aucun code, aucun test, aucun profil modifié**
 **Date** : 10 décembre 2026
 **Branche** : `review/projet-v2`
 **Contrat de référence** : SYNE↔PRISM `2.0.0` — [pré-release, non en vigueur](../prism/API_CONTRACTS-2.0.0.md) (§3.3 D8, §16)
@@ -79,7 +79,7 @@ avec `maxDegreeOfParallelism` laissé à sa valeur par défaut, **1**.
 passer sous `ChancePermille` ; un voisin cardinal doit alors porter de l'**herbe** pour que la
 colonne devienne de l'herbe.
 
-### 2.3 Paramètres réellement lus
+### 2.3 Paramètres réellement lus (noms actuels ; le renommage V6 est en §6)
 
 | Paramètre | Lecture | Si absent | Si invalide |
 | :-- | :-- | :-- | :-- |
@@ -138,22 +138,24 @@ Au `Prepare`, après compilation du pack et **avant** la génération du monde, 
 en place : `HostLifecycleException(code, message)` (`PrismHostRuntime.cs:~1650`), qui laisse le
 host inactif et publie l'erreur. Le host ne doit pas passer à `Ready`.
 
-### 5.2 Code et message attendus
+### 5.2 Code et message retenus (décision V2)
 
-Le contrat n'impose pas de code d'erreur (D8 dit seulement « le démarrage est refusé »). Proposition,
-à valider par le propriétaire :
+Le contrat n'impose pas de code d'erreur (D8 dit seulement « le démarrage est refusé »). Le
+propriétaire a tranché le 10 décembre 2026 : un code stable, `updates.required`, et un message qui
+nomme **le fichier et la clé manquante**.
 
-| Élément | Valeur proposée |
+| Élément | Valeur retenue |
 | :-- | :-- |
-| Code | `capability_not_declared` |
-| Message | `The content profile must declare 'updates.enabled' (0 or 1): a random-updates capability is never silently inactive.` |
-| Second refus, si `enabled = 1` | `capability_parameter_missing` : `'updates.enabled' is 1 but 'updates.randomTicksPerChunkPerTick' is missing.` |
-| Troisième refus, si `enabled = 1` et S4 | `capability_unsupported` : `'updates.enabled' is 1 but the pack defines no 'grass' and 'dirt' materials.` |
+| Code | `updates.required` |
+| Message | `params.json: 'updates.enabled' is required (0 or 1); profile '<packId>' cannot start without declaring the random-updates capability.` |
+| Second refus, si `enabled = 1` | `updates.parameter_missing` : `params.json: 'updates.enabled' is 1 but 'updates.randomTicksPerRegionPerTick' is missing.` |
+| Troisième refus, si `enabled = 1` et S4 | `updates.materials_missing` : `params.json: 'updates.enabled' is 1 but the pack defines no 'grass' and 'dirt' materials.` |
 
-Les trois refus sont dans le même esprit : une capacité déclarée active doit avoir ses paramètres
-et ses matériaux, et une capacité inactive doit être déclarée.
+Les trois refus suivent la même règle : une capacité déclarée active doit avoir ses paramètres et
+ses matériaux ; une capacité inactive doit être déclarée. Le propriétaire fixe `updates.required`
+(V2) et le refus de S4 (V3) ; les deux codes secondaires reprennent seulement la forme du premier.
 
-### 5.3 Forme du drapeau : un entier, pas un booléen
+### 5.3 Forme du drapeau : un entier 0/1 (décision V1)
 
 C'est le point que le contrat ne dit pas et qui bloque l'implémentation telle quelle.
 `ContentPackCompiler` ne connaît que des **entiers** dans une table de plages
@@ -161,13 +163,10 @@ C'est le point que le contrat ne dit pas et qui bloque l'implémentation telle q
 valeur non numérique produit `params.value.integer.required` (`:747-752`). `"enabled": true` est
 donc refusé aujourd'hui par le compilateur, avant même d'atteindre le host.
 
-Deux formes possibles, à trancher :
-
-| Forme | Coût | Effet |
-| :-- | :-- | :-- |
-| `"enabled": 0 ou 1` (plage 0…1) | une ligne dans `ParameterRanges` et une dans `ParameterObjects` déjà présente | aucun changement de type dans le compilateur ; le contrat doit dire « entier 0/1 » |
-| `"enabled": true/false` | exception de type booléen dans `ValidateParameters`, un cas particulier par clé | plus lisible ; change la nature du validateur |
-| Défaut implicite (`enabled` absent = 0) | nul | reproduit exactement le silence qu'on veut supprimer : **à écarter** |
+**Décision V1** : le drapeau est un **entier 0/1**, dans les packs comme dans le profil
+d'exécution. Le compilateur reste strict ; aucune exception booléenne n'est ajoutée. Le contrat doit
+donc écrire « entier 0/1 » et non un booléen. La valeur se déclare par une plage `(0, 1)` dans
+`ParameterRanges`, et l'absence reste un refus : aucune valeur par défaut.
 
 ---
 
@@ -200,7 +199,13 @@ démarrage après le changement :
 
 Elles devront déclarer `"enabled": 0` (capacité inactive, donc assumée) ou `1` avec ses paramètres.
 C'est un bon signe : le refus révèle quatre profils de test qui exerçaient aujourd'hui une
-capacité muette.
+capacité muette. **Décision V8** : ces quatre fixtures déclarent le drapeau explicitement. C'est du
+test, pas de la trajectoire : aucune empreinte ne dépend de leur `params.json`.
+
+**Décision V6 — nom de clé.** Une seule forme, celle qui dit l'unité réelle : le code applique le
+nombre **par région**, la clé s'appelle donc `updates.randomTicksPerRegionPerTick`, et
+`CONTENT_SPEC.md` est aligné dessus. Le renommage touche `params.json` des huit packs, donc leur
+`contentHash` ; il rejoint la mise à jour unique de `793A…` en REV-39 (V5).
 
 ---
 
@@ -239,24 +244,24 @@ contraire ?** Réponse mesurée par lecture, en trois niveaux :
 | `793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82` (hash du pack minimal, cité dans cinq documents) | **devient faux** : il change dès qu'un fichier du pack change | `MANUAL_RUN.md:80` et les quatre autres citations |
 
 Donc : **aucune empreinte de trajectoire ne bouge, mais l'identité du contenu et la valeur
-`checksum` publiée bougent.** Or `DETERMINISM.md` §4 définit l'empreinte de « Run » comme la suite
-des empreintes de monde aux ticks `k × checksumIntervalTicks` — et cette empreinte inclut
-`ContentHash`. Deux lectures possibles, et c'est une décision :
+`checksum` publiée bougent.**
 
-- **Lecture stricte** : REV-04 recale l'empreinte de Run et le hash documenté → il rejoint la passe
-  unique REV-39, conformément à la règle « aucun ticket ne recale seul ».
-- **Lecture par comportement** : le comportement ne change pas ; seuls l'identité du pack et la
-  valeur `checksum` changent, et le hash documenté s'actualise dans le même commit → REV-04 peut
-  être validé sans attendre.
+**Décision du propriétaire (V4)** : la lecture est celle du **comportement**, comme l'écrit
+`API_CONTRACTS-2.0.0.md:402-403` — « une empreinte dorée ne bouge que si le comportement, le flux
+de commandes ou le flux d'événements change ». Sous cette définition, REV-04 **ne recale aucune
+empreinte dorée** et ne rejoint pas la passe REV-39. Conséquences :
 
-Le contrat actuel tranche dans le sens étroit : « Une empreinte dorée ne bouge que si le
-comportement, le flux de commandes ou le flux d'événements change » (`:402-403`). Sous cette
-définition, REV-04 **ne recale rien**. Mais la définition de `DETERMINISM.md` §4 est plus large que
-celle du contrat : c'est une contradiction de définitions, signalée en §10 (Z1) et non corrigée.
+- l'empreinte de run de `DETERMINISM.md` §4 est corrigée dans le même commit : elle se définit par
+  le comportement, et non par la suite des `checksum` ; un changement d'identité de contenu n'est
+  pas un changement d'empreinte ;
+- les autres documents qui portent l'ancienne lecture sont signalés en §10 (Z1) ;
+- `793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82` ne s'actualise **qu'une
+  fois**, dans REV-39, avec les autres changements d'identité (V5) ; jusque-là, il reste cité comme
+  référence du pack tel qu'il était ;
+- la reprise d'un ancien checkpoint reste refusée : ce n'est pas une empreinte, c'est une garde.
 
-Une variante éviterait tout : porter le drapeau **hors** du pack haché (option de profil côté
-host). Elle contredit la décision D8 (« le profil déclare ») et n'est donc pas retenue ici ; elle
-est mentionnée pour montrer que le coût du hash vient du choix de l'emplacement, pas du drapeau.
+Une variante éviterait le changement de hash : porter le drapeau **hors** du pack haché. Elle
+contredit la décision D8 (« le profil déclare ») et n'est pas retenue.
 
 ---
 
@@ -267,14 +272,21 @@ est mentionnée pour montrer que le coût du hash vient du choix de l'emplacemen
 2. Un test piloté par la graine prouve la propagation d'herbe et son empreinte (T4, T8).
 3. Un profil sans cette capacité le **déclare** (`enabled: 0`) et le host ne prétend pas que la
    phase est active (T2).
-4. Le drapeau absent est refusé au démarrage, avec un code et un message qui nomment
-   `updates.enabled` ; le host ne passe pas à `Ready` (T1).
-5. Une capacité déclarée active sans son paramètre, ou sans ses matériaux, est refusée (T5, T6).
-6. Aucun profil existant ne perd la capacité : les huit packs déclarent `enabled: 1`.
+4. Le drapeau absent est refusé au démarrage avec le code stable `updates.required`, et le message
+   nomme `params.json` et `updates.enabled` ; le host ne passe pas à `Ready` (T1).
+5. Une capacité déclarée active sans son paramètre, ou sans ses matériaux, est refusée (T5, T6) :
+   `enabled: 1` sans `grass`/`dirt` échoue fort (V3).
+6. Aucun profil existant ne perd la capacité : les huit packs déclarent `"enabled": 1`.
 7. Aucun test existant n'est affaibli ; les quatre fixtures sans `updates` déclarent explicitement.
 8. Aucun recalage d'empreinte n'est fait dans ce ticket ; si le propriétaire retient la lecture
    stricte du §8, la mise à jour du hash documenté et de la valeur `checksum` est portée par REV-39.
 9. PRISM-040…045 sont vérifiés avant création du ticket (`docs/prism/ISSUES.md`).
+10. La clé s'appelle `updates.randomTicksPerRegionPerTick` partout, et `CONTENT_SPEC.md` est
+    aligné (V6).
+11. `DETERMINISM.md` §4 définit l'empreinte de run par le comportement, et non par les `checksum`
+    (V4).
+12. Le drapeau est un entier 0/1 dans les packs comme dans le profil d'exécution ; aucune
+    exception booléenne dans le validateur (V1).
 
 ---
 
@@ -285,6 +297,9 @@ est mentionnée pour montrer que le coût du hash vient du choix de l'emplacemen
 les événements changent. `docs/prism/DETERMINISM.md:52` : l'empreinte de Run est la suite des
 empreintes de **monde**, et l'empreinte de monde inclut `contentHash`. Un ajout de drapeau est donc
 « sans effet » pour l'un et « recalage » pour l'autre (§8).
+**Tranché le 10 décembre 2026 (V4)** : lecture par le comportement ; `DETERMINISM.md` §4 est
+corrigé, et la section « Mondes et runs dorés » du même fichier distingue désormais l'identité du
+contenu de l'empreinte de comportement.
 
 **Z2 — Le contrat dit que la phase dépend de `updates.enabled` ; le code la fait dépendre de
 `updates.randomTicksPerChunkPerTick`.**
@@ -295,16 +310,20 @@ l'écart que REV-04 doit fermer. Il est signalé parce que le texte est déjà �
 **Z3 — Type du drapeau non spécifié, et incompatible avec le validateur actuel.**
 Le contrat écrit `updates.enabled` sans type ; le compilateur n'accepte que des entiers
 (`ContentPackCompiler.cs:21-52`, `:740-753`). Voir §5.3.
+**Tranché (V1)** : entier 0/1, validateur strict inchangé.
 
 **Z4 — La table de `CONTENT_SPEC.md` nomme la clé sans son préfixe.**
 La table §7 liste `randomTicksPerChunkPerTick` avec le défaut `3` ; la clé réelle est
 `updates.randomTicksPerChunkPerTick` et son défaut dans le code est `0`, pas `3`. Les deux
 informations sont fausses l'une sans l'autre.
+**Tranché (V6)** : une seule forme, celle qui dit l'unité réelle — la région.
 
 **Z5 — `perChunk` dans le nom, `perRegion` dans le code.**
 `ReadRandomTicksPerRegion`, `ticksPerRegion`, `RandomTickProcessor.Execute(..., ticksPerRegion, ...)`
 appliquent le nombre **par région**. L'égalité n'est vraie que parce que la région vaut un chunk de
 16 × 16 dans les packs actuels ; un pack avec une autre taille de région rendrait le nom faux.
+**Tranché (V6)** : la clé devient `updates.randomTicksPerRegionPerTick` ; elle dit l'unité que le
+code applique déjà.
 
 **Z6 — Deux défauts pour la même capacité.**
 `randomTicksPerChunkPerTick` absent vaut `0` ; `grassSpreadChancePermille` absent vaut `1000`
@@ -316,8 +335,9 @@ minimal. Aucun des deux défauts n'est celui du pack livré.
 (`PrismHostRuntime.cs:278-300`). Le contrat P8 suppose un monde et des régions : il ne dit pas que
 sans répertoire de contenu, P8 n'existe pas.
 
-Ces sept points ne sont pas corrigés ici ; `API_CONTRACTS-2.0.0.md`, `CONTENT_SPEC.md` et
-`DETERMINISM.md` ne sont pas modifiés.
+Z1 est corrigé dans `DETERMINISM.md` le 10 décembre 2026 : c'est le seul fichier hors des deux
+documents de revue que le mandat de cette passe autorise. `API_CONTRACTS-2.0.0.md` et
+`CONTENT_SPEC.md` ne sont pas modifiés ici ; les décisions qui les concernent sont en §13.
 
 ---
 
@@ -332,17 +352,38 @@ Ces sept points ne sont pas corrigés ici ; `API_CONTRACTS-2.0.0.md`, `CONTENT_S
 
 ---
 
-## 12. Points qui appartiennent à Donovan
+## 12. Décisions du propriétaire (10 décembre 2026)
 
-| # | Point | Pourquoi il n'appartient pas à l'implémentation |
+Principe : **on ne change pas le moteur quand une campagne peut corriger le biais ; on change le
+moteur seulement quand une expérience ne peut pas exister autrement.** Aucune des sept expériences
+E1 à E7 n'est bloquée par ces décisions.
+
+| # | Décision | Motif | Conséquence |
+| :-- | :-- | :-- | :-- |
+| V1 | Drapeau **entier 0/1**, dans les packs comme dans le profil d'exécution ; le compilateur reste strict, sans exception booléenne | le validateur n'accepte que des entiers ; une exception de type est une dette pour un seul drapeau | `ParameterRanges` reçoit `(0, 1)` ; le contrat écrit « entier 0/1 » |
+| V2 | Code stable **`updates.required`**, message qui nomme le fichier et la clé manquante | ECHOS et le Launcher lisent les codes ; un code stable rend le refus diagnosticable | Table §5.2 ; les codes secondaires reprennent la forme `updates.*` |
+| V3 | `enabled: 1` **sans `grass`/`dirt` : refusé** | une capacité qui ne peut pas tourner doit échouer fort (S4) | Refus `updates.materials_missing` |
+| V4 | Lecture de l'empreinte **par le comportement**, comme `API_CONTRACTS-2.0.0.md` ; `DETERMINISM.md` corrigé en conséquence | une définition plus large que le contrat rendrait tout test de non-régression ambigu | `DETERMINISM.md` §4 et §5 corrigés ; autres documents signalés (Z1) |
+| V5 | `793A…` s'actualise **une seule fois**, dans REV-39, avec les autres changements d'identité | règle de recalage unique de REV-01 §10.2 | Les cinq documents qui citent le hash restent tels quels jusque-là |
+| V6 | Nom de clé : **une seule forme, celle qui dit l'unité réelle**, et `CONTENT_SPEC.md` aligné | le code applique le nombre par région ; `perChunk` est vrai par accident | `updates.randomTicksPerRegionPerTick` ; renommage dans les 8 packs |
+| V7 | **PRISM-040 à PRISM-045 confirmés** | ils couvrent déjà les random ticks | Vérification GitHub au moment de créer le ticket |
+| V8 | Les quatre fixtures qui écrivent `params.json` sans `updates` **déclarent le drapeau** | c'est du test, pas de la trajectoire : aucune empreinte n'en dépend | `PrismHostRuntimeTests.cs:713/786/887`, `ToolChainHostTests.cs:148` |
+
+**Ce qui n'est pas décidé** : la forme d'un profil d'exécution hors pack (V4, variante écartée) et
+le sort du drapeau pour un pack sans monde physique : le drapeau reste obligatoire même sans
+`--prism-content-dir`, puisque sans pack il n'y a rien à compiler ni à démarrer.
+
+---
+
+## 13. Suite — ce qui reste à écrire, hors de cette passe
+
+| Fichier | Changement décidé | Décision |
 | :-- | :-- | :-- |
-| D-a | Type du drapeau : entier `0|1`, booléen (avec exception dans le validateur), ou autre | le contrat écrit `updates.enabled` sans type ; le validateur n'accepte que des entiers |
-| D-b | Code et message d'erreur du refus (§5.2) | le contrat impose le refus, pas son identité ; ECHOS et le Launcher lisent ces codes |
-| D-c | Refuser aussi `enabled: 1` sans `grass`/`dirt` (S4) ou accepter une phase inerte déclarée | c'est une règle de contenu, pas de code |
-| D-d | Lecture stricte ou par comportement de l'empreinte (§8) : REV-04 seul, ou REV-04 avec REV-39 | règle de recalage unique de REV-01 §10.2 |
-| D-e | Qui met à jour `793A…` et les cinq documents qui le citent, et quand | référence de run publiée |
-| D-f | Faut-il aligner Z4 (`CONTENT_SPEC.md`, clé sans préfixe) et Z5 (`perChunk` vs `perRegion`) | texte de spécification |
-| D-g | Confirmer PRISM-040…045 comme tickets de référence | vérification GitHub, pas lecture de code |
+| `docs/prism/API_CONTRACTS-2.0.0.md` §3.3 (l. 118-120) | dire que `updates.enabled` est un entier 0/1 et que le refus porte le code `updates.required` | V1, V2 |
+| `docs/prism/CONTENT_SPEC.md` table §7 | remplacer `randomTicksPerChunkPerTick` par `updates.randomTicksPerRegionPerTick`, avec le défaut réel `0` | V6 |
+| `prism/content/*/params.json` (8 packs) | `"enabled": 1` et clé renommée | V1, V6 |
+| `PrismHostRuntimeTests.cs`, `ToolChainHostTests.cs` | déclarer `"enabled": 0` dans les quatre fixtures | V8 |
+| `docs/prism/MANUAL_RUN.md:80` et quatre autres documents | actualiser `793A…` | V5, dans REV-39 |
 
 ---
 
@@ -351,3 +392,4 @@ Ces sept points ne sont pas corrigés ici ; `API_CONTRACTS-2.0.0.md`, `CONTENT_S
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 10 décembre 2026 | Préparation de REV-04 : phase déjà branchée, quatre silences, refus de démarrage, huit profils, effet sur les empreintes, sept frictions | REV-04 du backlog de revue |
+| 10 décembre 2026 | Huit décisions du propriétaire enregistrées (V1 à V8) : drapeau entier 0/1, code `updates.required`, refus sans matériaux, empreinte par le comportement, `793A…` en REV-39, clé renommée par région, PRISM-040…045 confirmés, fixtures déclarées | mandat du propriétaire du 10 décembre 2026 |
