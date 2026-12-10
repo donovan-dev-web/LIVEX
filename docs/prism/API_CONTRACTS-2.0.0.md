@@ -119,6 +119,14 @@ Mises à jour aléatoires (D8) : la phase est active seulement si le profil déc
 `updates.enabled`. Sans ce drapeau, le démarrage est **refusé**. Une capacité inactive ne doit
 jamais l'être en silence. **Exigé, non implémenté** (REV-04).
 
+Ordre par identifiant (texte corrigé le 2026-12-10, REV-03 R2) : P3 trie les commandes par
+`(agentId, commandId, kind)`. Quand deux commandes visent la même ressource, l'agent de plus
+petit identifiant est donc servi d'abord. C'est un **biais d'identifiant connu et assumé** pour
+la `2.0.0` : l'ordre est déterministe, il n'est pas équitable. Les protocoles E1 à E7 doivent
+donc **randomiser l'ordre d'incarnation et l'attribution des identifiants**, et consigner la
+graine de ce tirage en provenance ; sans cela, un écart entre deux bras peut venir de
+l'identifiant et non du mécanisme étudié.
+
 ### 3.4 Ordre SYNE d'un tick
 
 | # | Sous-phase | Autorité | Écrit |
@@ -245,7 +253,17 @@ changement de vocabulaire ni de payload. Les ACL `kind:"group"` restent accepté
 et restent **inertes**.
 
 Un agent qui exécute une action à durée reste occupé jusqu'à son échéance (`agent_busy`). Une
-action à effet différé est résolue à `busyUntilTick` ; `Annuler` libère l'agent sans effet.
+action à effet différé est résolue à `busyUntilTick` ; `Annuler` la retire et libère l'agent
+sans effet.
+
+Le dispatch garde **au plus une action différée par agent**, indexée par `agentId` (texte
+corrigé le 2026-12-10, REV-03 R5). Si une nouvelle commande différée du même agent est
+programmée alors qu'une action attend, la nouvelle **remplace** l'ancienne dans cet
+emplacement : l'ancienne n'est jamais résolue, et son `action_completed` ou `action_failed`
+n'arrive jamais. Le remplacement est compté et publié (`prism_overwritten_pending_actions_total`
+dans `/metrics`). En pratique, le refus `agent_busy` intervient d'abord pour les kinds à durée
+(`Miner`, `Fabriquer`, `Labourer`, `Planter`, `Recolter`), donc le remplacement reste rare ; il
+n'est pas une garantie d'ordre.
 
 ---
 
@@ -290,8 +308,15 @@ Chaque événement porte `{protocolVersion, tick, eventId, kind, agentId?, paylo
 sur eux.
 
 Conflits : l'ordre canonique `(agentId, commandId, kind)` tranche avant tout arbitrage. Le
-perdant échoue pour sa propre raison ; `blocked_by_other`, `target_gone` et `station_busy` ne
-sont **pas** émis. L'arbitrage équitable est l'objet de REV-03 et d'une version ultérieure.
+perdant échoue pour sa propre raison ; `blocked_by_other` et `target_gone` ne sont **pas**
+émis, parce qu'aucun arbitrage équitable n'est branché. L'arbitrage équitable est l'objet de
+REV-03 et d'une version ultérieure.
+
+`station_busy` **est** émis, et ce n'est pas un code d'arbitrage (texte corrigé le 2026-12-10,
+REV-03 R4). Quand une recette exige une station, la première `Fabriquer` réserve la station
+pour la durée de l'action ; toute autre `Fabriquer` sur la même station, jusqu'à l'échéance de
+la réservation, échoue avec `station_busy`. C'est une exclusion réelle par station, pas une
+promesse d'équité entre agents.
 
 ---
 
@@ -316,6 +341,13 @@ Pendant toute la durée d'un run couplé `2.0.0` :
    incomplet ;
 3. SYNE ne crée ni ne retire d'entité : `StepCoupled` ne gère pas la population ;
 4. aucun profil ne doit laisser croire à une démographie active.
+
+Occupation d'une case (écart constaté le 2026-12-10, REV-03 R6) : le code **ne** garantit **pas**
+une case par agent. `AgentLifecycleSystem.TryMoveOneStep` valide la cible contre le graphe de
+blocs seul et ne consulte jamais la position des autres agents ; deux agents peuvent donc
+partager une case, et `SIMULATION_LOOP.md` le dit déjà. Aucune règle d'occupation exclusive
+n'est donc affirmée ici : la décision — interdire la case ou documenter le partage — et son
+recalage d'empreinte appartiennent à la passe REV-39.
 
 Cadre réservé à la phase traditions (D4, option A, non implémentée) : SYNE décide naissance et
 mort, PRISM valide et exécute `Incarner`/`Retirer` ; identifiant monotone jamais réutilisé ;
@@ -394,6 +426,22 @@ Deux natures, à ne pas confondre :
 | 13 | population non déclarée | population fixe déclarée | une fixité tacite fausse les interprétations | D4 |
 | 14 | décroissance unique implicite | une seule décroissance par tick | le code en applique deux | C1 |
 | 15 | `updates` silencieusement inactif | `updates.enabled` obligatoire, refus au démarrage | une capacité muette est un piège | D8 |
+
+---
+
+### Corrections de texte du 2026-12-10 (REV-03 §11)
+
+Quatre phrases réécrites dans ce document, sans code, sans test, sans empreinte :
+
+- `station_busy` décrit ce que le code fait — une exclusion de station jusqu'à l'échéance d'une
+  réservation — au lieu de le ranger parmi les codes jamais émis (§8).
+- L'ordre par identifiant est écrit comme un **biais connu**, avec l'obligation pour E1 à E7 de
+  randomiser incarnation et identifiants (§3.3).
+- « Une case par agent » n'est **pas** affirmée comme tenue : c'est un écart constaté, renvoyé à
+  REV-39 (§10).
+- « Une action différée par agent » décrit le remplacement réel et son compteur (§6.3).
+
+`CONTENT_SPEC.md` n'est pas touché : aucune de ces quatre phrases ne s'y trouve.
 
 ---
 
