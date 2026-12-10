@@ -1,10 +1,12 @@
 # ROADMAP.md
 
 **Composant** : LIVEX (général) 
-**Statut** : [ROADMAP TRANSVERSE — SOCLE V1 LIVRÉ ; INTÉGRATION PRISM V2 EN COURS]
-**Dernière mise à jour** : 15 novembre 2026
+**Statut** : [ROADMAP TRANSVERSE — SOCLE V1 LIVRÉ ; INTÉGRATION PRISM V2 EN COURS ; PHASE DE NETTOYAGE PUIS MISE À JOUR DU SITE PLANIFIÉES]
+**Dernière mise à jour** : 9 décembre 2026
 **Dépend de** : `../presentation/VISION.md`, `../../VERSIONING.md` 
 **Source Monographie** : Annexe J (feuille de route V2 détaillée), Partie 9 (Conclusions) 
+
+**Règle de branche et de revue (prérequis dur)** : toutes les phases restantes font partie de la revue de consolidation et restent sur la branche `review/projet-v2`. La branche ne se pousse pas, et **PR vers develop uniquement après clôture de la revue de consolidation** : aucune PR vers `develop` n'est ouverte, ni même préparée, avant cette clôture.
 
 ---
 
@@ -52,7 +54,7 @@ La Monographie fournit une feuille de route V2 en 24 semaines (13 phases). Elle 
 4. **T3** : information locale (message n'est reçu que dans le rayon).
 5. **T4** : benchmarks — objectifs de ticks/s (cf. `../syne/PERFORMANCE.md`).
 6. **T5** : 160+ tests, couverture ≥ 80%.
-7. ~~**T6** : `docker compose up` démarre en < 30 s.~~ **Retiré du périmètre LIVEX (08/10/2026)** : plus de Docker dans le projet — l'installation et l'orchestration sont portées par le Launcher (artefacts natifs, `--check`), arbitrage A1.
+7. ~~**T6** : `docker compose up` démarre en < 30 s.~~ **Retiré du périmètre LIVEX (08/10/2026)** : plus de Docker dans le projet — l'installation et l'orchestration sont portées par le Launcher (artefacts natifs, `--check`), arbitrage de cadrage.
 
 ## 5. Long terme (vision)
 
@@ -94,6 +96,142 @@ Section de **backlog consolidé** qui référence les issues des deux composants
 | :-- | :-- | :-- |
 | **Notices des dépendances transitives** | Installeur Launcher, paquets NuGet / PyPI / npm | Générer les notices de licence de l'ensemble des dépendances transitives (et non des seules dépendances directes listées dans `THIRD-PARTY-NOTICES.md`), les joindre à chaque artefact distribué et vérifier leur présence dans l'installeur avant toute publication binaire. |
 
+## 8. Phase de nettoyage — retrait d'Unreal, PRISM-LDK et syne-mock, un seul module PRISM
+
+**Objectif** : retirer du projet les trois ensembles que le propriétaire ne veut plus maintenir — `syne-mock`, le projet Unreal PRISM et son plugin PRISM-LDK — et ramener l'interface du Launcher à **un module PRISM**, piloté par un mode de démarrage : headless par défaut, ou avec viewer. Cette phase prépare et exécute le retrait ; elle passe **avant** la mise à jour du site (section 9).
+
+**Décisions du propriétaire (9 décembre 2026, ses mots)** : « le mock n'est plus utile » ; « la version Unreal sera supprimée, donc PRISM-LDK également » ; le Launcher ne pilote qu'un mode de démarrage et non une fusion d'exécutables ; le profil `full` est « SYNE + ECHOS + PRISM (host + viewer) + Launcher » ; « le module s'appelle PRISM ». L'ordre est fixé : nettoyage d'abord, correction du site en dernier (D1, 8.3).
+
+**Prérequis** : validation des tâches en cours et clôture de la revue de consolidation de la V2. Les cinq arbitrages sont tranchés (8.3) ; l'exécution reste organisée par lots (8.2) et vérifiée par remesure (S8 de la section 9 n'est pas ouverte avant). Cette phase fait partie de la revue de consolidation : elle reste sur la branche `review/projet-v2`, sans push de la branche et sans PR vers `develop` — **PR vers develop uniquement après clôture de la revue de consolidation**.
+
+### 8.1 Inventaire factuel (relevé du 9 décembre 2026)
+
+| Ensemble | Volume dans le dépôt | Tests concernés | Chaîne de livraison |
+| :-- | :-- | :-- | :-- |
+| **`syne-mock`** | 29 fichiers dans `syne-mock/` ; 141 fichiers le mentionnent (116 hors du dossier) : docs 65, site 18, launcher 13, scripts 5, installer 3, ECHOS 1, CI 1, fichiers racine 8 | 53 cas npm (51 verts, 2 ignorés au 15/11/2026) ; 1 test ECHOS `test_syne_mock_integration.py`, ignoré sans `LIVEX_MOCK_E2E=1` ; 8 cas Launcher ; 1 cas installateur | 3 jobs CI (`syne-mock-node`, `syne-mock-echos-integration`, `syne-mock-node-windows`), détection de changements, staging `build-release.sh`/`.ps1`, `check_versions.py`, entrée `components.json` |
+| **PRISM Unreal + PRISM-LDK** | Aucun source Unreal dans le dépôt : `prism/LDK/` et `prism/LDK_Package/` sont absents et n'existent que dans `stash@{0}`. 107 fichiers mentionnent PRISM-LDK (docs 57, site 24, installer 10, launcher 4, scripts 2, `github_issues` 2, racine 7, `.gitignore` 1) ; 162 mentionnent Unreal (docs 89, site 35, commentaires SYNE 8, syne-mock 8, launcher 8) | 8 cas repérés sur 6 fichiers : `DistributionTests` 2, `PrismIntegrationEndToEndTests` 2, `PlanningTests` 1, `InstallerEngineTests` 1, `AppSessionTests` 1, `ReportProvenanceTests` 1 | 2 entrées `components.json` (`prism`, `prism-ldk`, licence `LicenseRef-EpicGames`) ; 3 entrées `external-inputs.json` (422,5 + 394,9 + 166,2 Mo) ; `package_prism.py`, `check_versions.py` (`.uplugin`), `build_distribution.py`, `check_assets.py` |
+| **Entrées PRISM dans le Launcher** | `OrchestrationFacade` décrit `prism` (Unreal — PRISM-LDK), `prism-host` et `prism-viewer` ; le pack `prism-content` est déclaré à l'installateur. L'écran PRISM possède déjà un sélecteur `PrismModes = ["Hôte", "Viewer"]`. Après décision D3, seules les trois entrées Unreal/PRISM-LDK disparaissent : `prism-host` et `prism-viewer` restent deux composants | 10 cas porteurs de ces entrées, dans 5 fichiers Launcher (dont 3 dans `PrismIntegrationEndToEndTests`) | Textes Unreal dans `MainWindow.axaml`, `MainWindowViewModel.cs`, `UiScreenshot/Program.cs`, `launcher/ROADMAP-V1.md`, `V1-CAPABILITY-MATRIX.md` |
+| **Notices et licence** | `NOTICE` (périmètre GPL inclut `syne-mock`, paragraphe Unreal) ; `THIRD-PARTY-NOTICES.md` (§1 « Ancien projet Unreal PRISM », `syne-mock` dans le périmètre GPL) ; `LICENSE` sans mention Epic ; 15 fichiers mentionnent Epic Games (site 8, racine 6, docs 1) | Aucun test | `LicenseRef-EpicGames` dans deux entrées de `components.json` |
+| **Documentation et site** | 24 fichiers du site mentionnent PRISM-LDK, 35 Unreal, 18 `syne-mock`, dont 5 articles dédiés (`prism-unreal-et-plugin-prism-ldk`, `prism-ldk-v0-1-0-kit-de-developpement-unreal`, `prism-et-prism-ldk-deux-roles-une-frontiere`, `prism-1-0-0-rendu-et-prism-ldk`, `syne-mock-parite-et-tests-clients`) ; monographie : 15 fichiers, dont `07-prism/01-projet-unreal.md` et `02-plugin-ldk.md` | Aucun test | `site/public/llms.txt`, `site/src/data/claims.ts`, `site/src/data/monograph.ts`, pages licence et mentions légales FR/EN |
+
+**Ce que le nettoyage ne change pas** (décision D3) : le nombre de composants PRISM V2 — deux, `prism-host` et `prism-viewer` —, le schéma de manifeste `1` et le format des paquets `.livexp`. Seules l'entrée `prism` (Unreal), l'entrée `prism-ldk` et l'entrée `syne-mock` disparaissent, avec les modes de démarrage qu'elles portaient.
+
+Les chiffres ci-dessus sont des comptes de fichiers et de cas, pas une mesure d'exécution : les suites n'ont pas été rejouées pour cet inventaire. Les totaux projet cités (`LIVEX-CURRENT-STATUS.md`, 29/11/2026) incluent 53 cas `syne-mock` et 8 cas Unreal/LDK ; leur retrait fera baisser le total et devra être redaté, pas recalculé à la main.
+
+### 8.2 Lots de travail
+
+Les lots de cette section suivent la convention `S1`, `S2`… déjà employée ; toute référence doit préciser la section. Chaque lot indique ce qui disparaît, ce qui migre, les tests à supprimer ou remplacer, et son critère d'acceptation.
+
+#### S1 — Retrait de `syne-mock`
+
+- **Disparaît** : le dossier `syne-mock/` (29 fichiers), son `component.json`, son entrée `installer/build/components.json`, le staging de `build-release.sh` et `build-release.ps1`, les deux lectures de version de `check_versions.py`, les 3 jobs CI et la détection de changements associée, le mode « Émulé » de SYNE dans l'interface et les libellés « mock » de `OrchestrationFacade`, les 65 fichiers de documentation et 18 fichiers de site qui le présentent comme un composant livré.
+- **Migre** : les 8 cas Launcher qui s'appuient sur le mock passent aux stubs SYNE déjà présents dans la solution (matrice `launcher/V1-CAPABILITY-MATRIX.md`, ligne « Launcher + stubs ») ; le test ECHOS `test_syne_mock_integration.py` est supprimé, son objet étant couvert par `test_prism_stream_wiring.py` et `test_prism_ingestion.py` ; l'article `syne-mock-parite-et-tests-clients` devient un article historique daté ou disparaît.
+- **Tests** : 53 cas npm supprimés ; 1 cas ECHOS supprimé ; 8 cas Launcher réécrits ; 1 cas installateur retiré.
+- **Critère** : plus aucune occurrence active de `syne-mock` hors documents historiques datés ; CI à 12 jobs ; suites Launcher, ECHOS et installateur vertes sans les cas retirés ; `livex-launcher --check` ne détecte plus le composant ; l'installateur ne propose plus le module ; total projet redaté dans `LIVEX-CURRENT-STATUS.md`.
+
+#### S2 — Retrait de PRISM Unreal et de PRISM-LDK
+
+- **Disparaît** : les entrées `prism` et `prism-ldk` de `installer/build/components.json`, les trois entrées de `installer/build/external-inputs.json`, `scripts/release/package_prism.py`, la lecture `.uplugin` de `check_versions.py`, la branche `external` de `build_distribution.py` et `check_assets.py`, le mode « piloté » du Launcher (`StartEnginePrismAsync`, posture `Piloted`, textes `MainWindow.axaml` et `MainWindowViewModel.cs`), les documents de monographie `07-prism/01-projet-unreal.md` et `02-plugin-ldk.md`, et les mentions Unreal des commentaires SYNE.
+- **Migre** : il n'y a **aucun source Unreal dans l'arbre**, donc rien à supprimer du plugin lui-même ; le retrait porte sur les manifestes, les scripts et les artefacts publiés. Les commentaires SYNE qui décrivent un « accusé Unreal » (contrôle `--prepare`, `WorldDescription`) sont reformulés vers l'hôte PRISM V2 ou l'endpoint est déclaré hérité ; la posture pilotée est remplacée par les deux modes du lot S3. `stash@{0}` « wip ldk » est **abandonné** (D2) : sa suppression réelle appartient à ce lot, avec la liste de ses 23 fichiers consignée au compte rendu avant `git stash drop`.
+- **Tests** : 8 cas repérés, dont 2 de `PrismIntegrationEndToEndTests` et 1 de `ReportProvenanceTests` ; les 3 cas de `PrismIntegrationEndToEndTests` décrivent la posture pilotée et sont donc tous à réexaminer ; les cas d'installation de `DistributionTests`, `PlanningTests`, `InstallerEngineTests` et `AppSessionTests` qui listent le LDK sont retirés ou renommés. Le chiffre exact est confirmé par exécution, pas par recherche de mots-clés.
+- **Critère** : aucun manifeste ni entrée d'installation nommée PRISM-LDK ou Unreal ; `check_versions.py` sans `.uplugin` ; plus aucune archive PRISM V1 dans `external-inputs.json` ; suites PRISM, Launcher et installateur vertes ; le run couplé V2 conserve son empreinte de référence (aucune régression de la boucle SYNE↔PRISM) ; le contenu de `stash@{0}` est consigné avant sa suppression, et `stash@{1}` est intact.
+
+#### S3 — Un module PRISM, deux composants, deux modes de démarrage
+
+- **Disparaît** : la carte `prism` (Unreal — PRISM-LDK), la posture pilotée par un projet Unreal, et les textes qui décrivent « trois modules PRISM ». Disparaissent aussi les libellés qui présentent le viewer comme un module distinct dans la navigation.
+- **Reste, sans fusion** (D3) : `prism-host` et `prism-viewer` restent **deux composants distincts**, avec deux manifestes, deux exécutables et deux entrées d'installation. Le module porte le nom **PRISM** ; `prism-host` reste un identifiant valide et aucun alias n'est introduit.
+- **Migre** : le Launcher ne pilote qu'un **mode de démarrage**, choisi par le sélecteur déjà présent (`PrismModes`) : « Headless » est le mode par défaut et lance `prism-host` seul, pour les simulations ; « Viewer » lance `prism-host` puis `prism-viewer`, qui ajoute le rendu visuel, avec les boutons Play/Pause/Stop/Quitter et le verrou de l'écran Expériences. L'écran ne montre qu'une entrée PRISM ; les deux composants restent visibles dans l'état de la pile. La configuration de lancement ne change pas l'identité du module ni celle des composants.
+- **Tests** : adapter `PrismIntegrationEndToEndTests` (3 cas), `ReportProvenanceTests` (4 cas), `ProfileSelectionTests` (1 cas), `DomainRuleTests` (2 cas) ; ajouter deux cas : le mode par défaut démarre `prism-host` seul, et le mode Viewer ajoute `prism-viewer` à la même pile.
+- **Critère** : une seule entrée PRISM dans l'interface, avec un mode par défaut headless ; les deux composants `prism-host` et `prism-viewer` conservent leurs manifestes et leurs exécutables ; aucun alias d'identifiant ; aucun troisième module PRISM ; le verrou de l'écran Expériences et la reprise par checkpoint restent valides.
+
+#### S4 — Manifestes, profils d'installation et chaîne de release
+
+- **Disparaît** : les entrées de composants et d'entrées externes citées en S1 et S2, le contrôle de version `.uplugin`, le staging du mock, et la branche « PRISM V1 / LDK » de `build_distribution.py`.
+- **Migre** : le profil `core` garde sa structure actuelle — socle Launcher + SYNE + ECHOS, modules PRISM V2 facultatifs à la demande — sans PRISM Unreal, sans LDK et sans mock (D4). Le profil `full` devient « Launcher + SYNE + ECHOS + PRISM (host + viewer) » embarqués (D4) ; le pack `prism-content`, requis par l'hôte, suit l'hôte. `check_assets.py` et `build_distribution.py` ne listent plus que des entrées internes ; `publish_prism_v2.py` conserve ses trois artefacts (`prism-host`, `prism-viewer`, `prism-content`).
+- **Tests** : `DistributionTests` (2 cas Unreal/LDK, 1 cas mock), `PlanningTests` (1), `InstallerEngineTests` (1), `AppSessionTests` (1) mis à jour ; contrôle de non-régression sur l'installation `core` et sur l'installation `full`.
+- **Critère** : `core` et `full` décrits sans PRISM Unreal, sans LDK et sans mock ; `full` installe le Launcher, SYNE, ECHOS et PRISM (host + viewer) hors ligne ; `core` reste identique dans sa structure, avec les modules PRISM V2 à la demande ; `livex-launcher --check` signale exactement les composants restants, avec leurs versions ; la taille de l'installateur ne contient plus les 983,6 Mo d'entrées externes.
+
+#### S5 — Notices et licence
+
+- **Disparaît** : la section « Ancien projet Unreal PRISM (archivé hors dépôt) » de `THIRD-PARTY-NOTICES.md`, la mention `syne-mock` du périmètre GPL de `NOTICE` et de `THIRD-PARTY-NOTICES.md`, les deux `LicenseRef-EpicGames` de `components.json`, et les 8 fichiers du site qui citent Epic Games (pages licence et mentions légales FR/EN, presse, auteur, glossaire).
+- **Migre** : `THIRD-PARTY-NOTICES.md` §1 ne garde que les polices ; le périmètre GPL ne liste que le code restant ; la dépendance Silk.NET du viewer reste déclarée. Les notices sont corrigées **ici et une seule fois** : la phase site (section 9) vient après et ne les retouche que pour les chiffres (D1).
+- **Tests** : aucun test de code ; vérification par revue des textes et par build du site.
+- **Critère** : plus aucune référence à Epic Games, Unreal ou PRISM-LDK dans `NOTICE`, `THIRD-PARTY-NOTICES.md`, `components.json` et les pages licence du site ; les dépendances des composants restants (Avalonia, Silk.NET, CPython, wheels) restent toutes déclarées.
+
+#### S6 — Documentation et site (retraits de contenu)
+
+- **Disparaît** : les documents de `docs/` qui présentent Unreal, PRISM-LDK ou `syne-mock` comme composants actifs (57 fichiers pour le LDK, 65 pour le mock, 89 mentions d'Unreal), dont la monographie `07-prism/01` et `02`, les annexes chronologie et glossaire, et `15-conclusion`.
+- **Migre** : les chapitres de monographie deviennent un **historique daté** ou sont retirés, sans réécrire l'histoire du projet ; `README`, `CONTRIBUTING`, `CITATION.cff`, `CHANGELOG`, `VERSIONING`, `SECURITY` et `SUPPORT` perdent leurs mentions de composants retirés ; les 5 articles dédiés du site sont marqués historiques (date de retrait visible) ou archivés ; `llms.txt`, `claims.ts` et `monograph.ts` sont alignés ; `docs/installer/COMPONENTS.md`, `docs/launcher/COMPONENTS.md` et `USER_INTERFACE.md` décrivent un module PRISM et deux modes de démarrage.
+- **Tests** : aucun test de code ; vérification par build du site et par recherche d'occurrences résiduelles.
+- **Critère** : aucune page active ne présente Unreal, PRISM-LDK ou `syne-mock` comme un composant du projet ; les articles historiques portent leur date de retrait ; `llms.txt` décrit un module PRISM headless ou avec viewer ; build du site sans erreur. Les pages du site touchées ici ne sont plus modifiées par la section 9, sauf pour leurs chiffres.
+
+#### S7 — Analyse UI/UX du Launcher (rapport, pas refonte)
+
+- **Livrable** : un rapport daté `docs/launcher/ANALYSE-UI-UX-<date>.md` qui décrit les parcours (démarrage, session PRISM headless et avec viewer, campagne, analyse, arrêt), les neuf écrans de navigation et les quatre modes, les incohérences (terminologie, états, verrous, doublons), et des propositions classées par valeur et coût. Aucune modification d'interface dans ce lot.
+- **Disparaît** : aucune fonction ; le rapport absorbe les incohérences déjà connues (écran Expériences verrouillé par le mode PRISM, double saisie de cadence, libellés « Hôte/Viewer » contre « mode de démarrage »).
+- **Migre** : les constats deviennent des tickets après validation du propriétaire ; l'analyse éclaire le lot S3.
+- **Tests** : aucun ; chaque constat cite l'écran, la preuve et la date.
+- **Critère** : rapport daté et relu, avec une liste de propositions priorisée ; aucune ligne d'interface modifiée par ce lot. L'analyse est **lancée avant l'implémentation de S3**.
+
+### 8.3 Décisions prises (9 décembre 2026)
+
+| Réf. | Décision | Conséquence sur la phase |
+| :-- | :-- | :-- |
+| **D1** | **Ordre** : le nettoyage passe avant la mise à jour du site. La correction du site ne se fait qu'une fois tout le reste validé. | La présente section 8 précède la section 9, qui devient la dernière étape du document. Les notices et le contenu Unreal sont corrigés ici, une seule fois. |
+| **D2** | `stash@{0}` « wip ldk » est **abandonné**. | Sa suppression réelle appartient au lot S2, avec la preuve de son contenu (liste des 23 fichiers) consignée avant le `drop`. `stash@{1}` n'est pas concerné. Aucune suppression dans la mission de documentation. |
+| **D3** | **Deux composants, deux modes** : `prism-host` et `prism-viewer` restent deux composants différents ; pas de fusion en un seul exécutable, pas d'alias d'identifiant. Le Launcher pilote un mode de démarrage : headless (`prism-host` seul, mode par défaut pour les simulations) ou avec viewer (`prism-viewer` en plus pour le rendu). | Conséquence : le format des paquets `.livexp` et le schéma de manifeste `1` ne changent pas ; les paquets V2 qui déclarent `prism-host` et `prism-viewer` restent lisibles et rejouables. Les paquets qui déclarent `prism` (Unreal) ou `syne-mock` ne sont plus exécutables et doivent être refusés explicitement, avec la cause affichée. |
+| **D4** | **Profils d'installation** : `full` = Launcher + SYNE + ECHOS + PRISM (host + viewer) embarqués. `core` reste décrit exactement comme aujourd'hui, en cohérence avec le retrait. | `core` conserve sa structure : socle Launcher + SYNE + ECHOS, modules PRISM V2 à la demande. `full` n'embarque plus ni PRISM Unreal, ni LDK, ni mock. **Confirmé** : le pack `prism-content`, requis par `prism-host`, reste avec l'hôte dans `full`. |
+| **D5** | **Nom du module** : le module s'appelle **PRISM**. | Les deux configurations de lancement ne changent pas son identité. Les manifestes, l'installateur et le site parlent de « PRISM » ; `prism-host` reste l'identifiant du composant hôte. |
+
+### 8.4 Ordre d'exécution
+
+1. **S7** (rapport UI/UX, sans modification) lancé avant S3.
+2. **S1** : retrait de `syne-mock`, avec ses tests.
+3. **S2** : retrait d'Unreal et du LDK, avec la suppression de `stash@{0}` (D2) et la preuve de son contenu.
+4. **S3** : un module PRISM, deux composants, deux modes de démarrage (D3, D5), selon le rapport S7.
+5. **S4** : manifestes, profils `core` et `full`, chaîne de release (D4).
+6. **S5** puis **S6** : notices, licence, documentation et contenu du site, en un seul passage.
+7. **Vérification finale** : suites complètes remesurées et datées, CI à 12 jobs, installations `core` et `full` sur machine propre, build du site.
+8. La section 9 (site) ne s'ouvre qu'après cette vérification.
+
+### 8.5 Règle d'exécution
+
+Cette phase est une **phase de décision et de documentation** tant que son exécution n'est pas ouverte : aucun fichier de code, aucun test, aucun manifeste et aucune page du site ne sont modifiés par la seule inscription de cette section. Les retraits se font par lots, avec les suites du composant concerné rejouées et datées après chaque lot. Aucun total de tests n'est recalculé à la main : il est remesuré. Aucun lot ne pousse `review/projet-v2` ni n'ouvre de PR : **PR vers develop uniquement après clôture de la revue de consolidation**. **Action manuelle de Donovan, hors périmètre** : les archives déjà publiées sur GitHub (artefacts PRISM V1 et LDK) ne sont ni une tâche de cette roadmap ni un point du backlog. Donovan les traite manuellement, hors de cette phase. `stash@{1}` n'est ni supprimé ni déplacé sans accord explicite du propriétaire ; `stash@{0}` n'est supprimé que par le lot S2, preuve à l'appui.
+
+---
+
+## 9. Phase de réveil — mise à jour du site publié (dernière étape)
+
+**Objectif** : remettre le site publié (https://donovan-dev-web.github.io/LIVEX/) en accord avec le dépôt réel, en publiant des chiffres datés et sourcés, et vérifier qu'aucun chiffre du site ne contredit un chiffre du dépôt.
+
+**Prérequis** : **toutes les autres tâches validées, y compris la phase de nettoyage (section 8)**. Cette phase est la **dernière** du document : aucune correction du site n'est appliquée avant la validation de tout ce qui précède, et une correction de page ne se fait qu'une fois. Elle fait aussi partie de la revue de consolidation : elle reste sur la branche `review/projet-v2`, sans push de la branche et sans PR vers `develop` — **PR vers develop uniquement après clôture de la revue de consolidation**.
+
+**Décisions de cette phase** : aucune n'est prise maintenant. Les détails se tranchent **à l'ouverture de la phase**, une fois les phases précédentes réalisées.
+
+**Points ouverts de cette phase** (à trancher à l'ouverture, pas avant) :
+
+- le fichier de statut canonique à lier seul (lot S2) ;
+- la version anglaise du site : articles phares traduits, ou renvoi au FR assumé partout (lot S6, REV-28).
+
+**Relevé de référence** : 25 corrections page par page, avec les valeurs de référence mesurées le 9 décembre 2026 — [LIVEX — corrections du site publié](../reviews/CORRECTIONS-SITE-2026-12-09.md).
+
+| Lot | Portée | Corrections | État |
+| :-- | :-- | :-- | :-- |
+| **S1 — Accueil** | bandeau de chiffres, bloc statistiques, légende de la figure 1 | 1–3 | À faire |
+| **S2 — État du projet** | branche et commit, table des tests, portes G2/G6, run CI, fichier de statut canonique, fichiers suivis | 4–9 | À faire |
+| **S3 — Résultats** | total et mention d'échec, table par composant, couverture datée, run CI, affirmations vérifiées | 10–14 | À faire |
+| **S4 — Feuille de route** | socle P0–P11, portes Launcher G2/G6, tests Launcher | 15–17 | À faire |
+| **S5 — Journal** | entrée de revue datée, titres en note de version, doublons d'articles, engagement sans date | 18–21 | À faire |
+| **S6 — Version anglaise** | décider : articles phares traduits et revus, ou renvoi au FR assumé partout (accueil EN, `llms.txt`) | 22 | À faire |
+| **S7 — Cohérence globale** | compteurs issus d'un seul fichier de données du site, date du relevé à côté de chaque compteur, passe de cohérence finale | 23–25 | À faire |
+| **S8 — Mesures avant publication** | suites complètes après correction du test de version (SYNE, PRISM, ECHOS, Launcher, installateur), build et vérification du site | mesures | À faire |
+
+Chaque lot renvoie au relevé détaillé, qui nomme la page, la phrase fautive et la valeur à publier. L'échelle d'états de la revue d'alignement reste valable : une correction appliquée sur le site n'est pas une preuve de comportement du moteur.
+
+**Règle de publication** : aucun chiffre publié sans date ni source interne. L'échec reproductible du 9 décembre 2026 est soit corrigé avant publication, soit publié comme « 1 échec connu » avec sa cause. Le fichier de statut canonique est choisi au lot S2 et lié seul. Les lots S1 à S8 s'appliquent **après** la section 8 : le contenu Unreal, PRISM-LDK et `syne-mock` est déjà retiré des pages, et cette phase ne corrige que les chiffres, les dates et les pages restantes.
+
+**Périmètre** : cette phase ne touche que le site publié et ses données. Elle ne modifie pas les moteurs, ni les ROADMAP de composant, ni les portes G1/G2/G5.
+
 ---
 
 ## Points restés ouverts dans ce document
@@ -107,3 +245,6 @@ Section de **backlog consolidé** qui référence les issues des deux composants
 | :-- | :-- | :-- |
 | 19 octobre 2026 | Création | Documentation de la roadmap projet LIVEX |
 | 21 octobre 2026 | Mise à jour | Alignment with new specification base |
+| 9 décembre 2026 | Ajout de la phase de réveil du site publié (section 8, devenue section 9) | Relevé du 9 décembre 2026 comparant le site publié au dépôt ([relevé](../reviews/CORRECTIONS-SITE-2026-12-09.md)) ; travail différé après clôture de la revue de consolidation V2 |
+| 9 décembre 2026 | Ajout de la phase de nettoyage (section 9, devenue section 8) | Décisions du propriétaire du 9 décembre 2026 et inventaire factuel du même jour (§8.1) |
+| 9 décembre 2026 | Décisions D1 à D5 et inversion des phases : nettoyage (§8) avant site (§9, dernière étape) | Arbitrages du propriétaire du 9 décembre 2026 : ordre des phases, `stash@{0}` abandonné, deux composants PRISM conservés (host et viewer), profil `full` défini, module nommé PRISM |
