@@ -30,11 +30,15 @@ est observée (côté du mur au tick 0 et/ou communautés inférées par ECHOS).
 
 - Surcouche SYNE : `configs/simulation/experiments/e7-cooperation-conflict.json`.
 - Pack expérimental : `livex_e7_cooperation` `0.1.0`, dossier
-  `prism/content/e7-cooperation-conflict/`, `contentHash` mesuré le 5 décembre 2026 :
-  `7D73F8691EFCBDCF812496BD014251039563E026B4AA61A630392D431E2CB710`.
+  `prism/content/e7-cooperation-conflict/`, `contentHash` mesuré le 10 décembre 2026
+  (recalage REV-39) :
+  `0CF0A17520B7EBEDD284A806DB6E7975533A06A0BADB6F081A786B4BAA6BB176`.
 - Pack de contrôle : `livex_e7_cooperation_control` `0.1.0`, dossier
-  `prism/content/e7-cooperation-control/`, `contentHash` mesuré :
-  `E6F327B20FBCB8F380548DB732788A2F5528590C146C7112942D6D842899881C`.
+  `prism/content/e7-cooperation-control/`, `contentHash` mesuré le 10 décembre 2026
+  (recalage REV-39) :
+  `86B5F204BA5177C65EA994E0743569992232BF96E30F60F99B5BE1980A290BD3`.
+- Les valeurs publiées avant le 10 décembre 2026 sont périmées : elles datent d'avant le recalage
+  REV-39 et ne doivent plus être citées.
 - Horizon : **10 000 ticks** (isolement de 0 à 5 000, contact de 5 000 à 10 000), cinq graines :
   `7201` à `7205` (`derived`, `baseSeed = 7201`).
 - Agents : **100**; monde : graine PRISM fixe par campagne (par exemple `seed = 1701`).
@@ -104,7 +108,7 @@ excluent le run au lieu d'être lissés.
   "baseSeed": 7201,
   "failurePolicy": "continue",
   "world": {
-    "contentHash": "7D73F8691EFCBDCF812496BD014251039563E026B4AA61A630392D431E2CB710",
+    "contentHash": "0CF0A17520B7EBEDD284A806DB6E7975533A06A0BADB6F081A786B4BAA6BB176",
     "seed": 1701,
     "seedStrategy": "fixed",
     "packId": "livex_e7_cooperation",

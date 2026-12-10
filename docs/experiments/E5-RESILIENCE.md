@@ -30,11 +30,14 @@ le ledger de matière (seuls des blocs sont retirés), ce qui préserve l'audit 
 
 - Surcouche SYNE : `configs/simulation/experiments/e5-resilience.json`.
 - Pack PRISM expérimental : `livex_e5_resilience` `0.1.0`, dossier `prism/content/e5-resilience/`,
-  `contentHash` mesuré le 5 décembre 2026 :
-  `716C25DA1AB584A0A88ED81AAC8A89C5BD883113162402FB23936C4FBA381D77`.
+  `contentHash` mesuré le 10 décembre 2026 (recalage REV-39) :
+  `2CAD0723898EE1A830596D3C1FEA57B21DCEC7A0A76E2437C19E532629DB31CB`.
 - Pack PRISM de contrôle : `livex_e5_resilience_control` `0.1.0`, dossier
-  `prism/content/e5-resilience-control/`, `contentHash` mesuré :
-  `0E9DFFC8F0116C9B748DA244DBAA9BED4CC3451D1CB710CAD7D650A3B290078A`.
+  `prism/content/e5-resilience-control/`, `contentHash` mesuré le 10 décembre 2026
+  (recalage REV-39) :
+  `BB99A6FA1A1418C459936DD24DC1222AD1BDA335831196C6B60B412A719A8D05`.
+- Les valeurs publiées avant le 10 décembre 2026 sont périmées : elles datent d'avant le recalage
+  REV-39 et ne doivent plus être citées.
 - Horizon : **50 000 ticks**, cinq graines : `5201` à `5205` (`derived`, `baseSeed = 5201`).
 - Agents : **100**; monde : graine PRISM fixe par campagne (par exemple `seed = 1501`).
 - Le tick de sécheresse (`10 000`) et sa portée sont inscrits dans le pack : les changer change le
@@ -98,7 +101,7 @@ fenêtre d'analyse commence au tick 0; aucun tick n'est retiré après observati
   "baseSeed": 5201,
   "failurePolicy": "continue",
   "world": {
-    "contentHash": "716C25DA1AB584A0A88ED81AAC8A89C5BD883113162402FB23936C4FBA381D77",
+    "contentHash": "2CAD0723898EE1A830596D3C1FEA57B21DCEC7A0A76E2437C19E532629DB31CB",
     "seed": 1501,
     "seedStrategy": "fixed",
     "packId": "livex_e5_resilience",

@@ -34,8 +34,10 @@ spécialisation : celle-ci doit venir de l'expérience (ressources rencontrées)
 - Surcouche SYNE : `configs/simulation/experiments/e2-trade-specialized.json`.
 - Ablation : `configs/simulation/experiments/e2-trade-no-communication.json`.
 - Pack PRISM : `livex_e2_trade` version `0.1.0`, dossier `prism/content/e2-trade-specialized/`.
-- `contentHash` mesuré le 5 décembre 2026 :
-  `7C7147D3D1B1E14058925DFC0620BA32732EFE66B608FE72604D117BEA5970C9`.
+- `contentHash` mesuré le 10 décembre 2026 (recalage REV-39) :
+  `CD592B43791F0BFE0404BF4CE04117883FB478425B531EC3003E742292CB36E8`.
+  Les valeurs publiées avant le 10 décembre 2026 sont périmées : elles datent d'avant le recalage
+  REV-39 et ne doivent plus être citées.
   Toute modification du pack change ce hash et exige de re-préenregistrer le protocole.
 - Horizon : **50 000 ticks**, cinq graines : `4201, 4202, 4203, 4204, 4205` (stratégie `derived`,
   `baseSeed = 4201`, `runCount = 5`).
@@ -103,7 +105,7 @@ ECHOS en échec d'ingestion. Un run invalide est rapporté comme tel, jamais cor
   "baseSeed": 4201,
   "failurePolicy": "continue",
   "world": {
-    "contentHash": "7C7147D3D1B1E14058925DFC0620BA32732EFE66B608FE72604D117BEA5970C9",
+    "contentHash": "CD592B43791F0BFE0404BF4CE04117883FB478425B531EC3003E742292CB36E8",
     "seed": 1201,
     "seedStrategy": "fixed",
     "packId": "livex_e2_trade",

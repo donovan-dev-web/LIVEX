@@ -25,11 +25,14 @@ celles du contrôle abondant.
 
 - Surcouche SYNE : `configs/simulation/experiments/e6-economy-scarce.json`.
 - Pack expérimental : `livex_e6_economy` `0.1.0`, dossier `prism/content/e6-economy-scarce/`,
-  `contentHash` mesuré le 5 décembre 2026 :
-  `ECBB1280DA5EF5164EB7C4D414CCA75F4DAA36D6BC0896DB46A77EC29A9C46E5`.
+  `contentHash` mesuré le 10 décembre 2026 (recalage REV-39) :
+  `7828B76154C2FCBC67D3C987ECA74A4A9B205AA4037685C9960B87D803205D37`.
 - Pack de contrôle : `livex_e6_economy_abundant` `0.1.0`, dossier
-  `prism/content/e6-economy-abundant/`, `contentHash` mesuré :
-  `937DF4C4502B766811C8C91EB2E25EFD70F1BE04BBAADE5852739257BB66760A`.
+  `prism/content/e6-economy-abundant/`, `contentHash` mesuré le 10 décembre 2026
+  (recalage REV-39) :
+  `D89FBE76C491754499CAB7CBBE3183CAEBF5348A68FD97127BFEBB976EF9DCC2`.
+- Les valeurs publiées avant le 10 décembre 2026 sont périmées : elles datent d'avant le recalage
+  REV-39 et ne doivent plus être citées.
 - Horizon : **50 000 ticks**, cinq graines : `6201` à `6205` (`derived`, `baseSeed = 6201`).
 - Agents : **100**; monde : graine PRISM fixe par campagne (par exemple `seed = 1601`).
 
@@ -90,7 +93,7 @@ validée; ingestions ECHOS incomplètes. Aucune fenêtre n'est choisie après ob
   "baseSeed": 6201,
   "failurePolicy": "continue",
   "world": {
-    "contentHash": "ECBB1280DA5EF5164EB7C4D414CCA75F4DAA36D6BC0896DB46A77EC29A9C46E5",
+    "contentHash": "7828B76154C2FCBC67D3C987ECA74A4A9B205AA4037685C9960B87D803205D37",
     "seed": 1601,
     "seedStrategy": "fixed",
     "packId": "livex_e6_economy",
