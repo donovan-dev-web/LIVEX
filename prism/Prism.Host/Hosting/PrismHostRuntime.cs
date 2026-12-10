@@ -1166,8 +1166,15 @@ public sealed class PrismHostRuntime : IWorldHost
             contentDefinition = null;
         }
 
-        if (snapshot.Tick != checkpoint.Tick ||
-            snapshot.Seed != checkpoint.Seed ||
+        // Le tick est comparé seul : un checkpoint présenté avec le mauvais tick doit dire lequel,
+        // pas se fondre dans un message de dimensions (REV-12).
+        if (snapshot.Tick != checkpoint.Tick)
+        {
+            throw new InvalidDataException(
+                $"Checkpoint tick {checkpoint.Tick} does not match the world snapshot tick {snapshot.Tick}.");
+        }
+
+        if (snapshot.Seed != checkpoint.Seed ||
             !StringComparer.Ordinal.Equals(snapshot.ContentHash, checkpoint.ContentHash) ||
             snapshot.Width <= 0 ||
             snapshot.Height <= 0 ||
