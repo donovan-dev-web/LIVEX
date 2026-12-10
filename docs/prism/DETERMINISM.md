@@ -48,18 +48,21 @@ Les mises à jour aléatoires sélectionnent des colonnes sans doublon dans chaq
 | Empreinte | Définition |
 | :-- | :-- |
 | Région | FNV-1a 64 des colonnes et surcharges triées canoniquement |
-| Monde | FNV-1a 64 de la suite ordonnée (`regionId` croissant) des empreintes de régions, plus des tables d'état (agents, conteneurs, chantiers, structures, calendrier, files programmées) en ordre canonique |
-| Run | Suite des empreintes de monde aux ticks `k × checksumIntervalTicks` + empreinte finale |
+| Monde | FNV-1a 64 de la suite ordonnée (`regionId` croissant) des empreintes de régions, plus des tables d'état (agents, conteneurs, chantiers, structures, calendrier, files programmées) en ordre canonique, plus les métadonnées du monde généré (version, graine, tentative, zones, sites de spawn, `contentHash`) |
+| Run | Suite des empreintes de **comportement** aux ticks `k × checksumIntervalTicks` + empreinte finale : cellules et tables d'état, jamais l'identité du contenu |
 | Trajectoire (run de bots) | FNV-1a 64 des frames prises toutes les 100 ticks — par agent sa case, son état `sheltered` et ses totaux d'inventaire par type d'objet, plus les compteurs d'événements par type — en ordre canonique : insensible à un ordre d'émission interne (PRISM-107) |
 | Octets (run de bots) | FNV-1a 64 du flux sérialisé complet de chaque tick (événements et observations, payloads JSON bruts), dans l'ordre publié : critère du contrat et du rejeu bit-à-bit (PRISM-107) |
 
 Les deux derniers niveaux répondent à deux questions distinctes — « la simulation se comporte-t-elle pareil ? » et « le flux est-il identique ? » — et ne se comparent jamais l'un à l'autre : une optimisation se juge sur la trajectoire, une empreinte d'octets qui bouge seule est une différence d'ordre d'émission. Contrat complet : [`TESTING.md`](TESTING.md) §3.1.
+
+**Identité et comportement.** Le `contentHash` figure dans l'empreinte de monde publiée dans `checksum`, parce qu'il fait partie des métadonnées du monde généré. Il n'est pas un critère de recalage : un changement qui ne modifie qu'un fichier de déclaration — ajout d'un drapeau, renommage de clé, réorganisation de `params.json` — ne change aucune cellule ni aucun événement, et ne recale donc aucune empreinte dorée. La valeur `contentHash` citée dans un document s'actualise, elle, une seule fois, avec la liste des changements d'identité (règle : [`API_CONTRACTS-2.0.0.md`](API_CONTRACTS-2.0.0.md) §13).
 
 Les empreintes sont publiées dans `checksum` (flux de lecture) et consignées dans les résultats de run. ECHOS peut comparer deux runs et situer **le premier tick de divergence**.
 
 ## 5. Mondes et runs dorés
 
 - **Monde doré** : pour chaque `(seed, worldGenVersion, contentHash)` de référence, l'empreinte du monde généré est figée dans le dépôt.
+- L'identité de contenu est **enregistrée avec** la référence, mais elle n'entre pas dans la comparaison : deux mondes dorés se comparent par leurs cellules et par leurs empreintes de comportement. Une valeur `contentHash` citée se met à jour **une seule fois**, dans la passe de recalage.
 - **Run doré** : un run de bots de 5 000 ticks (seeds `12345`, `424242`, `999`, les seeds déjà utilisées pour la calibration SYNE) ; empreintes aux ticks 500, 1000, … figées.
 - Toute altération volontaire impose `MINOR` au minimum, la mise à jour de `worldGenVersion` ou `engineVersion`, et le **re-calage assumé** des empreintes dorées dans la même PR (même règle que SYNE).
 
@@ -88,6 +91,7 @@ Preuve inter-plateformes à produire en phase P7.
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 10 décembre 2026 | Empreinte de run définie par le **comportement** ; `contentHash` classé comme identité de contenu, hors comparaison dorée | Décision du propriétaire du 10 décembre 2026 (REV-04, V4) : une déclaration qui ne change pas le comportement ne recale rien |
 | 11 novembre 2026 | Empreintes de run de bots séparées en deux niveaux : **trajectoire** (grossière, insensible à l'ordre d'émission interne) et **octets** (flux complet, rejeu bit-à-bit) — `RunTrajectory` et `RunFingerprint.AppendSerializedTick` dans `Prism.Bots` | PRISM-107 : une permutation d'ordre interne obligeait à re-épingler six empreintes et bloquait PRISM-104 |
 | 2 novembre 2026 | Mix64, flux nommés, xoshiro256**, hasard à compteur et FNV-1a canonique amorcés dans Prism.Core | PRISM-024/025 |
 | 2 novembre 2026 | Bruit de valeurs, octaves et domaine déformé en entier/16.16 avec vecteurs fixes | PRISM-030 |
