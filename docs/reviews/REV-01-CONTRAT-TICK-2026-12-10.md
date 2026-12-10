@@ -1,7 +1,7 @@
 # REV-01 — Autorités et contrat causal du tick SYNE↔PRISM
 
-**Document** : proposition de contrat normatif du tick
-**Statut** : proposition soumise au propriétaire — **aucune règle n'est tranchée ici sans son accord**
+**Document** : contrat normatif du tick (proposition, puis décisions)
+**Statut** : décisions du propriétaire consignées le 10 décembre 2026 (D1 à D10) ; contrat `1.0.0` **non modifié**
 **Date** : 10 décembre 2026
 **Branche** : `review/projet-v2`
 **Portée** : tick couplé SYNE↔PRISM tel qu'il est implémenté dans le dépôt à cette date
@@ -20,8 +20,10 @@ de population, des exemples, un versionnement et la liste des écarts entre le c
 et le code.
 
 Ce document décrit **ce que le code fait**, puis propose les règles qui manquent. Il ne
-corrige aucun code et ne modifie aucun document existant. Quand un document contredit le
-code, la contradiction est signalée au §11 et non corrigée.
+corrige aucun code. Quand un document contredit le code, la contradiction est signalée au
+§11 et non corrigée. Deux retouches documentaires seulement, décidées le 10 décembre 2026 :
+le §10 consigne les décisions du propriétaire, une note datée rend F-01 et F-03 périmés dans
+la revue de fondations, et le backlog reçoit REV-39 (passe unique de recalage).
 
 Sources inspectées :
 
@@ -434,8 +436,8 @@ SYNE  applique : besoin de faim réduit par l'effet porté par l'événement,
 1. Le contrat `1.0.0` reste **gelé et inchangé**. Ce document ne le modifie pas, ne le
    réécrit pas et ne change pas `ProtocolVersion.Current`.
 2. Le présent document est une **proposition de contrat de tick `2.0.0`**, non applicable
-   tant que le propriétaire n'a pas tranché les questions du §10 et qu'aucune implémentation
-   ne l'accompagne.
+   tant que l'implémentation ne l'accompagne pas. Les questions de conception sont tranchées
+   (§10) ; le texte normatif reste à écrire.
 3. Un ajout de champ facultatif ou d'un code d'échec reste MINOR ; un nouveau kind, une
    nouvelle famille de message, un changement de sémantique de phase ou de cycle de vie sont
    MAJOR. C'est la règle déjà écrite dans `API_CONTRACTS.md` §8.
@@ -507,117 +509,104 @@ Deux contradictions entre documents existants, signalées et **non corrigées** 
 
 ---
 
-## 10. À trancher par le propriétaire
+## 10. Décisions prises par le propriétaire (10 décembre 2026)
 
-Chaque question est une décision de conception, pas une correction de bug. Les options sont
-réelles ; la recommandation est la mienne et n'engage rien.
+Le propriétaire a donné mandat pour trancher les dix questions. Principe directeur : le
+déterminisme bit à bit et les empreintes dorées sont le socle du projet ; aucune décision ne
+recalle les empreintes sans un motif explicite et une remise à zéro faite **une seule fois**.
 
-### D1 — Autorité de la communication
+### 10.1 Décisions
 
-- **Option A** : SYNE reste seul propriétaire, le contrat ne transporte rien. Le moins cher,
-  le plus déterministe ; ECHOS ne voit pas les messages sans un autre canal.
-- **Option B** : les messages traversent le contrat (nouvelle famille), PRISM les transporte
-  sans les interpréter. Observabilité directe ; coût de volume et de version MAJOR.
-- **Option C** : PRISM arbitre la portée des pulsations sur les positions qu'il possède.
-  Une seule géométrie ; PRISM apprend une notion sociale, ce que `RESPONSIBILITIES.md` refuse.
+**D1 — Communication : option A, retenue.** SYNE reste seul propriétaire ; PRISM n'apprend
+aucune notion sociale. L'observabilité des messages passe par le contrat d'observabilité de
+SYNE, pas par le monde.
 
-**Recommandation : A.** La communication est un fait cognitif ; l'observer est un besoin
-d'ECHOS, pas un besoin du monde. Si l'observabilité manque, elle doit passer par le contrat
-d'observabilité SYNE.
+**D2 — Croyances : option A, retenue.** PRISM donne les faits, SYNE garde les croyances, et
+une observation met à jour sans remplacer. Les croyances fausses sont le sujet même de la
+simulation : un agent qui ne peut pas se tromper n'apprend rien d'intéressant. Suite à
+traiter : la révision de croyance sur refus durable.
 
-### D2 — Autorité des croyances
+**D3 — Groupes et ACL : option B pour la phase actuelle.** ACL par agent seulement ; une ACL
+de groupe inerte doit être déclarée inerte. On ne paie pas une version MAJOR pour un droit que
+rien n'utilise. Passage à l'option A le jour où une expérience exige un droit collectif.
 
-- **Option A** : PRISM source des faits, SYNE source des croyances ; une observation met à
-  jour, ne remplace pas. Cohérent avec l'architecture actuelle.
-- **Option B** : PRISM expose un état « connu » par agent et SYNE le recopie. Plus simple à
-  vérifier ; supprime la possibilité de croire faux.
-- **Option C** : SYNE peut interroger PRISM hors tick (« où est le fer le plus proche ? »).
-  Pratique ; détruit l'information locale et la valeur de l'exploration.
+**D4 — Population : option C maintenant, option A pour la phase traditions.** Une population
+figée qui ne le dit pas fausse toutes les interprétations : le mode couplé doit la déclarer.
+Ensuite, SYNE décide et PRISM valide `Incarner`/`Retirer`.
 
-**Recommandation : A.** C'est déjà la règle implicite du code ; il manque la révision de
-croyance sur refus durable.
+**D5 — Arbitrage : option A pour la documentation maintenant, option B plus tard, dans
+REV-03.** On documente « déterministe, sans équité ». L'équité n'est pas gratuite : un
+changement d'arbitrage est un changement mesuré, avec ses propres empreintes.
 
-### D3 — Groupes et ACL
+**D6 — Sémantique de `Aller` : option B, dans la `2.0.0`.** `action_started` au dispatch, un
+seul `action_completed` à l'arrivée. Un même déplacement qui produit deux complétions fausse
+tout comptage ; la `2.0.0` recale déjà les empreintes, on le fait là.
 
-- **Option A** : appartenance envoyée par SYNE à PRISM, en diff versionné. ACL de groupe
-  effectives ; version MAJOR.
-- **Option B** : ACL par agent seulement ; les groupes restent une notion d'analyse SYNE.
-  Aucun ajout de contrat ; on retire les ACL de groupe du texte ou on les déclare inertes.
-- **Option C** : PRISM déduit l'appartenance d'un identifiant porté à l'incarnation. Peu de
-  messages ; un groupe devient un fait physique figé, ce qui contredit SYNE propriétaire.
+**D7 — Phase 12 « Sortie » : option A.** On renomme le texte (« sortie du host, hors
+phases ») sans changer le code. Le comportement est correct ; seule la description est fausse.
 
-**Recommandation : B pour la phase actuelle, A quand une expérience exige réellement un
-droit collectif.** Aujourd'hui une ACL de groupe ne peut pas fonctionner ; le texte doit le
-dire, pas le laisser croire.
+**D8 — Mises à jour aléatoires : option B.** Le profil doit déclarer `updates.enabled`, et le
+démarrage refuse sans ce drapeau. Une capacité inactive en silence est un piège
+d'interprétation.
 
-### D4 — Changements de population
+**D9 — Événements : option B.** Les six événements promis et jamais émis sont retirés du
+contrat et marqués « réservés, non promis ». Les quatre événements réellement émis mais non
+listés (`crop_withered`, `item_spoiled`, `macro_step_deferred`, `perturbation_applied`) sont
+ajoutés au texte. Un contrat qui promet six événements jamais émis trompe tout consommateur.
 
-- **Option A** : SYNE décide, PRISM valide et exécute `Incarner`/`Retirer`. Cohérent avec la
-  séparation ; demande un identifiant stable, un budget et un placement.
-- **Option B** : PRISM décide la mort (faim, noyade), SYNE la naissance. Deux autorités sur
-  un même cycle de vie, mais la mort devient un fait physique.
-- **Option C** : population fixe jusqu'à la phase traditions, déclarée explicitement.
+**D10 — Point de reprise : option A, retenue.** L'ordre actuel — checkpoint PRISM d'abord,
+snapshot SYNE ensuite, manifeste de commit après les deux — est correct et testé. Le point
+ouvert reste la persistance de la mémoire des refus et du miroir : c'est un autre sujet.
 
-**Recommandation : C maintenant, A pour la phase traditions.** Le mode couplé doit déclarer
-une population fixe ; aucune campagne ne doit laisser croire à une démographie active.
+### 10.2 Règle du recalage unique
 
-### D5 — Arbitrage des conflits
+> **Tous les changements qui recalent les empreintes dorées se font en une seule passe,
+> jamais en plusieurs.** Une seule nouvelle référence, documentée et datée, avec la liste des
+> motifs, le premier tick de divergence par rapport à l'ancienne référence et la provenance de
+> la mesure.
 
-- **Option A** : garder l'ordre canonique, documenter « déterministe, sans équité ». Aucun
-  changement de code ; l'agent de plus petit identifiant gagne.
-- **Option B** : brancher `ConflictArbitrator` dans la phase 3, avec priorité
-  `(seed, tick, agentId)`. Conforme au texte actuel ; recale les empreintes et change des
-  résultats.
-- **Option C** : arbitrage par revendication (bloc, station, conteneur) dans la phase 6.
+Cette passe couvre :
 
-**Recommandation : A pour la documentation, B comme changement mesuré séparé.** L'équité
-n'est pas gratuite : elle recale les runs dorés. C'est le sujet de REV-03, pas de REV-01.
+- D5, **si** l'option B d'arbitrage est un jour retenue (aujourd'hui A) ;
+- D6, la sémantique de `Aller` dans la `2.0.0` ;
+- C1, la double décroissance des croyances et de la confiance ;
+- C2, le trait de vitesse non transmis à l'incarnation ;
+- C3, la portée de communication incohérente ;
+- C4, l'inventaire des kinds.
 
-### D6 — Sémantique de `Aller`
+Règles d'application :
 
-- **Option A** : garder les deux `action_completed` et les distinguer par le payload.
-- **Option B** : `action_started` au dispatch, un seul `action_completed` à l'arrivée.
-  Plus propre ; MAJOR, et les bots qui comptent les complétions changent.
-- **Option C** : un événement dédié `move_started`.
+1. aucun ticket ne recale ses empreintes seul ; tout changement de comportement rejoint la
+   passe ;
+2. la passe est ouverte une fois et close une fois ; un correctif oublié attend la passe
+   suivante, il n'en ouvre pas une ;
+3. une correction purement documentaire ne recale rien (C4) ; seuls un changement de
+   comportement, du flux de commandes ou des événements recalent ;
+4. les rapports antérieurs restent cités comme tels : ils ne sont ni réécrits ni recalculés ;
+5. la nouvelle référence est datée, et son commit porte la liste des motifs ci-dessus.
 
-**Recommandation : B**, en même temps qu'une `2.0.0`, avec recale assumé des empreintes.
+### 10.3 Points de correction (défauts, pas des choix de conception)
 
-### D7 — Phase 12 « Sortie »
+**C1 — Double décroissance des croyances et de la confiance.** `CognitionPipeline.Coupled.cs`
+applique la décroissance, puis appelle `StepSocialSystems`, qui l'applique de nouveau.
+Attendu : une seule décroissance par tick ; la confiance doit décroître de `0,9` par tick, pas
+de `0,81`. C'est un défaut, pas une option : il change la formation des groupes et la mémoire.
+Il recale les empreintes, dans la passe unique.
 
-- **Option A** : renommer le texte (« sortie du host, hors phases ») sans changer le code.
-- **Option B** : créer un vrai handler de phase 12 (empreintes, flux, audit) et la déclarer
-  dans le contrat.
+**C2 — Trait de vitesse non transmis à l'incarnation.** `PrismIncarnation.Build` n'envoie aucun
+`profile` ; PRISM applique son profil de corps par défaut et le trait `speed` de SYNE n'a aucun
+effet. Attendu : `Incarner` porte `{speedPermille, carrySlots}` dès la population initiale.
+C'est un défaut, pas une option : il change les trajectoires et recale les empreintes, dans la
+passe unique.
 
-**Recommandation : A.** Le comportement est correct ; seule la description est fausse.
+**C3 — Portée de communication incohérente.** Le texte annonce 50 blocs, le défaut de
+`CommunicationSettings.TransmissionRange` vaut 55, et `reference.json` ne tranche pas. Une
+seule valeur doit être choisie, écrite et appliquée. Si la valeur retenue change le
+comportement actuel, elle recale dans la même passe ; sinon, seul le texte change.
 
-### D8 — Mises à jour aléatoires et profils
-
-- **Option A** : garder la phase branchée ; un profil qui ne déclare pas le paramètre obtient
-  zéro mise à jour et doit le dire.
-- **Option B** : imposer un drapeau de profil explicite (`updates.enabled`), refusé au
-  démarrage s'il manque.
-- **Option C** : retirer la phase du socle et la réserver aux expériences d'écologie.
-
-**Recommandation : B.** Une capacité silencieusement inactive est un piège d'interprétation.
-
-### D9 — Vocabulaire des événements
-
-- **Option A** : implémenter les six événements promis et non émis.
-- **Option B** : les retirer du contrat et les marquer « réservés, non promis ».
-- **Option C** : les garder au texte en indiquant « non émis en 1.x ».
-
-**Recommandation : B.** Un contrat qui promet un événement jamais émis trompe tout
-consommateur qui replanifie dessus.
-
-### D10 — Propriété du point de reprise
-
-- **Option A** : ordre actuel — checkpoint PRISM d'abord, snapshot SYNE ensuite, manifeste de
-  commit après les deux. Refus explicite si le tick ou le `contentHash` diffère.
-- **Option B** : un seul fichier conteneur avec les deux états.
-- **Option C** : le Launcher possède le manifeste.
-
-**Recommandation : A.** L'ordre actuel est correct et testé ; le point ouvert est la
-persistance de la mémoire des refus et du miroir, pas la propriété du manifeste.
+**C4 — Inventaire des kinds.** `CommandKinds.All` en publie 22, le texte en annonce 21. Le
+comptage est un défaut documentaire : il ne recale rien. Un ajout ou un retrait de kind, lui,
+rejoint la passe.
 
 ---
 
@@ -647,7 +636,8 @@ Aucune de ces contradictions n'est corrigée par ce document, conformément à l
 - Elle ne crée aucun ticket, ne pousse aucune branche et n'ouvre aucune PR.
 - Elle ne déclare aucun run scientifique, aucune mesure de débit, aucune validation de
   déterminisme interplateforme.
-- Elle ne tranche aucune question du §10 : chaque décision reste au propriétaire.
+- Elle ne modifie pas le contrat gelé : les décisions du §10 sont consignées, pas
+  implémentées.
 
 ---
 
@@ -655,15 +645,18 @@ Aucune de ces contradictions n'est corrigée par ce document, conformément à l
 
 | Ordre | Suite | Dépend de |
 | :-- | :-- | :-- |
-| 1 | Décisions D1 à D10 consignées par le propriétaire | ce document |
-| 2 | Texte de contrat `2.0.0` rédigé à partir des décisions retenues | D1–D10 |
-| 3 | REV-03 : arbitrage, puis recale assumé des empreintes | D5 |
+| 1 | Décisions D1 à D10 consignées (10 décembre 2026) — **fait** | ce document |
+| 2 | Texte de contrat `2.0.0` rédigé à partir des décisions | D1–D10 |
+| 3 | REV-03 : arbitrage, sans recalage propre | D5 |
 | 4 | REV-04 : profil de mises à jour aléatoires explicite | D8 |
 | 5 | REV-02 : mécanismes collectifs choisis, avec test d'influence d'un message | D1, D2, D3 |
-| 6 | Cadre de population et phase traditions | D4 |
-| 7 | `2.0.0` implémentée, tests de contrat sur les trois liaisons | 2 |
+| 6 | Correctifs C1 et C2, valeur unique de C3, alignement de C4 | 1 |
+| 7 | **REV-39** : passe unique de recalage des empreintes, une seule référence datée | 3, 4, 5, 6, D6 |
+| 8 | Cadre de population et phase traditions | D4 |
+| 9 | `2.0.0` implémentée, tests de contrat sur les trois liaisons | 2, 7 |
 
 ---
 
-**Auteur** : proposition d'agent, pour décision du propriétaire.
-**Aucun code, aucun test et aucun document existant n'a été modifié.**
+**Auteur** : proposition d'agent ; décisions consignées sur mandat du propriétaire, le
+10 décembre 2026.
+**Aucun code et aucun test n'a été modifié par cette mission documentaire.**
