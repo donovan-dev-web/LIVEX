@@ -344,11 +344,11 @@ documents de revue que le mandat de cette passe autorise. `API_CONTRACTS-2.0.0.m
 ## 11. Ce que ce document ne fait pas
 
 - Il n'ajoute ni `updates.enabled` dans un pack, ni validation dans le host ou le compilateur.
-- Il ne choisit pas le type du drapeau ni le code d'erreur : propositions en §5, décisions en §12.
+- Il enregistre le type du drapeau et le code d'erreur retenus (§12) ; il ne les implémente pas.
 - Il ne lance aucun test, aucun build ; le nombre de blocs changés par la phase n'est pas mesuré,
   seule sa mécanique est lue.
 - Il ne recale aucune empreinte et ne met pas à jour le hash `793A…` cité dans cinq documents.
-- Il ne corrige aucune des sept frictions du §10.
+- Il n'en corrige qu'une, Z1, dans `DETERMINISM.md` ; les six autres restent des constats (§10).
 
 ---
 
