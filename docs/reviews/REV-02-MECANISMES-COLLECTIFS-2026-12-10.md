@@ -1,7 +1,7 @@
 # REV-02 — Mécanismes collectifs en mode couplé (préparation)
 
 **Document** : préparation de REV-02, ticket P0 du [backlog de revue](BACKLOG-REVUE-LIVEX.md)
-**Statut** : préparation documentaire ; **aucun code, aucun test, aucun profil modifié**
+**Statut** : préparation documentaire ; quatre décisions du propriétaire consignées le 10 décembre 2026 (P1 à P4) ; **aucun code, aucun test, aucun profil modifié**
 **Date** : 10 décembre 2026
 **Branche** : `review/projet-v2`
 **Contrat de référence** : SYNE↔PRISM `2.0.0` — [pré-release, non en vigueur](../prism/API_CONTRACTS-2.0.0.md)
@@ -65,6 +65,9 @@ référence, le nombre de messages émis est donc **zéro**, la confiance reste 
 ne se forme, et aucune croyance ne vient d'un pair. Le mécanisme collectif le plus important est
 présent dans le code et mort dans le mode couplé.
 
+M13 et M14 ne figurent pas dans le code : ils sont **décidés** le 10 décembre 2026 (§10) et
+restent à écrire.
+
 ---
 
 ## 3. Périmètre retenu pour REV-02
@@ -79,6 +82,8 @@ présent dans le code et mort dans le mode couplé.
 | M5 — groupes et consensus | formation atteignable en couplé, décision collective sans effet physique propre |
 | M6 — engagements | restent désactivés par défaut, mais testables en couplé si activés |
 | M7/M8 — échange | le règlement physique reste dans PRISM ; rien à changer ici, à couvrir par un test |
+| M13 — observabilité SYNE du run couplé | un run couplé publie son flux (snapshot, décisions, messages, groupes) vers un sink, sans changer l'état simulé |
+| M14 — confiance par co-présence | règle explicite et paramètre séparé, faux par défaut, actif seulement dans les campagnes qui l'étudient |
 
 ### 3.2 Hors périmètre
 
@@ -105,7 +110,7 @@ présent dans le code et mort dans le mode couplé.
 | :-- | :-- | :-- |
 | fin du tick `t−1` | application des observations | PRISM a publié les observations de `t−1` ; le miroir de monde reçoit les positions, l'inventaire et les résumés de région |
 | ouverture de `t` | S1–S3 | besoins, préférence de groupe, délibération par identifiant croissant. **Aucune pulsation n'est encore construite** |
-| `t`, S5 | communication | pour chaque agent, dans l'ordre des identifiants, une pulsation `Information` au plus est construite depuis les observations appliquées à `t−1` (entité ou gisement, sociabilité ≥ 0,5), puis la diffusion et la réception ont lieu |
+| `t`, S5 | communication | pour chaque agent, dans l'ordre des identifiants, une pulsation `Information` au plus est construite depuis les observations appliquées à `t−1` (entité ou gisement, sociabilité ≥ 0,5) **et seulement pour un fait que l'agent ne croit pas encore**, puis la diffusion et la réception ont lieu |
 | `t`, S5 | réception | chaque destinataire dans la portée reçoit, la confiance est établie ou renforcée (`Interact`), la croyance est écrite avec la provenance `message-<émetteur>` |
 | `t`, S6 | groupes | si `t % reviewIntervalTicks == 0`, la revue a lieu avec les positions du miroir |
 | `t+1` | S3 | la décision peut s'appuyer sur la croyance reçue. **Pas avant.** |
@@ -118,7 +123,10 @@ Trois invariants de cette chaîne :
    déjà vrai, puisque S5 suit S3 ;
 2. aucun message ne traverse le contrat ; l'effet physique n'existe que par une commande ;
 3. une pulsation au plus par agent et par tick, avec le budget `maxSendsPerTick` partagé, comme
-   dans la voie locale.
+   dans la voie locale ;
+4. un fait déjà cru n'est pas partagé : seule l'originalité d'un fait lui donne une valeur
+   (décision P1) ;
+5. le partage n'a aucun budget propre : il consomme `maxSendsPerTick` (décision P3).
 
 ### 4.2 Groupes et décision collective (M5)
 
@@ -140,7 +148,30 @@ règle de liaison ; il rend la condition de confiance **atteignable** en couplé
   REV-02 ; le test couvre seulement que le règlement accepté produit une commande `Echanger` et
   que l'effet apparaît dans `TickResult`, jamais dans SYNE.
 
-### 4.4 Conformité au contrat 2.0.0, mécanisme par mécanisme
+### 4.4 Confiance par co-présence (M14, décision P2)
+
+Règle explicite, paramètre séparé, faux par défaut :
+
+| Élément | Règle |
+| :-- | :-- |
+| Section de configuration | `groups.coPresenceTrust`, distincte de la communication |
+| Drapeau | `enabled`, **faux par défaut** : aucun profil de référence ne l'allume |
+| Rayon | `radius`, en blocs, explicite dans le profil de campagne |
+| Effet | `bonus` de confiance réciproque ajouté **une fois par tick** aux paires présentes dans le rayon |
+| Borne | `ceiling` : la co-présence ne peut pas porter seule une confiance maximale |
+| Moment | dans la revue sociale, avant `GroupSystem.Step`, sur les positions du miroir |
+| Déterminisme | ordre des identifiants, aucun tirage, aucune horloge |
+
+Le mécanisme n'est pas un effet caché : il est visible dans le profil et dans le protocole de la
+campagne qui l'active (E1 en premier, REV-14). Les valeurs de `radius`, `bonus` et `ceiling`
+sont des **paramètres de campagne**, fixés et datés dans le protocole, pas des défauts du moteur.
+
+Pourquoi il faut cette règle : sans elle, un profil qui coupe la communication
+(`maxSendsPerTick: 0`, E1) rend la confiance inatteignable, donc le bras qui active `GroupSystem`
+mesure zéro groupe — non pas parce que le groupe n'émerge pas, mais parce que rien ne peut créer
+la confiance. Le contraste prévu par REV-14 serait vide par construction.
+
+### 4.5 Conformité au contrat 2.0.0, mécanisme par mécanisme
 
 | Point du contrat | État | Verdict |
 | :-- | :-- | :-- |
@@ -154,6 +185,8 @@ règle de liaison ; il rend la condition de confiance **atteignable** en couplé
 | §10 — la fixité est **déclarée** dans les métadonnées | aucune déclaration | **écart**, hors REV-02 (§3.2) |
 | §5 D3 — ACL de groupe inertes, seuls les droits par agent s'appliquent | vrai, l'hôte envoie `groupMembership: null` | **conforme** |
 | §2 — aucun message ne transporte besoin, plan, utilité, message social | vrai : la pulsation porte un fait perçu (`entity\|…` ou `node\|…`) | **conforme** |
+| §4 — la confiance naît d'un échange constaté | rien n'interdit une règle de co-présence, mais elle n'existe pas au contrat | **hors contrat, décision de campagne (P2)** |
+| §5 D1 — l'observabilité des messages passe par le contrat SYNE, jamais par PRISM | le flux SYNE est branché dans le run couplé (P4) ; PRISM n'apprend rien | **conforme** |
 | Attendu de fait — une information peut changer une décision ultérieure | la seule source de message non configurée est hors du chemin couplé | **écart de fait**, objet principal de REV-02 |
 
 ---
@@ -169,7 +202,9 @@ Fichier existant, à étendre. C'est le foyer naturel : il exerce déjà `StepCo
 
 | Cas | Ce qu'il prouve |
 | :-- | :-- |
-| `StepCoupled_EmitsInformationPulsesFromAppliedObservations` | deux agents dans la portée, observations appliquées, une pulsation `Information` apparaît dans `Communication.LastSent` avec le contenu canonique de l'observation |
+| `StepCoupled_EmitsInformationPulsesFromAppliedObservations` | deux agents dans la portée, observations appliquées, une pulsation `Information` apparaît dans `Communication.LastSent` avec le contenu canonique de l'observation d'un fait **non encore cru** |
+| `StepCoupled_DoesNotShareAFactItAlreadyBelieves` | le même fait est déjà cru et non expiré : aucune pulsation, `LastSent` vide (P1) |
+| `StepCoupled_DoesNotShareAnEmptyOrUninterpretableObservation` | observation sans contenu partageable : aucune pulsation |
 | `StepCoupled_EmitsAtMostOnePulsePerAgentPerTick` | trois observations partageables, une seule pulsation émise (même règle que la voie locale) |
 | `StepCoupled_EmitsNothingBelowSociabilityThreshold` | sociabilité < 0,5 : aucune pulsation, aucune croyance de provenance `message-` |
 | `StepCoupled_SharingDisabled_KeepsTheTrajectoryPinned` | partage désactivé (défaut) : `LastSent` vide, confiance nulle, croyances identiques à l'ancienne référence — c'est le test de non-recalage |
@@ -178,6 +213,11 @@ Fichier existant, à étendre. C'est le foyer naturel : il exerce déjà `StepCo
 | `StepCoupled_FormsAGroupOnlyAfterReciprocalInteraction` | sans pulsation : aucun groupe au tick 10 ; avec pulsations : groupe formé, leader et cohésion exposés |
 | `StepCoupled_GroupConsensusProducesADecisionNotAPhysicalEffect` | la décision retenue porte la preuve `group_consensus` et la position du monde miroir ne change pas |
 | `StepCoupled_CommitmentsEnabled_ExchangesRequestAndResponse` | avec `commitments.enabled` : `Request` puis `Response`, engagement créé chez le demandeur |
+| `StepCoupled_SharingAndHelpRequestShareTheSameSendBudget` | `maxSendsPerTick: 1` : un agent qui partage ne peut pas répondre à une demande dans le même tick (P3) |
+| `StepCoupled_CoPresenceTrustIsOffByDefault` | drapeau éteint : deux voisins proches, aucun message, aucune confiance, aucun groupe (P2) |
+| `StepCoupled_CoPresenceTrustRaisesReciprocalTrustWithinRadius` | drapeau allumé : la confiance réciproque monte d'un `bonus` par tick, bornée par `ceiling` |
+| `StepCoupled_CoPresenceTrustIgnoresAgentsOutOfRadius` | hors rayon : aucune confiance, aucun groupe au tick de revue |
+| `StepCoupled_CoPresenceTrustFormsAGroupWithoutAnyMessage` | au tick de revue, un groupe se forme sans qu'aucune pulsation ait été émise |
 
 Tests à **ne pas** ajouter ici (ils figeraient un défaut ou une décision d'un autre ticket) :
 une assertion sur une décroissance de confiance de 0,81 (C1, REV-39), une assertion sur une portée
@@ -230,18 +270,36 @@ Fichier existant, à étendre légèrement. Aucun test de portée n'est ajouté.
 | `RelayStaysDisabledUnderTheReferenceProfile` | le relais est bien coupé : aucun message relayé même à deux sauts possibles |
 | `ReceiveEstablishesThenStrengthensTrust` | première réception → 0,5 ; seconde → renforcée : c'est la condition d'atteignabilité de l'échange (M7) |
 
-### 5.7 ECHOS — seulement si la question 4 est tranchée « oui »
+### 5.7 Observabilité du run couplé — nouveau fichier
 
-Si le flux d'observabilité SYNE est branché en couplé (§6.2), l'ingestion se teste dans
-`echos/echos/tests/test_syne_echos_integration.py` et `echos/echos/tests/test_catalog.py` :
-`message_sent`, `message_received`, `group_formed`, `group_decision` ingérés, `MessageVolume` et
-`AverageTrustLevel` non nuls. Pas avant cette décision.
+Aucun fichier existant n'héberge ce cas : `ObservabilityTerritoryTests.cs` et
+`ObservabilitySeasonTests.cs` couvrent des événements de monde local, pas le branchement couplé.
+Nouveau fichier proposé : `syne/Simulation.Console.Tests/ObservabilityCoupledTests.cs`.
+
+| Cas | Ce qu'il prouve |
+| :-- | :-- |
+| `CoupledTickPublishesSnapshotAndSocialEvents` | après un tick couplé, le sink reçoit un `snapshot`, un `tick_summary`, les `decision_made`, les `message_sent`, les `message_received`, les `group_formed` et les `group_decision` du tick |
+| `CoupledRunWithAndWithoutSubscriberHasTheSameFingerprint` | même graine, même hôte simulé, un run avec abonné et un run sans : empreinte couplée identique et relevé social identique |
+| `PublishingConsumesNoRandomDraw` | le tirage PRNG après `N` ticks est le même avec et sans diffusion |
+| `EmitterAdvancesNoTick` | l'émetteur ne fait pas avancer la simulation : le tick courant est celui du run couplé, pas un tick de plus |
+| `TickBuffersAreDrainedWithoutSubscriber` | sans abonné, les tampons de changement sont vidés : aucune trame rejouée au tick suivant |
+
+### 5.8 ECHOS — ingestion du flux social couplé
+
+Fichiers existants à étendre : `echos/echos/tests/test_syne_echos_integration.py` et
+`echos/echos/tests/test_catalog.py`.
+
+| Cas | Ce qu'il prouve |
+| :-- | :-- |
+| `CoupledSocialEventsAreIngested` | `message_sent`, `message_received`, `group_formed`, `group_decision` arrivent dans `events_log` avec l'identité du run |
+| `CoupledRunPublishesNonZeroMessageVolumeAndTrust` | `MessageVolume` et `AverageTrustLevel` sont mesurés, non nuls ; une valeur absente reste `null` |
+| `NativeGroupsAreReadFromTheCoupledSnapshot` | `/api/runs/{id}/native-groups` renvoie les groupes du moteur pour un run couplé |
 
 ---
 
 ## 6. Ce qui sera observable dans ECHOS
 
-### 6.1 État actuel, vérifié dans le code
+### 6.1 État avant la décision P4, vérifié dans le code
 
 | Fait | Preuve |
 | :-- | :-- |
@@ -251,11 +309,11 @@ Si le flux d'observabilité SYNE est branché en couplé (§6.2), l'ingestion se
 | Les routes sociales (`/api/runs/{id}/native-groups`, `/api/trust-graph`, `/api/beliefs/{id}`) n'ont aucune source pour un run couplé | elles lisent le contexte `agents`/`groups` d'un snapshot SYNE |
 | L'état social existe pourtant, et il est persisté : groupes, liens, confiance, messages sortants, engagements | `SimulationSnapshot.cs` (`Groups`, `Trust`, `OutgoingMessages`, `Commitments`) ; `CoupledCheckpointStore` écrit ce snapshot |
 
-Conséquence à écrire sans détour : **aujourd'hui, un run couplé est socialement aveugle pour
-ECHOS**. Ce n'est pas un défaut du contrat — D1 range l'observabilité des messages dans le
-contrat SYNE — mais un chaînon manquant du branchement.
+Conséquence à écrire sans détour : **avant la décision P4, un run couplé était socialement
+aveugle pour ECHOS**. Ce n'était pas un défaut du contrat — D1 range l'observabilité des messages
+dans le contrat SYNE — mais un chaînon manquant du branchement. La décision P4 le lève (§6.2).
 
-### 6.2 Si le flux SYNE est branché en couplé (question 4)
+### 6.2 Décidé (P4) : le flux SYNE est branché en couplé
 
 | Ce qui deviendrait observable | Source d'événement | Métrique ECHOS correspondante |
 | :-- | :-- | :-- |
@@ -268,7 +326,21 @@ contrat SYNE — mais un chaînon manquant du branchement.
 | coût du dispatch de messages | (aucun) | la domiciliation de la pulsation n'ajoute pas de trame PRISM |
 
 Sans ce branchement, la seule preuve de REV-02 reste un test ; aucune campagne ne pourrait
-mesurer l'effet collectif. C'est le motif de la question 4.
+mesurer l'effet collectif. C'est le motif de la décision P4.
+
+**Neutralité sur l'état simulé — vérifiée par lecture du code, décision du 10 décembre 2026 :**
+le branchement **ne modifie pas** l'état simulé. `WorldSnapshot.Capture` construit des objets de
+lecture, `AgentSnapshot.From` trie des copies, `EventSensor.*` projette des champs, et aucun de
+ces chemins ne tire de nombre aléatoire ni n'écrit une croyance, une confiance, un groupe ou un
+message. Le seul effet de bord est le vidage des tampons `LastSeasonChanges`,
+`LastTerritoryChanges` et `LastBookChanges`, qui n'appartiennent qu'à l'observabilité. Le
+branchement **n'appartient donc pas** à la passe REV-39. Une condition unique : appeler
+`EmitCurrentTickAsync` après chaque tick et **jamais** `RunAsync`, qui avance la simulation d'un
+tick.
+
+Reste à spécifier dans le ticket, sans choix de conception : le canal (serveur WebSocket 5180,
+comme les autres chemins, ou fichier de flux archivé dans le run), la politique d'abonné absent
+et le coût par tick mesuré.
 
 ---
 
@@ -308,19 +380,37 @@ Deux conséquences :
 Ces cinq motifs entrent dans **la même** passe, avec une seule référence datée et le premier tick
 de divergence de chaque motif (REV-01 §10.2). REV-02 ne recale rien et ne crée aucune référence.
 
+Deux précisions liées aux décisions du 10 décembre 2026 :
+
+- **P1** (ne partager qu'un fait non encore cru) réduit le volume de messages par rapport à un
+  partage de toute perception. Le recalage de REV-39 reste nécessaire, avec un volume plus faible
+  qu'annoncé dans la version précédente de ce document ;
+- **P2** (confiance par co-présence) est **éteinte** dans les profils de référence : elle ne
+  recale aucune empreinte du projet, et n'entre pas dans REV-39. Une campagne qui l'allume
+  construit sa **propre** référence, datée dans son protocole (E1, REV-14).
+
+### 7.4 Effet du branchement d'observabilité
+
+Aucun. Le dossier de vérification est au §6.2 : capture et projection en lecture seule, aucun
+tirage, vidage de tampons réservés à l'observabilité. Le branchement ne figure donc ni dans la
+table du §7.3, ni dans la passe REV-39. Le test `CoupledRunWithAndWithoutSubscriberHasTheSameFingerprint`
+(§5.7) en fait la preuve exécutable.
+
 ---
 
 ## 8. Critères d'acceptation de REV-02
 
-1. **Portée** : les mécanismes M2 à M8 tournent en mode couplé ; M9 à M12 restent hors périmètre,
-   sans modification.
+1. **Portée** : les mécanismes M2 à M8 tournent en mode couplé ; M13 (observabilité couplée) est
+   branché et neutre sur l'état ; M14 (confiance par co-présence) existe, éteint par défaut ;
+   M9 à M12 restent hors périmètre, sans modification.
 2. **Preuve d'influence** : un test à plusieurs agents montre qu'une pulsation **produite par le
    système** (pas injectée) devient une croyance au tick `t`, et change une décision au tick
    `t+1` — et non au tick `t`.
 3. **Latence** : aucune décision du tick `t` ne dépend d'une observation ou d'un message du tick
    `t`. Vérifié par un test dédié.
-4. **Unicité** : une pulsation `Information` au plus par agent et par tick, budget
-   `maxSendsPerTick` respecté, aucune émission sous le seuil de sociabilité.
+4. **Unicité et originalité** : une pulsation `Information` au plus par agent et par tick, budget
+   `maxSendsPerTick` respecté **et partagé avec les autres envois**, aucune émission sous le seuil
+   de sociabilité, aucun partage d'un fait déjà cru (P1, P3).
 5. **Effet physique** : toute conséquence d'une décision collective (déplacement, prélèvement,
    échange) apparaît dans les événements de `TickResult` et **jamais** comme une écriture SYNE ;
    les positions du miroir ne changent que par application d'une observation PRISM.
@@ -329,13 +419,19 @@ de divergence de chaque motif (REV-01 §10.2). REV-02 ne recale rien et ne crée
    explicite (groupes, confiance, messages), parce que l'empreinte couplée ne le couvre pas.
 7. **Non-recalage** : les empreintes dorées existantes ne bougent pas dans ce ticket. Le partage
    est livré derrière un drapeau **désactivé par défaut** ; son activation par défaut appartient
-   à REV-39. Aucun test n'est modifié pour absorber un changement de trajectoire.
+   à REV-39. La confiance par co-présence est un paramètre **séparé, faux par défaut** : elle ne
+   recale rien et n'allume que les campagnes qui l'étudient. Aucun test existant n'est modifié
+   pour absorber un changement de trajectoire.
 8. **Persistance** : un checkpoint couplé capture l'état social (groupes, confiance, messages en
    file, offres) ; une reprise ne renvoie aucun message déjà émis.
 9. **Suites** : `Simulation.Core.Tests` et `Simulation.Console.Tests` passent, avec au moins les
    cas du §5 ; les tests `CoupledStepTests` et `PrismCoupledRunnerTests` existants passent
    **sans retouche**.
-10. **Ce que le ticket ne fait pas** : pas de portée à 50, pas de décroissance unique, pas de
+10. **Observabilité** : un run couplé publie ses trames par tick (`snapshot`, `tick_summary`,
+    `decision_made`, `message_sent`, `message_received`, `group_formed`, `group_dissolved`,
+    `group_decision`) ; le même run, avec et sans abonné, produit la même empreinte couplée et le
+    même relevé social ; l'émetteur n'avance aucun tick ; les tampons sont vidés sans abonné.
+11. **Ce que le ticket ne fait pas** : pas de portée à 50, pas de décroissance unique, pas de
     profil de corps, pas de `Aller` en une complétion, pas d'arbitrage équitable, pas de
     population déclarée, pas d'ACL de groupe, pas de relais, aucune nouvelle référence
     d'empreinte.
@@ -365,40 +461,98 @@ Chacune ne change ni la vision ni le contrat déjà décidé ; elle est donc tra
    changement de sémantique non demandé.
 9. **La déclaration de population fixe sort de REV-02** : c'est une métadonnée de run, sans effet
    d'empreinte, à traiter avec la provenance (REV-12).
+10. **« Fait déjà cru » se lit avec le prédicat existant** de `StoreObservation` : pas de croyance
+    sur le couple (sujet, prédicat), ou croyance expirée. La même règle sert déjà à la
+    déduplication de la mémoire ; en écrire une seconde créerait deux définitions de « savoir ».
+11. **Le branchement d'observabilité appelle `EmitCurrentTickAsync`** après le tick couplé, jamais
+    `RunAsync` : `RunAsync` avance la simulation, donc changerait la trajectoire.
+12. **Les valeurs de la confiance par co-présence sont des paramètres de campagne** : le moteur
+    porte la forme (drapeau, rayon, bonus, borne), le protocole daté porte les nombres.
 
 ---
 
-## 10. Questions à trancher par le propriétaire
+## 10. Décisions du propriétaire (10 décembre 2026)
 
-Quatre points seulement. Chacun change le comportement observable ou le périmètre scientifique.
+Mandat donné pour trancher les quatre points ouverts, à condition de préserver la direction du
+projet. Les décisions sont numérotées **P1 à P4** pour rester distinctes de la série D1 à D11 du
+contrat ; aucune ne modifie le contrat `2.0.0`.
 
-**Q1 — Que partage un agent : tout ce qu'il perçoit, ou seulement ce qu'il juge nouveau ?**
-Partager toute perception partageable (une par tick, la première dans l'ordre canonique) est le
-comportement le plus proche de la voie locale, donc le plus défendable. Partager seulement un fait
-non encore cru réduirait le volume et l'effet de saturation, mais introduit un jugement
-épistémique nouveau (« est-ce nouveau pour moi ») que rien ne tranche aujourd'hui. Ce choix fixe
-la densité d'information, donc la vitesse d'émergence des groupes.
+### P1 — Densité du partage : on ne partage qu'un fait que l'agent ne croit pas encore
 
-**Q2 — La confiance peut-elle naître de la seule co-présence, ou reste-t-elle liée à une
-interaction ?**
-Aujourd'hui elle naît d'une réception, d'une récompense ou d'une pénalité. Conséquence directe :
-dans un profil qui coupe la communication (E1, `maxSendsPerTick: 0`), **aucun groupe ne peut se
-former**, y compris dans le bras qui active `GroupSystem` — ce qui vide de sens le contraste prévu
-par REV-14. Accorder une confiance initiale par proximité est une règle collective nouvelle, à
-décider explicitement, pas un correctif.
+Motif du propriétaire : partager ce que le pair croit déjà n'apporte aucune information et sature
+le canal ; l'originalité d'un partage est ce qui lui donne une valeur.
 
-**Q3 — Le partage consomme-t-il le budget d'envoi, ou dispose-t-il de son propre budget ?**
-Avec `maxSendsPerTick: 1`, un agent qui partage une perception ne peut plus répondre à une
-demande d'aide ni envoyer une offre dans le même tick. Budget partagé = discipline stricte et
-priorité à décider ; budget dédié = deux canaux simultanés et un volume doublé. Le choix change
-le volume de messages, donc toutes les mesures de propagation.
+Conséquences pour le ticket :
 
-**Q4 — Branche-t-on le flux d'observabilité SYNE dans les runs couplés ?**
-Sans lui, ECHOS ne voit ni messages, ni groupes, ni confiance pour un run couplé (§6.1) : la
-campagne pourra compter des stocks, jamais une structure sociale. Avec lui, les métriques sociales
-deviennent mesurables, au prix d'un débit supplémentaire par tick et d'un branchement à spécifier
-(canal WebSocket, ou fichier de flux archivé dans le run). La question est de périmètre : REV-02,
-ou un ticket dédié avant REV-08.
+- le prédicat est celui de `StoreObservation` (§9, décision 10) : fait inconnu ou croyance
+  expirée ;
+- une pulsation au plus par agent et par tick reste la règle ;
+- le volume de messages baisse par rapport à un partage de toute perception, donc le recalage de
+  REV-39 portera un flux plus court qu'estimé (§7.3).
+
+### P2 — Confiance par co-présence : oui, sous une règle explicite et un paramètre séparé
+
+Motif du propriétaire : sans cela, le bras groupe d'E1 est vide par construction, et le contrat
+promet une confiance qu'aucun run ne peut produire ; il faut une décision de protocole visible,
+pas un effet caché.
+
+Conséquences pour le ticket :
+
+- section `groups.coPresenceTrust` dédiée, **fausse par défaut** (§4.4) ;
+- rayon, bonus et borne explicites, fixés par le protocole de la campagne qui l'active ;
+- aucun profil de référence allumé, donc aucune empreinte dorée du projet recalée ; une campagne
+  qui l'allume construit sa propre référence datée ;
+- le mécanisme est nommé dans le rapport de campagne, jamais implicite.
+
+### P3 — Budget d'envoi : le partage consomme le budget existant (`maxSendsPerTick: 1`)
+
+Motif du propriétaire : deux budgets dans le même canal rendent le volume de messages
+inexplicable et la comparaison entre runs impossible.
+
+Conséquences pour le ticket :
+
+- aucun paramètre nouveau ; le partage est un envoi comme un autre ;
+- à `maxSendsPerTick: 1`, un agent qui partage ne peut pas répondre ni offrir dans le même tick :
+  c'est une priorité à expliquer dans les rapports, pas à masquer par un second budget ;
+- le test `StepCoupled_SharingAndHelpRequestShareTheSameSendBudget` (§5.1) fixe ce comportement.
+
+### P4 — Observabilité SYNE en couplé : oui, on la branche
+
+Motif du propriétaire : l'observabilité totale est un pilier du projet ; un run couplé qu'ECHOS
+ne peut pas lire n'a aucune valeur scientifique. Si le branchement peut changer l'état simulé, il
+rejoint REV-39.
+
+**Vérification demandée, faite par lecture du code : le branchement ne modifie pas l'état
+simulé, il n'appartient donc pas à REV-39.** Dossier :
+
+| Chemin | Ce qu'il fait | Mutations trouvées |
+| :-- | :-- | :-- |
+| `WorldSnapshot.Capture` | construit des objets de lecture (agents, ressources, groupes, territoires, livres, actions) | aucune |
+| `AgentSnapshot.From` | trie des copies de traits, croyances, objectifs, confiance | aucune |
+| `EventSensor.DecisionMade`, `MessageSent`, `GroupFormed`, … | projettent des champs dans un événement | aucune |
+| `ObservabilityTickEmitter.EmitCurrentTickAsync` | capture, sérialise, diffuse, vide trois tampons de changement | vidage de tampons **d'observabilité seulement** |
+| `ObservabilityTickEmitter.RunAsync` | **avance** la simulation d'un tick | à ne jamais utiliser en couplé |
+
+Aucun de ces chemins ne tire de nombre aléatoire, n'écrit une croyance, une confiance, un groupe
+ou un message, et aucun n'utilise l'horloge murale dans la simulation. Le seul effet de bord est
+le vidage de `LastSeasonChanges`, `LastTerritoryChanges` et `LastBookChanges`, tampons que seule
+l'observabilité consomme (`Clear*` n'a pas d'autre appelant).
+
+Conséquences pour le ticket :
+
+- le flux SYNE est branché dans `RunPrismCoupledAsync`, avec `EmitCurrentTickAsync` après chaque
+  tick ;
+- le calcul du snapshot peut être sauté quand aucun abonné n'écoute, comme ailleurs ; les tampons
+  restent vidés : c'est ce que fait déjà l'émetteur ;
+- ECHOS voit alors messages, groupes, confiance et décisions d'un run couplé (§6.2) ;
+- reste à spécifier, sans choix de conception : le canal (WebSocket 5180 comme les autres
+  chemins, ou fichier de flux archivé dans le run) et le coût par tick mesuré.
+
+### Questions ouvertes
+
+Aucune. Les quatre choix de conception sont tranchés ; les points restants sont des détails
+d'exécution (canal du flux, valeurs de campagne, noms de champs), à trancher dans le ticket ou
+par le protocole de la campagne concernée.
 
 ---
 
@@ -407,6 +561,8 @@ ou un ticket dédié avant REV-08.
 - Il ne modifie aucun fichier de code, de test, de configuration ou de profil.
 - Il ne lance aucun test, aucun build, aucune mesure.
 - Il ne recalcule ni ne recale aucune empreinte, et ne crée aucune référence datée.
+- Il ne code ni le partage, ni la confiance par co-présence, ni le branchement d'observabilité :
+  il consigne les décisions et laisse le travail au ticket.
 - Il ne modifie ni le contrat `1.0.0` gelé, ni la pré-release `2.0.0`, ni les décisions de REV-01.
 - Il ne pousse aucune branche et n'ouvre aucune PR.
 
