@@ -10,7 +10,11 @@ adresse, ``POST /ingest/prism`` refuse la demande au lieu de choisir un flux.
 
 from __future__ import annotations
 
+import time
+from types import SimpleNamespace
+
 from echos.api.app import create_app
+from echos.api import routes
 from echos.launcher import parse_args
 from echos.storage.sqlite import AnalyticsStore
 
@@ -85,6 +89,58 @@ def test_a_remote_stream_is_still_refused(tmp_path, monkeypatch):
 
         assert response.status_code == 400
         assert "WebSocket local" in response.json()["detail"]
+
+
+def test_ingest_status_reports_completion_for_the_requested_run(tmp_path, monkeypatch):
+    class FakeClient:
+        def connect(self, _url):
+            pass
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(routes, "WsClient", FakeClient)
+    monkeypatch.setattr(
+        routes,
+        "ingest_prism_run",
+        lambda *_args: {"envelopes": 2},
+    )
+    monkeypatch.setattr(
+        routes,
+        "consume_prism",
+        lambda *_args: SimpleNamespace(ticks_analyzed=1),
+    )
+    with AnalyticsStore(tmp_path / "echos.db") as store:
+        api = _client(store)
+        accepted = api.post(
+            "/ingest/prism",
+            json={**IDENTITY, "wsUrl": "ws://127.0.0.1:5311/data/read"},
+        )
+        assert accepted.status_code == 200
+
+        for _ in range(100):
+            status = api.get("/ingest/prism/status", params={"runId": IDENTITY["runId"]})
+            assert status.status_code == 200
+            if status.json()["status"] != "running":
+                break
+            time.sleep(0.01)
+
+        assert status.json() == {
+            "runId": IDENTITY["runId"],
+            "status": "completed",
+            "error": None,
+        }
+
+
+def test_ingest_status_does_not_report_a_different_run(tmp_path):
+    with AnalyticsStore(tmp_path / "echos.db") as store:
+        api = _client(store)
+        response = api.get(
+            "/ingest/prism/status",
+            params={"runId": IDENTITY["runId"]},
+        )
+
+        assert response.status_code == 404
 
 
 def _client(store):

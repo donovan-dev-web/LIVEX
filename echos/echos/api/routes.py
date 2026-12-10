@@ -588,7 +588,13 @@ def register_routes(app: FastAPI, store: AnalyticsStore | None) -> None:
 
         return {"started": True, "wsUrl": url}
 
-    prism_state: dict[str, object] = {"thread": None, "url": None, "runId": None}
+    prism_state: dict[str, object] = {
+        "thread": None,
+        "url": None,
+        "runId": None,
+        "status": "idle",
+        "error": None,
+    }
     prism_lock = threading.Lock()
 
     @app.post("/ingest/prism", tags=["ingestion"])
@@ -672,10 +678,14 @@ def register_routes(app: FastAPI, store: AnalyticsStore | None) -> None:
                         ingested.get("envelopes"),
                         analysis.ticks_analyzed,
                     )
+                    with prism_lock:
+                        prism_state.update({"status": "completed", "error": None})
                 except Exception as exc:  # noqa: BLE001 — observateur jamais fatal
                     _LOGGER.warning(
                         "ingestion du flux PRISM interrompue (%s): %s", url, exc
                     )
+                    with prism_lock:
+                        prism_state.update({"status": "failed", "error": str(exc)})
                 finally:
                     client.close()
 
@@ -683,11 +693,33 @@ def register_routes(app: FastAPI, store: AnalyticsStore | None) -> None:
                 target=_run, name="echos-prism-ingest", daemon=True
             )
             prism_state.update(
-                {"thread": thread, "url": url, "runId": request.runId}
+                {
+                    "thread": thread,
+                    "url": url,
+                    "runId": request.runId,
+                    "status": "running",
+                    "error": None,
+                }
             )
             thread.start()
 
         return {"started": True, "wsUrl": url, "runId": request.runId}
+
+    @app.get("/ingest/prism/status", tags=["ingestion"])
+    def prism_ingest_status(run_id: str = Query(..., alias="runId", min_length=1)) -> dict:
+        if not _IDENTIFIER.fullmatch(run_id):
+            raise HTTPException(status_code=400, detail="runId must be a safe identifier")
+        with prism_lock:
+            if prism_state.get("runId") != run_id:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"aucun état d'ingestion PRISM pour le run : {run_id}",
+                )
+            return {
+                "runId": run_id,
+                "status": prism_state["status"],
+                "error": prism_state["error"],
+            }
 
     @app.get("/api/runs", tags=["api"])
     def list_runs() -> dict:

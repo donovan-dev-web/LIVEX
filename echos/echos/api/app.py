@@ -34,6 +34,7 @@ _ENDPOINTS = [
     "/api/control/status",
     "/api/control/{action}",
     "/api/runs/{id}",
+    "/ingest/prism/status",
     "/api/runs/{id}/prism-stream",
     "/api/runs/{id}/prism-analysis",
     "/api/runs/{id}/prism-indicators",
