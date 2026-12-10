@@ -115,9 +115,16 @@ Deux précisions normatives :
   pour qu'aucun lecteur ne croie qu'un handler y calcule l'état. C'est une correction de
   texte (D7), sans changement de comportement.
 
-Mises à jour aléatoires (D8) : la phase est active seulement si le profil déclare
-`updates.enabled`. Sans ce drapeau, le démarrage est **refusé**. Une capacité inactive ne doit
-jamais l'être en silence. **Exigé, non implémenté** (REV-04).
+Mises à jour aléatoires (D8, état constaté le 2026-12-10) : la capacité est **exigée et en
+place**. La phase est active seulement si le profil déclare `updates.enabled`, un **entier 0 ou
+1** ; toute autre valeur est refusée. Deux refus stables la rendent visible : `updates.required`
+au démarrage quand le groupe `updates` est absent, avec un message qui nomme `params.json` et la
+clé ; et `updates.materials_missing` à la compilation quand `enabled: 1` est déclaré sans les
+matériaux `grass` et `dirt`. Une capacité inactive ne doit jamais l'être en silence.
+
+Restent ouverts, dans une autre passe : le drapeau **absent** vaut 1, ce qui laisse les huit
+profils actuels sans changement de `contentHash` ; la déclaration explicite du drapeau dans ces
+huit packs et le renommage de la clé `updates.randomTicksPerRegionPerTick` sont datés **REV-39**.
 
 Ordre par identifiant (texte corrigé le 2026-12-10, REV-03 R2) : P3 trie les commandes par
 `(agentId, commandId, kind)`. Quand deux commandes visent la même ressource, l'agent de plus
@@ -440,6 +447,9 @@ Quatre phrases réécrites dans ce document, sans code, sans test, sans empreint
 - « Une case par agent » n'est **pas** affirmée comme tenue : c'est un écart constaté, renvoyé à
   REV-39 (§10).
 - « Une action différée par agent » décrit le remplacement réel et son compteur (§6.3).
+- Les mises à jour aléatoires ne sont plus « non implémentées » : `updates.enabled` entier 0/1,
+  refus `updates.required` au démarrage, refus `updates.materials_missing` à la compilation ;
+  drapeau absent = 1, huit packs et renommage de clé en REV-39 (§3.3).
 
 `CONTENT_SPEC.md` n'est pas touché : aucune de ces quatre phrases ne s'y trouve.
 
