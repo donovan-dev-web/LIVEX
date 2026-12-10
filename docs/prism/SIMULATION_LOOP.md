@@ -2,7 +2,7 @@
 
 **Composant** : PRISM
 **Statut** : [IMPLÉMENTATION EN COURS — PRISM-026, 040–042, 050–056, 070–072 (SOCLE)]
-**Dernière mise à jour** : 3 novembre 2026
+**Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : [`DATA_MODEL.md`](DATA_MODEL.md), [`DETERMINISM.md`](DETERMINISM.md), [`API_CONTRACTS.md`](API_CONTRACTS.md)
 **Source Monographie** : —
 
@@ -21,19 +21,27 @@ Le monde avance **au tick**. SYNE est l'horloge maîtresse : PRISM exécute le t
 | # | Phase | Contenu | Parallélisme |
 | :-- | :-- | :-- | :-- |
 | 1 | **Réception** | Validation de version, d'identifiants, d'idempotence (`commandId` déjà vu → résultat rejoué) | séquentiel |
-| 2 | **Cycle de vie** | `Incarner` / `Retirer` ; inventaire d'un agent retiré déposé au sol | séquentiel |
-| 3 | **Arbitrage** | Clé de priorité par agent `Mix64(seedConflits, t, agentId)` ; ordre croissant de clé | séquentiel |
-| 4 | **Démarrage / annulation** | Chaque commande ouvre ou remplace une macro-action | séquentiel (ordre §3) |
+| 2 | **Cycle de vie physique** | Avance d'un pas les ordres de déplacement (`Aller`) ; décroissance de fraîcheur et événements `item_spoiled` | séquentiel |
+| 3 | **Arbitrage** | Les commandes du tick sont ordonnées par `(agentId, commandId, kind)`; l'ordre d'entrée n'est pas sémantique | séquentiel |
+| 4 | **Démarrage / annulation** | Résolution des actions différées échues, puis exécution des commandes dans l'ordre canonique (y compris `Incarner` et `Retirer`) ; une commande ouvre ou remplace une macro-action | séquentiel dans l'ordre canonique de la phase 3 |
 | 5 | **Avancement des macro-actions** | Un pas par agent actif (déplacement, minage, fabrication…) ; produit des *intentions d'écriture* | agents en parallèle, lecture seule |
-| 6 | **Application des écritures** | Résolution des conflits (§4) puis écriture des blocs, inventaires, conteneurs | séquentiel, ordre de priorité |
-| 7 | **Mises à jour programmées** | Tous les événements d'échéance `≤ t` (roue temporelle) | par région |
+| 6 | **Application des écritures** | Écriture des blocs, inventaires et conteneurs, dans l'ordre d'insertion de la file d'écritures | séquentiel, ordre de la file |
+| 7 | **Mises à jour programmées** | Tous les événements d'échéance `≤ t` (roue temporelle) et perturbations planifiées du pack | par région |
 | 8 | **Mises à jour aléatoires** | `randomTicksPerChunkPerTick` colonnes tirées par région (hasard à compteur) | par région en parallèle |
 | 9 | **Usure, péremption, chantiers** | Péremption des conteneurs, durabilité, intégrité des structures, avancement des chantiers | par entité |
 | 10 | **Calendrier** | Jour, saison ; événements `day_changed`, `season_changed` | séquentiel |
 | 11 | **Perception** | Pour chaque agent : observations différentielles à trois niveaux | agents en parallèle, lecture seule |
-| 12 | **Sortie** | Événements, empreintes (intervalle), audit de conservation (build de test), flux de lecture | séquentiel |
+| 12 | **Sortie du host (hors phases)** | Réponse sérialisée, empreintes (intervalle), audit de conservation (build de test), flux de lecture ; le handler de phase ne fait rien | séquentiel, après la boucle des phases |
 
-Les phases 5 et 11 sont en **lecture seule** sur le monde : seule la phase 6 (et 7–9) l'écrit. Cela garantit qu'aucun résultat ne dépend de l'ordre d'exécution des threads. PRISM-072 implémente `IWorldHost.Step` : validation et copie de la requête, progression consécutive des ticks et exécution d'un handler par phase dans cet ordre. Les commandes sont prévalidées en phase 1, exécutées en phase 4 et leurs résultats sont publiés ; le rejeu idempotent n'exécute pas de nouveau le handler. Les handlers spécifiques aux systèmes du monde se branchent sur cet orchestrateur au fil de leurs issues d'intégration.
+Les phases 5 et 11 sont en **lecture seule** sur le monde : seule la phase 6 (et 7–9) l'écrit. Cela garantit qu'aucun résultat ne dépend de l'ordre d'exécution des threads. PRISM-072 implémente `IWorldHost.Step` : validation et copie de la requête, progression consécutive des ticks et exécution d'un handler par phase dans cet ordre. Les commandes sont prévalidées en phase 1, ordonnées canoniquement en phase 3, exécutées en phase 4 et leurs résultats sont publiés ; le rejeu idempotent n'exécute pas de nouveau le handler. En cas de conflit, l'ordre séquentiel canonique est déterministe mais ne promet pas d'équité.
+
+La phase 7 exécute aussi les **perturbations exogènes** déclarées par `params.json` : une
+perturbation s'applique au tick exact qu'elle déclare, une seule fois, dans l'ordre `(tick, id)`.
+`fill` pose un matériau, `clear` retire des surcharges de blocs (filtrées par matériau). Elle émet
+`perturbation_applied`, ne modifie pas le ledger de matière, et ses blocs persistent dans l'instantané
+et les checkpoints — aucun état de phase à sauvegarder. Ce mécanisme prépare les conditions
+externes de E5 (sécheresse) et E7 (mur puis corridor), sans donner à SYNE ni aux agents l'autorité
+sur la perturbation.
 
 ## 3. Macro-actions
 
@@ -53,8 +61,8 @@ Chaque étape a une **durée en ticks** et une **liste d'échecs motivés** (`AP
 
 Deux agents peuvent viser le même bloc, la même case de pose, le même dernier objet d'un conteneur, la même place à une station.
 
-- La résolution est **déterministe mais équitable** : l'ordre de priorité est une fonction de `(seed, tick, agentId)` ; l'agent de plus petit identifiant ne gagne pas systématiquement.
-- Le **perdant** reçoit un événement `action_failed` avec la raison (`blocked_by_other`, `target_gone`, `station_busy`).
+- La résolution est **déterministe, sans équité** : les commandes sont ordonnées par `(agentId, commandId, kind)` et traitées séquentiellement. L'agent de plus petit identifiant gagne donc systématiquement un conflit sur une même cible.
+- L'hôte n'émet aujourd'hui ni `blocked_by_other` ni `target_gone` ni `station_busy` : la commande perdante échoue pour sa propre raison, ou réussit si l'ordre canonique lui est favorable. `ConflictArbitrator` (priorité `(seed, tick, agentId)`) existe dans le noyau mais n'est appelé par aucun handler de l'hôte. L'arbitrage équitable, et ses raisons de conflit, sont l'objet de **REV-03** ; il arrivera avec sa propre référence d'empreintes.
 - Une station est utilisée par **un agent à la fois** par défaut (`stationCapacity`, paramètre).
 - Aucune collision entre agents : ils peuvent se croiser et partager une case (Q-08).
 
@@ -84,7 +92,7 @@ Le calendrier est **exprimé en ticks**, indépendant du `simulatedSecondsPerTic
 
 `WorldUpdateScheduler` dérive la gigue d'une clé de bloc, du tick d'ancrage du cycle actif (conservé dans l'événement) et de l'étape via le flux `growthJitter`, sans état aléatoire mutable. Une culture qui sort de dormance commence un nouveau cycle de croissance. Les délais planifiés sont au moins d'un tick.
 
-`RandomTickProcessor` choisit des colonnes distinctes par région à partir d'une permutation déterministe. Le calcul des mises à jour est parallèle et en lecture seule ; les écritures retournées sont appliquées ensuite en ordre croissant de région puis d'ordinal, de sorte que le nombre de workers ne change pas le résultat. `GrassSpreadSystem` est un consommateur de ces échantillons : une terre exposée peut devenir de l'herbe si une colonne cardinale voisine en porte déjà, selon `updates.grassSpreadChancePermille` et le flux indépendant `grassSpread`.
+`RandomTickProcessor` choisit des colonnes distinctes par région à partir d'une permutation déterministe. Le calcul des mises à jour est parallèle et en lecture seule ; les écritures retournées sont appliquées ensuite en ordre croissant de région puis d'ordinal, au-dessus du bloc de surface, de sorte que le nombre de workers ne change pas le résultat. `RandomUpdatesTickPhase` relie le paramètre `updates.randomTicksPerChunkPerTick` du pack aux random ticks du host. `GrassSpreadSystem` est le consommateur actuellement branché : une terre exposée peut devenir de l'herbe si une colonne cardinale voisine en porte déjà, selon `updates.grassSpreadChancePermille` et le flux indépendant `grassSpread`.
 
 `CropGrowthSystem` plante une culture sur le matériau de support déclaré, vérifie l'eau dans le rayon Manhattan configuré et programme chaque stade selon le facteur saisonnier et la gigue déterministe. Les cultures dormantes peuvent être reprogrammées lors d'un changement de saison. L'arrivée au dernier stade publie un événement `crop_ripe` ; le flétrissement est programmé après le délai défini. `GrowthRuleRuntimeCompiler` relie les règles JSON compilées aux identifiants stables de matériaux. La récolte reste une action séparée.
 
@@ -109,6 +117,7 @@ Q-04, Q-09 (`adr/README.md` §3).
 | 3 novembre 2026 | Macro-action de construction alignée sur la commande `DemarrerChantier` (puis `Contribuer`) | Audit de cohérence avec le code |
 | 2 novembre 2026 | Péremption paresseuse par contenant et propagation d'herbe configurable raccordée aux random ticks | PRISM-044/045 |
 | 2 novembre 2026 | Croissance de culture saisonnière et flétrissement, règles JSON liées aux matériaux compilés | PRISM-043 |
+| 10 décembre 2026 | Phase 12 renommée « sortie du host, hors phases » ; phases 2 et 4 alignées (mouvement en 2, `Incarner`/`Retirer` en 4) ; écritures dans l'ordre de la file ; arbitrage déclaré « déterministe, sans équité » | Corrections de texte, REV-01 D5/D7, sans changement de comportement |
 | 2 novembre 2026 | Orchestrateur `IWorldHost.Step`, validation/snapshot des requêtes, ordre fixe des 12 phases et dispatch idempotent | PRISM-072 |
 | 2 novembre 2026 | Cycle de vie du corps, graphe de déplacement 2.5D et A* entier borné avec cache | PRISM-050–052 |
 | 2 novembre 2026 | Perception différentielle plafonnée et arbitrage stateless des conflits implémentés dans le noyau | PRISM-054/055 |

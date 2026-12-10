@@ -41,9 +41,12 @@ Séquence de préparation (plan de contrôle HTTP + plan de données) :
 ```text
 Prepare(config, seed, contentHash)
  → world_ready(worldVersion, worldChecksum, spawnSites[], calendar, params)
- → SYNE : Incarner(agent…) pour la population initiale
- → Start(maxTicks) → [ tick t ← TickRequest ; TickResult ]*
+ → Start(maxTicks)
+ → tick 0 : SYNE émet Incarner(agent…) pour la population initiale
+ → [ tick t ← TickRequest ; TickResult ]*
 ```
+
+L'ordre réel est **`Start` puis `Incarner` au tick 0** : le host tourne déjà quand la population initiale est incarnée. Le contrat `2.0.0` rend cet ordre normatif.
 
 ### 2.1 Plafond de réponse et pagination (ADR-014, PRISM-142)
 
@@ -91,18 +94,21 @@ Chaque tick de cycle de vie applique la décroissance de fraîcheur des inventai
 | `DemarrerChantier` | `{siteId, templateId, origin:{x,y,z}}` (ou `position`) | Courte | `target_out_of_world`, `terrain_unsuitable`, `volume_not_clear`, `unknown_template`, `site_overlaps` |
 | `Contribuer` | `{siteId}` ; une unité de travail et les matériaux dus par agent et par tick | Un tick par contribution | `site_not_found`, `site_not_active`, `duplicate_contribution`, `construction_block_obstructed`, `materials_missing`, `access_denied` |
 | `Transferer` | Agent destinataire, objet, quantité | Courte | `refused`, `too_far`, `capacity_reached`, `item_missing`, `not_perceived` |
+| `Echanger` | `{offerId, recipientAgentId, offeredItem, offeredQuantity, requestedItem, requestedQuantity}` ; règlement d'une offre acceptée côté SYNE | Courte | `refused`, `too_far`, `capacity_reached`, `item_missing`, `not_perceived`, `unknown_item`, `same_item` |
 | `DefinirAcces` | `{siteId, rules:[{kind:"agent"\|"group", id, rights:["build", ...]}]}` | Courte | `not_owner`, `unknown_target`, `invalid_payload` |
 | `DefinirAccesConteneur` | `{container:{x,y,z}, rules:[{kind:"agent"\|"group", id, rights:["take"\|"put", ...]}]}` | Courte | `not_owner`, `container_not_found`, `not_adjacent`, `not_perceived`, `invalid_payload` |
 | `Incarner` / `Retirer` | `Incarner`: `{position:{x,y,z}, profile?}` ; `Retirer`: raison facultative | Immédiate | `invalid_position`, `agent_exists`, `agent_not_found` |
 | `Annuler` | — | Immédiate | `nothing_to_cancel` |
 
-**Macro-actions** (même enveloppe) : `ObtenirObjet{ type|tag, qty, hint }`, `Fabriquer{ recipeId }`, `FabriquerMacro{ recipeId }`, `Cultiver{ parcel }`, `Contribuer{ siteId }`. `ObtenirObjet`, `FabriquerMacro`, `Cultiver` et `Annuler` sont dispatchées par le host comme séquences multi-ticks pilotées par la phase `AdvanceMacroActions` ; `Fabriquer` reste l'action à effet différé décrite ci-dessus. La construction passe par `DemarrerChantier{ templateId, position }` puis `Contribuer{ siteId }` : il n'existe pas de kind `Construire` dispatché. `Demander`/`Offrir` sont des accords **SYNE-only** ; seul `Transferer` traverse le contrat.
+**Macro-actions** (même enveloppe) : `ObtenirObjet{ type|tag, qty, hint }`, `Fabriquer{ recipeId }`, `FabriquerMacro{ recipeId }`, `Cultiver{ parcel }`, `Contribuer{ siteId }`. `ObtenirObjet`, `FabriquerMacro`, `Cultiver` et `Annuler` sont dispatchées par le host comme séquences multi-ticks pilotées par la phase `AdvanceMacroActions` ; `Fabriquer` reste l'action à effet différé décrite ci-dessus. La construction passe par `DemarrerChantier{ templateId, position }` puis `Contribuer{ siteId }` : il n'existe pas de kind `Construire` dispatché. `Demander`/`Offrir` demeurent des accords **SYNE-only**; après acceptation, SYNE peut demander un `Transferer` ou un règlement bilatéral `Echanger` à PRISM.
 
-**Transfert entre agents.** Il n'a lieu qu'après un accord conclu côté SYNE ; PRISM l'exécute de façon **atomique** (tout ou rien).
+**Transfert entre agents.** `Transferer` et `Echanger` ne transportent ni politique de prix ni valeur d'objet. `Echanger` est le point de règlement d'une offre bilatérale acceptée côté SYNE : les deux identifiants/quantités sont explicites, les deux agents doivent être proches et le destinataire doit avoir été perçu. Le noyau échange les deux inventaires en transaction tout-ou-rien; un manque, une capacité insuffisante ou une validation refusée ne laisse aucun transfert partiel. `offerId` est renvoyé dans le résultat pour relier le règlement à la négociation archivée côté SYNE. Le protocole d'offre/acceptation et sa politique BDI ne sont pas encore raccordés.
 
-**Chantiers (socle host).** Avec un pack compilé, `DemarrerChantier`, `Contribuer` et `DefinirAcces` sont dispatchées de façon idempotente dans le tick. Chaque contribution apporte une unité de travail et débite atomiquement de l'inventaire les matériaux dus au prorata du travail ; une contribution refusée ne consomme rien. Le propriétaire et les droits `build` sont contrôlés, et matériaux consommés/manquants, progression, gabarits compilés et blocs posés survivent au checkpoint. La perception des chantiers est raccordée au flux d'observations et un consommateur applique les effets d'abri sous ACL `use` (agents et groupes) ; les autres types d'effets restent à raccorder.
+**Chantiers (socle host).** Avec un pack compilé, `DemarrerChantier`, `Contribuer` et `DefinirAcces` sont dispatchées de façon idempotente dans le tick. Chaque contribution apporte une unité de travail et débite atomiquement de l'inventaire les matériaux dus au prorata du travail ; une contribution refusée ne consomme rien. Le propriétaire et les droits `build` sont contrôlés, et matériaux consommés/manquants, progression, gabarits compilés et blocs posés survivent au checkpoint. La perception des chantiers est raccordée au flux d'observations et un consommateur applique les effets d'abri sous ACL `use` (agents seulement ; une ACL de groupe est inerte) ; les autres types d'effets restent à raccorder.
 
-**Actions atomiques (socle host).** Avec un pack compilé, `Miner`, `Poser`, `Fabriquer`, `Labourer`, `Planter`, `Recolter`, `Consommer`, `Transferer`, `Prendre` et `Deposer` sont dispatchées dans le tick. `Miner`, `Fabriquer`, `Labourer`, `Planter` et `Recolter` appliquent leur effet à l'échéance, après validation de leurs préconditions à la résolution ; les autres primitives s'exécutent au tick de la commande. `Poser` crée un inventaire de conteneur pour un objet portant le tag `container` ; la capacité host par défaut est de 24 emplacements. `Prendre`/`Deposer` prennent `{container:{x,y,z}, item, quantity}` et exigent un conteneur perçu et adjacent. Les conteneurs non vides empêchent le minage de leur bloc, et contenus, propriétaire et ACL du noyau survivent au checkpoint ; la configuration des ACL par commande et la péremption des piles sont raccordées, et les macro-actions attendent la résolution de l'action demandée avant d'avancer.
+**ACL de groupe (constat du 10 décembre 2026).** Le noyau stocke les règles `kind: "group"`, mais l'hôte ne fournit jamais l'appartenance : la phase de perception passe `groupMembership: null`. Une ACL de groupe est donc **stockée et inerte**. Seuls les droits par agent (`kind: "agent"`) sont applicables en `1.0.0`. Aucun consommateur ne doit fonder un comportement sur une ACL de groupe ; le passage à des droits collectifs effectifs est l'objet de la décision D3 et du contrat `2.0.0`.
+
+**Actions atomiques (socle host).** Avec un pack compilé, `Miner`, `Poser`, `Fabriquer`, `Labourer`, `Planter`, `Recolter`, `Consommer`, `Transferer`, `Echanger`, `Prendre` et `Deposer` sont dispatchées dans le tick. `Miner`, `Fabriquer`, `Labourer`, `Planter` et `Recolter` appliquent leur effet à l'échéance, après validation de leurs préconditions à la résolution ; les autres primitives s'exécutent au tick de la commande. `Poser` crée un inventaire de conteneur pour un objet portant le tag `container` ; la capacité host par défaut est de 24 emplacements. `Prendre`/`Deposer` prennent `{container:{x,y,z}, item, quantity}` et exigent un conteneur perçu et adjacent. Les conteneurs non vides empêchent le minage de leur bloc, et contenus, propriétaire et ACL du noyau survivent au checkpoint ; la configuration des ACL par commande et la péremption des piles sont raccordées, et les macro-actions attendent la résolution de l'action demandée avant d'avancer.
 
 **Cycle de vie (socle host).** `Incarner` prend `agentId` dans l'enveloppe et une position `x/y/z` en cellules de grille (z = niveau des pieds) ; `profile` accepte `speedPermille` et `carrySlots`, avec valeurs par défaut du noyau. `Retirer` dépose l'inventaire au sol et les piles identiques de même taille se regroupent. `Aller` prend `{target:{x,y,z}}`, calcule un chemin A* à la réception puis avance d'une case par tick ; l'arrivée émet `action_completed` avec `result{completed:true}` et une interruption émet `action_failed` avec `path_interrupted`. Ordres de déplacement et position sont checkpointés. Ces commandes sont idempotentes, leurs entités et objets au sol apparaissent dans le flux de lecture et leur état survit aux checkpoints ; cela ne constitue pas encore une observation filtrée par agent.
 
@@ -112,18 +118,20 @@ Chaque événement porte `{ eventId, tick, kind, agentId?, payload }`.
 
 | Événement | Contenu |
 | :-- | :-- |
+| `action_started` | `commandId`, début d'une action à effet différé |
 | `action_completed` | `commandId`, résultat (objets obtenus, bloc modifié) |
 | `action_failed` | `commandId`, `reason` (code stable §3), `detail` |
-| `action_interrupted` | `commandId`, cause (cible disparue, besoin critique signalé par SYNE, conflit perdu) |
 | `item_consumed` | `source` (`item` ou `source`), objet ou matériau, **effets** (valeurs de besoins à appliquer par SYNE) |
-| `block_changed_nearby` | Position, ancien/nouveau type (dans le champ proche de l'agent) |
-| `site_progress` | `siteId`, avancement, matériaux manquants |
-| `structure_completed` / `structure_damaged` | `structureId`, gabarit, intégrité |
+| `item_spoiled` | `itemTypeId`, `quantity` |
 | `crop_ripe` | Parcelle, position |
+| `crop_withered` | Parcelle, position |
 | `day_changed` / `season_changed` | Calendrier |
-| `agent_status_changed` | `sheltered`, `onPath`, `night` |
+| `macro_step_deferred` | `commandId`, étape de macro en attente de résolution |
+| `perturbation_applied` | `tick`, identifiant de la perturbation, aire, matériau |
 
-**Conflits.** En cas de conflit (§ `SIMULATION_LOOP.md` §4), le perdant reçoit `action_failed` avec `blocked_by_other` ou `target_gone`. Un échec sans raison est interdit par le contrat (sinon le planificateur ne peut pas replanifier).
+**Réservés, non promis.** Six événements figurent encore dans des textes antérieurs mais ne sont émis par aucun host `1.0.0` : `action_interrupted`, `block_changed_nearby`, `site_progress`, `structure_completed`, `structure_damaged`, `agent_status_changed`. Ils sont **réservés** : aucun consommateur ne doit fonder un comportement dessus. Un host qui les émettrait violerait la promesse « aucun événement inconnu n'est requis », pas le contraire.
+
+**Conflits.** En `1.0.0`, l'hôte n'émet ni `blocked_by_other` ni `target_gone` : l'ordre canonique `(agentId, commandId, kind)` tranche avant tout arbitrage, et le perdant est simplement la commande traitée plus tard (`SIMULATION_LOOP.md` §4). L'arbitrage équitable, et les raisons de conflit qui vont avec, sont l'objet de REV-03 et du contrat `2.0.0`. Un échec sans raison reste interdit par le contrat (sinon le planificateur ne peut pas replanifier).
 
 ## 5. Observations (PRISM → SYNE)
 
@@ -165,7 +173,9 @@ Le host expose la readiness et le cycle de contrôle HTTP authentifié ; le lock
 
 ## 8. Versionnement et compatibilité
 
-> **Contrat gelé en `1.0.0` le 4 novembre 2026** (PRISM-081) : `ProtocolVersion.Current` vaut `1.0.0` ; la matrice contractuelle `CommandMatrixContractTests` couvre les 21 kinds de commande sur les trois liaisons (23/23 verts) et la campagne dorée réduite de `Prism.Bots.Tests` a produit des empreintes identiques avant et après l'optimisation du tick. Tout changement ultérieur du vocabulaire, des payloads ou de la sémantique est une **version MAJOR en pré-release** ; un ajout de champ facultatif reste MINOR.
+> **Contrat gelé en `1.0.0` le 4 novembre 2026** (PRISM-081) : `ProtocolVersion.Current` vaut `1.0.0` ; la matrice contractuelle `CommandMatrixContractTests` couvre les 22 kinds de commande sur les trois liaisons (23/23 verts) et la campagne dorée réduite de `Prism.Bots.Tests` a produit des empreintes identiques avant et après l'optimisation du tick. Tout changement ultérieur du vocabulaire, des payloads ou de la sémantique est une **version MAJOR en pré-release** ; un ajout de champ facultatif reste MINOR.
+>
+> **Corrections de texte du 10 décembre 2026.** Le gel porte sur le vocabulaire, les payloads et la sémantique observés par un client. Quatre corrections alignent le texte sur ce que le host fait déjà, sans changer un octet du fil : comptage des kinds (22, `Annuler` inclus), phase 12 nommée « sortie du host, hors phases », ordre des écritures (file d'insertion), séquence `Start` puis `Incarner`. Les six événements jamais émis passent en « réservés, non promis », et les quatre événements réellement émis qui manquaient sont listés. Aucune empreinte ne bouge ; le contrat [`2.0.0`](API_CONTRACTS-2.0.0.md) reprend ces corrections et fixe la cible.
 
 | Cas | Règle |
 | :-- | :-- |

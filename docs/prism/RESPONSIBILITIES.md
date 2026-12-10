@@ -29,14 +29,16 @@
 | Temps physique : jour, saison, croissance, péremption | Reçoit des événements | **Possède** | Lit |
 | Recettes, chaînes, stations, outils | Connaît (savoir) | **Possède** (règles et exécution) | Lit |
 | Structures, chantiers, accès | Décide quoi bâtir | **Possède** (état, effets, listes d'accès) | Lit |
-| Groupes comme notion | **Possède** | **Ignore** : ne voit que des identifiants autorisés | Lit |
+| Groupes comme notion | **Possède** | Stocke des identifiants de groupe dans les ACL, mais ne résout aucune appartenance | Lit |
 | Territoires (zones de présence) | Calcule sur positions observées | Fournit positions | Observe |
 | Mesures d'analyse (indices, viabilité) | — | — | **Possède** |
+
+**ACL de groupe (constat du 10 décembre 2026).** Le noyau PRISM stocke des règles d'accès portant `kind: "group"`, mais l'hôte ne fournit jamais l'appartenance : la phase de perception passe `groupMembership: null`. Une ACL de groupe est donc **stockée et inerte**, et seuls les droits par agent sont applicables. Le passage à des droits collectifs effectifs suppose une décision (D3, option A) et un apport d'appartenance par SYNE ; il n'est pas dans le périmètre de la `1.0.0`.
 
 ## 3. Ce que PRISM ne fait jamais
 
 - Décider du comportement d'un agent, choisir une cible à sa place, ou répondre par une connaissance globale (information locale).
-- Connaître la notion de groupe, de confiance ou d'intention.
+- Connaître la notion de groupe, de confiance ou d'intention : il stocke des identifiants autorisés, jamais une appartenance.
 - Dépendre d'ECHOS ou du visualiseur pour avancer.
 
 ## 4. Plan d'extraction du monde hors de SYNE
