@@ -1,7 +1,7 @@
 # REV-03 — Arbitrage des commandes PRISM (préparation)
 
 **Document** : préparation de REV-03, ticket P1 du [backlog de revue](BACKLOG-REVUE-LIVEX.md)
-**Statut** : préparation documentaire ; décision de contrat déjà prise (sémantique « déterministe, sans équité », ordre `(agentId, commandId, kind)`) ; **aucun code, aucun test, aucun profil modifié**
+**Statut** : préparation documentaire ; décision de contrat déjà prise (sémantique « déterministe, sans équité », ordre `(agentId, commandId, kind)`) ; **sept décisions du propriétaire enregistrées le 10 décembre 2026 (§10)** ; **aucun code, aucun test, aucun profil modifié**
 **Date** : 10 décembre 2026
 **Branche** : `review/projet-v2`
 **Contrat de référence** : SYNE↔PRISM `2.0.0` — [pré-release, non en vigueur](../prism/API_CONTRACTS-2.0.0.md)
@@ -254,8 +254,9 @@ Ajoute à C la conception des revendications multi-tick (station, actions diffé
 la preuve statistique d'équité, que `ConflictArbitratorTests.ArbitrationIsRepeatableAndFairAcrossManyTicks`
 esquisse déjà. Empreintes : oui.
 
-**Recommandation de lecture, pas de décision** : A est acquis ; B est le seul complément à coût
-nul ; C et D changent le comportement et appartiennent de toute façon à une passe de recalage.
+**Décision du propriétaire (10 décembre 2026)** : option **B**. Le statu quo est conservé ;
+l'observabilité est ajoutée sans changer la trajectoire. Les options C et D restent disponibles,
+mais seulement si une expérience les exige, et passent alors par REV-39 (§10, décision R1).
 
 ---
 
@@ -287,6 +288,14 @@ Repris du backlog, puis rendus vérifiables :
 5. Le lien avec PRISM-055 est vérifié avant toute création de ticket (`docs/prism/ISSUES.md`).
 6. Si l'option A ou B est retenue, un test fige le comportement actuel ; si C ou D est retenue, la
    liste des empreintes à recaler est jointe à REV-39.
+7. Chaque conflit est enregistré — revendiquants, gagnant, motif du perdant — sans changer la
+   trajectoire (décision R1).
+8. Le biais d'identifiant est écrit dans le contrat **avec sa distribution observée** (R2) ;
+   la distribution se mesure à partir de l'enregistrement de R1, pas d'un test ponctuel.
+9. Les protocoles E1 à E7 randomisent l'ordre d'incarnation et l'attribution des identifiants, et
+   consignent la graine de ce tirage en provenance (R3).
+10. `station_busy` est décrit conformément au code, la réservation de station est nommée comme une
+    exclusion réelle, et la règle « une case par agent » est écrite (R4, R6).
 
 ---
 
@@ -311,12 +320,17 @@ du contrat est vraie pour C1, C3, C5, C6, C7 ; elle est fausse pour C4.
 Ces trois points appartiennent au propriétaire du contrat : ils ne se corrigent pas dans ce
 document, et aucune ligne de `API_CONTRACTS-2.0.0.md` n'est modifiée ici.
 
+**Tranché le 10 décembre 2026** : X1 se corrige dans le texte, pas dans le code (R4) ; X2 et X3
+se corrigent aussi par le texte, qui nomme la réservation de station comme une exclusion réelle.
+Le mandat de cette passe ne couvre pas `API_CONTRACTS-2.0.0.md` : les corrections sont décidées et
+listées en §11, pas appliquées.
+
 ---
 
 ## 9. Ce que ce document ne fait pas
 
 - Il ne branche pas `ConflictArbitrator` et ne modifie aucun handler.
-- Il ne décide ni l'option C ni l'option D : la décision D5 tient (« déterministe, sans équité »).
+- Il enregistre la décision du 10 décembre 2026 (option B) ; il ne branche ni C ni D.
 - Il ne lance aucun test, aucun build, aucune campagne : les effets sur les empreintes sont
   annoncés comme **non mesurés** quand ils le sont.
 - Il ne recale aucune empreinte et ne touche ni `prism/content/*` ni les profils SYNE.
@@ -325,17 +339,41 @@ document, et aucune ligne de `API_CONTRACTS-2.0.0.md` n'est modifiée ici.
 
 ---
 
-## 10. Points qui appartiennent à Donovan
+## 10. Décisions du propriétaire (10 décembre 2026)
 
-| # | Point | Pourquoi il n'appartient pas à l'implémentation |
+Principe qui guide les sept décisions : **on ne change pas le moteur quand une campagne peut
+corriger le biais ; on change le moteur seulement quand une expérience ne peut pas exister
+autrement.** Aucune des sept expériences E1 à E7 n'est bloquée par ces décisions.
+
+| # | Décision | Motif | Conséquence |
+| :-- | :-- | :-- | :-- |
+| R1 | **Option B** : statu quo, plus l'enregistrement de chaque conflit (revendiquants, gagnant, motif du perdant), sans changer la trajectoire | une campagne peut corriger le biais ; changer les gagnants n'est pas nécessaire à E1…E7 | C et D restent possibles, seulement si une expérience les exige, et alors dans la passe REV-39 |
+| R2 | Le biais d'identifiant **s'écrit dans le contrat**, explicitement, avec sa distribution observée | il est réel ; un biais tu est un biais non interprétable | paragraphe à ajouter au §8 du contrat ; la distribution vient de l'enregistrement de R1 (§11) |
+| R3 | **Règle de protocole** : l'ordre d'incarnation et l'attribution des identifiants sont randomisés dans les protocoles | sans cela, le biais est corrélé au traitement et E1 à E7 perdent leur validité | règle à écrire dans les protocoles de REV-08 ; tirage depuis la graine du run, consigné en provenance ; moteur inchangé |
+| R4 | `station_busy` : **corriger le texte**, pas le comportement | le code est testé et utilisé par la campagne R1 ; le texte ne l'est pas | §8 du contrat : retirer `station_busy` des codes non émis, nommer la réservation de station comme exclusion multi-tick |
+| R5 | Action différée écrasée : **documenter le fait et ajouter un compteur**, sans changer le comportement maintenant | le fait est réel et doit être visible ; le corriger changerait la trajectoire sans expérience qui l'exige | compteur exposé dans les métriques du host, hors flux de tick (donc sans empreinte) ; règle « une action en attente par agent » écrite au contrat |
+| R6 | Deux agents sur la même case : **comportement actuel conservé, une case par agent** ; documenter au contrat | aucune expérience ne l'exige autrement, et le changer déplacerait les positions | phrase au contrat. Le §3.2 de ce document reste la lecture de code : l'implémentation devra constater que le code tient cette règle ; sinon l'écart va en REV-39 |
+| R7 | **PRISM-055 est confirmé** comme ticket de référence | il couvre déjà l'arbitrage des intentions | la vérification GitHub reste à faire au moment de créer le ticket |
+
+**Ce qui n'est pas décidé** : le branchement de `ConflictArbitrator` et l'arbitrage équitable
+`(seed, tick, agentId)`. Ils restent hors périmètre de la `2.0.0`, comme le contrat l'écrit déjà
+(`API_CONTRACTS-2.0.0.md:493`).
+
+---
+
+## 11. Suite — ce qui reste à écrire, hors de cette passe
+
+Le mandat du 10 décembre 2026 couvre ce document, REV-04, le backlog et `DETERMINISM.md`. Les
+corrections de contrat décidées ci-dessus ne sont donc **pas appliquées** ici.
+
+| Fichier | Changement décidé | Décision |
 | :-- | :-- | :-- |
-| D-a | Choisir entre A (statu quo documenté), B (statu quo + observabilité), C (arbitre par tick) et D (équité complète) | choix scientifique : le biais d'identifiant est-il acceptable dans les campagnes ? |
-| D-b | Dire si le biais systématique en faveur du plus petit `agentId` doit être **écrit** dans le contrat, ou seulement constaté ici | le contrat est la référence de pré-release |
-| D-c | Trancher X1 (`station_busy` émis) : corriger le contrat ou changer le code | le code est testé et utilisé par la campagne R1 ; le texte ne l'est pas |
-| D-d | Trancher X2 et X3 : la réservation de station est-elle un « arbitrage » au sens du contrat ? | définition, pas implémentation |
-| D-e | Décider le sort de l'action différée écrasée (§2.3) : comportement voulu, ou défaut à corriger | changement de comportement, donc empreintes |
-| D-f | Décider si le déplacement simultané sur une même case doit être exclu | règle de monde, hors du périmètre lu ici |
-| D-g | Confirmer que PRISM-055 est bien le ticket de référence, ou le remplacer | vérification GitHub, pas lecture de code |
+| `docs/prism/API_CONTRACTS-2.0.0.md` §8 (l. 292-294) | retirer `station_busy` de la liste des codes non émis ; nommer la réservation de station comme une exclusion qui dure plusieurs ticks | R4 |
+| même fichier, §8 | paragraphe sur le biais d'identifiant, avec sa distribution observée | R2 |
+| même fichier, §3.3 / §8 | règle « une action en attente par agent » et règle « une case par agent » | R5, R6 |
+| protocoles E1…E7 (REV-08) | randomisation de l'ordre d'incarnation et des identifiants, graine consignée | R3 |
+| host PRISM | compteur de conflits et compteur d'actions différées écrasées, hors flux de tick | R1, R5 |
+| passe REV-39 | seulement si C ou D est un jour exigée par une expérience | R1 |
 
 ---
 
@@ -344,3 +382,4 @@ document, et aucune ligne de `API_CONTRACTS-2.0.0.md` n'est modifiée ici.
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 10 décembre 2026 | Préparation de REV-03 : état réel de l'arbitrage, dix situations de revendication, mesure du branchement, quatre options, trois contradictions signalées | REV-03 du backlog de revue |
+| 10 décembre 2026 | Sept décisions du propriétaire enregistrées (R1 à R7) : option B, biais d'identifiant écrit au contrat, randomisation des identifiants en protocole, texte de `station_busy` corrigé, compteur d'actions différées, une case par agent, PRISM-055 confirmé | mandat du propriétaire du 10 décembre 2026 |
