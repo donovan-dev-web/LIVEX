@@ -27,6 +27,8 @@ public sealed record GroupDissolution(
 /// <summary>Événement discret de décision collective (SYNE-061, consensus pondéré par la confiance).</summary>
 public sealed record GroupDecision(ulong GroupId, ulong Tick, ulong LeaderId, DesireKind Decision, double Consensus);
 
+public sealed record GroupDecisionPreference(ulong GroupId, DesireKind Decision, double Consensus);
+
 /// <summary>
 /// Système de groupes émergents (SYNE-060/061, décisions
 /// n°23/24). Il n'invente aucune coalition scriptée : les groupes naissent de la
@@ -47,11 +49,11 @@ public sealed record GroupDecision(ulong GroupId, ulong Tick, ulong LeaderId, De
 /// <item><b>Leader émergent</b> (SYNE-061) : membre de plus forte confiance
 ///  entrante intra-groupe (départage par id minimal) ;</item>
 /// <item><b>Décisions collectives</b> (SYNE-061) : adoption par quorum
-///  <c>consensusThreshold</c> sur l'intention dominante des membres —
-///  <b>exposées seulement</b> (état du groupe, `LastDecisions`, snapshot et
-///  événement <c>group_decision</c>), jamais injectées dans l'utilité
-///  individuelle (arbitrage A0-3 du 17/10/2026, qui remplace la propagation
-///  SYNE-076) ;</item>
+///  <c>consensusThreshold</c> sur l'intention dominante des membres, exposée
+///  dans l'état du groupe, <c>LastDecisions</c>, le snapshot et l'événement
+///  <c>group_decision</c>. Un consensus actif peut fournir une action de repli
+///  lorsque le membre n'a pas de décision individuelle valide; il ne modifie
+///  jamais les scores d'utilité individuels ;</item>
 /// <item><b>Distances des paires liées</b> (A0-3) : la liaison n'a aucune clause
 ///  de proximité explicite — la décroissance de confiance (0,9/tick sans
 ///  interaction) éteint de lui-même un lien distants — et la distance des paires
@@ -107,6 +109,22 @@ public sealed partial class GroupSystem
 
     /// <summary>Décisions collectives adoptées au tick courant.</summary>
     public IReadOnlyList<GroupDecision> LastDecisions => _lastDecisions;
+
+    public GroupDecisionPreference? DecisionForMember(ulong memberId)
+    {
+        foreach (Group group in _groups.Values.OrderBy(static group => group.Id))
+        {
+            if (group.Decision is { } decision &&
+                group.Members.Contains(memberId) &&
+                group.LeaderId is not null &&
+                group.Consensus >= _settings.ConsensusThreshold)
+            {
+                return new GroupDecisionPreference(group.Id, decision, group.Consensus);
+            }
+        }
+
+        return null;
+    }
 
     /// <summary>
     /// Révision des groupes au tick courant (LOD <c>reviewIntervalTicks</c>),

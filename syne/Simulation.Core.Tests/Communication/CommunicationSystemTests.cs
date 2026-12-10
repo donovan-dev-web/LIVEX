@@ -297,6 +297,28 @@ public class CommunicationSystemTests
     }
 
     [Fact]
+    public void ZeroSendAndReceiveCaps_DisableCommunication()
+    {
+        (_, CommunicationSystem system, Dictionary<ulong, MindState> minds) = Build(
+            Settings(s =>
+            {
+                s.TransmissionRange = 30;
+                s.MaxSendsPerTick = 0;
+                s.MaxReceivesPerTick = 0;
+                s.RelayEnabled = false;
+            }),
+            (1, new Position(10, 10), 1.0),
+            (2, new Position(20, 10), 1.0));
+
+        minds[1].Communication.Enqueue(Message(1, "disabled", tick: 1));
+        brains(system, minds, tick: 1);
+
+        Assert.Empty(system.LastSent);
+        Assert.Empty(system.LastReceived);
+        Assert.Equal(0, minds[2].Communication.RecentIncomingCount);
+    }
+
+    [Fact]
     public void Relay_DegradesConfidenceAndStopsAtMaxHops()
     {
         // Décision n°10 : × 0.9 par saut (10 %/hop). Les relais préservent

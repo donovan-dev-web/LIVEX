@@ -9,6 +9,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Simulation.Console.Integration;
 using Simulation.Console.Observability;
 using Simulation.Core.Configuration;
 
@@ -57,6 +58,79 @@ public sealed partial class ControlServer : IAsyncDisposable
             }
 
             return (200, ToJson(OkJson("shutdown")));
+        }
+
+        if (_healthOnly && path == "/api/control/checkpoint" && method == "POST")
+        {
+            if (!IsAuthorized(request))
+            {
+                return (401, ToJson(ErrorJson("unauthorized", "Un jeton de session valide est requis.")));
+            }
+
+            if (_coupledCheckpointRequests is null)
+            {
+                return (404, ToJson(ErrorJson("not_found", "La sauvegarde couplée n'est pas disponible.")));
+            }
+
+            JsonElement checkpointBody = await ReadBodyAsync(request);
+            if (checkpointBody.ValueKind != JsonValueKind.Object ||
+                !checkpointBody.TryGetProperty("checkpointId", out var idElement) ||
+                idElement.ValueKind != JsonValueKind.String)
+            {
+                return (400, ToJson(ErrorJson("invalid_checkpoint_id", "checkpointId doit être une chaîne.")));
+            }
+
+            var checkpointId = idElement.GetString()!;
+            try
+            {
+                CoupledCheckpointStore.ValidateCheckpointId(checkpointId);
+            }
+            catch (ArgumentException exception)
+            {
+                return (400, ToJson(ErrorJson("invalid_checkpoint_id", exception.Message)));
+            }
+
+            if (!_coupledCheckpointRequests.TryWrite(checkpointId))
+            {
+                return (429, ToJson(ErrorJson("checkpoint_queue_full", "La file de sauvegarde est pleine.")));
+            }
+
+            return (202, ToJson(new { ok = true, state = "queued", checkpointId }));
+        }
+
+        if (_healthOnly && path == "/api/control/speed" && method == "POST")
+        {
+            if (!IsAuthorized(request))
+            {
+                return (401, ToJson(ErrorJson("unauthorized", "Un jeton de session valide est requis.")));
+            }
+
+            if (_coupledPace is null)
+            {
+                return (404, ToJson(ErrorJson("not_found", "Le réglage de cadence n'est pas disponible.")));
+            }
+
+            JsonElement speedBody = await ReadBodyAsync(request);
+            if (speedBody.ValueKind != JsonValueKind.Object ||
+                !speedBody.TryGetProperty("ticksPerSecond", out var speedElement) ||
+                speedElement.ValueKind != JsonValueKind.Number ||
+                !speedElement.TryGetDouble(out var ticksPerSecond) ||
+                !CoupledPace.IsValid(ticksPerSecond))
+            {
+                return (400, ToJson(ErrorJson(
+                    "invalid_ticks_per_second",
+                    $"ticksPerSecond doit être un nombre entre 0 et {CoupledPace.MaximumTicksPerSecond}.")));
+            }
+
+            // La boucle relit la cadence à chaque tick : la réponse ne promet pas
+            // que le tick en cours a changé de rythme, seulement la frontière suivante.
+            _coupledPace.TrySet(ticksPerSecond);
+            return (200, ToJson(new
+            {
+                ok = true,
+                ticksPerSecond = _coupledPace.TicksPerSecond,
+                appliesAt = "next-tick",
+            }));
         }
 
         // Run couplé : la santé et l'arrêt suffisent, les commandes de contrôle

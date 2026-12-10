@@ -120,6 +120,15 @@ public class ConfigLoaderMergeJsonTests
     }
 
     [Fact]
+    public void MergeJson_UnknownPropertiesAreRejectedInsteadOfSilentlyIgnored()
+    {
+        SimulationOptions @base = SimulationProfiles.Reference();
+
+        Assert.Throws<System.Text.Json.JsonException>(
+            () => ConfigLoader.MergeJson(@base, """{"communication":{"relayEnabeld":true}}"""));
+    }
+
+    [Fact]
     public void ToJson_ThenMergeJson_IsIdempotent()
     {
         SimulationOptions original = SimulationProfiles.Reference();

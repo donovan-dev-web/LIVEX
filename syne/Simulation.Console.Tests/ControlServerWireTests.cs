@@ -9,6 +9,7 @@ using System.Net.Http;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Threading.Channels;
 using Simulation.Console.Control;
 using Simulation.Core.Configuration;
 using Xunit;
@@ -28,6 +29,79 @@ public class ControlServerWireTests : IAsyncLifetime
     {
         _server.Start();
         return Task.CompletedTask;
+    }
+
+    public sealed class CoupledCheckpointControlTests : IAsyncLifetime
+    {
+        private const string SessionToken = "test-session-token";
+        private readonly int _port;
+        private readonly Channel<string> _requests;
+        private readonly ControlServer _server;
+        private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(5) };
+
+        public CoupledCheckpointControlTests()
+        {
+            _port = FreePort();
+            _requests = Channel.CreateBounded<string>(4);
+            _server = new ControlServer(
+                _port,
+                sessionToken: SessionToken,
+                healthOnly: true,
+                coupledCheckpointRequests: _requests.Writer);
+        }
+
+        public Task InitializeAsync()
+        {
+            _server.Start();
+            return Task.CompletedTask;
+        }
+
+        public async Task DisposeAsync()
+        {
+            _http.Dispose();
+            await _server.DisposeAsync();
+        }
+
+        [Fact]
+        public async Task CheckpointRequestRequiresTokenAndValidId()
+        {
+            using var unauthorized = new HttpRequestMessage(HttpMethod.Post, Url())
+            {
+                Content = new StringContent("""{"checkpointId":"manual-1"}""", Encoding.UTF8, "application/json"),
+            };
+            using var unauthorizedResponse = await _http.SendAsync(unauthorized);
+            Assert.Equal(System.Net.HttpStatusCode.Unauthorized, unauthorizedResponse.StatusCode);
+
+            using var valid = Authenticated("""{"checkpointId":"manual-1"}""");
+            using var validResponse = await _http.SendAsync(valid);
+            Assert.Equal(System.Net.HttpStatusCode.Accepted, validResponse.StatusCode);
+            Assert.True(_requests.Reader.TryRead(out var checkpointId));
+            Assert.Equal("manual-1", checkpointId);
+
+            using var invalid = Authenticated("""{"checkpointId":"../outside"}""");
+            using var invalidResponse = await _http.SendAsync(invalid);
+            Assert.Equal(System.Net.HttpStatusCode.BadRequest, invalidResponse.StatusCode);
+        }
+
+        private HttpRequestMessage Authenticated(string body)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, Url())
+            {
+                Content = new StringContent(body, Encoding.UTF8, "application/json"),
+            };
+            request.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", SessionToken);
+            return request;
+        }
+
+        private string Url() => $"http://127.0.0.1:{_port}/api/control/checkpoint";
+
+        private static int FreePort()
+        {
+            using var listener = new TcpListener(System.Net.IPAddress.Loopback, 0);
+            listener.Start();
+            return ((System.Net.IPEndPoint)listener.LocalEndpoint).Port;
+        }
     }
 
     public async Task DisposeAsync()

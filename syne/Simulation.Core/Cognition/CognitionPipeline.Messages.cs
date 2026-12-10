@@ -138,7 +138,11 @@ public sealed partial class CognitionPipeline
     /// boucle couplée (<see cref="StepCoupled"/> : délibération seule, l'action
     /// appartient à PRISM).
     /// </remarks>
-    private DesireKind Deliberate(MindState mind, Entity entity, ulong currentTick)
+    private DesireKind Deliberate(
+        MindState mind,
+        Entity entity,
+        ulong currentTick,
+        GroupDecisionPreference? groupPreference = null)
     {
         ActionSettings actions = _options.Agents.Actions;
         DesireKind chosenKind;
@@ -358,6 +362,60 @@ public sealed partial class CognitionPipeline
             }
         }
 
+        if (chosenKind == DesireKind.Idle &&
+            groupPreference is { } collective &&
+            IsCoupledGroupFallbackSupported(collective.Decision))
+        {
+            CognitionKnowledge? current = Knowledge();
+            GoalTarget? collectiveTarget = ResolveTarget(
+                collective.Decision,
+                mind,
+                current,
+                entity.Position);
+            if (collectiveTarget is not null)
+            {
+                AgentFactors factors = mind.Factors ?? new AgentFactors(entity.Traits);
+                UtilityScore idleScore = UtilityEvaluator.Evaluate(
+                    DesireKind.Idle,
+                    mind.Needs,
+                    factors,
+                    mind.SuccessRate(DesireKind.Idle),
+                    goalAge: 0,
+                    actions);
+                UtilityScore groupScore = UtilityEvaluator.Evaluate(
+                    collective.Decision,
+                    mind.Needs,
+                    factors,
+                    mind.SuccessRate(collective.Decision),
+                    goalAge: 0,
+                    actions,
+                    knowledgeConfidence: current?.EpistemicFor(collective.Decision));
+                IReadOnlyList<DecisionEvidence> evidence = EvidenceFor(mind, collectiveTarget)
+                    .Append(new DecisionEvidence(
+                        "group_consensus",
+                        $"group-{collective.GroupId}",
+                        collective.Consensus,
+                        currentTick))
+                    .ToArray();
+
+                mind.RecordDecision(
+                    [idleScore, groupScore],
+                    groupScore,
+                    deliberated: true,
+                    interrupted: false,
+                    currentTick,
+                    entity.Id.Value,
+                    collectiveTarget,
+                    evidence);
+                mind.DeliberatedThisTick = true;
+                mind.InterruptedThisTick = false;
+                mind.RecordDeliberationState(
+                    currentTick,
+                    TriggeredNeeds(mind, _options.Agents.Needs));
+                chosenKind = collective.Decision;
+            }
+        }
+
         mind.Intention = BuildGoal(chosenKind, mind, knowledge, knowledgeFresh, currentTick, entity.Position);
 
         // Planificateur (SYNE-223) : l'intention délibérée peut être une suite
@@ -365,6 +423,15 @@ public sealed partial class CognitionPipeline
         // actif, cette ligne rend l'intention inchangée.
         return AdvancePlan(mind, chosenKind, mind.Intention?.Target, entity, currentTick);
     }
+
+    private bool IsCoupledGroupFallbackSupported(DesireKind kind) =>
+        kind switch
+        {
+            DesireKind.SeekFood or DesireKind.SeekWater or DesireKind.Explore or
+                DesireKind.Socialize or DesireKind.Flee or DesireKind.Drink => true,
+            DesireKind.SecureFood => _instrumental is not null,
+            _ => false,
+        };
 
 
     /// <summary>

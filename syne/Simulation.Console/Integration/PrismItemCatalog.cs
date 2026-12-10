@@ -7,6 +7,7 @@
 //        sont comestibles ou buvables, lu dans le pack de contenu de l'hôte.
 
 using System.Text.Json;
+using Simulation.Core.Cognition;
 
 namespace Simulation.Console.Integration;
 
@@ -48,6 +49,7 @@ public sealed class PrismItemCatalog
     private readonly Dictionary<ushort, string> _keyById;
     private readonly Dictionary<string, ushort> _idByKey;
     private readonly Dictionary<string, string> _placesByKey;
+    private readonly IReadOnlyDictionary<string, ExchangeItemProfile> _exchangeProfiles;
 
     private PrismItemCatalog(
         HashSet<ushort> food,
@@ -63,6 +65,18 @@ public sealed class PrismItemCatalog
         _placesByKey = placesByKey ?? new Dictionary<string, string>(StringComparer.Ordinal);
         FoodItemIds = food.Order().ToArray();
         DrinkItemIds = drink.Order().ToArray();
+        var profiles = new Dictionary<string, ExchangeItemProfile>(StringComparer.Ordinal);
+        foreach ((ushort itemId, string key) in _keyById.OrderBy(pair => pair.Key))
+        {
+            bool satisfiesHunger = _food.Contains(itemId);
+            bool satisfiesThirst = _drink.Contains(itemId);
+            if (satisfiesHunger || satisfiesThirst)
+            {
+                profiles[key] = new ExchangeItemProfile(key, satisfiesHunger, satisfiesThirst);
+            }
+        }
+
+        _exchangeProfiles = profiles;
     }
 
     /// <summary>Catalogue vide : aucune acquisition possible, aucun objet identifié comme mangeable.</summary>
@@ -88,6 +102,8 @@ public sealed class PrismItemCatalog
 
     /// <summary>Identifiants buvables, en ordre croissant (déterministe).</summary>
     public IReadOnlyList<ushort> DrinkItemIds { get; }
+
+    public IReadOnlyDictionary<string, ExchangeItemProfile> ExchangeProfiles => _exchangeProfiles;
 
     /// <summary>
     /// Vrai si le pack déclare au moins un objet comestible : c'est la condition pour

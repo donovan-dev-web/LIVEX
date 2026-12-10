@@ -28,9 +28,9 @@ public sealed record EntityTemplate
                 throw new ArgumentException($"Plage de trait manquante : \"{name}\".");
             }
 
-            if (range.Max < range.Min)
+            if (!double.IsFinite(range.Min) || !double.IsFinite(range.Max) || range.Max < range.Min)
             {
-                throw new ArgumentException($"Plage invalide pour \"{name}\" : max {range.Max} &lt; min {range.Min}.");
+                throw new ArgumentException($"Plage invalide pour \"{name}\" : min et max doivent être finis et min <= max.");
             }
 
             if (range.Min < TraitSet.Min || range.Max > TraitSet.Max)

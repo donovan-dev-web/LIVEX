@@ -38,7 +38,7 @@ public sealed record CliOptions(
     string? LogDirectory = null,
     string? CorrelationId = null,
     string? PrismUrl = null,
-    int? PrismTicks = null,
+    long? PrismTicks = null,
     ulong? PrismSeed = null,
     string? PrismContentHash = null,
     string? PrismContentDir = null,
@@ -49,7 +49,8 @@ public sealed record CliOptions(
     string? PrismCheckpointDir = null,
     bool? ExternalWorld = null,
     string? Production = null,
-    bool PrismStandby = false)
+    bool PrismStandby = false,
+    double? PrismTicksPerSecond = null)
 {
     /// <summary>Ports d'écoute acceptés par les écouteurs BCL.</summary>
     public const int MinPort = 1;
@@ -64,6 +65,8 @@ public sealed record CliOptions(
     /// séparation de chemin ni espace.
     /// </summary>
     private static readonly System.Text.RegularExpressions.Regex RunIdPattern =
+        new("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+    private static readonly System.Text.RegularExpressions.Regex CheckpointIdPattern =
         new("^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$", System.Text.RegularExpressions.RegexOptions.CultureInvariant);
 
     /// <summary>Texte d'usage affiché par <c>--help</c>.</summary>
@@ -118,6 +121,7 @@ public sealed record CliOptions(
                                            par le viewer (run gaté, ticks suspendus).
           --prism-checkpoint-dir <path>    Répertoire des snapshots SYNE couplés (défaut :
                                            .livex/coupled-checkpoints).
+          --prism-ticks-per-second <n>     Cadence maximale du run couplé (0 = sans délai).
 
         Production (désir SYNE-223) :
           --production <objets>            Active le désir de production ; liste d'objets
@@ -181,7 +185,7 @@ public sealed record CliOptions(
         string? logDirectory = null;
         string? correlationId = null;
         string? prismUrl = null;
-        int? prismTicks = null;
+        long? prismTicks = null;
         ulong? prismSeed = null;
         string? prismContentHash = null;
         string? prismContentDir = null;
@@ -190,6 +194,7 @@ public sealed record CliOptions(
         int? prismCheckpointEvery = null;
         string? prismRestoreCheckpoint = null;
         string? prismCheckpointDir = null;
+        double? prismTicksPerSecond = null;
         bool? externalWorld = null;
         string? production = null;
         var prismStandby = false;
@@ -241,7 +246,7 @@ public sealed record CliOptions(
                     prismUrl = RequireValue(args, ref i, "--prism-url");
                     break;
                 case "--prism-ticks":
-                    prismTicks = ParseInt(RequireValue(args, ref i, "--prism-ticks"), "--prism-ticks");
+                    prismTicks = ParseLong(RequireValue(args, ref i, "--prism-ticks"), "--prism-ticks");
                     break;
                 case "--prism-seed":
                     prismSeed = ParseULong(RequireValue(args, ref i, "--prism-seed"), "--prism-seed");
@@ -267,6 +272,11 @@ public sealed record CliOptions(
 
                 case "--prism-checkpoint-dir":
                     prismCheckpointDir = RequireValue(args, ref i, "--prism-checkpoint-dir");
+                    break;
+                case "--prism-ticks-per-second":
+                    prismTicksPerSecond = ParseNonNegativeDouble(
+                        RequireValue(args, ref i, "--prism-ticks-per-second"),
+                        "--prism-ticks-per-second");
                     break;
                 case "--prism-checkpoint-every":
                     prismCheckpointEvery = ParseInt(RequireValue(args, ref i, "--prism-checkpoint-every"), "--prism-checkpoint-every");
@@ -359,6 +369,18 @@ public sealed record CliOptions(
                 "--run-id doit commencer par une lettre ou un chiffre et n'utiliser que lettres, chiffres, point, tiret ou souligné (128 caractères max).");
         }
 
+        if (prismCheckpointId is not null && !CheckpointIdPattern.IsMatch(prismCheckpointId) ||
+            prismRestoreCheckpoint is not null && !CheckpointIdPattern.IsMatch(prismRestoreCheckpoint))
+        {
+            throw new ArgumentException(
+                "Les identifiants de checkpoint doivent commencer par une lettre ou un chiffre et ne contenir que lettres, chiffres, point, tiret ou souligné (128 caractères max).");
+        }
+
+        if (prismCheckpointEvery is < 0)
+        {
+            throw new ArgumentException("--prism-checkpoint-every doit être positif ou nul.");
+        }
+
         if (exportStream && exportDirectory is null && !autoStart)
         {
             throw new ArgumentException("--export-stream exige --export-dir.");
@@ -393,7 +415,7 @@ public sealed record CliOptions(
             instanceId, controlPort, workDirectory, logDirectory, correlationId,
             prismUrl, prismTicks, prismSeed, prismContentHash, prismContentDir, prismAgents,
             prismCheckpointId, prismCheckpointEvery, prismRestoreCheckpoint, prismCheckpointDir, externalWorld,
-            production, prismStandby);
+            production, prismStandby, prismTicksPerSecond);
     }
 
     /// <summary>
@@ -465,6 +487,16 @@ public sealed record CliOptions(
         return value;
     }
 
+    private static long ParseLong(string raw, string flag)
+    {
+        if (!long.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out long value))
+        {
+            throw new ArgumentException($"Valeur invalide pour {flag} : \"{raw}\" (entier attendu).");
+        }
+
+        return value;
+    }
+
     private static ulong ParseULong(string raw, string flag)
     {
         if (!ulong.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out ulong value))
@@ -488,5 +520,17 @@ public sealed record CliOptions(
         }
 
         return port;
+    }
+
+    private static double ParseNonNegativeDouble(string raw, string flag)
+    {
+        if (!double.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
+            !double.IsFinite(value) ||
+            value < 0)
+        {
+            throw new ArgumentException($"Valeur invalide pour {flag} : \"{raw}\" (nombre fini non négatif attendu).");
+        }
+
+        return value;
     }
 }

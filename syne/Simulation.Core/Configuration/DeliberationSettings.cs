@@ -15,11 +15,9 @@ public sealed class DeliberationSettings
     /// <summary>Bonus d'alignement avec l'objectif courant (×1.2).</summary>
     public double AlignBonus { get; set; } = 1.2;
 
-    // Arbitrage A0-3 (17/10/2026) : `collectiveAlignBonus` SUPPRIMÉ avec la
-    // propagation SYNE-076 — l'objectif collectif d'un groupe ne modifie plus
-    // aucun score individuel ; il est exposé (état du groupe, événement
-    // group_decision, snapshot) et n'entre dans la délibération d'un membre
-    // qu'en tant que candidat individuel tracé s'il le choisit.
+    // Arbitrage A0-3 (17/10/2026) : `collectiveAlignBonus` reste supprimé.
+    // Le consensus peut servir de repli d'action si aucun choix individuel
+    // valide n'existe, sans modifier les scores d'utilité.
 
     /// <summary>Marge anti-oscillation (hystérésis) : passer à une nouvelle action seulement si elle dépasse l'action courante de cette marge (défaut 0.05).</summary>
     public double ActionSwitchMargin { get; set; } = 0.05;

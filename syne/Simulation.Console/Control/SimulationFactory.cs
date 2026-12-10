@@ -78,7 +78,7 @@ public static class SimulationFactory
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(options);
 
-        EntityTemplate template = EntityTemplate.DefaultA;
+        EntityTemplate template = AgentTemplateCompiler.Compile(options.Agents);
         for (ulong i = 0; i < population; i++)
         {
             (Entity Entity, Xoshiro256StarStar Next) draw =

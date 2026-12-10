@@ -25,25 +25,34 @@ namespace Simulation.Core.World;
 /// </remarks>
 public sealed class PrismWorldAdapter : IWorld
 {
+    private const double DefaultSpatialCellSize = 10.0;
     private readonly List<Simulation.Core.Entities.Entity> _entities = [];
     private readonly Dictionary<ulong, Simulation.Core.Entities.Entity> _entitiesById = [];
     private readonly List<Territory> _territories = [];
     private readonly List<Book> _books = [];
+    private readonly double _spatialCellSize;
 
     public PrismWorldAdapter(WorldSize size)
-        : this(size, null)
+        : this(size, DefaultSpatialCellSize, null)
     {
     }
 
     public PrismWorldAdapter(WorldSize size, double spatialCellSize)
-        : this(size, null)
+        : this(size, spatialCellSize, null)
     {
     }
 
     public PrismWorldAdapter(WorldSize size, string? contentHash)
+        : this(size, DefaultSpatialCellSize, contentHash)
     {
+    }
+
+    private PrismWorldAdapter(WorldSize size, double spatialCellSize, string? contentHash)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(spatialCellSize);
         Size = size;
         ContentHash = contentHash;
+        _spatialCellSize = spatialCellSize;
     }
 
     public WorldSize Size { get; }
@@ -51,7 +60,7 @@ public sealed class PrismWorldAdapter : IWorld
     public string? ContentHash { get; }
 
     private SpatialGrid? _grid;
-    public SpatialGrid Grid => _grid ??= new SpatialGrid(Size, 10.0);
+    public SpatialGrid Grid => _grid ??= new SpatialGrid(Size, _spatialCellSize);
     public IReadOnlyList<Obstacle> Obstacles => Array.Empty<Obstacle>();
     public ulong ObstacleRevision => 0;
     public IReadOnlyList<EnvironmentChange> LastEnvironmentChanges => Array.Empty<EnvironmentChange>();
@@ -201,8 +210,7 @@ public sealed class PrismWorldAdapter : IWorld
                 continue;
             }
 
-            // Mise à jour de la position observée (pas de grille locale).
-            entity.SetPosition(clamped);
+            Grid.Move(entity, clamped);
             moved++;
         }
 
@@ -256,7 +264,7 @@ public sealed class PrismWorldAdapter : IWorld
                 Position clamped = Position.Clamp(entity.Position, Size);
                 if (tracked.Position != clamped)
                 {
-                    tracked.SetPosition(clamped);
+                    Grid.Move(tracked, clamped);
                 }
 
                 continue;

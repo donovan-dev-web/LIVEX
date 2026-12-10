@@ -108,12 +108,9 @@ public static class UtilityEvaluator
             benefit *= actions.Deliberation.AlignBonus;
         }
 
-        // A0-3 (17/10/2026) : l'objectif collectif d'un groupe ne modifie PLUS
-        // aucun terme de l'utilité individuelle (la propagation SYNE-076 et son
-        // bonus `collectiveAlignBonus` ont été supprimés). La décision collective
-        // est exposée (état du groupe, événement group_decision, snapshot) ; un
-        // membre qui en tient compte en fait un candidat individuel tracé, soumis
-        // à cette même formule sans paramètre collectif.
+        // A0-3 (17/10/2026) : l'objectif collectif ne modifie aucun terme de
+        // l'utilité individuelle. Un consensus peut fournir un candidat de
+        // repli après l'évaluation individuelle, sans bonus de score.
 
         double cost = CostOf(kind, actions);
         double risk = RiskOf(kind);

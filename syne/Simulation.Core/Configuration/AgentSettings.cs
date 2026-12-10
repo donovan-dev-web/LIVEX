@@ -21,6 +21,7 @@ public sealed class AgentSettings
         ["strength"] = 1.0,
         ["speed"] = 1.0,
     };
+    public Dictionary<string, TraitRangeSettings> TraitRanges { get; set; } = new(StringComparer.Ordinal);
     public NeedsSettings Needs { get; set; } = new();
     public PerceptionSettings Perception { get; set; } = new();
     public MemorySettings Memory { get; set; } = new();

@@ -86,7 +86,7 @@ public class GroupBirthDeterminismTests
         Assert.Equal("group_dissolved", ObservabilityContract.GroupDissolved);
         Assert.Equal("group_decision", ObservabilityContract.GroupDecision);
         Assert.Equal("agent_spawned", ObservabilityContract.AgentSpawned);
-        Assert.Equal("0.18.0", ObservabilityContract.EngineVersion); // arbitrage A0-3 0.18.0 : groupes en observateur seul, distances instrumentées, goldens ré-épinglés
+        Assert.Equal("0.19.0", ObservabilityContract.EngineVersion); // échanges BDI bilatéraux et reprise des négociations.
     }
 }
 

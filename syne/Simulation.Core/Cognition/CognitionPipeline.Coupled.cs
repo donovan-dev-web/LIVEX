@@ -10,13 +10,15 @@ namespace Simulation.Core.Cognition;
 
 using Simulation.Core.Entities;
 using Simulation.Core.Performance;
+using Simulation.Core.Social;
 
 public sealed partial class CognitionPipeline
 {
     /// <summary>
-    /// Exécute la <b>délibération seule</b> d'un tick couplé : besoins, objectifs,
-    /// utilité, intention et étape de plan pour chaque entité, dans l'ordre des
-    /// identifiants. Renvoie les décisions du tick, à traduire en commandes.
+    /// Exécute la cognition d'un tick couplé : délibération individuelle, puis
+    /// influence d'un consensus de groupe uniquement si l'agent n'a pas de choix
+    /// individuel valide, et enfin communication/groupes. Renvoie les décisions
+    /// du tick, à traduire en commandes.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -27,11 +29,9 @@ public sealed partial class CognitionPipeline
     /// construction) ne sont donc jamais appliquées deux fois.
     /// </para>
     /// <para>
-    /// Ce qui relève de la cognition est conservé : avance des besoins, décroissance
-    /// et oubli des croyances, de la mémoire spatiale et de la confiance. Ce qui
-    /// relève de la population et du monde (communication de masse, groupes,
-    /// naissances, mortalité, régénération des réserves) reste hors de ce chemin :
-    /// PRISM en est l'autorité, SYNE ne peut pas en inventer une seconde version.
+    /// SYNE conserve l'autorité sur cognition, communication et groupes. Il ne
+    /// crée ni ne retire d'entité dans le monde couplé : cycle de vie physique et
+    /// régénération des réserves restent hors de ce chemin.
     /// </para>
     /// <para>
     /// La décision renvoyée porte l'action <b>effectivement retenue</b> (étape de
@@ -39,8 +39,13 @@ public sealed partial class CognitionPipeline
     /// boucle couplée traduit en commande.
     /// </para>
     /// </remarks>
-    public IReadOnlyList<DecisionRecord> StepCoupled(ulong currentTick)
+    public IReadOnlyList<DecisionRecord> StepCoupled(
+        ulong currentTick,
+        IReadOnlyDictionary<string, ExchangeItemProfile>? exchangeItems = null)
     {
+        _exchangeItems = exchangeItems is null
+            ? new Dictionary<string, ExchangeItemProfile>(StringComparer.Ordinal)
+            : new Dictionary<string, ExchangeItemProfile>(exchangeItems, StringComparer.Ordinal);
         List<Entity> ordered = _world.Entities
             .OrderBy(entity => entity.Id.Value)
             .ToList();
@@ -56,7 +61,8 @@ public sealed partial class CognitionPipeline
 
             mind.Needs.Advance(_options.Agents.Needs);
 
-            DesireKind chosenKind = Deliberate(mind, entity, currentTick);
+            GroupDecisionPreference? groupPreference = _groups.DecisionForMember(entity.Id.Value);
+            DesireKind chosenKind = Deliberate(mind, entity, currentTick, groupPreference);
 
             // Une absence de décision n'est pas une commande : `Missing` et `None`
             // restent dehors (même règle que la trace d'observabilité).
@@ -75,6 +81,8 @@ public sealed partial class CognitionPipeline
                 mind.Trust.Tick();
             }
         }
+
+        StepSocialSystems(currentTick, ordered, managePopulation: false);
 
         return decisions;
     }

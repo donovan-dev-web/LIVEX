@@ -47,6 +47,8 @@ public static class SimulationSnapshotCodec
     // plus dans la cognition) et ajout additif des distances de paires liées
     // (`maxBondDistance` / `meanBondDistance`, nullables = non mesuré) dans
     // `groups[]`.
+    // L'état d'échange (`exchanges`) est additif et absent quand il est vide :
+    // il ne change pas le numéro de schéma.
     public const int SchemaVersion = 5;
 
     /// <summary>Capte l'état complet du monde + cognition à l'instant T.</summary>
@@ -289,6 +291,30 @@ public static class SimulationSnapshotCodec
             ? mind.TriggeredAtLastDeliberation.Select(kind => (int)kind).ToList()
             : null;
 
+        ExchangeSnapshotDto? exchangesDto = null;
+        if (mind.PendingExchangeOffers.Count > 0 ||
+            mind.PendingExchangeSettlements.Count > 0 ||
+            mind.ProcessedExchangeOffers.Count > 0)
+        {
+            exchangesDto = new ExchangeSnapshotDto(
+                mind.PendingExchangeOffers
+                    .OrderBy(offer => offer.OfferId, StringComparer.Ordinal)
+                    .Select(CaptureExchangeOffer)
+                    .ToArray(),
+                mind.PendingExchangeSettlements
+                    .OrderBy(settlement => settlement.Offer.OfferId, StringComparer.Ordinal)
+                    .Select(settlement => new ExchangeSettlementSnapshotDto(
+                        CaptureExchangeOffer(settlement.Offer),
+                        settlement.RequestedItem,
+                        settlement.RequestedQuantity,
+                        settlement.AcceptedTick))
+                    .ToArray(),
+                mind.ProcessedExchangeOffers
+                    .OrderBy(offer => offer.OfferId, StringComparer.Ordinal)
+                    .Select(offer => new ProcessedExchangeOfferSnapshotDto(offer.OfferId, offer.ExpiryTick))
+                    .ToArray());
+        }
+
         return new MindSnapshotDto(
             entityId,
             new NeedsSnapshotDto(
@@ -321,8 +347,20 @@ public static class SimulationSnapshotCodec
             mind.LastDeliberationTick,
             triggeredDtos,
             CaptureDecision(mind),
-            spatialChunks);
+            spatialChunks,
+            exchangesDto);
     }
+
+    private static ExchangeOfferSnapshotDto CaptureExchangeOffer(ExchangeOffer offer) =>
+        new(
+            offer.OfferId,
+            offer.ProposerId,
+            offer.RecipientId,
+            offer.OfferedItem,
+            offer.OfferedQuantity,
+            (int)offer.RequestedNeed,
+            offer.CreatedTick,
+            offer.ExpiryTick);
 
     /// <summary>
     /// Position canonique d'une cible persistée : « X,Y » invariant à la culture

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Threading.Channels;
 using Prism.Contracts;
 using Simulation.Console.Integration;
 using Simulation.Core.Perception;
@@ -87,6 +88,60 @@ public sealed class PrismCoupledRunnerTests
         Assert.True(run.Succeeded);
         Assert.Equal(7, run.StartTick);
         Assert.Equal(3, run.TicksCompleted);
+    }
+
+    [Fact]
+    public async Task ResumePassesTheLastCompletedTickObservationsToTheFirstDecision()
+    {
+        var previousObservations = new[]
+        {
+            new ObservationEnvelope(
+                ProtocolVersion.Current.ToString(),
+                tick: 6,
+                agentId: 7,
+                JsonSerializer.SerializeToElement(new { changes = Array.Empty<object>() }, ProtocolJson.Options),
+                JsonSerializer.SerializeToElement(new { position = new { x = 1, y = 2, z = 3 } }, ProtocolJson.Options)),
+        };
+        IReadOnlyList<ObservationEnvelope>? receivedObservations = null;
+        var runner = new PrismCoupledRunner(
+            (request, _) => Task.FromResult(
+                new TickResult(ProtocolVersion.Current.ToString(), request.Tick, [], [])),
+            decide: (_, observations) =>
+            {
+                receivedObservations = observations;
+                return [];
+            });
+
+        var run = await runner.RunAsync(1, startTick: 7, initialObservations: previousObservations);
+
+        Assert.True(run.Succeeded);
+        Assert.Same(previousObservations, receivedObservations);
+    }
+
+    [Fact]
+    public async Task SavesARequestedCoupledCheckpointAtTheNextCompletedTick()
+    {
+        var requests = Channel.CreateUnbounded<string>();
+        await requests.Writer.WriteAsync("manual-save");
+        var saved = new List<(string CheckpointId, long Tick)>();
+        Func<TickRequest, CancellationToken, Task<TickResult>> step = (request, _) =>
+            Task.FromResult(new TickResult(ProtocolVersion.Current.ToString(), request.Tick, [], []));
+        var runner = new PrismCoupledRunner(
+            step,
+            saveCheckpointAsync: (id, tick, observations, _) =>
+            {
+                saved.Add((id, tick));
+                Assert.Empty(observations);
+                return Task.CompletedTask;
+            },
+            manualCheckpointRequests: requests.Reader);
+
+        var run = await runner.RunAsync(2);
+
+        Assert.True(run.Succeeded);
+        Assert.Equal(("manual-save", 0), Assert.Single(saved));
+        Assert.Equal("manual-save", run.LastCheckpointId);
+        Assert.Equal(0, run.LastCheckpointTick);
     }
 
     [Fact]

@@ -9,7 +9,9 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Channels;
 using Simulation.Core.Configuration;
+using Simulation.Console.Integration;
 using Simulation.Console.Observability;
 
 namespace Simulation.Console.Control;
@@ -37,6 +39,8 @@ public sealed partial class ControlServer : IAsyncDisposable
     private readonly string _instanceId;
     private readonly string _version;
     private readonly bool _healthOnly;
+    private readonly ChannelWriter<string>? _coupledCheckpointRequests;
+    private readonly CoupledPace? _coupledPace;
     private readonly TaskCompletionSource _shutdownRequested = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _running;
     private volatile bool _ready;
@@ -49,7 +53,9 @@ public sealed partial class ControlServer : IAsyncDisposable
         string instanceId = "syne",
         string version = "0.18.0",
         bool initiallyReady = true,
-        bool healthOnly = false)
+        bool healthOnly = false,
+        ChannelWriter<string>? coupledCheckpointRequests = null,
+        CoupledPace? coupledPace = null)
     {
         _listener.Prefixes.Add($"http://127.0.0.1:{port}/");
         Port = port;
@@ -59,6 +65,8 @@ public sealed partial class ControlServer : IAsyncDisposable
         _instanceId = instanceId;
         _version = version;
         _healthOnly = healthOnly;
+        _coupledCheckpointRequests = coupledCheckpointRequests;
+        _coupledPace = coupledPace;
         _ready = initiallyReady;
     }
 

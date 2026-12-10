@@ -71,6 +71,33 @@ public sealed class CliArgsTests
         Assert.True(cli.AutoStart);
     }
 
+    [Fact]
+    public void CoupledViewerArgumentsSupportOpenHorizonAndConfiguredCadence()
+    {
+        CliOptions cli = CliOptions.Parse([
+            "--prism-url", "http://127.0.0.1:5200",
+            "--prism-standby",
+            "--prism-ticks-per-second", "0.1333333333",
+            "--prism-restore-checkpoint", "save-42",
+        ]);
+
+        Assert.Null(cli.PrismTicks);
+        Assert.True(cli.PrismStandby);
+        Assert.Equal(0.1333333333, cli.PrismTicksPerSecond);
+        Assert.Equal("save-42", cli.PrismRestoreCheckpoint);
+    }
+
+    [Theory]
+    [InlineData("-0.1")]
+    [InlineData("NaN")]
+    [InlineData("Infinity")]
+    [InlineData("1,5")]
+    public void CoupledTicksPerSecondMustBeFiniteAndNonNegative(string value)
+    {
+        Assert.Throws<ArgumentException>(() =>
+            CliOptions.Parse(["--prism-ticks-per-second", value]));
+    }
+
     [Theory]
     [InlineData("0")]
     [InlineData("-1")]

@@ -159,7 +159,9 @@ public sealed record MindSnapshotDto(
     // Mémoire spatiale par chunk (SYNE-221) : additive et absente quand elle est
     // vide, donc les empreintes des runs sans PRISM restent identiques.
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyList<SpatialChunkSnapshotDto>? SpatialChunks = null);
+    IReadOnlyList<SpatialChunkSnapshotDto>? SpatialChunks = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    ExchangeSnapshotDto? Exchanges = null);
 
 /// <summary>
 /// Trace décisionnelle persistée : état (nouvelle / maintenue / interruptive /
@@ -214,6 +216,29 @@ public sealed record CommitmentSnapshotDto(
     ulong ExpiryTick,
     int Status,
     ulong ResolvedTick);
+
+public sealed record ExchangeSnapshotDto(
+    IReadOnlyList<ExchangeOfferSnapshotDto> PendingOffers,
+    IReadOnlyList<ExchangeSettlementSnapshotDto> PendingSettlements,
+    IReadOnlyList<ProcessedExchangeOfferSnapshotDto> ProcessedOffers);
+
+public sealed record ExchangeOfferSnapshotDto(
+    string OfferId,
+    ulong ProposerId,
+    ulong RecipientId,
+    string OfferedItem,
+    int OfferedQuantity,
+    int RequestedNeed,
+    ulong CreatedTick,
+    ulong ExpiryTick);
+
+public sealed record ExchangeSettlementSnapshotDto(
+    ExchangeOfferSnapshotDto Offer,
+    string RequestedItem,
+    int RequestedQuantity,
+    ulong AcceptedTick);
+
+public sealed record ProcessedExchangeOfferSnapshotDto(string OfferId, ulong ExpiryTick);
 
 public sealed record NeedsSnapshotDto(
     double Hunger,

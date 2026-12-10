@@ -12,11 +12,10 @@ using Simulation.Core.World;
 
 namespace Simulation.Core.Cognition;
 
-// Arbitrage A0-3 (17/10/2026) : le `GroupObjective` (SYNE-076) et
-// `MindState.CollectiveObjective` ont été SUPPRIMÉS — l'objectif collectif
-// d'un groupe ne s'injecte plus dans la cognition individuelle. La décision
-// collective reste calculée par `GroupSystem` et exposée (état du groupe,
-// `LastDecisions`, snapshot, événement `group_decision`).
+// Arbitrage A0-3 (17/10/2026) : `GroupObjective` (SYNE-076) et
+// `MindState.CollectiveObjective` restent supprimés. Une décision collective
+// peut servir de repli d'action uniquement quand l'agent n'a pas de décision
+// individuelle valide; elle n'est pas persistée dans l'état mental.
 
 /// <summary>
 /// État cognitif d'une entité (perception, mémoire,
@@ -123,6 +122,12 @@ public sealed class MindState
 
     /// <summary>Engagements communicationnels actifs (D5, version minimale — au plus un par pair).</summary>
     public List<Commitment> Commitments { get; } = new();
+
+    internal List<ExchangeOffer> PendingExchangeOffers { get; } = new();
+
+    internal List<ExchangeSettlement> PendingExchangeSettlements { get; } = new();
+
+    internal List<ProcessedExchangeOffer> ProcessedExchangeOffers { get; } = new();
 
     /// <summary>Besoins dont le seuil était franchi à la dernière délibération (contrôle de saillance D2).</summary>
     internal IReadOnlyList<DesireKind> TriggeredAtLastDeliberation { get; private set; } = [];
@@ -439,6 +444,19 @@ public sealed class MindState
             LastDecisionRecord = null;
             DecisionStateThisTick = DecisionState.None;
         }
+    }
+
+    internal void RestoreExchangeState(
+        IReadOnlyList<ExchangeOffer>? offers,
+        IReadOnlyList<ExchangeSettlement>? settlements,
+        IReadOnlyList<ProcessedExchangeOffer>? processedOffers)
+    {
+        PendingExchangeOffers.Clear();
+        PendingExchangeOffers.AddRange(offers ?? []);
+        PendingExchangeSettlements.Clear();
+        PendingExchangeSettlements.AddRange(settlements ?? []);
+        ProcessedExchangeOffers.Clear();
+        ProcessedExchangeOffers.AddRange(processedOffers ?? []);
     }
 
     /// <summary>

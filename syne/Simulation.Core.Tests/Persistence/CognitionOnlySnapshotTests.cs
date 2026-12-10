@@ -99,6 +99,7 @@ public sealed class CognitionOnlySnapshotTests
         source.AdvanceOneTick();
         ulong entityId = source.World.Entities[0].Id.Value;
         source.Cognition.MindOf(entityId).Needs.ExertEnergy(11.5);
+        source.AdvanceOneTick();
         double expectedEnergy = source.Cognition.MindOf(entityId).Needs.Energy;
 
         SimulationSnapshot snapshot = SimulationSnapshotCodec.CaptureCognition(source);
@@ -111,6 +112,12 @@ public sealed class CognitionOnlySnapshotTests
         SimulationSnapshotRestorer.RestoreCognition(target, snapshot);
 
         Assert.Equal(expectedEnergy, target.Cognition.MindOf(entityId).Needs.Energy, 10);
+        Assert.Equal(snapshot.Tick, target.CurrentTick);
+        Assert.Equal(snapshot.Rng, new RngStateDto(
+            target.Rng.State.S0,
+            target.Rng.State.S1,
+            target.Rng.State.S2,
+            target.Rng.State.S3));
         Assert.Equal(
             positionsBefore,
             target.World.Entities.Select(entity => (entity.Id.Value, entity.Position.X, entity.Position.Y)).ToArray());

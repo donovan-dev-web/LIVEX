@@ -122,6 +122,10 @@ public static class ObservabilityContract
     /// complète (cible, preuves, candidats rejetés, résultat, holdover, absence),
     /// utlité nullable pour une absence (jamais 0.0). Checksums dorés
     /// ré-épinglés dans le même commit, avec leurs causes.
+    /// Négociation d'échange SYNE↔PRISM → 0.19.0 : offre ciblée, acceptation liée
+    /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
+    /// L'ajout d'état de snapshot est nullable et absent hors négociation.
+    ///
     /// arbitrage A0-3 (groupes) → 0.17.0 : **altération volontaire de trajectoire**
     /// (1) la décision collective n'est plus INJECTÉE dans l'utilité individuelle :
     /// la propagation SYNE-076 (`PropagateObjectives`, `GroupObjective`, bonus
@@ -141,7 +145,7 @@ public static class ObservabilityContract
     /// proches — les mécanismes supprimés y étaient inertes. Le bump MINOR porte
     /// les règles et le schéma, pas une altération mesurée.
     /// </summary>
-    public const string EngineVersion = "0.18.0";
+    public const string EngineVersion = "0.19.0";
 
     public const string SnapshotType = "snapshot";
     public const string EventType = "event";

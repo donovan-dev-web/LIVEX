@@ -6,6 +6,7 @@
 // Rôle : Chargement de la configuration par priorité : défauts, fichier, surcouche et arguments.
 
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace Simulation.Core.Configuration;
 
@@ -20,6 +21,7 @@ public static class ConfigLoader
     {
         PropertyNameCaseInsensitive = false,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
     };

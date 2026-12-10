@@ -10,6 +10,7 @@ using Simulation.Core.Communication;
 using Simulation.Core.Configuration;
 using Simulation.Core.Entities;
 using Simulation.Core.Loop;
+using Simulation.Core.Observability;
 using Simulation.Core.Prng;
 using Simulation.Core.Social;
 using WorldNamespace = Simulation.Core.World;
@@ -63,7 +64,6 @@ public static class SimulationSnapshotRestorer
         // des sources entamées, et le prochain tick divergerait du run continu.
         loop.RestoreResourceNodes(worldDto.ResourceNodes);
         loop.Resources.RestoreState(worldDto.FoodStock, worldDto.WaterStock, worldDto.WoodStock, worldDto.MineralStock);
-        loop.RestoreState(snapshot.Tick, rng);
         loop.RestoreTerritoryMembership(territoryMembership);
 
         RestoreCognition(loop, snapshot);
@@ -127,17 +127,61 @@ public static class SimulationSnapshotRestorer
     }
 
     /// <summary>
-    /// Restaure <b>uniquement</b> l'état cognitif (esprits, groupes, trace
-    /// décisionnelle) dans une boucle existante, sans toucher au monde (SYNE-225).
+    /// Restaure la cognition, le tick SYNE et son état PRNG dans une boucle
+    /// existante, sans toucher au monde (SYNE-225).
     /// </summary>
     /// <remarks>
     /// C'est le point d'entrée de la reprise couplée : en mode PRISM, le monde
     /// appartient à l'hôte externe et le reconstruire localement écraserait
-    /// l'état autoritaire. Seule la cognition revient du snapshot ; les entités
-    /// sont ré-alignées par les observations du premier tick reçu.
+    /// l'état autoritaire. La cognition et le curseur local de reprise reviennent
+    /// du snapshot ; les entités sont ré-alignées par les observations du premier
+    /// tick reçu.
     /// </remarks>
-    public static void RestoreCognition(SimulationLoop loop, SimulationSnapshot snapshot)
+    public static void RestoreCognition(
+        SimulationLoop loop,
+        SimulationSnapshot snapshot,
+        string? expectedContentHash = null)
     {
+        ArgumentNullException.ThrowIfNull(loop);
+        ArgumentNullException.ThrowIfNull(snapshot);
+        if (expectedContentHash is not null)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(expectedContentHash);
+        }
+
+        if (snapshot.World is null)
+        {
+            WorldReferenceDto worldReference = snapshot.WorldReference
+                ?? throw new InvalidOperationException("Snapshot cognitif sans référence de monde.");
+            ulong expectedConfigHash = RunIdentity.ConfigHash(loop.Options);
+            if (snapshot.ConfigHash != expectedConfigHash)
+            {
+                throw new InvalidOperationException(
+                    "La configuration SYNE du snapshot ne correspond pas à la configuration de reprise.");
+            }
+
+            if (!string.Equals(snapshot.EngineVersion, ObservabilityContract.EngineVersion, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "La version du moteur SYNE du snapshot ne correspond pas à la version de reprise.");
+            }
+
+            if (worldReference.Width != loop.World.Size.Width ||
+                worldReference.Height != loop.World.Size.Height ||
+                worldReference.CellSize != loop.Options.Agents.Perception.SpatialCellSize)
+            {
+                throw new InvalidOperationException(
+                    "Les dimensions ou la taille de cellule du monde SYNE ne correspondent pas au snapshot.");
+            }
+
+            if (expectedContentHash is not null &&
+                !string.Equals(worldReference.ContentHash, expectedContentHash, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "Le contentHash PRISM du snapshot ne correspond pas au monde restauré.");
+            }
+        }
+
         var minds = new Dictionary<ulong, MindState>();
         // Les esprits restaurés reconstruisent mémoire/confiance depuis les
         // options **effectives** de la boucle (sous-arbre agents mis à
@@ -171,6 +215,9 @@ public static class SimulationSnapshotRestorer
         }
 
         loop.Cognition.RestoreState(minds, groups, snapshot.NextGroupId);
+        loop.RestoreState(
+            snapshot.Tick,
+            new Xoshiro256StarStar(snapshot.Rng.S0, snapshot.Rng.S1, snapshot.Rng.S2, snapshot.Rng.S3));
     }
 
     /// <summary>
@@ -389,6 +436,20 @@ public static class SimulationSnapshotRestorer
             dto.LastDeliberationTick,
             triggered,
             spatialState);
+        if (dto.Exchanges is { } exchangesDto)
+        {
+            mind.RestoreExchangeState(
+                exchangesDto.PendingOffers.Select(RestoreExchangeOffer).ToArray(),
+                exchangesDto.PendingSettlements.Select(settlement => new ExchangeSettlement(
+                    RestoreExchangeOffer(settlement.Offer),
+                    settlement.RequestedItem,
+                    settlement.RequestedQuantity,
+                    settlement.AcceptedTick)).ToArray(),
+                exchangesDto.ProcessedOffers
+                    .Select(offer => new ProcessedExchangeOffer(offer.OfferId, offer.ExpiryTick))
+                    .ToArray());
+        }
+
         mind.RestoreLastDecision(dto.LastDecisionKind is { } lastKind ? (DesireKind)lastKind : null);
         if (dto.Decision is { } decisionDto)
         {
@@ -400,4 +461,15 @@ public static class SimulationSnapshotRestorer
 
         return mind;
     }
+
+    private static ExchangeOffer RestoreExchangeOffer(ExchangeOfferSnapshotDto dto) =>
+        new(
+            dto.OfferId,
+            dto.ProposerId,
+            dto.RecipientId,
+            dto.OfferedItem,
+            dto.OfferedQuantity,
+            (ExchangeNeedKind)dto.RequestedNeed,
+            dto.CreatedTick,
+            dto.ExpiryTick);
 }
