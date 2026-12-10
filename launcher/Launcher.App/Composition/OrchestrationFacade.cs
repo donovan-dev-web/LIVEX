@@ -231,11 +231,22 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     }
 
     /// <summary>Démarre l'hôte PRISM seul : monde préparé et horloge locale.</summary>
-    public async Task<PrismEngineStart> StartPrismHostAsync()
+    public async Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond)
     {
+        if (!double.IsFinite(ticksPerSecond) || ticksPerSecond <= 0)
+        {
+            return new PrismEngineStart("la cadence PRISM doit être un nombre fini strictement positif", null, null, null);
+        }
+
+        string checkpointDirectory = Path.Combine(_workspaceRoot, "checkpoints", "prism");
         var error = await StartComponentAsync(
             "prism-host",
-            extraArguments: ["--autostart", "--ticks-per-second", "20"]).ConfigureAwait(false);
+            extraArguments:
+            [
+                "--autostart",
+                "--ticks-per-second", ticksPerSecond.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+                "--checkpoint-dir", checkpointDirectory,
+            ]).ConfigureAwait(false);
         return error is null
             ? BuildStart("prism-host")
             : new PrismEngineStart(error, null, null, null);
@@ -245,8 +256,39 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     /// Charge la pile puis ouvre le viewer : hôte préparé, SYNE en attente (cognition
     /// construite, « ready »), viewer en dernier. Aucun tick avant le Play du viewer.
     /// </summary>
-    public async Task<PrismEngineStart> StartPrismViewerSessionAsync()
+    public async Task<PrismEngineStart> StartPrismViewerSessionAsync(
+        string? restoreCheckpointId,
+        double ticksPerSecond)
     {
+        if (!double.IsFinite(ticksPerSecond) || ticksPerSecond <= 0)
+        {
+            return new PrismEngineStart("la cadence PRISM doit être un nombre fini strictement positif", null, null, null);
+        }
+
+        string checkpointRoot = Path.Combine(_workspaceRoot, "checkpoints");
+        string prismCheckpointDirectory = Path.Combine(checkpointRoot, "prism");
+        string syneCheckpointDirectory = Path.Combine(checkpointRoot, "syne");
+        Directory.CreateDirectory(prismCheckpointDirectory);
+        var hostArguments = new List<string>
+        {
+            "--prepare",
+            "--checkpoint-dir", prismCheckpointDirectory,
+        };
+        var syneArguments = new List<string>
+        {
+            "--prism-agents", "12",
+            "--prism-content-dir",
+            "--prism-standby",
+            "--prism-checkpoint-dir", syneCheckpointDirectory,
+            "--prism-ticks-per-second",
+            ticksPerSecond.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+        };
+        if (!string.IsNullOrWhiteSpace(restoreCheckpointId))
+        {
+            syneArguments.Add("--prism-restore-checkpoint");
+            syneArguments.Add(restoreCheckpointId);
+        }
+
         var started = new List<string>();
 
         async Task<string?> StartOneAsync(string componentId, IReadOnlyList<string>? extra)
@@ -270,7 +312,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
             return new PrismEngineStart(cause, null, null, null);
         }
 
-        var error = await StartOneAsync("prism-host", ["--prepare"]).ConfigureAwait(false);
+        var error = await StartOneAsync("prism-host", hostArguments).ConfigureAwait(false);
         if (error is not null)
         {
             return await FailAsync(error).ConfigureAwait(false);
@@ -287,14 +329,13 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
             return await FailAsync(ready).ConfigureAwait(false);
         }
 
-        error = await StartOneAsync("syne", [
+        var coupledArguments = new List<string>
+        {
             "--prism-url", host.Control.ToString().TrimEnd('/'),
-            "--prism-agents", "12",
-            "--prism-ticks", "1000000",
-            // Le pack accompagne l'hôte publié (prism-host/content/minimal).
             "--prism-content-dir", Path.Combine(host.Installation.Location, "content", "minimal"),
-            "--prism-standby",
-        ]).ConfigureAwait(false);
+        };
+        coupledArguments.AddRange(syneArguments.Where(static argument => argument is not "--prism-content-dir"));
+        error = await StartOneAsync("syne", coupledArguments).ConfigureAwait(false);
         if (error is not null)
         {
             return await FailAsync(error).ConfigureAwait(false);
@@ -362,6 +403,87 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
             return response.IsSuccessStatusCode
                 ? null
                 : $"le viewer refuse la commande (HTTP {(int)response.StatusCode})";
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            return exception.Message;
+        }
+    }
+
+    /// <summary>
+    /// Règle la cadence du run couplé (REV-13). Le changement est appliqué par
+    /// SYNE à la frontière de tick suivante ; il ne modifie ni l'ordre des
+    /// décisions ni les empreintes.
+    /// </summary>
+    public async Task<string?> SetPrismSpeedAsync(double ticksPerSecond)
+    {
+        if (!double.IsFinite(ticksPerSecond) || ticksPerSecond <= 0d || ticksPerSecond > 1_000d)
+        {
+            return "la cadence doit être un nombre fini entre 0 exclu et 1000 ticks/s";
+        }
+
+        if (!TryGetManaged("syne", out var syne))
+        {
+            return "SYNE couplé n'est pas démarré";
+        }
+
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(syne.Control, "/api/control/speed"))
+        {
+            Content = new StringContent(
+                JsonSerializer.Serialize(new { ticksPerSecond }),
+                Encoding.UTF8,
+                "application/json"),
+        };
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _sessionToken);
+        try
+        {
+            using var response = await client.SendAsync(request).ConfigureAwait(false);
+            if (response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var detail = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            return $"cadence refusée (HTTP {(int)response.StatusCode}) : {detail}";
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            return exception.Message;
+        }
+    }
+
+    public async Task<string?> SavePrismCheckpointAsync(string checkpointId)
+    {
+        if (string.IsNullOrWhiteSpace(checkpointId))
+        {
+            return "saisissez un identifiant de checkpoint";
+        }
+
+        if (!TryGetManaged("syne", out var syne))
+        {
+            return "SYNE couplé n'est pas démarré";
+        }
+
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(syne.Control, "/api/control/checkpoint"))
+        {
+            Content = new StringContent(
+                JsonSerializer.Serialize(new { checkpointId }),
+                Encoding.UTF8,
+                "application/json"),
+        };
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _sessionToken);
+        try
+        {
+            using var response = await client.SendAsync(request).ConfigureAwait(false);
+            if (response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var detail = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            return $"échec de la demande de checkpoint (HTTP {(int)response.StatusCode}) : {detail}";
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {

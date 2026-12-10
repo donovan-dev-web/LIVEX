@@ -606,6 +606,7 @@ public sealed class LivexPackageWriter : IDisposable
         Component = "prism-host",
         ContentHash = experiment.World!.ContentHash,
         Seed = experiment.World.Seed,
+        SeedStrategy = experiment.World.SeedStrategy.ToString().ToLowerInvariant(),
         Pack = string.IsNullOrWhiteSpace(experiment.World.PackId)
             ? null
             : new JsonWorldPack

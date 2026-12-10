@@ -5,6 +5,7 @@
 // Auteur : CHARTRAIN Donovan
 // Rôle : Définition déclarative d'une campagne.
 
+using System.Text.Json;
 using Launcher.Protocol;
 
 namespace Launcher.Domain.Model;
@@ -26,6 +27,9 @@ public sealed class ExperimentDefinition : ISchemaVersioned
 
     /// <summary>Profil d'exécution.</summary>
     public string Profile { get; set; } = WellKnownProfiles.Analyse;
+
+    /// <summary>Surcouche JSON partielle incluse dans la définition et rejouable.</summary>
+    public JsonElement? Config { get; set; }
 
     /// <summary>Identifiant de la simulation à charger par le moteur.</summary>
     public string Simulation { get; set; } = string.Empty;
@@ -109,6 +113,25 @@ public sealed class ExperimentDefinition : ISchemaVersioned
             problems.Add("identifiant de simulation manquant");
         }
 
+        if (Config is { } config)
+        {
+            if (config.ValueKind != JsonValueKind.Object)
+            {
+                problems.Add("config doit être un objet JSON de surcouche");
+            }
+            else
+            {
+                foreach (string section in new[] { "agents", "simulation" })
+                {
+                    if (config.TryGetProperty(section, out JsonElement value) &&
+                        value.ValueKind != JsonValueKind.Object)
+                    {
+                        problems.Add($"config.{section} doit être un objet JSON");
+                    }
+                }
+            }
+        }
+
         if (!string.IsNullOrWhiteSpace(Id)
             && (Id.Length > 128
                 || !char.IsAsciiLetterOrDigit(Id[0])
@@ -148,6 +171,22 @@ public sealed class ExperimentDefinition : ISchemaVersioned
             {
                 problems.Add("monde PRISM : version de pack déclarée sans identifiant de pack");
             }
+
+            if (World.Seed < 0)
+            {
+                problems.Add("monde PRISM : la graine doit être positive ou nulle");
+            }
+
+            if (!Enum.IsDefined(World.SeedStrategy))
+            {
+                problems.Add("monde PRISM : stratégie de graine inconnue");
+            }
+            else if (World.SeedStrategy == PrismWorldSeedStrategy.Derived
+                && RunCount > 0
+                && World.Seed > long.MaxValue - (RunCount - 1L))
+            {
+                problems.Add("monde PRISM : la dérivation des graines dépasse la limite des entiers 64 bits");
+            }
         }
 
         return problems;
@@ -169,11 +208,35 @@ public sealed class ExperimentWorld
     /// <summary>Graine du monde.</summary>
     public long Seed { get; set; }
 
+    /// <summary>Politique de graine PRISM : fixe par campagne ou baseSeed + index de run.</summary>
+    public PrismWorldSeedStrategy SeedStrategy { get; set; } = PrismWorldSeedStrategy.Fixed;
+
     /// <summary>Identifiant du pack de contenu, s'il est déclaré.</summary>
     public string? PackId { get; set; }
 
     /// <summary>Version du pack de contenu, si elle est déclarée.</summary>
     public string? PackVersion { get; set; }
+
+    /// <summary>Résout la graine PRISM du run (indexé à partir de zéro).</summary>
+    public long SeedForRun(int runNumber)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(runNumber);
+        return SeedStrategy switch
+        {
+            PrismWorldSeedStrategy.Fixed => Seed,
+            PrismWorldSeedStrategy.Derived => checked(Seed + runNumber),
+            _ => throw new InvalidOperationException($"Stratégie de graine PRISM inconnue : {SeedStrategy}."),
+        };
+    }
+}
+
+/// <summary>Stratégie de dérivation des graines indépendantes du monde PRISM.</summary>
+public enum PrismWorldSeedStrategy
+{
+    /// <summary>Le même monde est rejoué pour chaque run.</summary>
+    Fixed,
+    /// <summary>La graine du run est la graine de base plus son index à partir de zéro.</summary>
+    Derived,
 }
 
 /// <summary>Statuts d'exécution d'une campagne.</summary>

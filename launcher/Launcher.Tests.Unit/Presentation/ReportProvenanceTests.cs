@@ -6,6 +6,7 @@
 // Rôle : Façade en mémoire réalisée par un banc de test : expose uniquement ce que la présentation a le droit de
 //        connaître (aucun calcul scientifique dans la présentation).
 
+using System.Text.Json;
 using Launcher.Application;
 using Launcher.Domain;
 using Launcher.Domain.Model;
@@ -89,6 +90,9 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
 
     /// <summary>Nombre de démarrages PRISM demandés.</summary>
     public int PrismStartCalls { get; private set; }
+    public string? RestoreCheckpointId { get; private set; }
+    public double PrismTicksPerSecond { get; private set; }
+    public string? RequestedCheckpointId { get; private set; }
 
     /// <inheritdoc />
     public Task<PrismEngineStart> StartEnginePrismAsync()
@@ -97,19 +101,30 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
         return Task.FromResult(PrismStartResult);
     }
 
-    public Task<PrismEngineStart> StartPrismHostAsync()
+    public Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond)
     {
         PrismStartCalls++;
+        PrismTicksPerSecond = ticksPerSecond;
         return Task.FromResult(PrismStartResult);
     }
 
-    public Task<PrismEngineStart> StartPrismViewerSessionAsync()
+    public Task<PrismEngineStart> StartPrismViewerSessionAsync(string? restoreCheckpointId, double ticksPerSecond)
     {
         PrismStartCalls++;
+        RestoreCheckpointId = restoreCheckpointId;
+        PrismTicksPerSecond = ticksPerSecond;
         return Task.FromResult(PrismStartResult);
     }
 
     public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
+
+    public Task<string?> SetPrismSpeedAsync(double ticksPerSecond) => Task.FromResult<string?>(null);
+
+    public Task<string?> SavePrismCheckpointAsync(string checkpointId)
+    {
+        RequestedCheckpointId = checkpointId;
+        return Task.FromResult<string?>(null);
+    }
 
     public Task StopPrismSessionAsync()
     {
@@ -299,6 +314,46 @@ public sealed class ReportProvenanceTests : IDisposable
         Assert.True(viewModel.CanCreateCampaign);
     }
 
+    [Fact]
+    public async Task PrismViewerUsesOpenRunCadenceAndExposesManualCheckpoint()
+    {
+        var facade = new FakeOrchestrationFacade
+        {
+            PrismStartResult = new PrismEngineStart(null, "prism-viewer", "http://127.0.0.1:5182", null),
+        };
+        var viewModel = new MainWindowViewModel(facade)
+        {
+            PrismRestoreCheckpointId = "resume-42",
+        };
+
+        Assert.Equal("0.1333333333", viewModel.PrismTicksPerSecondInput);
+        Assert.True(viewModel.CanStartPrism);
+        viewModel.StartPrismCommand.Execute("start");
+        await Task.Delay(1);
+
+        Assert.Equal("resume-42", facade.RestoreCheckpointId);
+        Assert.Equal(0.1333333333, facade.PrismTicksPerSecond);
+        Assert.True(viewModel.CanControlPrism);
+
+        viewModel.PrismCheckpointId = "manual-42";
+        Assert.True(viewModel.CanSavePrismCheckpoint);
+        viewModel.PrismSaveCheckpointCommand.Execute("save");
+        await Task.Delay(1);
+        Assert.Equal("manual-42", facade.RequestedCheckpointId);
+        Assert.Contains("prochaine frontière", viewModel.PrismRunState, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void PrismStartRejectsInvalidCadence()
+    {
+        var viewModel = new MainWindowViewModel(new FakeOrchestrationFacade())
+        {
+            PrismTicksPerSecondInput = "NaN",
+        };
+
+        Assert.False(viewModel.CanStartPrism);
+    }
+
     /// <summary>
     /// Un seul écran, champs explicites : 1 run par défaut et cadence directe (10 ticks/s,
     /// regardable en fenêtre d'analyse) ; le champ « Nombre de runs » pilote la série, la
@@ -309,10 +364,15 @@ public sealed class ReportProvenanceTests : IDisposable
     public async Task Creation_defaut_un_seul_run_et_cadence_directe_puis_serie()
     {
         var facade = new FakeOrchestrationFacade();
-        var viewModel = new MainWindowViewModel(facade) { CampaignTitle = "Essai direct" };
+        var viewModel = new MainWindowViewModel(facade)
+        {
+            CampaignTitle = "Essai direct",
+            CampaignConfigJson = """{"communication":{"relayEnabled":false}}""",
+        };
 
         Assert.Equal(MainWindowViewModel.DirectTicksPerSecond, viewModel.SelectedTicksPerSecond);
         Assert.True(viewModel.CanCreateCampaign);
+        Assert.Contains("valide", viewModel.CampaignConfigStatus, StringComparison.OrdinalIgnoreCase);
 
         // Par défaut : un seul run, cadence directe.
         viewModel.CreateCampaignCommand.Execute("start");
@@ -321,16 +381,49 @@ public sealed class ReportProvenanceTests : IDisposable
         var definition = Assert.IsType<ExperimentDefinition>(facade.LastDefinition);
         Assert.Equal(1, definition.RunCount);
         Assert.Equal(MainWindowViewModel.DirectTicksPerSecond, definition.TicksPerSecond);
+        Assert.Equal(
+            JsonValueKind.False,
+            definition.Config!.Value.GetProperty("communication").GetProperty("relayEnabled").ValueKind);
 
         // Série : le champ « Nombre de runs » pilote le compte, la vitesse passe en batch.
         viewModel.RunCountInput = "3";
         viewModel.SelectedTicksPerSecond = Launcher.Application.RunEngineProfile.BatchTicksPerSecond;
+        viewModel.CampaignConfigJson = "{";
+        Assert.False(viewModel.CanCreateCampaign);
+        Assert.Contains("invalide", viewModel.CampaignConfigStatus, StringComparison.OrdinalIgnoreCase);
+        viewModel.CampaignConfigJson = """{"communication":{"relayEnabled":false}}""";
         viewModel.CreateCampaignCommand.Execute("start");
         await Task.Delay(1);
 
         definition = Assert.IsType<ExperimentDefinition>(facade.LastDefinition);
         Assert.Equal(3, definition.RunCount);
         Assert.Equal(Launcher.Application.RunEngineProfile.BatchTicksPerSecond, definition.TicksPerSecond);
+        Assert.Empty(definition.Validate());
+    }
+
+    [Fact]
+    public async Task Creation_couplee_archive_le_monde_PRISM_saisi()
+    {
+        var facade = new FakeOrchestrationFacade();
+        var viewModel = new MainWindowViewModel(facade)
+        {
+            UsePrismWorld = true,
+            PrismWorldSeedInput = "987",
+            PrismWorldContentHashInput = "ABCDEF0123456789",
+            PrismWorldPackIdInput = "livex_minimal",
+            PrismWorldPackVersionInput = "0.1.0",
+        };
+
+        Assert.True(viewModel.CanCreateCampaign);
+        viewModel.CreateCampaignCommand.Execute("start");
+        await Task.Delay(1);
+
+        ExperimentDefinition definition = Assert.IsType<ExperimentDefinition>(facade.LastDefinition);
+        Assert.NotNull(definition.World);
+        Assert.Equal("abcdef0123456789", definition.World.ContentHash);
+        Assert.Equal(987, definition.World.Seed);
+        Assert.Equal("livex_minimal", definition.World.PackId);
+        Assert.Equal("0.1.0", definition.World.PackVersion);
         Assert.Empty(definition.Validate());
     }
 

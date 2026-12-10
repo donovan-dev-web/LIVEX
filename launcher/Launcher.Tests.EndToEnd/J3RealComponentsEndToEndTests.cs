@@ -18,7 +18,6 @@ using Launcher.Package;
 using Launcher.Protocol;
 using Launcher.Protocol.Model;
 using Xunit;
-using Xunit.Sdk;
 
 namespace Launcher.Tests.EndToEnd;
 
@@ -50,7 +49,7 @@ public sealed class J3RealComponentsEndToEndTests : IDisposable
     /// Parcours complet : campagne 3 runs, interruption après le run 1, reprise,
     /// analyse réelle ECHOS, rapport fidèle, intégrité et frontières du paquet.
     /// </summary>
-    [Fact]
+    [RequiresJ3ComponentsFact]
     public async Task J3_SYNE_publie_et_ECHOS_reel_interruption_reprise_analyse_et_rapport()
     {
         RequireRealComponents();
@@ -173,7 +172,7 @@ public sealed class J3RealComponentsEndToEndTests : IDisposable
     /// moitiés de la campagne — SYNE finit son run, les données de simulation restent
     /// intactes, et l'absence de rapport est consignée avec sa cause, jamais approximée.
     /// </summary>
-    [Fact]
+    [RequiresJ3ComponentsFact]
     public async Task J3_echec_ECHOS_ne_supprime_rien_et_laisse_la_campagne_se_terminer()
     {
         RequireRealComponents();
@@ -242,36 +241,21 @@ public sealed class J3RealComponentsEndToEndTests : IDisposable
     /// </summary>
     private void RequireRealComponents()
     {
-        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsWindows())
+        string? missingPrerequisite = MissingPrerequisite();
+        if (missingPrerequisite is not null)
         {
-            throw SkipException.ForSkip(
-                "J3 : les manifestes déclarent les exécutables linux et windows uniquement.");
+            throw new InvalidOperationException(missingPrerequisite);
         }
 
-        var syneRoot = Environment.GetEnvironmentVariable("LIVEX_SYNE_PUBLISHED_ROOT");
-        if (string.IsNullOrWhiteSpace(syneRoot))
-        {
-            throw SkipException.ForSkip(
-                "LIVEX_SYNE_PUBLISHED_ROOT manquant : SYNE publié requis (dotnet publish -c Release).");
-        }
-
-        _echosRoot = DiscoverEchosRoot();
-        if (_echosRoot is null)
-        {
-            throw SkipException.ForSkip(
-                "ECHOS introuvable : définir LIVEX_ECHOS_ROOT ou exécuter depuis le dépôt " +
-                "(installation : INTEGRATION_CONTRACT.md §10.3).");
-        }
+        string syneRoot = Environment.GetEnvironmentVariable("LIVEX_SYNE_PUBLISHED_ROOT")
+            ?? throw new InvalidOperationException("The SYNE prerequisites changed after test discovery.");
+        string echosRoot = DiscoverEchosRoot()
+            ?? throw new InvalidOperationException("The ECHOS prerequisites changed after test discovery.");
+        _echosRoot = echosRoot;
 
         var venvPython = OperatingSystem.IsWindows()
-            ? Path.Combine(_echosRoot, ".venv", "Scripts", "python.exe")
-            : Path.Combine(_echosRoot, ".venv", "bin", "python");
-        if (!File.Exists(venvPython))
-        {
-            throw SkipException.ForSkip(
-                $"venv ECHOS absent ({Path.Combine(_echosRoot, ".venv")}) — installation requise " +
-                "(INTEGRATION_CONTRACT.md §10.3).");
-        }
+            ? Path.Combine(echosRoot, ".venv", "Scripts", "python.exe")
+            : Path.Combine(echosRoot, ".venv", "bin", "python");
 
         // Base d'analyse dédiée au banc : héritée par le processus ECHOS, jamais partagée
         // avec une autre instance (launcher.py laisse prioritaire la valeur de l'opérateur).
@@ -280,6 +264,35 @@ public sealed class J3RealComponentsEndToEndTests : IDisposable
 
         PublishedSyneInstaller.Install(syneRoot, Path.Combine(_componentsParent, "syne"));
         InstallEchos();
+    }
+
+    internal static string? MissingPrerequisite()
+    {
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsWindows())
+        {
+            return "J3 supports the Linux and Windows component manifests only.";
+        }
+
+        var syneRoot = Environment.GetEnvironmentVariable("LIVEX_SYNE_PUBLISHED_ROOT");
+        if (string.IsNullOrWhiteSpace(syneRoot) || !Directory.Exists(syneRoot))
+        {
+            return "LIVEX_SYNE_PUBLISHED_ROOT manquant : SYNE publié requis (dotnet publish -c Release).";
+        }
+
+        string? echosRoot = DiscoverEchosRoot();
+        if (echosRoot is null)
+        {
+            return "ECHOS introuvable : définir LIVEX_ECHOS_ROOT ou exécuter depuis le dépôt " +
+                   "(installation : INTEGRATION_CONTRACT.md §10.3).";
+        }
+
+        string venvPython = OperatingSystem.IsWindows()
+            ? Path.Combine(echosRoot, ".venv", "Scripts", "python.exe")
+            : Path.Combine(echosRoot, ".venv", "bin", "python");
+        return File.Exists(venvPython)
+            ? null
+            : $"venv ECHOS absent ({Path.Combine(echosRoot, ".venv")}) — installation requise " +
+              "(INTEGRATION_CONTRACT.md §10.3).";
     }
 
     /// <summary>Trouve le composant ECHOS : variable d'environnement, sinon dépôt courant.</summary>

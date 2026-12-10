@@ -67,6 +67,35 @@ public sealed class ProfileSelectionTests
     }
 
     [Fact]
+    public void Campagne_couplee_exige_une_graine_et_une_empreinte_PRISM_valides()
+    {
+        var viewModel = new MainWindowViewModel(new ScriptedProfileFacade())
+        {
+            UsePrismWorld = true,
+        };
+
+        Assert.False(viewModel.CanCreateCampaign);
+        Assert.Contains("contentHash", viewModel.CampaignWorldStatus, StringComparison.Ordinal);
+
+        viewModel.PrismWorldContentHashInput = "0123456789abcdef";
+        Assert.True(viewModel.CanCreateCampaign);
+        Assert.Contains("même monde sera rejoué", viewModel.CampaignWorldStatus, StringComparison.Ordinal);
+
+        viewModel.DerivePrismWorldSeedPerRun = true;
+        Assert.True(viewModel.CanCreateCampaign);
+        Assert.Contains("graine distincte et déterministe", viewModel.CampaignWorldStatus, StringComparison.Ordinal);
+
+        viewModel.RunCountInput = "2";
+        viewModel.PrismWorldSeedInput = long.MaxValue.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        Assert.False(viewModel.CanCreateCampaign);
+        Assert.Contains("dépasse la limite", viewModel.CampaignWorldStatus, StringComparison.Ordinal);
+
+        viewModel.PrismWorldSeedInput = "-1";
+        Assert.False(viewModel.CanCreateCampaign);
+        Assert.Contains("graine", viewModel.CampaignWorldStatus, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Verrou_immersion_affiche_la_cause_exacte_et_le_jalon()
     {
         var facade = new ScriptedProfileFacade();
@@ -204,13 +233,17 @@ public sealed class ProfileSelectionTests
         public Task<PrismEngineStart> StartEnginePrismAsync() =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
 
-        public Task<PrismEngineStart> StartPrismHostAsync() =>
+        public Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond) =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
 
-        public Task<PrismEngineStart> StartPrismViewerSessionAsync() =>
+        public Task<PrismEngineStart> StartPrismViewerSessionAsync(string? restoreCheckpointId, double ticksPerSecond) =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
 
         public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
+
+        public Task<string?> SetPrismSpeedAsync(double ticksPerSecond) => Task.FromResult<string?>(null);
+
+        public Task<string?> SavePrismCheckpointAsync(string checkpointId) => Task.FromResult<string?>(null);
 
         public Task StopPrismSessionAsync() => Task.CompletedTask;
 

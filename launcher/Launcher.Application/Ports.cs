@@ -6,6 +6,7 @@
 // Rôle : Ports sortants de la couche application (l'application dépend du domaine).
 
 using Launcher.Domain;
+using System.Text.Json;
 using Launcher.Domain.Model;
 using Launcher.Protocol.Model;
 
@@ -127,6 +128,15 @@ public sealed class RunSpec
     /// <summary>Identifiant de la simulation à charger.</summary>
     public string Simulation { get; init; } = string.Empty;
 
+    /// <summary>Surcouche de configuration incluse dans la définition de campagne.</summary>
+    public JsonElement? Config { get; init; }
+
+    /// <summary>Monde PRISM engagé pour ce run, si la campagne est couplée.</summary>
+    public ExperimentWorld? World { get; init; }
+
+    /// <summary>Graine PRISM résolue pour ce run, distincte de la graine de base de la campagne.</summary>
+    public long? PrismWorldSeed { get; init; }
+
     /// <summary>Numéro de tentative (politique retry).</summary>
     public int Attempt { get; init; } = 1;
 
@@ -142,6 +152,18 @@ public interface IAnalysisService
 {
     /// <summary>Demande l'analyse d'un run. Renvoie les fichiers produits.</summary>
     Task<IReadOnlyDictionary<string, byte[]>> AnalyzeRunAsync(RunResult run, string experimentId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Collecte les données brutes supplémentaires produites par l'analyste.
+    /// Les fichiers peuvent rester sur disque afin de ne pas charger un flux volumineux
+    /// en mémoire.
+    /// </summary>
+    Task<IReadOnlyDictionary<string, RunDataFile>> CollectRunDataFilesAsync(
+        RunResult run,
+        string experimentId,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<string, RunDataFile>>(
+            new Dictionary<string, RunDataFile>(StringComparer.Ordinal));
 
     /// <summary>Demande l'analyse agrégée et le rapport d'émergence en fin de campagne.</summary>
     Task<(IReadOnlyDictionary<string, byte[]> AggregateFiles, string? EmergenceReport)> AnalyzeExperimentAsync(

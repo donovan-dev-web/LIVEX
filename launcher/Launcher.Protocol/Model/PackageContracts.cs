@@ -98,6 +98,10 @@ public sealed class PackageWorld : ISchemaVersioned
     [JsonPropertyName("seed")]
     public long Seed { get; set; }
 
+    /// <summary>Politique appliquée aux graines PRISM des runs de la campagne.</summary>
+    [JsonPropertyName("seedStrategy")]
+    public string SeedStrategy { get; set; } = "fixed";
+
     /// <summary>Pack de contenu engagé, s'il est déclaré.</summary>
     [JsonPropertyName("pack")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

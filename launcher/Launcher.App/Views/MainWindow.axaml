@@ -678,21 +678,21 @@
                 <Border Background="#3a2a12" BorderBrush="#e0a25a" BorderThickness="1" CornerRadius="8" Padding="10" IsVisible="{Binding IsExperienceLocked}">
                   <TextBlock Text="Mode PRISM actif : le moteur est piloté par votre projet Unreal. La création de campagne est verrouillée — arrêtez le mode PRISM (écran PRISM) pour revenir à l'Expérience." Classes="body" TextWrapping="Wrap"/>
                 </Border>
-                <TextBlock Text="Une expérience = un paquet .livexp : créé ci-dessous, vivant pendant l'exécution, scellé à la fin (PACKAGE_FORMAT.md §4). Le Launcher pilote le moteur en lot : un run, ou plusieurs à graines dérivées. Scénarios batch : « reference » (défaut) ou « prism » (monde 2 240, ADR-017). Le pilotage par le projet Unreal relève de l'écran PRISM, pas de cette campagne." Classes="muted" TextWrapping="Wrap"/>
+                <TextBlock Text="Une expérience = un paquet .livexp : créé ci-dessous, vivant pendant l'exécution, scellé à la fin (PACKAGE_FORMAT.md §4). Le scénario cognitif actuellement pris en charge est « reference ». Activez le monde PRISM pour lancer un hôte déterministe dédié à chaque run; ses versions, sa graine et son empreinte sont archivées. L'écran PRISM reste destiné au pilotage interactif." Classes="muted" TextWrapping="Wrap"/>
 
                 <!-- Création : un seul formulaire, deux rythmes (Mono/MultiRun). -->
                 <Border Background="#0b0e13" BorderBrush="#262b34" BorderThickness="1" CornerRadius="8" Padding="12">
                   <StackPanel Spacing="10">
                     <TextBlock Text="NOUVELLE EXPÉRIENCE" Classes="h-gold"/>
-                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="14" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto" RowSpacing="12">
                       <StackPanel Spacing="5">
                         <TextBlock Text="Nom de l'expérience" Classes="small"/>
                         <TextBox Text="{Binding CampaignTitle}" Watermark="Ex. Écosystème — saison 1"/>
                       </StackPanel>
                       <StackPanel Grid.Column="1" Spacing="5">
                         <TextBlock Text="Scénario (monde SYNE)" Classes="small"/>
-                        <TextBox Text="{Binding SimulationId}" Watermark="reference ou prism"
-                                  ToolTip.Tip="reference : monde calibré (1 tick = 1 min) · prism : monde 2 240 (1 tick = 5 s, ADR-017)."/>
+                        <TextBox Text="{Binding SimulationId}" Watermark="reference"
+                                  ToolTip.Tip="« reference » est le seul scénario batch SYNE actuellement disponible. Pour un run couplé à PRISM, utilisez l'écran PRISM."/>
                       </StackPanel>
                       <StackPanel Grid.Row="1" Spacing="5">
                         <TextBlock Text="Nombre de runs" Classes="small"/>
@@ -716,7 +716,41 @@
                         <TextBlock Text="Graine de base" Classes="small"/>
                         <TextBox Text="{Binding BaseSeedInput}" Watermark="42"/>
                       </StackPanel>
-                      <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
+                      <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Spacing="5">
+                        <TextBlock Text="Surcouche de configuration SYNE (JSON partiel)" Classes="small"/>
+                        <TextBox Text="{Binding CampaignConfigJson}" AcceptsReturn="True" TextWrapping="Wrap"
+                                 MinHeight="76" Watermark="Ex. communication.relayEnabled = false"
+                                 ToolTip.Tip="Les champs agents.initialCount et simulation.ticksPerSecond sont définis par les contrôles ci-dessus et supplantent ceux de la surcouche."/>
+                        <TextBlock Text="{Binding CampaignConfigStatus}" Classes="muted" TextWrapping="Wrap"/>
+                      </StackPanel>
+                      <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Spacing="6">
+                        <CheckBox Content="Coupler chaque run à un monde PRISM déterministe"
+                                  IsChecked="{Binding UsePrismWorld}"/>
+                        <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="10" RowDefinitions="Auto,Auto" RowSpacing="8" IsVisible="{Binding UsePrismWorld}">
+                          <StackPanel Spacing="4">
+                            <TextBlock Text="Graine du monde" Classes="small"/>
+                            <TextBox Text="{Binding PrismWorldSeedInput}" Watermark="42"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Spacing="4">
+                            <TextBlock Text="contentHash du pack" Classes="small"/>
+                            <TextBox Text="{Binding PrismWorldContentHashInput}" Watermark="empreinte hexadécimale"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="2" Spacing="4">
+                            <TextBlock Text="Identifiant du pack" Classes="small"/>
+                            <TextBox Text="{Binding PrismWorldPackIdInput}" Watermark="livex_minimal"/>
+                          </StackPanel>
+                          <StackPanel Grid.Column="3" Spacing="4">
+                            <TextBlock Text="Version du pack" Classes="small"/>
+                            <TextBox Text="{Binding PrismWorldPackVersionInput}" Watermark="0.1.0"/>
+                          </StackPanel>
+                          <CheckBox Grid.Row="1" Grid.ColumnSpan="4"
+                                    Content="Dériver la graine PRISM par run (graine de base + index du run)"
+                                    IsChecked="{Binding DerivePrismWorldSeedPerRun}"
+                                    ToolTip.Tip="Désactivé : le même monde est rejoué pour chaque run. Activé : chaque run reçoit un monde déterministe distinct."/>
+                        </Grid>
+                        <TextBlock Text="{Binding CampaignWorldStatus}" Classes="muted" TextWrapping="Wrap"/>
+                      </StackPanel>
+                      <StackPanel Grid.Row="6" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="8">
                         <Button Classes="btn-primary" Content="Créer et démarrer" Command="{Binding CreateCampaignCommand}"
                                 CommandParameter="start" IsEnabled="{Binding CanCreateCampaign}"/>
                         <Button Classes="btn" Content="Annuler l'exécution" Command="{Binding CancelCampaignCommand}"
@@ -795,19 +829,44 @@
                       <ComboBox ItemsSource="{Binding PrismModes}" SelectedItem="{Binding SelectedPrismMode}"
                                 IsEnabled="{Binding !IsPrismRunning}" MinWidth="150"/>
                     </StackPanel>
+                    <StackPanel Spacing="5">
+                      <TextBlock Text="Cadence maximale (ticks par seconde)" Classes="small"/>
+                      <TextBox Text="{Binding PrismTicksPerSecondInput}" Watermark="0.1333333333"
+                               ToolTip.Tip="0,133333 tick/s correspond à 480 ticks simulés par heure réelle (une journée de 480 ticks par heure). La cadence réelle dépend aussi du coût de calcul."/>
+                    </StackPanel>
+                    <StackPanel Spacing="5" IsVisible="{Binding IsPrismModeViewer}">
+                      <TextBlock Text="Checkpoint à restaurer (facultatif)" Classes="small"/>
+                      <TextBox Text="{Binding PrismRestoreCheckpointId}" Watermark="laisser vide pour un nouveau monde"
+                               IsEnabled="{Binding !IsPrismRunning}"
+                               ToolTip.Tip="Identifiant d'un checkpoint couplé PRISM+SYNE existant; la reprise exige le même contenu."/>
+                    </StackPanel>
                     <StackPanel Orientation="Horizontal" Spacing="8">
                       <Button Classes="btn-primary" Content="Démarrer" Command="{Binding StartPrismCommand}"
-                              CommandParameter="start" IsEnabled="{Binding !IsPrismRunning}"/>
+                              CommandParameter="start" IsEnabled="{Binding CanStartPrism}"/>
                       <Button Classes="btn" Content="Arrêter" Command="{Binding StopPrismCommand}"
                               CommandParameter="stop" IsEnabled="{Binding IsPrismRunning}"/>
                     </StackPanel>
                     <TextBlock Text="{Binding PrismStatus}" Classes="body" TextWrapping="Wrap"/>
 
                     <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanControlPrism}">
-                      <Button Classes="btn-primary" Content="Play" Command="{Binding PrismPlayCommand}"/>
-                      <Button Classes="btn" Content="Pause" Command="{Binding PrismPauseCommand}"/>
-                      <Button Classes="btn" Content="Stop" Command="{Binding PrismStopRunCommand}"/>
-                      <Button Classes="btn" Content="Quitter le viewer" Command="{Binding PrismQuitCommand}"/>
+                      <TextBox Text="{Binding PrismCheckpointId}" Watermark="ID du checkpoint"
+                               MinWidth="180" ToolTip.Tip="Identifiant stable utilisé pour sauvegarder puis restaurer ce point."/>
+                      <Button Classes="btn" Content="Enregistrer le checkpoint"
+                              Command="{Binding PrismSaveCheckpointCommand}" CommandParameter="save"
+                              IsEnabled="{Binding CanSavePrismCheckpoint}"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanControlPrism}">
+                      <TextBlock Text="Cadence (ticks/s)" VerticalAlignment="Center" Classes="muted"/>
+                      <TextBox Text="{Binding PrismSpeedInput}" Watermark="0.1333333333" MinWidth="130"
+                               ToolTip.Tip="Appliquée à la frontière de tick suivante, sans interrompre le tick en cours."/>
+                      <Button Classes="btn" Content="Appliquer" Command="{Binding PrismApplySpeedCommand}"
+                              CommandParameter="speed"/>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanControlPrism}">
+                      <Button Classes="btn-primary" Content="Play" Command="{Binding PrismPlayCommand}" CommandParameter="play"/>
+                      <Button Classes="btn" Content="Pause" Command="{Binding PrismPauseCommand}" CommandParameter="pause"/>
+                      <Button Classes="btn" Content="Stop" Command="{Binding PrismStopRunCommand}" CommandParameter="run-stop"/>
+                      <Button Classes="btn" Content="Quitter le viewer" Command="{Binding PrismQuitCommand}" CommandParameter="quit"/>
                     </StackPanel>
                     <TextBlock Text="{Binding PrismRunState}" Classes="muted" TextWrapping="Wrap"
                                IsVisible="{Binding CanControlPrism}"/>

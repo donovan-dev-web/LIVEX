@@ -452,8 +452,30 @@ public sealed class LivexPackagePropertyTests : IDisposable
         Assert.Equal("prism-host", world!.Component);
         Assert.Equal("9f2c41ab77e0d5c8b3a6f4d2e1c0b9a8", world.ContentHash);
         Assert.Equal(4242, world.Seed);
+        Assert.Equal("fixed", world.SeedStrategy);
         Assert.Equal("terres-basses", world.Pack!.Id);
         Assert.Equal("1.2.0", world.Pack.Version);
+    }
+
+    [Fact]
+    public void P11_world_json_archive_la_derivation_des_graines_PRISM()
+    {
+        var path = PathFor("P11-derived.livexp");
+        var definition = Definition(1);
+        definition.World = new ExperimentWorld
+        {
+            ContentHash = "9f2c41ab77e0d5c8b3a6f4d2e1c0b9a8",
+            Seed = 4242,
+            SeedStrategy = PrismWorldSeedStrategy.Derived,
+        };
+
+        using (var writer = LivexPackageWriter.CreateNew(path, definition, "0.1.0", DateTimeOffset.UnixEpoch))
+        {
+            FillRuns(writer, definition, "p11-derived");
+        }
+
+        using var reader = new LivexPackageReader(path);
+        Assert.Equal("derived", reader.ReadWorld()!.SeedStrategy);
     }
 
     [Fact]

@@ -5,6 +5,7 @@
 // Auteur : CHARTRAIN Donovan
 // Rôle : Tests du déroulé d'une campagne : run nominal, politique d'échec et reprise.
 
+using System.Text.Json;
 using Launcher.Application;
 using Launcher.Domain;
 using Launcher.Domain.Model;
@@ -101,6 +102,7 @@ public sealed class ScriptedRunExecutor : IRunExecutor
 
     /// <summary>Runs effectivement exécutés, dans l'ordre.</summary>
     public List<string> Executed { get; } = new();
+    public List<RunSpec> Specs { get; } = new();
 
     /// <summary>Initialise l'exécuteur avec son script.</summary>
     public ScriptedRunExecutor(Func<RunSpec, RunResult> script)
@@ -121,6 +123,7 @@ public sealed class ScriptedRunExecutor : IRunExecutor
     public Task<RunResult> ExecuteAsync(RunSpec spec, CancellationToken cancellationToken)
     {
         Executed.Add(spec.RunId);
+        Specs.Add(spec);
         if (ProgressScript is { } script)
         {
             foreach (var progress in script(spec))
@@ -165,6 +168,87 @@ public sealed class CampaignRunnerTests : IDisposable
         spec.RunId, spec.Seed, RunStatuses.Termine, spec.Attempt, null,
         new Dictionary<string, RunDataFile> { ["data/result.json"] = System.Text.Encoding.UTF8.GetBytes($"{{\"seed\":{spec.Seed}}}") },
         Array.Empty<(string, byte[])>(), spec.Ticks, TimeSpan.FromMilliseconds(10));
+
+    [Fact]
+    public async Task La_surcouche_de_la_definition_est_transmise_a_chaque_run()
+    {
+        using var config = JsonDocument.Parse("""{"communication":{"relayEnabled":true}}""");
+        ExperimentDefinition definition = Definition(1);
+        definition.Config = config.RootElement.Clone();
+        var executor = new ScriptedRunExecutor(Success);
+        var runner = new CampaignRunner(
+            new TestPackageService(_directory),
+            executor,
+            null,
+            new SystemClock(),
+            _journal);
+        string packagePath = runner.CreateCampaign(definition);
+
+        await runner.ExecuteAsync(packagePath, definition, CancellationToken.None);
+
+        RunSpec spec = Assert.Single(executor.Specs);
+        Assert.True(spec.Config!.Value.GetProperty("communication").GetProperty("relayEnabled").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Le_monde_PRISM_engage_est_transmis_a_chaque_run()
+    {
+        ExperimentDefinition definition = Definition(2);
+        definition.World = new ExperimentWorld
+        {
+            ContentHash = "0123456789abcdef",
+            Seed = 123,
+            PackId = "livex_minimal",
+            PackVersion = "0.1.0",
+        };
+        var executor = new ScriptedRunExecutor(Success);
+        var runner = new CampaignRunner(
+            new TestPackageService(_directory),
+            executor,
+            null,
+            new SystemClock(),
+            _journal);
+        string packagePath = runner.CreateCampaign(definition);
+
+        await runner.ExecuteAsync(packagePath, definition, CancellationToken.None);
+
+        Assert.Equal(2, executor.Specs.Count);
+        foreach (RunSpec spec in executor.Specs)
+        {
+            ExperimentWorld world = Assert.IsType<ExperimentWorld>(spec.World);
+            Assert.Equal(definition.World.ContentHash, world.ContentHash);
+            Assert.Equal(definition.World.Seed, world.Seed);
+            Assert.Equal(definition.World.Seed, spec.PrismWorldSeed);
+            Assert.Equal(definition.World.PackId, world.PackId);
+            Assert.Equal(definition.World.PackVersion, world.PackVersion);
+        }
+    }
+
+    [Fact]
+    public async Task Graines_PRISM_derivees_sont_stables_et_distinctes_par_run()
+    {
+        ExperimentDefinition definition = Definition(3);
+        definition.World = new ExperimentWorld
+        {
+            ContentHash = "0123456789abcdef",
+            Seed = 123,
+            SeedStrategy = PrismWorldSeedStrategy.Derived,
+        };
+        var executor = new ScriptedRunExecutor(Success);
+        var runner = new CampaignRunner(
+            new TestPackageService(_directory),
+            executor,
+            null,
+            new SystemClock(),
+            _journal);
+        string packagePath = runner.CreateCampaign(definition);
+
+        await runner.ExecuteAsync(packagePath, definition, CancellationToken.None);
+
+        Assert.Equal(
+            new long?[] { 123, 124, 125 },
+            executor.Specs.Select(spec => spec.PrismWorldSeed).ToArray());
+    }
 
 // ------------------------------------------------------------------
 // Progression du run relayée depuis le moteur.
@@ -501,6 +585,31 @@ public async Task La_progression_est_relayée_puis_détachée_à_la_fin_de_la_ca
         Assert.Equal(1, reader.Manifest.Counts.RunsDone);
     }
 
+    [Fact]
+    public async Task Les_donnees_brutes_collectees_par_ECHOS_sont_archivees_dans_le_run()
+    {
+        var packages = new TestPackageService(_directory);
+        var executor = new ScriptedRunExecutor(Success);
+        var analysis = new RecordingAnalysisService(
+            onAnalyzeExperiment: () => 0,
+            report: "# Rapport",
+            runDataFiles: new Dictionary<string, RunDataFile>
+            {
+                ["data/prism-read.jsonl"] = RunDataFile.FromBytes(
+                    System.Text.Encoding.UTF8.GetBytes("{\"sequence\":0}\n")),
+            });
+        var runner = new CampaignRunner(packages, executor, analysis, new SystemClock(), _journal);
+        var definition = Definition(1);
+
+        var packagePath = runner.CreateCampaign(definition);
+        var sealedPath = await runner.ExecuteAsync(packagePath, definition, CancellationToken.None);
+
+        using var reader = new LivexPackageReader(sealedPath);
+        var archived = reader.ReadEntry("runs/RUN-0001/data/prism-read.jsonl");
+        Assert.NotNull(archived);
+        Assert.Equal("{\"sequence\":0}\n", System.Text.Encoding.UTF8.GetString(archived!));
+    }
+
     // ------------------------------------------------------------------
     // l'indisponibilité d'ECHOS ne fait pas échouer le run ; l'absence est consignée.
     // ------------------------------------------------------------------
@@ -602,15 +711,22 @@ public sealed class RecordingAnalysisService : IAnalysisService
     private readonly string? _report;
     private readonly Func<int>? _onAnalyzeRun;
     private readonly IReadOnlyDictionary<string, byte[]>? _runFiles;
+    private readonly IReadOnlyDictionary<string, RunDataFile>? _runDataFiles;
     public IReadOnlyList<string> LastExperimentRunIds { get; private set; } = [];
 
     /// <summary>Initialise l'analyste de test.</summary>
-    public RecordingAnalysisService(Func<int> onAnalyzeExperiment, string? report, Func<int>? onAnalyzeRun = null, IReadOnlyDictionary<string, byte[]>? runFiles = null)
+    public RecordingAnalysisService(
+        Func<int> onAnalyzeExperiment,
+        string? report,
+        Func<int>? onAnalyzeRun = null,
+        IReadOnlyDictionary<string, byte[]>? runFiles = null,
+        IReadOnlyDictionary<string, RunDataFile>? runDataFiles = null)
     {
         _onAnalyzeExperiment = onAnalyzeExperiment;
         _report = report;
         _onAnalyzeRun = onAnalyzeRun;
         _runFiles = runFiles;
+        _runDataFiles = runDataFiles;
     }
 
     /// <inheritdoc />
@@ -619,6 +735,13 @@ public sealed class RecordingAnalysisService : IAnalysisService
         _onAnalyzeRun?.Invoke();
         return Task.FromResult(_runFiles ?? (IReadOnlyDictionary<string, byte[]>)new Dictionary<string, byte[]>());
     }
+
+    /// <inheritdoc />
+    public Task<IReadOnlyDictionary<string, RunDataFile>> CollectRunDataFilesAsync(
+        RunResult run,
+        string experimentId,
+        CancellationToken cancellationToken) =>
+        Task.FromResult(_runDataFiles ?? (IReadOnlyDictionary<string, RunDataFile>)new Dictionary<string, RunDataFile>());
 
     /// <inheritdoc />
     public Task<(IReadOnlyDictionary<string, byte[]> AggregateFiles, string? EmergenceReport)> AnalyzeExperimentAsync(

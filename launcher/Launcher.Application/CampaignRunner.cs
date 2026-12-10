@@ -221,6 +221,9 @@ public sealed class CampaignRunner
                     TicksPerSecond = definition.TicksPerSecond,
                     AgentCount = definition.AgentCount,
                     Simulation = definition.Simulation,
+                    Config = definition.Config,
+                    World = definition.World,
+                    PrismWorldSeed = definition.World?.SeedForRun(runNumber),
                     Attempt = attempt,
                     WorkDirectory = Path.Combine(Path.GetDirectoryName(packagePath)!, "work", definition.Id, runId),
                     SessionToken = Guid.NewGuid().ToString("N"),
@@ -295,12 +298,31 @@ public sealed class CampaignRunner
                 // sans rien calculer. Son indisponibilité ne
                 // fait pas échouer le run : l'absence est consignée dans le journal du paquet.
                 IReadOnlyDictionary<string, byte[]> analysisFiles = new Dictionary<string, byte[]>();
+                IReadOnlyDictionary<string, RunDataFile> dataFiles = result.DataFiles;
                 string analysisNote = "analyse individuelle non demandée";
                 if (_analysis is not null)
                 {
                     try
                     {
-                        analysisFiles = await _analysis.AnalyzeRunAsync(result, definition.Id, cancellationToken).ConfigureAwait(false);
+                        var collectedAnalysis = await _analysis.AnalyzeRunAsync(
+                            result, definition.Id, cancellationToken).ConfigureAwait(false);
+                        var collectedData = await _analysis.CollectRunDataFilesAsync(
+                            result, definition.Id, cancellationToken).ConfigureAwait(false);
+                        var mergedData = result.DataFiles.ToDictionary(
+                            entry => entry.Key,
+                            entry => entry.Value,
+                            StringComparer.Ordinal);
+                        foreach (var (name, file) in collectedData)
+                        {
+                            if (!mergedData.TryAdd(name, file))
+                            {
+                                throw new InvalidOperationException(
+                                    $"L'analyste a fourni une entrée de données déjà présente : {name}");
+                            }
+                        }
+
+                        analysisFiles = collectedAnalysis;
+                        dataFiles = mergedData;
                         analysisNote = $"analyse individuelle collectée ({analysisFiles.Count} fichier(s))";
                     }
                     catch (OperationCanceledException)
@@ -320,7 +342,7 @@ public sealed class CampaignRunner
                     IndexEntry = entry,
                     RunJson = BuildRunJson(definition, runId, seed, result.Attempt, RunStatuses.Termine, null, result),
                     ConfigResolvedJson = RunEngineProfile.SerializeResolved(spec, definition),
-                    DataFiles = result.DataFiles,
+                    DataFiles = dataFiles,
                     LogFiles = result.LogFiles,
                     AnalysisFiles = analysisFiles,
                     CompletionEvent = new RunJournalEvent(endedAt, "run_completed", $"run {runId} terminé (graine {seed}) — {analysisNote}", runId),

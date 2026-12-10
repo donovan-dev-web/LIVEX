@@ -11,6 +11,7 @@ using System.Text.Json.Serialization;
 using Launcher.Application;
 using Launcher.Domain;
 using Launcher.Domain.Model;
+using Launcher.Protocol.Model;
 
 namespace Launcher.App.Composition;
 
@@ -77,7 +78,169 @@ public sealed class EchosAnalysisService : IAnalysisService, IDisposable
         var body = await PostJsonAsync("analysis/run",
             new AnalysisRequest { ExperimentId = experimentId, RunId = identity, RunPath = runPath },
             cancellationToken, AnalysisTimeout).ConfigureAwait(false);
-        return DecodeFiles(body);
+        var files = DecodeFiles(body).ToDictionary(
+            entry => entry.Key,
+            entry => entry.Value,
+            StringComparer.Ordinal);
+        if (IsPrismCoupledRun(run))
+        {
+            string prismIndicators = await GetJsonAsync(
+                $"api/runs/{Uri.EscapeDataString(identity)}/prism-indicators",
+                cancellationToken,
+                AnalysisTimeout).ConfigureAwait(false);
+            string entryName = $"{identity}-prism-indicators.json";
+            if (!files.TryAdd(entryName, Encoding.UTF8.GetBytes(prismIndicators)))
+            {
+                throw Malformed($"l'analyse contient déjà l'entrée « {entryName} »");
+            }
+        }
+
+        return files;
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<string, RunDataFile>> CollectRunDataFilesAsync(
+        RunResult run,
+        string experimentId,
+        CancellationToken cancellationToken)
+    {
+        if (!IsPrismCoupledRun(run))
+        {
+            return new Dictionary<string, RunDataFile>(StringComparer.Ordinal);
+        }
+
+        var identity = RunIdentity.For(experimentId, run.RunId);
+        string dataDirectory = Path.Combine(RunPath(experimentId, run.RunId), "data");
+        Directory.CreateDirectory(dataDirectory);
+        string streamPath = Path.Combine(dataDirectory, "prism-read.jsonl");
+        string summaryPath = Path.Combine(dataDirectory, "prism-read-summary.json");
+
+        long afterSequence = -1;
+        long expectedLastSequence = -1;
+        bool hasMore;
+        bool gotSummary = false;
+        await using (var stream = new FileStream(
+            streamPath, FileMode.Create, FileAccess.Write, FileShare.Read, 64 * 1024, useAsync: true))
+        await using (var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false)))
+        {
+            do
+            {
+                long pageStartSequence = afterSequence;
+                string body = await GetJsonAsync(
+                    $"api/runs/{Uri.EscapeDataString(identity)}/prism-stream" +
+                    $"?after_sequence={afterSequence}&limit={PrismExportPageSize}",
+                    cancellationToken,
+                    AnalysisTimeout).ConfigureAwait(false);
+                using var document = JsonDocument.Parse(body);
+                JsonElement root = document.RootElement;
+                if (!root.TryGetProperty("run_id", out JsonElement runIdElement)
+                    || !string.Equals(runIdElement.GetString(), identity, StringComparison.Ordinal))
+                {
+                    throw Malformed("le flux PRISM archivé porte une identité de run incorrecte");
+                }
+
+                if (!root.TryGetProperty("summary", out JsonElement summary)
+                    || summary.ValueKind != JsonValueKind.Object)
+                {
+                    throw Malformed("résumé du flux PRISM absent");
+                }
+
+                if (!gotSummary)
+                {
+                    if (!summary.TryGetProperty("lastSequence", out JsonElement lastSequence)
+                        || !lastSequence.TryGetInt64(out expectedLastSequence)
+                        || expectedLastSequence < 0)
+                    {
+                        throw Malformed("dernière séquence absente ou invalide dans le résumé PRISM");
+                    }
+
+                    if (!summary.TryGetProperty("runId", out JsonElement summaryRunId)
+                        || summaryRunId.ValueKind != JsonValueKind.String
+                        || !string.Equals(summaryRunId.GetString(), identity, StringComparison.Ordinal))
+                    {
+                        throw Malformed("le résumé PRISM porte une identité de run incorrecte");
+                    }
+
+                    await File.WriteAllTextAsync(
+                        summaryPath,
+                        summary.GetRawText(),
+                        new UTF8Encoding(encoderShouldEmitUTF8Identifier: false),
+                        cancellationToken).ConfigureAwait(false);
+                    gotSummary = true;
+                }
+
+                if (!root.TryGetProperty("envelopes", out JsonElement envelopes)
+                    || envelopes.ValueKind != JsonValueKind.Array)
+                {
+                    throw Malformed("page d'enveloppes du flux PRISM absente");
+                }
+
+                int pageCount = 0;
+                foreach (JsonElement envelope in envelopes.EnumerateArray())
+                {
+                    if (!envelope.TryGetProperty("sequence", out JsonElement sequenceElement)
+                        || !sequenceElement.TryGetInt64(out long sequence)
+                        || sequence <= afterSequence)
+                    {
+                        throw Malformed("séquence PRISM absente, invalide ou non croissante");
+                    }
+
+                    if (!envelope.TryGetProperty("kind", out JsonElement kindElement)
+                        || kindElement.ValueKind != JsonValueKind.String)
+                    {
+                        throw Malformed("type d'enveloppe PRISM absent ou invalide");
+                    }
+
+                    string? kind = kindElement.GetString();
+                    if ((afterSequence < 0 && kind != "world_snapshot")
+                        || (afterSequence >= 0
+                            && afterSequence < long.MaxValue
+                            && sequence != afterSequence + 1
+                            && kind != "world_snapshot"))
+                    {
+                        throw Malformed("lacune de séquence PRISM sans instantané de resynchronisation");
+                    }
+
+                    await writer.WriteLineAsync(envelope.GetRawText()).ConfigureAwait(false);
+                    afterSequence = sequence;
+                    pageCount++;
+                }
+
+                if (!root.TryGetProperty("after_sequence", out JsonElement pageStart)
+                    || !pageStart.TryGetInt64(out long requestedAfter)
+                    || requestedAfter != pageStartSequence)
+                {
+                    throw Malformed("curseur de pagination PRISM incohérent");
+                }
+
+                if (!root.TryGetProperty("has_more", out JsonElement hasMoreElement)
+                    || hasMoreElement.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                {
+                    throw Malformed("indicateur de pagination PRISM absent");
+                }
+
+                hasMore = hasMoreElement.GetBoolean();
+                if (hasMore && pageCount == 0)
+                {
+                    throw Malformed("pagination PRISM annoncée sans enveloppe supplémentaire");
+                }
+            }
+            while (hasMore);
+
+            await writer.FlushAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        if (!gotSummary
+            || expectedLastSequence is { } expected && expected != afterSequence)
+        {
+            throw Malformed("le flux PRISM exporté ne correspond pas à son résumé");
+        }
+
+        return new Dictionary<string, RunDataFile>(StringComparer.Ordinal)
+        {
+            ["data/prism-read.jsonl"] = RunDataFile.FromFile(streamPath),
+            ["data/prism-read-summary.json"] = RunDataFile.FromFile(summaryPath),
+        };
     }
 
     private async Task IngestAsync(string identity, string runPath, CancellationToken cancellationToken)
@@ -136,6 +299,114 @@ public sealed class EchosAnalysisService : IAnalysisService, IDisposable
         {
             return false;
         }
+    }
+
+    /// <summary>
+    /// Demande à ECHOS de consommer le flux PRISM d'un run couplé. L'identité et la
+    /// provenance du monde sont fournies par la définition de campagne.
+    /// </summary>
+    public async Task<(bool Started, string? Error)> TryStartPrismIngestAsync(
+        string runId,
+        long seed,
+        string contentHash,
+        int controlPort,
+        CancellationToken cancellationToken)
+    {
+        var wsUrl = $"ws://127.0.0.1:{controlPort}/data/read";
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(5));
+            var body = await PostJsonAsync("ingest/prism",
+                new PrismIngestRequest
+                {
+                    WsUrl = wsUrl,
+                    RunId = runId,
+                    Seed = seed,
+                    ContentHash = contentHash,
+                },
+                timeout.Token).ConfigureAwait(false);
+            var payload = Deserialize<PrismIngestPayload>(body)
+                ?? throw Malformed("accusé de réception d'ingestion PRISM absent");
+            if (!string.Equals(payload.RunId, runId, StringComparison.Ordinal)
+                || !string.Equals(payload.WsUrl, wsUrl, StringComparison.Ordinal))
+            {
+                throw Malformed("l'identité ou le flux PRISM accepté ne correspond pas à la demande");
+            }
+
+            return (true, null);
+        }
+        catch (Exception exception) when (
+            exception is InvalidOperationException
+            || exception is OperationCanceledException && !cancellationToken.IsCancellationRequested)
+        {
+            return (false, exception.Message);
+        }
+    }
+
+    /// <summary>Attend la fin de l'ingestion PRISM sans rendre ECHOS fatal au run.</summary>
+    public async Task<(bool Completed, string? Error)> WaitForPrismIngestAsync(
+        string runId,
+        CancellationToken cancellationToken)
+    {
+        var deadline = DateTimeOffset.UtcNow + AnalysisTimeout;
+        var path = $"ingest/prism/status?runId={Uri.EscapeDataString(runId)}";
+        while (DateTimeOffset.UtcNow < deadline)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            try
+            {
+                var baseUri = ResolveControlBase();
+                using var requestTimeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                requestTimeout.CancelAfter(DefaultTimeout);
+                using var response = await _client.GetAsync(new Uri(baseUri, path), requestTimeout.Token)
+                    .ConfigureAwait(false);
+                var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+                if (!response.IsSuccessStatusCode)
+                {
+                    throw new InvalidOperationException(
+                        $"ECHOS a refusé la lecture de l'état d'ingestion PRISM ({(int)response.StatusCode}){DescribeDetail(body)}");
+                }
+
+                var payload = Deserialize<PrismIngestStatusPayload>(body)
+                    ?? throw Malformed("état d'ingestion PRISM absent");
+                if (!string.Equals(payload.RunId, runId, StringComparison.Ordinal))
+                {
+                    throw Malformed("l'état d'ingestion PRISM concerne un autre run");
+                }
+
+                if (string.Equals(payload.Status, "completed", StringComparison.Ordinal))
+                {
+                    return (true, null);
+                }
+
+                if (string.Equals(payload.Status, "failed", StringComparison.Ordinal))
+                {
+                    return (false, payload.Error ?? "ECHOS a signalé un échec d'ingestion PRISM");
+                }
+
+                if (!string.Equals(payload.Status, "running", StringComparison.Ordinal))
+                {
+                    throw Malformed($"état d'ingestion PRISM inconnu « {payload.Status} »");
+                }
+            }
+            catch (InvalidOperationException exception)
+            {
+                return (false, exception.Message);
+            }
+            catch (HttpRequestException exception)
+            {
+                return (false, $"ECHOS injoignable pendant l'ingestion PRISM : {exception.Message}");
+            }
+            catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                return (false, $"délai de lecture de l'état d'ingestion PRISM dépassé : {exception.Message}");
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(500), cancellationToken).ConfigureAwait(false);
+        }
+
+        return (false, $"délai dépassé après {AnalysisTimeout.TotalMinutes:0} min");
     }
 
     /// <summary>Vérifie que le run est déjà présent dans la base analytique.</summary>
@@ -289,6 +560,43 @@ public sealed class EchosAnalysisService : IAnalysisService, IDisposable
         }
     }
 
+    private async Task<string> GetJsonAsync(
+        string path,
+        CancellationToken cancellationToken,
+        TimeSpan? timeout = null)
+    {
+        var baseUri = ResolveControlBase();
+        using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        deadline.CancelAfter(timeout ?? DefaultTimeout);
+        HttpResponseMessage response;
+        try
+        {
+            response = await _client.GetAsync(new Uri(baseUri, path), deadline.Token).ConfigureAwait(false);
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new InvalidOperationException($"ECHOS injoignable sur {baseUri} — {exception.Message}");
+        }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested)
+        {
+            var granted = timeout ?? DefaultTimeout;
+            throw new InvalidOperationException(
+                $"ECHOS n'a pas répondu dans le délai accordé ({path}, {granted.TotalMinutes:0.#} min)");
+        }
+
+        using (response)
+        {
+            var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                throw new InvalidOperationException(
+                    $"ECHOS a refusé la demande {path} ({(int)response.StatusCode}){DescribeDetail(body)}");
+            }
+
+            return body;
+        }
+    }
+
     /// <summary>Extrait le champ <c>detail</c> d'une réponse d'erreur FastAPI, vide sinon.</summary>
     private static string DescribeDetail(string body)
     {
@@ -364,6 +672,12 @@ public sealed class EchosAnalysisService : IAnalysisService, IDisposable
     private static InvalidOperationException Malformed(string detail) =>
         new($"réponse malformée d'ECHOS — {detail}");
 
+    private const int PrismExportPageSize = 500;
+
+    private static bool IsPrismCoupledRun(RunResult run) =>
+        run.ComponentVersions?.Any(component =>
+            string.Equals(component.Id, "prism-host", StringComparison.Ordinal)) == true;
+
     /// <summary>Corps des demandes d'analyse.</summary>
     private sealed class AnalysisRequest
     {
@@ -385,6 +699,45 @@ public sealed class EchosAnalysisService : IAnalysisService, IDisposable
     {
         [JsonPropertyName("wsUrl")]
         public string WsUrl { get; set; } = string.Empty;
+    }
+
+    private sealed class PrismIngestRequest
+    {
+        [JsonPropertyName("wsUrl")]
+        public string WsUrl { get; set; } = string.Empty;
+
+        [JsonPropertyName("runId")]
+        public string RunId { get; set; } = string.Empty;
+
+        [JsonPropertyName("seed")]
+        public long Seed { get; set; }
+
+        [JsonPropertyName("contentHash")]
+        public string ContentHash { get; set; } = string.Empty;
+    }
+
+    private sealed class PrismIngestPayload
+    {
+        [JsonPropertyName("started")]
+        public bool Started { get; set; }
+
+        [JsonPropertyName("wsUrl")]
+        public string? WsUrl { get; set; }
+
+        [JsonPropertyName("runId")]
+        public string? RunId { get; set; }
+    }
+
+    private sealed class PrismIngestStatusPayload
+    {
+        [JsonPropertyName("runId")]
+        public string? RunId { get; set; }
+
+        [JsonPropertyName("status")]
+        public string? Status { get; set; }
+
+        [JsonPropertyName("error")]
+        public string? Error { get; set; }
     }
 
     private sealed class AnalysisPayload

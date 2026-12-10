@@ -16,6 +16,7 @@ using Launcher.Infrastructure;
 using Launcher.Protocol.Model;
 using Launcher.Tests.Integration.Infrastructure;
 using Xunit;
+using EchosMiniHttpServer = Stub.Echos.MiniHttpServer;
 
 namespace Launcher.Tests.EndToEnd.Composition;
 
@@ -136,6 +137,148 @@ public sealed class EchosAnalysisServiceTests : IDisposable
             ["ingest/run:EXP-L-RUN-0001", "api/runs/EXP-L-RUN-0001", "analysis/run:EXP-L-RUN-0001"],
             calls);
         Assert.Single(files);
+    }
+
+    [Fact]
+    public async Task Demarrer_et_attendre_l_ingestion_du_flux_PRISM_avec_sa_provenance()
+    {
+        var calls = new List<string>();
+        var statusRequests = 0;
+        var port = FreePort();
+        using var server = new EchosMiniHttpServer(port);
+        server.Post("/ingest/prism", (_, body) =>
+        {
+            using var request = JsonDocument.Parse(body ?? "{}");
+            var root = request.RootElement;
+            calls.Add(
+                $"ingest/prism:{root.GetProperty("runId").GetString()}:" +
+                $"{root.GetProperty("seed").GetInt64()}:{root.GetProperty("contentHash").GetString()}:" +
+                $"{root.GetProperty("wsUrl").GetString()}");
+            return "{\"started\":true,\"wsUrl\":\"ws://127.0.0.1:5311/data/read\",\"runId\":\"EXP-P-RUN-0001\"}";
+        });
+        server.Get("/ingest/prism/status", query =>
+        {
+            var runId = query["runId"];
+            calls.Add($"ingest/prism/status:{runId}");
+            statusRequests++;
+            var status = statusRequests == 1 ? "running" : "completed";
+            return $"{{\"runId\":{JsonSerializer.Serialize(runId)},\"status\":\"{status}\",\"error\":null}}";
+        });
+        server.Start();
+        using var service = NewService(port);
+
+        var started = await service.TryStartPrismIngestAsync(
+            "EXP-P-RUN-0001", 42, "0123456789abcdef", 5311, CancellationToken.None);
+        var completed = await service.WaitForPrismIngestAsync(
+            "EXP-P-RUN-0001", CancellationToken.None);
+
+        Assert.True(started.Started, started.Error);
+        Assert.Null(started.Error);
+        Assert.True(completed.Completed, completed.Error);
+        Assert.Equal(
+            [
+                "ingest/prism:EXP-P-RUN-0001:42:0123456789abcdef:ws://127.0.0.1:5311/data/read",
+                "ingest/prism/status:EXP-P-RUN-0001",
+                "ingest/prism/status:EXP-P-RUN-0001",
+            ],
+            calls);
+    }
+
+    [Fact]
+    public async Task Analyser_un_run_couple_archive_les_indicateurs_et_le_flux_PRISM_brut()
+    {
+        const string identity = "EXP-Q-RUN-0001";
+        var calls = new List<string>();
+        var port = FreePort();
+        using var server = new EchosMiniHttpServer(port);
+        server.Post("/ingest/run", (_, _) =>
+            $"{{\"ingested\":{{\"runId\":\"{identity}\",\"ticks\":2}}}}");
+        server.Post("/analysis/run", (_, _) => "{\"files\":[]}");
+        server.Get($"/api/runs/{identity}/prism-indicators", _ =>
+        {
+            calls.Add("prism-indicators");
+            return "{\"run_id\":\"EXP-Q-RUN-0001\",\"tick\":1,\"indicators\":{\"groups\":2}}";
+        });
+        server.Get($"/api/runs/{identity}/prism-stream", query =>
+        {
+            long after = long.Parse(query["after_sequence"], System.Globalization.CultureInfo.InvariantCulture);
+            calls.Add($"prism-stream:{after}");
+            string envelope = after < 0
+                ? "{\"sequence\":0,\"tick\":0,\"kind\":\"world_snapshot\"}"
+                : "{\"sequence\":1,\"tick\":1,\"kind\":\"tick_result\"}";
+            bool hasMore = after < 0;
+            return
+                $"{{\"run_id\":\"{identity}\",\"summary\":{{\"runId\":\"{identity}\",\"lastSequence\":1,\"contentHash\":\"0123456789abcdef\",\"seed\":44}}," +
+                $"\"after_sequence\":{after},\"envelopes\":[{envelope}],\"has_more\":{hasMore.ToString().ToLowerInvariant()}}}";
+        });
+        server.Start();
+        using var service = NewService(port);
+        var run = Run("RUN-0001") with
+        {
+            ComponentVersions = [new JsonComponentRef { Id = "prism-host", Version = "0.1.0" }],
+        };
+
+        var analysisFiles = await service.AnalyzeRunAsync(run, "EXP-Q", CancellationToken.None);
+        var dataFiles = await service.CollectRunDataFilesAsync(run, "EXP-Q", CancellationToken.None);
+
+        Assert.Contains("prism-indicators", calls);
+        Assert.Contains("prism-stream:-1", calls);
+        Assert.Contains("prism-stream:0", calls);
+        Assert.Contains("EXP-Q-RUN-0001-prism-indicators.json", analysisFiles.Keys);
+        Assert.Equal(
+            ["data/prism-read-summary.json", "data/prism-read.jsonl"],
+            dataFiles.Keys.OrderBy(name => name, StringComparer.Ordinal).ToArray());
+        using var streamReader = new StreamReader(dataFiles["data/prism-read.jsonl"].OpenRead());
+        string[] envelopes = (await streamReader.ReadToEndAsync()).Split(
+            Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+        Assert.Equal(2, envelopes.Length);
+        Assert.Contains("\"sequence\":0", envelopes[0], StringComparison.Ordinal);
+        Assert.Contains("\"sequence\":1", envelopes[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Refuser_un_flux_PRISM_sans_instantane_initial()
+    {
+        const string identity = "EXP-GAP-RUN-0001";
+        var port = FreePort();
+        using var server = new EchosMiniHttpServer(port);
+        server.Get($"/api/runs/{identity}/prism-stream", query =>
+            $"{{\"run_id\":\"{identity}\",\"summary\":{{\"runId\":\"{identity}\",\"lastSequence\":2}}," +
+            $"\"after_sequence\":{query["after_sequence"]}," +
+            "\"envelopes\":[{\"sequence\":2,\"tick\":1,\"kind\":\"tick_result\"}],\"has_more\":false}");
+        server.Start();
+        using var service = NewService(port);
+        var run = Run("RUN-0001") with
+        {
+            ComponentVersions = [new JsonComponentRef { Id = "prism-host", Version = "0.1.0" }],
+        };
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CollectRunDataFilesAsync(run, "EXP-GAP", CancellationToken.None));
+
+        Assert.Contains("instantané", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Refuser_une_page_PRISM_vide_annoncee_comme_non_terminee()
+    {
+        const string identity = "EXP-EMPTY-RUN-0001";
+        var port = FreePort();
+        using var server = new EchosMiniHttpServer(port);
+        server.Get($"/api/runs/{identity}/prism-stream", query =>
+            $"{{\"run_id\":\"{identity}\",\"summary\":{{\"runId\":\"{identity}\",\"lastSequence\":0}}," +
+            $"\"after_sequence\":{query["after_sequence"]},\"envelopes\":[],\"has_more\":true}}");
+        server.Start();
+        using var service = NewService(port);
+        var run = Run("RUN-0001") with
+        {
+            ComponentVersions = [new JsonComponentRef { Id = "prism-host", Version = "0.1.0" }],
+        };
+
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => service.CollectRunDataFilesAsync(run, "EXP-EMPTY", CancellationToken.None));
+
+        Assert.Contains("sans enveloppe supplémentaire", failure.Message, StringComparison.Ordinal);
     }
 
     private EchosAnalysisService NewService(int port)

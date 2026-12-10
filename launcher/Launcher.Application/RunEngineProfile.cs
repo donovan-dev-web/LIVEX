@@ -6,6 +6,8 @@
 // Rôle : Profil moteur effectif d'un run : la surcouche de configuration réellement remise au moteur, et le
 //        document config.resolved.json qui en atteste.
 
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using Launcher.Domain;
 using Launcher.Domain.Model;
 using Launcher.Protocol;
@@ -26,8 +28,9 @@ namespace Launcher.Application;
 /// <para>
 /// Ce type n'a pas qualité pour décrire les réglages internes du moteur : ceux-ci
 /// appartiennent au composant (« le Launcher ne dégrade pas un
-/// composant en écrivant à sa place »). Il n'enregistre que ce que le Launcher a
-/// décidé et transmis, chacun explicitement, sans valeur implicite.
+/// composant en écrivant à sa place »). Il enregistre la surcouche transmise et les
+/// valeurs pilotées par le Launcher; l'expansion des défauts internes reste la
+/// responsabilité de SYNE.
 /// </para>
 /// </summary>
 public static class RunEngineProfile
@@ -72,18 +75,47 @@ public static class RunEngineProfile
     }
 
     /// <summary>
-    /// La surcouche <c>launcher-config.json</c> remise au moteur. Partielle par
-    /// construction : le moteur la fusionne sur ses défauts intégrés, seul
-    /// <c>ticksPerSecond</c> est remplacé, le reste du profil étant conservé.
+    /// La surcouche <c>launcher-config.json</c> remise au moteur. La configuration
+    /// incluse dans la définition est complétée par les valeurs de pilotage détenues
+    /// par le Launcher, puis fusionnée par le moteur sur ses défauts intégrés.
     /// </summary>
-    public static object ConfigOverlay(RunSpec spec)
+    public static JsonObject ConfigOverlay(RunSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
-        return new
+        JsonObject overlay;
+        if (spec.Config is { } config)
         {
-            agents = new { initialCount = spec.AgentCount },
-            simulation = new { ticksPerSecond = TicksPerSecondFor(spec) },
-        };
+            if (config.ValueKind != JsonValueKind.Object)
+            {
+                throw new InvalidDataException("La surcouche de configuration de campagne doit être un objet JSON.");
+            }
+
+            overlay = JsonNode.Parse(config.GetRawText())?.AsObject()
+                ?? throw new InvalidDataException("La surcouche de configuration de campagne est vide.");
+        }
+        else
+        {
+            overlay = new JsonObject();
+        }
+
+        JsonObject agents = GetSection(overlay, "agents");
+        agents["initialCount"] = spec.AgentCount;
+        JsonObject simulation = GetSection(overlay, "simulation");
+        simulation["ticksPerSecond"] = TicksPerSecondFor(spec);
+        return overlay;
+    }
+
+    private static JsonObject GetSection(JsonObject overlay, string name)
+    {
+        if (overlay.TryGetPropertyValue(name, out JsonNode? value))
+        {
+            return value as JsonObject
+                ?? throw new InvalidDataException($"La section config.{name} doit être un objet JSON.");
+        }
+
+        var section = new JsonObject();
+        overlay[name] = section;
+        return section;
     }
 
     /// <summary>
@@ -124,6 +156,19 @@ public static class RunEngineProfile
                 headless = true,
                 autoStart = true,
                 exportStream = true,
+                prism = spec.World is null
+                    ? null
+                    : new
+                    {
+                        component = "prism-host",
+                        coupled = true,
+                        seed = spec.PrismWorldSeed ?? spec.World.Seed,
+                        baseSeed = spec.World.Seed,
+                        seedStrategy = spec.World.SeedStrategy.ToString().ToLowerInvariant(),
+                        spec.World.ContentHash,
+                        spec.World.PackId,
+                        spec.World.PackVersion,
+                    },
                 // Identité analytique : SYNE l'écrit dans le flux exporté, ECHOS
                 // l'enregistre sous cette clé. Elle est dérivée de l'identifiant de
                 // campagne et du run, donc reproductible — contrairement au jeton.

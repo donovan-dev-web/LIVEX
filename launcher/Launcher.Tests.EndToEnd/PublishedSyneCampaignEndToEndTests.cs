@@ -16,7 +16,6 @@ using Launcher.Package;
 using Launcher.Protocol;
 using Launcher.Protocol.Model;
 using Xunit;
-using Xunit.Sdk;
 
 namespace Launcher.Tests.EndToEnd;
 
@@ -29,7 +28,7 @@ public sealed class PublishedSyneCampaignEndToEndTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), $"livex-published-syne-{Guid.NewGuid():N}");
 
-    [Fact]
+    [RequiresPublishedSyneFact]
     public async Task Launcher_lance_SYNE_publie_collecte_les_donnees_et_scelle_le_paquet()
     {
         using var harness = PublishedSyneHarness.Create(_root, out var published);
@@ -110,7 +109,7 @@ public sealed class PublishedSyneCampaignEndToEndTests : IDisposable
     /// Vérifié contre un vrai SYNE : la lecture de <c>/api/control/status</c> et son
     /// câblage jusqu'à la campagne ne peuvent pas être inventés par le test.
     /// </summary>
-    [Fact]
+    [RequiresPublishedSyneFact]
     public async Task La_progression_du_run_vient_du_tic_rapporte_par_le_moteur()
     {
         using var harness = PublishedSyneHarness.Create(_root, out _);
@@ -187,20 +186,21 @@ internal sealed class PublishedSyneHarness : IDisposable
     /// <summary>Moteur de campagnes, prêt à exécuter.</summary>
     public CampaignRunner Campaigns { get; private set; } = null!;
 
-    /// <summary>Construit le banc, ou lève un skip si SYNE n'est pas publié.</summary>
+    /// <summary>Construit le banc à partir du composant SYNE publié.</summary>
     public static PublishedSyneHarness Create(string root, out PublishedSyneHarness harness)
     {
         harness = new PublishedSyneHarness(root);
         if (!OperatingSystem.IsLinux() && !OperatingSystem.IsWindows())
         {
-            throw SkipException.ForSkip(
+            throw new InvalidOperationException(
                 "The SYNE component manifest declares linux and windows executables only.");
         }
 
         var publishedSyneRoot = Environment.GetEnvironmentVariable("LIVEX_SYNE_PUBLISHED_ROOT");
-        if (string.IsNullOrWhiteSpace(publishedSyneRoot))
+        if (string.IsNullOrWhiteSpace(publishedSyneRoot) || !Directory.Exists(publishedSyneRoot))
         {
-            throw SkipException.ForSkip("Requires LIVEX_SYNE_PUBLISHED_ROOT pointing to the published SYNE component.");
+            throw new InvalidOperationException(
+                "LIVEX_SYNE_PUBLISHED_ROOT must point to the published SYNE component.");
         }
 
         var componentRoot = Path.Combine(root, "components", "syne");

@@ -7,6 +7,7 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json;
 using Launcher.Domain;
 using Launcher.Domain.Model;
 using Launcher.Protocol.Model;
@@ -44,6 +45,13 @@ public sealed class MainWindowViewModel : ObservableObject
     private string _simulationId = WellKnownSimulations.Reference;
     private string _runCountInput = "1";
     private int _selectedTicksPerSecond = DirectTicksPerSecond;
+    private string _campaignConfigJson = "{}";
+    private bool _usePrismWorld;
+    private bool _derivePrismWorldSeedPerRun;
+    private string _prismWorldSeedInput = "42";
+    private string _prismWorldContentHashInput = string.Empty;
+    private string _prismWorldPackIdInput = "livex_minimal";
+    private string _prismWorldPackVersionInput = "0.1.0";
     private string _tickCountInput = "1000";
     private string _agentCountInput = "50";
     private string _baseSeedInput = "42";
@@ -68,6 +76,10 @@ public sealed class MainWindowViewModel : ObservableObject
     private string? _prismComponentId;
     private string _selectedPrismMode = "Viewer";
     private string _prismRunState = string.Empty;
+    private string _prismTicksPerSecondInput = "0.1333333333";
+    private string _prismSpeedInput = "0.1333333333";
+    private string _prismRestoreCheckpointId = string.Empty;
+    private string _prismCheckpointId = string.Empty;
 
     /// <summary>Initialise la vue modèle avec la façade d'orchestration.</summary>
     public MainWindowViewModel(IOrchestrationFacade orchestration)
@@ -102,7 +114,9 @@ public sealed class MainWindowViewModel : ObservableObject
         CancelCampaignCommand = new RelayCommand<string>(
             _ => _campaignCancellation?.Cancel(),
             _ => IsCampaignRunning);
-        StartPrismCommand = new RelayCommand<string>(async _ => await StartPrismAsync().ConfigureAwait(true));
+        StartPrismCommand = new RelayCommand<string>(
+            async _ => await StartPrismAsync().ConfigureAwait(true),
+            _ => CanStartPrism);
         StopPrismCommand = new RelayCommand<string>(
             async _ => await StopPrismAsync().ConfigureAwait(true),
             _ => IsPrismRunning);
@@ -118,6 +132,12 @@ public sealed class MainWindowViewModel : ObservableObject
             _ => CanControlPrism);
         PrismQuitCommand = new RelayCommand<string>(
             async _ => await PrismControlAsync("quit").ConfigureAwait(true),
+            _ => CanControlPrism);
+        PrismSaveCheckpointCommand = new RelayCommand<string>(
+            async _ => await SavePrismCheckpointAsync().ConfigureAwait(true),
+            _ => CanSavePrismCheckpoint);
+        PrismApplySpeedCommand = new RelayCommand<string>(
+            async _ => await ApplyPrismSpeedAsync().ConfigureAwait(true),
             _ => CanControlPrism);
         DocumentationItems = new ObservableCollection<DocumentationItemViewModel>(_orchestration.ListDocumentation());
         if (DocumentationItems.Count > 0)
@@ -358,6 +378,102 @@ public sealed class MainWindowViewModel : ObservableObject
     public string RunCountInput { get => _runCountInput; set => UpdateCampaignField(ref _runCountInput, value); }
     /// <summary>Horizon en ticks par run.</summary>
     public string TickCountInput { get => _tickCountInput; set => UpdateCampaignField(ref _tickCountInput, value); }
+    /// <summary>Surcouche JSON partielle incluse dans la définition de campagne.</summary>
+    public string CampaignConfigJson
+    {
+        get => _campaignConfigJson;
+        set
+        {
+            if (SetProperty(ref _campaignConfigJson, value))
+            {
+                OnPropertyChanged(nameof(CampaignConfigStatus));
+                OnPropertyChanged(nameof(CanCreateCampaign));
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+    }
+
+    /// <summary>Retour de validation immédiat pour la surcouche de configuration SYNE.</summary>
+    public string CampaignConfigStatus =>
+        TryParseCampaignConfig(CampaignConfigJson, out _, out string? error)
+            ? "Surcouche JSON valide; agents initiaux et cadence sont contrôlés par les champs ci-dessus."
+            : $"Surcouche JSON invalide : {error}";
+
+    /// <summary>Active le lancement d'un PRISM Host dédié à chaque run de campagne.</summary>
+    public bool UsePrismWorld
+    {
+        get => _usePrismWorld;
+        set
+        {
+            if (SetProperty(ref _usePrismWorld, value))
+            {
+                OnPropertyChanged(nameof(CampaignWorldStatus));
+                OnPropertyChanged(nameof(CanCreateCampaign));
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+    }
+
+    /// <summary>Dérive la graine PRISM de chaque run à partir de la graine de base.</summary>
+    public bool DerivePrismWorldSeedPerRun
+    {
+        get => _derivePrismWorldSeedPerRun;
+        set
+        {
+            if (SetProperty(ref _derivePrismWorldSeedPerRun, value))
+            {
+                OnPropertyChanged(nameof(CampaignWorldStatus));
+                OnPropertyChanged(nameof(CanCreateCampaign));
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+    }
+
+    /// <summary>Graine fixe du monde PRISM, indépendante de la graine SYNE de chaque run.</summary>
+    public string PrismWorldSeedInput
+    {
+        get => _prismWorldSeedInput;
+        set => UpdateCampaignField(ref _prismWorldSeedInput, value);
+    }
+
+    /// <summary>Empreinte contentHash du pack PRISM à utiliser.</summary>
+    public string PrismWorldContentHashInput
+    {
+        get => _prismWorldContentHashInput;
+        set => UpdateCampaignField(ref _prismWorldContentHashInput, value);
+    }
+
+    /// <summary>Identifiant du pack installé, facultatif si un seul pack est disponible.</summary>
+    public string PrismWorldPackIdInput
+    {
+        get => _prismWorldPackIdInput;
+        set => UpdateCampaignField(ref _prismWorldPackIdInput, value);
+    }
+
+    /// <summary>Version du pack PRISM, facultative mais liée à son identifiant.</summary>
+    public string PrismWorldPackVersionInput
+    {
+        get => _prismWorldPackVersionInput;
+        set => UpdateCampaignField(ref _prismWorldPackVersionInput, value);
+    }
+
+    /// <summary>Validation des paramètres du monde PRISM avant création du paquet.</summary>
+    public string CampaignWorldStatus
+    {
+        get
+        {
+            if (!UsePrismWorld)
+            {
+                return "Campagne SYNE seule; aucun monde PRISM ne sera lancé.";
+            }
+
+            return TryParseCampaignWorld(out _, out string? error)
+                ? DerivePrismWorldSeedPerRun
+                    ? "Monde PRISM valide; graine distincte et déterministe par run."
+                    : "Monde PRISM valide; le même monde sera rejoué à chaque run."
+                : $"Monde PRISM invalide : {error}";
+        }
+    }
 
     /// <summary>Nombre maximal de runs du format (RUN-nnnn sur quatre chiffres).</summary>
     private const int MaxRunCount = 65_535;
@@ -461,7 +577,9 @@ public sealed class MainWindowViewModel : ObservableObject
         && long.TryParse(TickCountInput, NumberStyles.None, CultureInfo.InvariantCulture, out var ticks) && ticks > 0
         && int.TryParse(AgentCountInput, NumberStyles.None, CultureInfo.InvariantCulture, out var agents) && agents >= 0
         && long.TryParse(BaseSeedInput, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)
-        && SelectedTicksPerSecond is > 0 and <= 100_000;
+        && SelectedTicksPerSecond is > 0 and <= 100_000
+        && TryParseCampaignConfig(CampaignConfigJson, out _, out _)
+        && TryParseCampaignWorld(out _, out _);
 
     // Scénarios SYNE acceptés (WellKnownSimulations) : un seul, `reference`. Le
     // profil `prism` a été retiré — PRISM fournit la géométrie et les obstacles
@@ -490,6 +608,8 @@ public sealed class MainWindowViewModel : ObservableObject
 
             OnPropertyChanged(nameof(IsPrismModeViewer));
             OnPropertyChanged(nameof(CanControlPrism));
+            OnPropertyChanged(nameof(CanSavePrismCheckpoint));
+            OnPropertyChanged(nameof(CanStartPrism));
             PrismStatus = IsPrismModeViewer
                 ? "Mode viewer : la pile (hôte, SYNE, viewer) sera chargée, puis le viewer pilotera le run."
                 : "Mode hôte : PRISM seul, monde préparé et horloge locale.";
@@ -502,6 +622,64 @@ public sealed class MainWindowViewModel : ObservableObject
 
     /// <summary>Les commandes de run n'existent que dans le mode viewer.</summary>
     public bool CanControlPrism => IsPrismRunning && IsPrismModeViewer;
+
+    /// <summary>Cadence maximale en ticks/s; 0,133333 donne un jour simulé par heure à 480 ticks/jour.</summary>
+    public string PrismTicksPerSecondInput
+    {
+        get => _prismTicksPerSecondInput;
+        set
+        {
+            if (SetProperty(ref _prismTicksPerSecondInput, value))
+            {
+                OnPropertyChanged(nameof(CanStartPrism));
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+    }
+
+    /// <summary>Identifiant facultatif d'un checkpoint couplé à restaurer au démarrage.</summary>
+    public string PrismRestoreCheckpointId
+    {
+        get => _prismRestoreCheckpointId;
+        set => SetProperty(ref _prismRestoreCheckpointId, value);
+    }
+
+    /// <summary>
+    /// Cadence appliquée à chaud pendant le run (REV-13). Distincte de la
+    /// cadence de démarrage : elle ne prend effet qu'à la frontière de tick suivante.
+    /// </summary>
+    public string PrismSpeedInput
+    {
+        get => _prismSpeedInput;
+        set => SetProperty(ref _prismSpeedInput, value);
+    }
+
+    /// <summary>Identifiant du checkpoint à enregistrer lors de la prochaine frontière de tick.</summary>
+    public string PrismCheckpointId
+    {
+        get => _prismCheckpointId;
+        set
+        {
+            if (SetProperty(ref _prismCheckpointId, value))
+            {
+                OnPropertyChanged(nameof(CanSavePrismCheckpoint));
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+    }
+
+    public bool CanStartPrism =>
+        !IsPrismRunning &&
+        double.TryParse(
+            PrismTicksPerSecondInput,
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out var ticksPerSecond) &&
+        double.IsFinite(ticksPerSecond) &&
+        ticksPerSecond > 0;
+
+    public bool CanSavePrismCheckpoint =>
+        CanControlPrism && !string.IsNullOrWhiteSpace(PrismCheckpointId);
 
     /// <summary>Dernier retour de Play/Pause/Stop/Quit.</summary>
     public string PrismRunState { get => _prismRunState; private set => SetProperty(ref _prismRunState, value); }
@@ -517,6 +695,12 @@ public sealed class MainWindowViewModel : ObservableObject
 
     /// <summary>Quit : ferme la fenêtre du viewer.</summary>
     public RelayCommand<string> PrismQuitCommand { get; }
+
+    /// <summary>Enregistre un checkpoint synchronisé au tick couplé suivant.</summary>
+    public RelayCommand<string> PrismSaveCheckpointCommand { get; }
+
+    /// <summary>Applique la cadence saisie au run couplé, au tick suivant.</summary>
+    public RelayCommand<string> PrismApplySpeedCommand { get; }
 
     /// <summary>État du mode PRISM, affiché dans l'écran dédié.</summary>
     public string PrismStatus { get => _prismStatus; private set => SetProperty(ref _prismStatus, value); }
@@ -537,6 +721,8 @@ public sealed class MainWindowViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(IsExperienceLocked));
                 OnPropertyChanged(nameof(CanControlPrism));
+                OnPropertyChanged(nameof(CanSavePrismCheckpoint));
+                OnPropertyChanged(nameof(CanStartPrism));
                 OnPropertyChanged(nameof(CanCreateCampaign));
                 CommandManager.InvalidateRequerySuggested();
             }
@@ -548,13 +734,22 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private async Task StartPrismAsync()
     {
+        _ = double.TryParse(
+            PrismTicksPerSecondInput,
+            NumberStyles.Float,
+            CultureInfo.InvariantCulture,
+            out var ticksPerSecond);
         PrismStatus = IsPrismModeViewer
             ? "Chargement de la pile : hôte PRISM, SYNE, puis viewer…"
             : "Démarrage de l'hôte PRISM…";
         PrismRunState = string.Empty;
         var result = IsPrismModeViewer
-            ? await _orchestration.StartPrismViewerSessionAsync().ConfigureAwait(true)
-            : await _orchestration.StartPrismHostAsync().ConfigureAwait(true);
+            ? await _orchestration.StartPrismViewerSessionAsync(
+                string.IsNullOrWhiteSpace(PrismRestoreCheckpointId)
+                    ? null
+                    : PrismRestoreCheckpointId.Trim(),
+                ticksPerSecond).ConfigureAwait(true)
+            : await _orchestration.StartPrismHostAsync(ticksPerSecond).ConfigureAwait(true);
         if (result.Error is not null)
         {
             _prismComponentId = null;
@@ -570,10 +765,37 @@ public sealed class MainWindowViewModel : ObservableObject
         PrismObserveUrl = result.ObserveUrl ?? "—";
         IsPrismRunning = true;
         PrismStatus = IsPrismModeViewer
-            ? "Pile prête, viewer ouvert. Play démarre la simulation ; Pause, Stop et Quitter la contrôlent."
-            : "Hôte PRISM seul en cours d'exécution (horloge locale, 20 ticks/s).";
+            ? $"Pile prête, viewer ouvert. Play démarre le run sans horizon fixe à {ticksPerSecond.ToString("0.####", CultureInfo.InvariantCulture)} ticks/s maximum."
+            : $"Hôte PRISM seul en cours d'exécution ({ticksPerSecond.ToString("0.####", CultureInfo.InvariantCulture)} ticks/s).";
         PrismRunState = IsPrismModeViewer ? "En attente de Play." : "Hôte seul.";
         RefreshFromRegistry();
+    }
+
+    private async Task SavePrismCheckpointAsync()
+    {
+        string checkpointId = PrismCheckpointId.Trim();
+        string? error = await _orchestration.SavePrismCheckpointAsync(checkpointId).ConfigureAwait(true);
+        PrismRunState = error is null
+            ? $"Checkpoint « {checkpointId} » demandé; il sera écrit à la prochaine frontière de tick couplé."
+            : $"Checkpoint refusé : {error}";
+    }
+
+    private async Task ApplyPrismSpeedAsync()
+    {
+        if (!double.TryParse(
+                PrismSpeedInput,
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var ticksPerSecond))
+        {
+            PrismRunState = "Cadence invalide : saisissez un nombre de ticks par seconde.";
+            return;
+        }
+
+        string? error = await _orchestration.SetPrismSpeedAsync(ticksPerSecond).ConfigureAwait(true);
+        PrismRunState = error is null
+            ? $"Cadence réglée à {ticksPerSecond.ToString("0.####", CultureInfo.InvariantCulture)} ticks/s (tick suivant)."
+            : $"Cadence refusée : {error}";
     }
 
     private async Task PrismControlAsync(string action)
@@ -837,7 +1059,7 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <summary>Réactualise l'état, la pile, les ressources et le journal depuis la façade.</summary>
     public void RefreshFromRegistry()
     {
-        Components.Clear();
+        var rows = new List<ComponentRowViewModel>();
         var snapshot = _orchestration.SnapshotComponents();
         var syneRows = snapshot.Where(row => row.Id is "syne" or "syne-mock").ToArray();
         if (syneRows.Length > 0)
@@ -845,7 +1067,7 @@ public sealed class MainWindowViewModel : ObservableObject
             var engine = syneRows.FirstOrDefault(row => row.IsRunning)
                 ?? syneRows.FirstOrDefault(row => row.Id == SelectedSyneComponentId)
                 ?? syneRows[0];
-            Components.Add(new ComponentRowViewModel
+            var engineRow = new ComponentRowViewModel
             {
                 Id = "syne",
                 RuntimeComponentId = engine.Id,
@@ -857,14 +1079,17 @@ public sealed class MainWindowViewModel : ObservableObject
                 Description = "Moteur de simulation multi-agents.",
                 Accent = engine.Accent,
                 IsAvailable = engine.IsAvailable,
-            });
-            Components[^1].Update(engine.StateLabel, engine.Cause, engine.ProcessId);
+            };
+            engineRow.Update(engine.StateLabel, engine.Cause, engine.ProcessId);
+            rows.Add(engineRow);
         }
 
         foreach (var row in snapshot.Where(row => row.Id is not ("syne" or "syne-mock")))
         {
-            Components.Add(row);
+            rows.Add(row);
         }
+
+        SyncComponents(rows);
 
         var (state, cause) = _orchestration.AggregateHealth(_profileResolution?.StartupOrder ?? ["syne"]);
         GlobalState = state;
@@ -881,14 +1106,74 @@ public sealed class MainWindowViewModel : ObservableObject
         CpuPercent = FormatPercent(resources.CpuPercent);
         StoragePercent = FormatPercent(resources.StoragePercent);
 
-        Logs.Clear();
-        foreach (var line in _orchestration.RecentLogs())
-        {
-            Logs.Add(line);
-        }
+        SyncLogs(_orchestration.RecentLogs());
 
         // État des composants changé : la satisfiabilité du profil affiché aussi (verrou évalué).
         ResolveSelectedProfile();
+    }
+
+    /// <summary>
+    /// Met à jour les cartes sans vider la collection. Une liste reconstruite à chaque
+    /// échantillonnage retire l'ancre de défilement pendant un arrange : Avalonia lève
+    /// alors « An anchor control must be a visual descendent of the ScrollContentPresenter »
+    /// et ferme l'application. Seul un changement structurel remplace une ligne.
+    /// </summary>
+    private void SyncComponents(IReadOnlyList<ComponentRowViewModel> rows)
+    {
+        for (var index = Components.Count - 1; index >= 0; index--)
+        {
+            if (!rows.Any(row => row.Id == Components[index].Id))
+            {
+                Components.RemoveAt(index);
+            }
+        }
+
+        for (var index = 0; index < rows.Count; index++)
+        {
+            var row = rows[index];
+            if (index < Components.Count
+                && Components[index].Id == row.Id
+                && Components[index].RuntimeComponentId == row.RuntimeComponentId
+                && Components[index].InstanceId == row.InstanceId)
+            {
+                Components[index].Update(row.StateLabel, row.Cause, row.ProcessId);
+                continue;
+            }
+
+            if (index < Components.Count && Components[index].Id == row.Id)
+            {
+                Components[index] = row;
+            }
+            else
+            {
+                Components.Insert(index, row);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Aligne le journal sur les dernières lignes sans vider la liste : les éléments
+    /// existants sont réécrits sur place, seuls les ajouts et les retraits de queue
+    /// modifient la collection. L'ancre de défilement reste ainsi dans l'arbre visuel.
+    /// </summary>
+    private void SyncLogs(IReadOnlyList<LogEntryViewModel> entries)
+    {
+        while (Logs.Count > entries.Count)
+        {
+            Logs.RemoveAt(Logs.Count - 1);
+        }
+
+        for (var index = 0; index < entries.Count; index++)
+        {
+            if (index < Logs.Count)
+            {
+                Logs[index].Update(entries[index]);
+            }
+            else
+            {
+                Logs.Add(entries[index]);
+            }
+        }
     }
 
     /// <summary>Recharge les expériences depuis la racine des paquets.</summary>
@@ -956,9 +1241,104 @@ public sealed class MainWindowViewModel : ObservableObject
     {
         if (SetProperty(ref field, value))
         {
+            OnPropertyChanged(nameof(CampaignWorldStatus));
             OnPropertyChanged(nameof(CanCreateCampaign));
             CommandManager.InvalidateRequerySuggested();
         }
+    }
+
+    private static bool TryParseCampaignConfig(
+        string json,
+        out JsonElement? config,
+        out string? error)
+    {
+        config = null;
+        error = null;
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return true;
+        }
+
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(json);
+            JsonElement root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object)
+            {
+                error = "la racine doit être un objet JSON";
+                return false;
+            }
+
+            foreach (string section in new[] { "agents", "simulation" })
+            {
+                if (root.TryGetProperty(section, out JsonElement value) &&
+                    value.ValueKind != JsonValueKind.Object)
+                {
+                    error = $"la section « {section} » doit être un objet JSON";
+                    return false;
+                }
+            }
+
+            config = root.Clone();
+            return true;
+        }
+        catch (JsonException exception)
+        {
+            error = exception.Message;
+            return false;
+        }
+    }
+
+    private bool TryParseCampaignWorld(out ExperimentWorld? world, out string? error)
+    {
+        world = null;
+        error = null;
+        if (!UsePrismWorld)
+        {
+            return true;
+        }
+
+        if (!long.TryParse(PrismWorldSeedInput, NumberStyles.None, CultureInfo.InvariantCulture, out long seed))
+        {
+            error = "la graine doit être un entier positif ou nul";
+            return false;
+        }
+
+        if (DerivePrismWorldSeedPerRun
+            && int.TryParse(RunCountInput, NumberStyles.None, CultureInfo.InvariantCulture, out int runCount)
+            && runCount > 0
+            && seed > long.MaxValue - (runCount - 1L))
+        {
+            error = "la dérivation des graines PRISM dépasse la limite des entiers 64 bits";
+            return false;
+        }
+
+        string contentHash = PrismWorldContentHashInput.Trim();
+        if (contentHash.Length is < 16 or > 128 || !contentHash.All(Uri.IsHexDigit))
+        {
+            error = "contentHash doit contenir de 16 à 128 caractères hexadécimaux";
+            return false;
+        }
+
+        string packId = PrismWorldPackIdInput.Trim();
+        string packVersion = PrismWorldPackVersionInput.Trim();
+        if (packVersion.Length > 0 && packId.Length == 0)
+        {
+            error = "packVersion exige un packId";
+            return false;
+        }
+
+        world = new ExperimentWorld
+        {
+            ContentHash = contentHash.ToLowerInvariant(),
+            Seed = seed,
+            SeedStrategy = DerivePrismWorldSeedPerRun
+                ? PrismWorldSeedStrategy.Derived
+                : PrismWorldSeedStrategy.Fixed,
+            PackId = packId.Length == 0 ? null : packId,
+            PackVersion = packVersion.Length == 0 ? null : packVersion,
+        };
+        return true;
     }
 
     private void SelectComponentInstallation(string componentId, ComponentInstallationOption option)
@@ -1022,6 +1402,22 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private async Task RunCampaignAsync(string? resumePackagePath = null)
     {
+        JsonElement? campaignConfig = null;
+        ExperimentWorld? campaignWorld = null;
+        if (resumePackagePath is null &&
+            !TryParseCampaignConfig(CampaignConfigJson, out campaignConfig, out string? configError))
+        {
+            CampaignStatus = $"Surcouche de configuration invalide : {configError}";
+            return;
+        }
+
+        if (resumePackagePath is null &&
+            !TryParseCampaignWorld(out campaignWorld, out string? worldError))
+        {
+            CampaignStatus = $"Configuration du monde PRISM invalide : {worldError}";
+            return;
+        }
+
         if (resumePackagePath is null && !IsSupportedSimulation)
         {
             CampaignStatus = $"Scénario non pris en charge : SYNE accepte « {WellKnownSimulations.Reference} ».";
@@ -1050,6 +1446,8 @@ public sealed class MainWindowViewModel : ObservableObject
                 // 1000 = batch) — archivée dans config.resolved.json du paquet.
                 TicksPerSecond = SelectedTicksPerSecond,
                 AgentCount = int.Parse(AgentCountInput, NumberStyles.None, CultureInfo.InvariantCulture),
+                Config = campaignConfig,
+                World = campaignWorld,
                 BaseSeed = long.Parse(BaseSeedInput, NumberStyles.Integer, CultureInfo.InvariantCulture),
                 SeedStrategy = SeedStrategy.Derived,
                 FailurePolicy = FailurePolicy.Continue,
@@ -1391,16 +1789,43 @@ public sealed class ExperienceRowViewModel
 }
 
 /// <summary>Une entrée du panneau « Logs récents ».</summary>
-public sealed class LogEntryViewModel
+public sealed class LogEntryViewModel : ObservableObject
 {
+    private string _level = "Info";
+    private string _message = string.Empty;
+    private string _timestamp = string.Empty;
+
     /// <summary>Niveau : Info, Warn, Error.</summary>
-    public string Level { get; init; } = "Info";
+    public string Level { get => _level; init => _level = value; }
 
     /// <summary>Message lisible.</summary>
-    public string Message { get; init; } = string.Empty;
+    public string Message { get => _message; init => _message = value; }
 
     /// <summary>Horodatage affiché, localisé.</summary>
-    public string Timestamp { get; init; } = string.Empty;
+    public string Timestamp { get => _timestamp; init => _timestamp = value; }
+
+    /// <summary>Réécrit la ligne sur place, pour ne pas remplacer l'élément dans la liste.</summary>
+    public void Update(LogEntryViewModel source)
+    {
+        if (_level != source.Level)
+        {
+            _level = source.Level;
+            OnPropertyChanged(nameof(Level));
+            OnPropertyChanged(nameof(LevelColor));
+        }
+
+        if (_message != source.Message)
+        {
+            _message = source.Message;
+            OnPropertyChanged(nameof(Message));
+        }
+
+        if (_timestamp != source.Timestamp)
+        {
+            _timestamp = source.Timestamp;
+            OnPropertyChanged(nameof(Timestamp));
+        }
+    }
 
     /// <summary>Couleur du niveau : bleu INFO, ambre WARN, rouge ERROR.</summary>
     public string LevelColor => Level switch
@@ -1446,16 +1871,22 @@ public interface IOrchestrationFacade
     Task<PrismEngineStart> StartEnginePrismAsync();
 
     /// <summary>Démarre l'hôte PRISM seul, monde préparé et horloge locale.</summary>
-    Task<PrismEngineStart> StartPrismHostAsync();
+    Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond);
 
     /// <summary>
     /// Charge hôte PRISM + SYNE en attente, attend la disponibilité de la pile,
     /// puis ouvre le viewer. Rend l'URL de contrôle du viewer.
     /// </summary>
-    Task<PrismEngineStart> StartPrismViewerSessionAsync();
+    Task<PrismEngineStart> StartPrismViewerSessionAsync(string? restoreCheckpointId, double ticksPerSecond);
 
     /// <summary>Relaye Play/Pause/Stop/Quit au viewer (qui pilote l'hôte).</summary>
     Task<string?> PrismRunControlAsync(string action);
+
+    /// <summary>Règle la cadence du run couplé ; effet à la frontière de tick suivante.</summary>
+    Task<string?> SetPrismSpeedAsync(double ticksPerSecond);
+
+    /// <summary>Demande une sauvegarde cohérente PRISM+SYNE au prochain tick couplé achevé.</summary>
+    Task<string?> SavePrismCheckpointAsync(string checkpointId);
 
     /// <summary>Arrête la session PRISM (viewer, SYNE, hôte).</summary>
     Task StopPrismSessionAsync();
