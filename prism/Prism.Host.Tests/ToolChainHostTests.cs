@@ -156,6 +156,14 @@ public sealed class ToolChainHostTests
             parameters["mining"] = new JsonObject { ["baseTicksPerHardness"] = 1 };
         }
 
+        // REV-04 V8 : the fixture declares the random-updates capability it already runs.
+        parameters["updates"] = new JsonObject
+        {
+            ["enabled"] = 1,
+            ["randomTicksPerChunkPerTick"] = 3,
+            ["grassSpreadChancePermille"] = 100,
+        };
+
         File.WriteAllText(parametersPath, JsonSerializer.Serialize(parameters, ProtocolJson.Options));
     }
 

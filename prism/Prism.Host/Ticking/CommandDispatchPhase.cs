@@ -1,6 +1,8 @@
+using System.Globalization;
 using System.Text.Json;
 using Prism.Contracts;
 using Prism.Core.Actions;
+using Prism.Core.World;
 
 namespace Prism.Host.Ticking;
 
@@ -11,13 +13,15 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
     private readonly CommandIdempotencyWindow<CommandExecutionResult> _idempotencyWindow;
     private readonly ActionDurationTracker? _durations;
     private readonly DeferredActionResolutions? _resolutions;
+    private readonly ConflictTraces? _conflicts;
     private readonly SortedDictionary<ulong, PendingAction> _pending = [];
 
     public CommandDispatchPhase(
         IEnumerable<IWorldCommandHandler> handlers,
         CommandIdempotencyWindow<CommandExecutionResult>? idempotencyWindow = null,
         ActionDurationTracker? durations = null,
-        DeferredActionResolutions? resolutions = null)
+        DeferredActionResolutions? resolutions = null,
+        ConflictTraces? conflicts = null)
     {
         ArgumentNullException.ThrowIfNull(handlers);
         var handlerMap = new Dictionary<string, IWorldCommandHandler>(StringComparer.Ordinal);
@@ -35,6 +39,7 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
         _idempotencyWindow = idempotencyWindow ?? new CommandIdempotencyWindow<CommandExecutionResult>();
         _durations = durations;
         _resolutions = resolutions;
+        _conflicts = conflicts;
         ReceivePhase = new CommandReceivePhase(_idempotencyWindow, CreateFingerprint);
     }
 
@@ -133,6 +138,8 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
     {
         ArgumentNullException.ThrowIfNull(context);
         ResolveDueActions(context);
+        var claimGroups = CollectClaimGroups(context.Commands);
+        var claimWinners = claimGroups is null ? null : new Dictionary<BlockCoordinate, string>();
         var emittedCommands = new HashSet<string>(StringComparer.Ordinal);
         foreach (var command in context.Commands)
         {
@@ -143,6 +150,7 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
                 if (cancelled && cancelledAction is not null)
                 {
                     _durations?.Release(command.AgentId);
+                    _conflicts?.Release(command.AgentId);
                     _resolutions?.Record(
                         cancelledAction.CommandId,
                         CommandExecutionResult.Failure("cancelled"));
@@ -164,6 +172,14 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
                     ProtocolJson.Options));
             }
 
+            if (claimGroups is not null &&
+                result.Succeeded &&
+                TryReadClaimedCell(command.Payload, out var claimedCell) &&
+                claimGroups.ContainsKey(claimedCell))
+            {
+                claimWinners!.TryAdd(claimedCell, $"{command.AgentId}:{command.CommandId}");
+            }
+
             if (result.Deferred)
             {
                 Schedule(command, result);
@@ -173,6 +189,11 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
             {
                 context.AddEvent(CreateEvent(command, context.Tick, result));
             }
+        }
+
+        if (claimGroups is not null)
+        {
+            RecordSameTickClaims(context.Tick, claimGroups, claimWinners!);
         }
     }
 
@@ -189,6 +210,11 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
             return false;
         }
 
+        if (_pending.ContainsKey(command.AgentId))
+        {
+            _conflicts?.RecordOverwrittenPendingAction();
+        }
+
         _pending[command.AgentId] = new PendingAction(
             command.CommandId,
             command.Kind,
@@ -196,6 +222,22 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
             command.Tick,
             ReadResolveTick(command, result.Payload),
             command.Payload.Clone());
+
+        if (_conflicts is not null && TryReadClaimedCell(command.Payload, out var cell) &&
+            _conflicts.TryReserve(command.AgentId, cell, out var owner))
+        {
+            _conflicts.RecordCellConflict(
+                command.Tick,
+                cell,
+                "pending_action",
+                "already_reserved",
+                owner.ToString(CultureInfo.InvariantCulture),
+                [
+                    owner.ToString(CultureInfo.InvariantCulture),
+                    $"{command.AgentId}:{command.CommandId}",
+                ]);
+        }
+
         return true;
     }
 
@@ -213,6 +255,7 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
         foreach (var pending in due)
         {
             _pending.Remove(pending.AgentId);
+            _conflicts?.Release(pending.AgentId);
             var command = new CommandEnvelope(
                 ProtocolVersion.Current.ToString(),
                 context.Tick,
@@ -227,6 +270,121 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
             context.AddEvent(CreateEvent(command, context.Tick, result));
         }
     }
+
+    private static readonly string[] ClaimedCellProperties =
+        ["target", "position", "station", "parcel", "source", "container"];
+
+    /// <summary>
+    /// Reads the cell a command claims, whatever the property the kind uses for it. A command that
+    /// names no cell (incarnation, transfer, exchange) claims nothing.
+    /// </summary>
+    private static bool TryReadClaimedCell(JsonElement payload, out BlockCoordinate cell)
+    {
+        cell = default;
+        if (payload.ValueKind != JsonValueKind.Object)
+        {
+            return false;
+        }
+
+        foreach (var propertyName in ClaimedCellProperties)
+        {
+            if (!payload.TryGetProperty(propertyName, out var value) ||
+                value.ValueKind != JsonValueKind.Object ||
+                !value.TryGetProperty("x", out var xElement) ||
+                !xElement.TryGetInt32(out var x) ||
+                !value.TryGetProperty("y", out var yElement) ||
+                !yElement.TryGetInt32(out var y) ||
+                !value.TryGetProperty("z", out var zElement) ||
+                !zElement.TryGetInt32(out var z))
+            {
+                continue;
+            }
+
+            cell = new BlockCoordinate(x, y, z);
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Finds the cells claimed by more than one command of the same tick. Returns
+    /// <see langword="null"/> when no cell is contested, so an uncontested tick allocates nothing.
+    /// </summary>
+    private static Dictionary<BlockCoordinate, List<CellClaimant>>? CollectClaimGroups(
+        IReadOnlyList<CommandEnvelope> commands)
+    {
+        if (commands.Count < 2)
+        {
+            return null;
+        }
+
+        var byCell = new Dictionary<BlockCoordinate, List<CellClaimant>>();
+        foreach (var command in commands)
+        {
+            if (!TryReadClaimedCell(command.Payload, out var cell))
+            {
+                continue;
+            }
+
+            if (!byCell.TryGetValue(cell, out var claimants))
+            {
+                claimants = [];
+                byCell.Add(cell, claimants);
+            }
+
+            claimants.Add(new CellClaimant(command.AgentId, command.CommandId));
+        }
+
+        Dictionary<BlockCoordinate, List<CellClaimant>>? contested = null;
+        foreach (var (cell, claimants) in byCell)
+        {
+            if (claimants.Count < 2)
+            {
+                continue;
+            }
+
+            contested ??= [];
+            contested.Add(cell, claimants);
+        }
+
+        return contested;
+    }
+
+    /// <summary>
+    /// Records the conflicts of a tick. The winner is the first claimant, in the canonical dispatch
+    /// order, whose action succeeded; a cell no claimant served has no winner. This reads the
+    /// results, it never decides them.
+    /// </summary>
+    private void RecordSameTickClaims(
+        long tick,
+        Dictionary<BlockCoordinate, List<CellClaimant>> groups,
+        Dictionary<BlockCoordinate, string> winners)
+    {
+        if (_conflicts is null)
+        {
+            return;
+        }
+
+        foreach (var (cell, claimants) in groups
+                     .OrderBy(static entry => entry.Key.X)
+                     .ThenBy(static entry => entry.Key.Y)
+                     .ThenBy(static entry => entry.Key.Z))
+        {
+            var winner = winners.GetValueOrDefault(cell);
+            _conflicts.RecordCellConflict(
+                tick,
+                cell,
+                "same_tick",
+                winner is null ? "no_winner" : "canonical_order",
+                winner,
+                claimants
+                    .Select(static claimant => $"{claimant.AgentId}:{claimant.CommandId}")
+                    .ToArray());
+        }
+    }
+
+    private readonly record struct CellClaimant(ulong AgentId, string CommandId);
 
     private static long ReadResolveTick(CommandEnvelope command, JsonElement payload) =>
         payload.ValueKind == JsonValueKind.Object &&

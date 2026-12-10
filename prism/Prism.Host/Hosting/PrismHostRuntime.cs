@@ -133,7 +133,10 @@ public sealed record WorldMetricsSnapshot(
     StructureMetric[] Structures,
     int ReservedStations,
     int ActiveStructureEffects,
-    CommandFailureMetric[] Failures);
+    CommandFailureMetric[] Failures,
+    long CellConflicts = 0,
+    long OverwrittenPendingActions = 0,
+    CellConflictTrace[]? RecentConflicts = null);
 
 public sealed record GeneratedWorldSnapshot(
     long Tick,
@@ -183,6 +186,7 @@ public sealed class PrismHostRuntime : IWorldHost
     private MatterLedger? _ledger;
     private WorldContainerStore? _containers;
     private CraftingStationRegistry? _stations;
+    private ConflictTraces? _conflicts;
     private readonly SortedDictionary<string, long> _failures = new(StringComparer.Ordinal);
     private AgentLifecycleSystem? _agentLifecycle;
     private PrismHostState _state = PrismHostState.Idle;
@@ -291,6 +295,7 @@ public sealed class PrismHostRuntime : IWorldHost
                     }
 
                     compiledPack = compilation.Pack!;
+                    RequireRandomUpdatesCapability(compiledPack);
                     var generationConfig = WorldGenerationConfigCompiler.Compile(compiledPack);
                     generatedWorld = WorldGenerator.Generate(request.Seed, generationConfig);
                     templates = StructureTemplateRuntimeCompiler.Compile(compiledPack);
@@ -939,7 +944,10 @@ public sealed class PrismHostRuntime : IWorldHost
             _construction?.GetActiveEffects().Count() ?? 0,
             _failures
                 .Select(static entry => new CommandFailureMetric(entry.Key, entry.Value))
-                .ToArray());
+                .ToArray(),
+            _conflicts?.CellConflictCount ?? 0,
+            _conflicts?.OverwrittenPendingActions ?? 0,
+            _conflicts?.RecentTraces.ToArray() ?? []);
     }
 
     private static void AddStock(SortedDictionary<ushort, long> stocks, ushort itemTypeId, int quantity) =>
@@ -1250,6 +1258,7 @@ public sealed class PrismHostRuntime : IWorldHost
     {
         if (_customWorldHostFactory is not null)
         {
+            _conflicts = null;
             construction = null;
             agentLifecycle = null;
             matterLedgerOut = null;
@@ -1258,12 +1267,14 @@ public sealed class PrismHostRuntime : IWorldHost
             return _customWorldHostFactory();
         }
 
+        _conflicts = new ConflictTraces();
         return CreateDefaultWorldHost(
             generatedWorld,
             templates,
             movementRules,
             perceptionRules,
             compiledPack,
+            _conflicts,
             out construction,
             out agentLifecycle,
             out matterLedgerOut,
@@ -1278,6 +1289,7 @@ public sealed class PrismHostRuntime : IWorldHost
         MovementRules? movementRules,
         Prism.Core.Perception.PerceptionRules? perceptionRules,
         CompiledContentPack? compiledPack,
+        ConflictTraces conflicts,
         out StructureConstructionSystem? construction,
         out AgentLifecycleSystem? agentLifecycle,
         out MatterLedger? matterLedgerOut,
@@ -1415,9 +1427,11 @@ public sealed class PrismHostRuntime : IWorldHost
         var dispatch = new CommandDispatchPhase(
             handlers,
             durations: actionDurations,
-            resolutions: deferredResolutions);
+            resolutions: deferredResolutions,
+            conflicts: conflicts);
         var actionState = new WorldActionStateTickPhase(ledger, stations, containers, mastery);
-        var randomTicksPerRegion = ReadRandomTicksPerRegion(compiledPack?.Parameters);
+        var updates = ReadUpdatesSettings(compiledPack?.Parameters);
+        var randomTicksPerRegion = updates.Enabled ? updates.TicksPerRegion : 0;
         GrassSpreadRule? grassSpreadRule = null;
         if (compiledPack is { } pack &&
             pack.Registries.Materials.TryGetId("grass", out _) &&
@@ -1505,14 +1519,58 @@ public sealed class PrismHostRuntime : IWorldHost
         return result;
     }
 
-    private static int ReadRandomTicksPerRegion(JsonElement? parameters)
+    /// <summary>
+    /// REV-04 V2 : a profile states the capability instead of leaving it implied. A pack whose
+    /// <c>params.json</c> has no <c>updates</c> group never starts, and the refusal names the file and
+    /// the key. Packs that already declare random ticks keep their behaviour (<c>enabled</c> defaults
+    /// to 1), so no existing world changes.
+    /// </summary>
+    private static void RequireRandomUpdatesCapability(CompiledContentPack pack)
+    {
+        if (pack.Parameters is not { ValueKind: JsonValueKind.Object } parameters)
+        {
+            return;
+        }
+
+        if (!parameters.TryGetProperty("updates", out var updates) ||
+            updates.ValueKind != JsonValueKind.Object)
+        {
+            throw new HostLifecycleException(
+                "updates.required",
+                "params.json: 'updates.enabled' is required (0 or 1); the profile declares no random-updates capability.");
+        }
+    }
+
+    /// <summary>
+    /// Reads the random-updates capability. <c>updates.enabled</c> (integer 0 or 1) gates the phase
+    /// when the pack declares it (REV-04 V1) ; a pack that does not declare it keeps its previous
+    /// behaviour, so no existing content pack changes its world. The compiler refuses a flag that is
+    /// not 0 or 1, and a host refuses one it cannot read.
+    /// </summary>
+    private static (bool Enabled, int TicksPerRegion) ReadUpdatesSettings(JsonElement? parameters)
     {
         if (parameters is not { ValueKind: JsonValueKind.Object } root ||
             !root.TryGetProperty("updates", out var updates) ||
-            updates.ValueKind != JsonValueKind.Object ||
-            !updates.TryGetProperty("randomTicksPerChunkPerTick", out var value))
+            updates.ValueKind != JsonValueKind.Object)
         {
-            return 0;
+            return (true, 0);
+        }
+
+        var enabled = true;
+        if (updates.TryGetProperty("enabled", out var flag))
+        {
+            if (!flag.TryGetInt32(out var flagValue) || flagValue is not (0 or 1))
+            {
+                throw new InvalidOperationException(
+                    "Compiled parameter 'updates.enabled' must be the integer 0 or 1.");
+            }
+
+            enabled = flagValue == 1;
+        }
+
+        if (!updates.TryGetProperty("randomTicksPerChunkPerTick", out var value))
+        {
+            return (enabled, 0);
         }
 
         if (!value.TryGetInt32(out var ticks) || ticks < 0)
@@ -1521,7 +1579,7 @@ public sealed class PrismHostRuntime : IWorldHost
                 "Compiled parameter 'updates.randomTicksPerChunkPerTick' must be a non-negative integer.");
         }
 
-        return ticks;
+        return (enabled, ticks);
     }
 
     private static ContentPackDefinition? ToContentDefinition(CompiledContentPack? pack) =>

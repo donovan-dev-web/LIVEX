@@ -103,6 +103,12 @@ public static class PrismHostServer
                     $"prism_command_failures_total{{reason=\"{failure.Reason}\"}} {failure.Count}"));
                 lines.Add($"prism_reserved_stations {metrics.ReservedStations}");
                 lines.Add($"prism_active_structure_effects {metrics.ActiveStructureEffects}");
+                lines.Add($"prism_cell_conflicts_total {metrics.CellConflicts}");
+                lines.Add($"prism_overwritten_pending_actions_total {metrics.OverwrittenPendingActions}");
+                lines.AddRange((metrics.RecentConflicts ?? []).Select(conflict =>
+                    $"prism_cell_conflict{{tick=\"{conflict.Tick}\",x=\"{conflict.X}\",y=\"{conflict.Y}\",z=\"{conflict.Z}\"," +
+                    $"cause=\"{conflict.Cause}\",reason=\"{conflict.Reason}\",winner=\"{conflict.Winner ?? string.Empty}\"," +
+                    $"claimants=\"{string.Join(',', conflict.Claimants)}\"}} 1"));
             }
 
             return Results.Text(

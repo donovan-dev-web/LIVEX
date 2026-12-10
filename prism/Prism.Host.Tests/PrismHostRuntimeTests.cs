@@ -718,6 +718,7 @@ public sealed class PrismHostRuntimeTests
                 ["midRadiusChunks"] = 3,
                 ["maxObservedPerAgent"] = 1,
             };
+            DeclareRandomUpdates(parameters);
             File.WriteAllText(parametersPath, JsonSerializer.Serialize(parameters, ProtocolJson.Options));
 
             var compilation = new ContentPackCompiler().CompileDirectory(directory);
@@ -796,6 +797,7 @@ public sealed class PrismHostRuntimeTests
                     ["area"] = new JsonArray(100, 100, 20, 20),
                 },
             };
+            DeclareRandomUpdates(parameters);
             File.WriteAllText(parametersPath, JsonSerializer.Serialize(parameters, ProtocolJson.Options));
 
             var compilation = new ContentPackCompiler().CompileDirectory(directory);
@@ -895,7 +897,23 @@ public sealed class PrismHostRuntimeTests
             parameters["mining"] = new JsonObject { ["baseTicksPerHardness"] = 1 };
         }
 
+        DeclareRandomUpdates(parameters);
         File.WriteAllText(parametersPath, JsonSerializer.Serialize(parameters, ProtocolJson.Options));
+    }
+
+    /// <summary>
+    /// REV-04 V8 : the fixture declares the random-updates capability it already runs, so the pack
+    /// states its capability instead of leaving it implicit. Values are the minimal pack's, so the
+    /// observed behaviour does not change.
+    /// </summary>
+    private static void DeclareRandomUpdates(JsonObject parameters)
+    {
+        parameters["updates"] = new JsonObject
+        {
+            ["enabled"] = 1,
+            ["randomTicksPerChunkPerTick"] = 3,
+            ["grassSpreadChancePermille"] = 100,
+        };
     }
 
     private static BlockCoordinate FindClearSurfaceOrigin(GeneratedWorldSnapshot world)

@@ -43,6 +43,7 @@ public sealed class ContentPackCompiler
             ["granary.decaySlowdownPermille"] = (0, 1000),
             ["mastery.gainPerActionPermille"] = (0, 1000),
             ["mastery.maxSpeedupPermille"] = (0, 1000),
+            ["updates.enabled"] = (0, 1),
             ["updates.randomTicksPerChunkPerTick"] = (0, int.MaxValue),
             ["updates.grassSpreadChancePermille"] = (0, 1000),
             ["wear.structure.decayPerTickPermille"] = (0, 1000),
@@ -221,6 +222,7 @@ public sealed class ContentPackCompiler
         ValidateItemEffects(definition.Items, effectKeys, errors);
         ValidateMaterialEffects(definition.Materials, effectKeys, parentByTag, errors);
         ValidateParameters(definition.Parameters, errors);
+        ValidateUpdatesCapability(definition, errors);
         ValidateRecipeGraph(definition.Recipes, definition.Items, errors);
         return errors;
     }
@@ -678,6 +680,45 @@ public sealed class ContentPackCompiler
         {
             AddError(errors, "params.growth.jitter.invalid", "params.json:growth.wheat",
                 "Growth jitter must be smaller than the stage duration.");
+        }
+    }
+
+    /// <summary>
+    /// REV-04 V1-V3 : <c>enabled: 1</c> is refused when the pack defines no grass and dirt materials,
+    /// because the phase could not run. <c>enabled</c> that is not 0 or 1 is refused by the integer
+    /// range check, which names <c>params.json:updates.enabled</c>. A pack that declares no
+    /// random-updates capability at all still compiles (REV-04 T7) ; the host refuses it at start
+    /// with the <c>updates.required</c> code.
+    /// </summary>
+    private static void ValidateUpdatesCapability(
+        ContentPackDefinition definition,
+        List<ContentValidationError> errors)
+    {
+        if (definition.Parameters is not { ValueKind: JsonValueKind.Object } root)
+        {
+            return;
+        }
+
+        if (!root.TryGetProperty("updates", out var updates) ||
+            updates.ValueKind != JsonValueKind.Object)
+        {
+            return;
+        }
+
+        if (!updates.TryGetProperty("enabled", out var enabledElement) ||
+            !enabledElement.TryGetInt32(out var enabled) ||
+            enabled != 1)
+        {
+            return;
+        }
+
+        if (!definition.Materials.Any(material =>
+                string.Equals(material.Id, "grass", StringComparison.Ordinal)) ||
+            !definition.Materials.Any(material =>
+                string.Equals(material.Id, "dirt", StringComparison.Ordinal)))
+        {
+            AddError(errors, "updates.materials_missing", "params.json:updates.enabled",
+                "params.json: 'updates.enabled' is 1 but the pack defines no 'grass' and 'dirt' materials.");
         }
     }
 
