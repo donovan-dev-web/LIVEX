@@ -30,7 +30,7 @@ Cette table n'est plus une hypothèse : depuis le 11 novembre 2026, chaque poste
 python scripts/prism-coupled-benchmark.py
 ```
 
-Elle construit les binaires Release, lance l'hôte PRISM et le client couplé sur 100×25, 500×10 et 1 000×8 (seed 7, contenu `793A8996…`, production `stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`), jette un run de chauffe puis le premier et le dernier tick du relevé, et écrit [`benchmarks/B9-coupled-tick-2026-11-11-v1.json`](benchmarks/B9-coupled-tick-2026-11-11-v1.json). Trois exécutions consécutives par scénario : l'erreur-type relative des médianes reste sous 10 % (7,1 % au pire) et les empreintes sont identiques d'un run à l'autre (`27f05beab5435150` à 1 000 agents). L'étendue max-min est publiée séparément : jusqu'à 24 % sur les petits postes, dominée par le run le plus lent d'une machine de développement partagée.
+Elle construit les binaires Release, lance l'hôte PRISM et le client couplé sur 100×25, 500×10 et 1 000×8 (seed 7, contenu `4001351F…`, production `stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`), jette un run de chauffe puis le premier et le dernier tick du relevé, et écrit [`benchmarks/B9-coupled-tick-2026-11-11-v1.json`](benchmarks/B9-coupled-tick-2026-11-11-v1.json). Trois exécutions consécutives par scénario : l'erreur-type relative des médianes reste sous 10 % (7,1 % au pire) et les empreintes sont identiques d'un run à l'autre (`27f05beab5435150` à 1 000 agents). L'étendue max-min est publiée séparément : jusqu'à 24 % sur les petits postes, dominée par le run le plus lent d'une machine de développement partagée.
 
 Mesure à 1 000 agents × 8 ticks (médiane des trois runs, 12 vCPU, Release) :
 

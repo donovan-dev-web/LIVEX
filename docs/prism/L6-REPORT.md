@@ -21,7 +21,7 @@ pour la partie longue du trajet, garder l'A\* pour l'approche exacte, décider p
 ## 2. Méthode
 
 - **Harnais** : `scripts/prism-coupled-benchmark.py` (PRISM-106), hôte PRISM + client couplé SYNE,
-  graine 7, pack minimal, contenu `793A8996297CF256…`, production
+  graine 7, pack minimal, contenu `4001351FC64C28AE…`, production
   `stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`.
 - **Environnement** : Windows x64, Release, .NET SDK 10.0.404, machine de développement partagée.
   Le hôte reçoit `PRISM_DISTANCE_FIELDS` (vide = désactivé, `movement` = rejet + guidage).

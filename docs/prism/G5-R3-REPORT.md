@@ -4,7 +4,7 @@
 **Porte** : G5 — « SYNE est-il allégé et capable ? »
 **Runs** : production par agents SYNE sur l'hôte réel ; forme réduite (10 novembre 2026) et R3 pleine échelle (14 novembre 2026)
 **Statut** : **G5 franchie** — les quatre critères sont atteints. R3 (100 agents × 5 000 ticks) est produite et reproductible (empreinte `855fdc2e1387e8d3`, deux passes identiques), et le coût propre à SYNE est de **30,5 ms/tick**, sous le budget de 50 ms. Le coût de l'hôte relève de G1 (`PERFORMANCE.md` §2) et reste tracé dans `PERF-P9-PROFILE.md`.
-**Matériel / build** : Windows, `Release`, pack minimal `256 × 256`, contenu `793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82`
+**Matériel / build** : Windows, `Release`, pack minimal `256 × 256`, contenu `4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F`
 
 > **Historique.** Le 10 novembre 2026, la porte était « capacité prouvée, porte non franchie » : trois critères sur quatre atteints, R3 pleine échelle non produite au coût du tick couplé alors mesuré (≈ 7 h par passe). Après PRISM-104/105/119 et les optimisations d'observation du 14 novembre (charges utiles typées, diff de fenêtre propre), le tick couplé coûte **348 ms à 100 agents** (aller-retour 357 ms) et **560 ms à 1 000 agents**, dont **23,5 ms de coût propre à SYNE**. R3 pleine échelle demande donc ≈ 30 à 90 min par passe et non ≈ 7 h : le critère bloquant est devenu exécutable. La procédure complète, avec la commande unique et le brouillon de rapport automatique, est dans [`G5-R3-PROCEDURE.md`](G5-R3-PROCEDURE.md). Voir aussi [`PERF-P9-PROFILE.md`](PERF-P9-PROFILE.md) §5 quater et §5 quinquies et `benchmarks/B9-coupled-tick-2026-11-14-v8-clean-window-diff.json`.
 
@@ -35,7 +35,7 @@ LIVEX_SESSION_TOKEN=<token> dotnet run --project Prism.Host -c Release --no-buil
 cd syne
 LIVEX_SESSION_TOKEN=<token> dotnet run --project Simulation.Console -c Release --no-build -- \
   --prism-url http://127.0.0.1:8131 --prism-agents 20 --prism-ticks 120 --prism-seed 7 \
-  --prism-content-hash 793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82 \
+  --prism-content-hash 4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F \
   --prism-content-dir <prism>/content/minimal \
   --production stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace
 ```

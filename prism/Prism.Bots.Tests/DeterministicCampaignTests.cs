@@ -25,19 +25,22 @@ public sealed class DeterministicCampaignTests
     /// <summary>Ticks of the reduced campaign; the full campaign uses 5 000.</summary>
     public const long GoldenTicks = 200;
 
+    // 10 décembre 2026 (REV-39) : le budget de déplacement est dépensé par pas (1 000 cardinal,
+    // 1 414 diagonal, divisé sur un chemin), donc un agent peut faire plusieurs pas par tick et
+    // les trajectoires changent. Re-épinglage mesuré, pas deviné ; motif dans `ISSUES.md`.
     [Theory]
-    [InlineData(1UL, "random", "1d57d8c21416379a")]
+    [InlineData(1UL, "random", "af7f0e0ec8b3d7bb")]
     // 9 novembre 2026 : le graphe de déplacement accepte la cellule d'un trou miné (PRISM-102),
     // une station se pose sur le sol de la colonne voisine et le bot outils ne perd plus la
     // chaîne sur `path_not_found`. Greedy et planner bougent, donc leurs empreintes bougent.
-    [InlineData(1UL, "greedy", "733e128aebc76c3d")]
+    [InlineData(1UL, "greedy", "172e14bab11e7e7e")]
     [InlineData(1UL, "planner", "ffde28674bbc6174")]
-    [InlineData(2UL, "random", "2290cf914cbad44a")]
+    [InlineData(2UL, "random", "e494c4ae2c5c18f1")]
     [InlineData(2UL, "greedy", "6896049703c9b10a")]
-    [InlineData(2UL, "planner", "5444a165b8b0992a")]
-    [InlineData(3UL, "random", "435842c3fc778d52")]
+    [InlineData(2UL, "planner", "9ec59c6e8875c763")]
+    [InlineData(3UL, "random", "0363d6027604a6bf")]
     [InlineData(3UL, "greedy", "0181f2dc0e0c3dc5")]
-    [InlineData(3UL, "planner", "fab40e8d19c72371")]
+    [InlineData(3UL, "planner", "779321ec07449a5f")]
     public void ReducedGoldenCampaignKeepsItsFingerprint(ulong seed, string bot, string expected)
     {
         var root = Path.Combine(BotRunnerTests.FindPrismRoot(), "content", "minimal");

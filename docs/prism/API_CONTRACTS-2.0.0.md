@@ -462,8 +462,8 @@ Quatre phrases réécrites dans ce document, sans code, sans test, sans empreint
 ## 13. Ce qui change dans une empreinte
 
 Une empreinte dorée ne bouge que si le comportement, le flux de commandes ou le flux
-d'événements change. Liste **exacte** des changements qui viendront avec la passe unique
-REV-39 :
+d'événements change. Liste **exacte** des changements de la passe unique REV-39, appliquée le
+10 décembre 2026 :
 
 | Correctif | Effet sur la trajectoire | Premier effet attendu |
 | :-- | :-- | :-- |
@@ -484,6 +484,13 @@ Précisions :
   population fixe (métadonnée de run, hors état du monde).
 - Règle : **une seule** passe de recalage, une seule nouvelle référence datée, avec la liste
   des motifs et le premier tick de divergence. Aucun ticket ne recale seul (REV-01 §10.2).
+- **Appliquée le 10 décembre 2026 (REV-39)** : C1, C2, C3 et D6 sont dans le code, et les
+  empreintes ont été re-mesurées une fois — R1 réduite `72c779a3ac97530e`, six des neuf valeurs
+  dorées déplacées, trois empreintes de monde `WorldGenVersion 2` déplacées par le `contentHash`
+  du pack minimal (`4001351F…5DF4F`). Le premier tick de divergence n'a pas été isolé par
+  correctif : les quatre changements sont arrivés ensemble, et la référence antérieure n'est plus
+  reproductible depuis le code courant. La colonne « premier effet attendu » reste la prévision,
+  pas une mesure.
 
 ---
 

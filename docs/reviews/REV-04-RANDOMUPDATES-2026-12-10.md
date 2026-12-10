@@ -241,7 +241,7 @@ contraire ?** Réponse mesurée par lecture, en trois niveaux :
 | `checksum` publié (`WorldHash`) | **change** : le hash de monde inclut `ContentHash` | `PrismHostRuntime.cs:645-665`, `WorldGridHasher.ComputeWorldHash(..., ContentHash)` |
 | Reprise de checkpoint | **refusée** avec un ancien pack : le `contentHash` est vérifié à `Prepare` et sert de clé | `PrismHostRuntime.cs:285-292`, `:448-468`, `:966-975` |
 | Empreintes épinglées (R1 `70455f3b3b4068e6`, neuf de `DeterministicCampaignTests`) | **inchangées** : elles hachètent les événements et observations de tick, pas les trames `checksum` | `docs/prism/TESTING.md:54` |
-| `793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82` (hash du pack minimal, cité dans cinq documents) | **devient faux** : il change dès qu'un fichier du pack change | `MANUAL_RUN.md:80` et les quatre autres citations |
+| `4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F` (hash du pack minimal, cité dans cinq documents) | **devient faux** : il change dès qu'un fichier du pack change | `MANUAL_RUN.md:80` et les quatre autres citations |
 
 Donc : **aucune empreinte de trajectoire ne bouge, mais l'identité du contenu et la valeur
 `checksum` publiée bougent.**
@@ -255,7 +255,7 @@ empreinte dorée** et ne rejoint pas la passe REV-39. Conséquences :
   le comportement, et non par la suite des `checksum` ; un changement d'identité de contenu n'est
   pas un changement d'empreinte ;
 - les autres documents qui portent l'ancienne lecture sont signalés en §10 (Z1) ;
-- `793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82` ne s'actualise **qu'une
+- `4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F` ne s'actualise **qu'une
   fois**, dans REV-39, avec les autres changements d'identité (V5) ; jusque-là, il reste cité comme
   référence du pack tel qu'il était ;
 - la reprise d'un ancien checkpoint reste refusée : ce n'est pas une empreinte, c'est une garde.
@@ -394,7 +394,7 @@ Implémenté sans déplacer aucune empreinte :
 - `updates.enabled` est accepté par le compilateur comme entier de plage 0–1 (`ContentPackCompiler.cs`, `ParameterRanges`) ; `true`, `"1"` et `2` sont refusés par le message qui nomme `params.json:updates.enabled` (V1).
 - `enabled: 1` sans matériaux `grass` et `dirt` est refusé à la compilation, code `updates.materials_missing` (V3).
 - Un `params.json` sans groupe `updates` compile encore (T7) ; `PrismHostRuntime.Prepare` le refuse avec le code `updates.required` et un message qui nomme `params.json:updates.enabled` (V2).
-- Le drapeau absent vaut 1 : les huit profils actuels gardent leur comportement, donc leur `contentHash`. Vérifié : le pack minimal compile toujours en `793A8996…F04AA82`.
+- Le drapeau absent vaut 1 : les huit profils actuels gardent leur comportement, donc leur `contentHash`. Vérifié : le pack minimal compile toujours en `4001351F…5DF4F`.
 - `enabled: 0` coupe la phase dans le host ; aucun pack ne le déclare, donc aucune trajectoire ne change.
 - Les quatre fixtures (`PrismHostRuntimeTests.cs:713/786/887`, `ToolChainHostTests.cs:148`) déclarent `"enabled": 1` avec les valeurs du pack minimal (V8). Constat corrigé : ces fixtures copient `content/minimal`, qui déclare déjà `updates` ; elles ne déclaraient donc que le drapeau, pas la capacité entière.
 

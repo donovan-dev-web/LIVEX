@@ -70,7 +70,7 @@ Paramètres utilisés (ceux des campagnes PRISM-106 et de la forme réduite de R
 | :-- | :-- |
 | Agents / ticks | `100` / `5000` |
 | Graine | `7` |
-| Contenu | `prism/content/minimal`, hash `793A8996…AA82` |
+| Contenu | `prism/content/minimal`, hash `4001351F…5DF4F` |
 | Production | `stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace` |
 | Checkpoint d'arrêt | désactivé (`PRISM_CHECKPOINT_ON_STOP=0`) : il n'entre ni dans l'empreinte ni dans le comportement |
 | Profil client | activé (`SYNE_COUPLED_PROFILE=1`), documenté comme neutre sur l'empreinte |
@@ -138,7 +138,7 @@ export SYNE_COUPLED_PROFILE_JSON=../prism/build/g5-r3/p1/client-profile.json
 dotnet Simulation.Console/bin/Release/net10.0/Simulation.Console.dll \
   --prism-url http://127.0.0.1:8131 \
   --prism-agents 100 --prism-ticks 5000 --prism-seed 7 \
-  --prism-content-hash 793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82 \
+  --prism-content-hash 4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F \
   --prism-content-dir ../prism/content/minimal \
   --production stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace \
   2>&1 | tee ../prism/build/g5-r3/p1/client.out

@@ -68,7 +68,7 @@ L'hôte démarre en `idle` : il ne génère rien tant qu'on ne lui donne pas un 
 ```bash
 # Hash du pack (le programme l'imprime et sort) :
 cd prism && dotnet run --project Prism.Host -- --content-hash content/minimal
-# → 793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82
+# → 4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F
 ```
 
 ```bash
@@ -77,7 +77,7 @@ curl -s http://127.0.0.1:8131/health/ready   # 503 {"error":"not_ready"} tant qu
 curl -s -X POST -H "Content-Type: application/json" \
   -H "X-LIVEX-Session-Token: dev" \
   -d '{"seed":12345,
-       "contentHash":"793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82",
+       "contentHash":"4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F",
        "contentDirectory":"'$PWD'/content/minimal"}' \
   http://127.0.0.1:8131/control/prepare
 

@@ -101,7 +101,7 @@ L'empreinte est identique : le mode ne change pas la sortie, il la vérifie. Et 
 
 La fenêtre de blocs d'un agent était déjà mémorisée (PRISM-109, clé = révision des régions couvertes), mais elle était **reconstruite intégralement dès que l'agent bougeait d'une case** : 1 089 cases relues pour n'en découvrir 33 à 66. `PerceptionSystem` glisse maintenant la fenêtre quand les régions couvertes n'ont pas été écrites et que le pas vaut au plus une case sur chaque axe : les cases qui quittent le disque sont retirées, la bande entrante est relue. Les huit directions sont couvertes — un pas vertical ou diagonal ajoute la différence exacte des intervalles de chaque ligne, parce que la demi-largeur d'une ligne varie avec sa distance au centre ; tout saut ou changement de rayon retombe sur un rescan complet, compté par `BlockWindowMoveRebuilds`.
 
-Mesure : harnais de PRISM-106, graine 7, contenu `793A8996…`, production `stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`, trois exécutions après chauffe. « Avant » = `B9-coupled-tick-2026-11-14-v1.json` (état après PRISM-104, 109 et 141) ; « après » = `B9-coupled-tick-2026-11-14-v3-after-105.json`.
+Mesure : harnais de PRISM-106, graine 7, contenu `4001351F…`, production `stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`, trois exécutions après chauffe. « Avant » = `B9-coupled-tick-2026-11-14-v1.json` (état après PRISM-104, 109 et 141) ; « après » = `B9-coupled-tick-2026-11-14-v3-after-105.json`.
 
 | Scénario | Phase | Avant | Après | Gain |
 | :-- | :-- | --: | --: | --: |
@@ -176,7 +176,7 @@ cd prism && PRISM_TICK_PROFILE=1 LIVEX_SESSION_TOKEN=<token> dotnet run --projec
 # 3. boucle couplée avec production
 cd syne && SYNE_COUPLED_PROFILE=1 LIVEX_SESSION_TOKEN=<token> dotnet run --project Simulation.Console -c Release -- \
   --prism-url http://127.0.0.1:8131 --prism-agents 100 --prism-ticks 25 --prism-seed 7 \
-  --prism-content-hash 793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82 \
+  --prism-content-hash 4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F \
   --prism-content-dir <prism>/content/minimal \
   --production stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace
 

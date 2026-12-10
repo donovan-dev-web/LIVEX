@@ -4,7 +4,7 @@
 **Porte** : G3 — « Le contrat tient-il avec une vraie cognition ? »
 **Runs** : R2 (50 agents × 5 000 ticks, lecture), reprise couplée, write-back (10 agents × 1 500 ticks)
 **Statut** : **franchie** — contrat gelé en `1.0.0`, matrice contractuelle verte sur les trois liaisons, R2 reproductible, reprise couplée bit-identique, garde-fou de déterminisme vert
-**Matériel / build** : Windows, `Release`, pack minimal `256 × 256`, contenu `793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82`
+**Matériel / build** : Windows, `Release`, pack minimal `256 × 256`, contenu `4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F`
 
 ---
 
@@ -34,7 +34,7 @@ LIVEX_SESSION_TOKEN=<token> dotnet run --project Prism.Host -c Release --no-buil
 cd syne
 LIVEX_SESSION_TOKEN=<token> dotnet run --project Simulation.Console -c Release --no-build -- \
   --prism-url http://127.0.0.1:8131 --prism-agents 50 --prism-ticks 5000 --prism-seed 7 \
-  --prism-content-hash 793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82 \
+  --prism-content-hash 4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F \
   --prism-content-dir <prism>/content/minimal
 ```
 

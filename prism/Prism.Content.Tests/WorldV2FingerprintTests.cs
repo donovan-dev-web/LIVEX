@@ -9,10 +9,11 @@ namespace Prism.Content.Tests;
 /// </summary>
 public sealed class WorldV2FingerprintTests
 {
-    // Relevé du 29 novembre 2026 — pack minimal, 256 × 256 × 64.
-    private const ulong Seed12345Hash = 4_997_822_281_498_007_506UL;
-    private const ulong Seed424242Hash = 8_232_604_890_241_212_821UL;
-    private const ulong Seed999Hash = 15_669_372_783_538_311_224UL;
+    // Relevé du 10 décembre 2026 (REV-39) — pack minimal, 256 × 256 × 64. L'empreinte de monde
+    // dépend du `contentHash` du pack, donc la déclaration des mises à jour l'a déplacée.
+    private const ulong Seed12345Hash = 5_736_469_057_491_437_186UL;
+    private const ulong Seed424242Hash = 8_854_212_592_826_731_653UL;
+    private const ulong Seed999Hash = 12_819_276_740_778_726_720UL;
 
     [Fact]
     public void MinimalPackGeneratesWorldGenVersion2()

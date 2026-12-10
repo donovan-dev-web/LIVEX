@@ -40,7 +40,9 @@ public sealed class R1CampaignTests
         // ne finit plus sur un pilier), une station se pose sur le sol de la colonne voisine, et
         // une source de minerai ne compte que si son approche est dans la composante du spawn —
         // la chaîne outils termine, 5/5 — voir §13 du rapport G4.
-        Assert.Equal("70455f3b3b4068e6", first.Run.FingerprintHex);
+        // 10 décembre 2026 (REV-39) : budget de déplacement dépensé par pas, plusieurs pas par
+        // tick possibles — la campagne bouge, l'empreinte est re-mesurée.
+        Assert.Equal("72c779a3ac97530e", first.Run.FingerprintHex);
         Assert.Equal(R1Campaign.Chains.Count, first.Agents.Count);
         Assert.Contains(first.Agents, agent => agent.Chain == "tools");
         Assert.Contains(first.Agents, agent => agent.Chain == "agriculture");

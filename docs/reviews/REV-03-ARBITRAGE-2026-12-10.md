@@ -211,9 +211,9 @@ change donc, et l'empreinte d'octets avec elle. Les valeurs épinglées concern�
 
 | Empreinte | Où | Statut |
 | :-- | :-- | :-- |
-| `70455f3b3b4068e6` (R1, 5 agents, 200 ticks, graine 1) | `R1CampaignTests.cs:45` | **non mesuré** : la campagne écarte volontairement les départs qui se disputent un arbre (`R1Campaign.cs:919-922`), donc le conflit peut être absent de ce run et l'empreinte tenir |
-| neuf empreintes de `DeterministicCampaignTests` (3 graines × 3 bots) | `TESTING.md:72` | **non mesuré** |
-| empreintes couplées SYNE (deux valeurs épinglées de `Simulation.Core.Tests`) | hors PRISM | **non mesuré** : tout changement de `action_completed` / `action_failed` peut déplacer une décision |
+| `70455f3b3b4068e6` (R1, 5 agents, 200 ticks, graine 1) | `R1CampaignTests.cs:45` | **mesuré le 10 décembre 2026 (REV-39)** : `72c779a3ac97530e` — l'empreinte a bougé, mais par le budget de déplacement (C2), pas par un arbitrage |
+| neuf empreintes de `DeterministicCampaignTests` (3 graines × 3 bots) | `TESTING.md:72` | **mesuré le 10 décembre 2026 (REV-39)** : six déplacées, trois inchangées (g1 planner, g2 greedy, g3 greedy) |
+| empreintes couplées SYNE (deux valeurs épinglées de `Simulation.Core.Tests`) | hors PRISM | **mesuré le 10 décembre 2026 (REV-39)** : `0xadf3a379588ba8e8` → `0x61d66ce1d9143f2d`, déplacé par C3 (portée 50 blocs) |
 
 La règle du propriétaire s'applique sans exception : ces valeurs ne se recalent pas ici. Le
 document constate seulement qu'un arbitrage **est** un changement de comportement, donc un recalage

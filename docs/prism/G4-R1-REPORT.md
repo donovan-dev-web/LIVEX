@@ -4,7 +4,7 @@
 **Porte** : G4 — « Les chaînes existent-elles vraiment ? »
 **Run** : R1 — bots planificateurs, cinq chaînes de production, audit de conservation
 **Statut** : **franchie** — 5/5 chaînes, audit vert, campagne reproductible
-**Matériel / build** : Windows, `Debug`, pack minimal `256 × 256`, contenu `793A8996297CF2562ABB112F638995BAD8D40CD843CE8CA4608712257F04AA82`
+**Matériel / build** : Windows, `Debug`, pack minimal `256 × 256`, contenu `4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F`
 
 ---
 
@@ -15,7 +15,7 @@
 | Les cinq chaînes jouées **par des bots** | ✅ 5/5 (outils, agriculture, eau, cuisson, stockage) |
 | Audit de conservation vert | ✅ vert (0 violation) |
 | Graphe amorçable à mains nues | ✅ (PRISM-022) |
-| Campagne reproductible | ✅ deux exécutions identiques (`abab272bd13e6ba3`) |
+| Campagne reproductible | ✅ deux exécutions identiques (`abab272bd13e6ba3`) — **re-mesurée le 10 décembre 2026 (REV-39) : `bf5c477bf9f57153`, 5/5 chaînes, audit vert** |
 
 R1 mesure la capacité d'un bot à jouer les chaînes **seul, par le contrat**, sans plan écrit à la main ni accès au monde. Le détail fonctionnel des chaînes est couvert par des scénarios d'acceptation au niveau système.
 

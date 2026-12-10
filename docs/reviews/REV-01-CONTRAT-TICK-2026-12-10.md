@@ -488,7 +488,7 @@ Chaque ligne est vérifiée dans le code au 10 décembre 2026. Aucune n'est corr
 | E9 | `API_CONTRACTS.md` §4 | liste des événements | `crop_withered`, `item_spoiled`, `macro_step_deferred`, `perturbation_applied` sont émis mais non listés | moyenne |
 | E10 | `API_CONTRACTS.md` §3 (chantiers) | `DemarrerChantier`, `Contribuer`, `DefinirAcces` dispatchées de façon idempotente | vrai côté hôte, mais SYNE n'émet jamais ces kinds ; aucun producteur cognitif | moyenne, à dire dans la limite |
 | E11 | `AGENT_INTERFACE.md` §6 | communication rayon **50 blocs** | `CommunicationSettings.TransmissionRange` vaut **55** par défaut, et `reference.json` ne le surcharge pas — **corrigé le 10 décembre 2026 (REV-39)** : le défaut vaut 50 | moyenne |
-| E12 | `SIMULATION_LOOP.md` §8 | le trait `speed` SYNE est transmis à l'incarnation en permille | `PrismIncarnation.Build` n'envoie aucun `profile` ; PRISM applique son profil de corps par défaut | **haute** pour le déterminisme des trajectoires |
+| E12 | `SIMULATION_LOOP.md` §8 | le trait `speed` SYNE est transmis à l'incarnation en permille | `PrismIncarnation.Build` n'envoyait aucun `profile` ; PRISM appliquait son profil de corps par défaut — **corrigé le 10 décembre 2026 (REV-39)** : `Incarner` porte `{speedPermille, carrySlots}` | **haute** pour le déterminisme des trajectoires |
 | E13 | `AGENT_INTERFACE.md` §6, `RESPONSIBILITIES.md` §2 | PRISM reçoit des listes d'identifiants autorisés et applique les ACL | l'hôte passe `groupMembership: null` en perception : une ACL de groupe est stockée mais jamais applicable | **haute** |
 | E14 | `REVUE-FONDATIONS-SYNE-PRISM.md` F-01 | `StepCoupled` exclut communication, groupes, naissances, mortalité | communication, messages, engagements et groupes **tournent** ; seules naissances et mortalité sont exclues | **haute** (constat de revue périmé) |
 | E15 | `REVUE-FONDATIONS-SYNE-PRISM.md` F-03 | `RandomUpdates` est un no-op | `PrismHostRuntime` branche `RandomUpdatesTickPhase` ; la phase est active si le pack déclare `updates.randomTicksPerChunkPerTick` et `grass`/`dirt` | **haute** (constat de revue périmé) |
@@ -541,6 +541,9 @@ changement d'arbitrage est un changement mesuré, avec ses propres empreintes.
 **D6 — Sémantique de `Aller` : option B, dans la `2.0.0`.** `action_started` au dispatch, un
 seul `action_completed` à l'arrivée. Un même déplacement qui produit deux complétions fausse
 tout comptage ; la `2.0.0` recale déjà les empreintes, on le fait là.
+
+**Fait le 10 décembre 2026 (REV-39)** : `Aller` rend `Scheduled`, donc `action_started` ;
+l'arrivée reste le seul `action_completed`.
 
 **D7 — Phase 12 « Sortie » : option A.** On renomme le texte (« sortie du host, hors
 phases ») sans changer le code. Le comportement est correct ; seule la description est fausse.
@@ -598,11 +601,19 @@ Attendu : une seule décroissance par tick ; la confiance doit décroître de `0
 de `0,81`. C'est un défaut, pas une option : il change la formation des groupes et la mémoire.
 Il recale les empreintes, dans la passe unique.
 
+**Fait le 10 décembre 2026 (REV-39)** : le bloc dupliqué est supprimé de `StepCoupled`, la
+décroissance n'a lieu qu'une fois, dans `StepSocialSystems`.
+
 **C2 — Trait de vitesse non transmis à l'incarnation.** `PrismIncarnation.Build` n'envoie aucun
 `profile` ; PRISM applique son profil de corps par défaut et le trait `speed` de SYNE n'a aucun
 effet. Attendu : `Incarner` porte `{speedPermille, carrySlots}` dès la population initiale.
 C'est un défaut, pas une option : il change les trajectoires et recale les empreintes, dans la
 passe unique.
+
+**Fait le 10 décembre 2026 (REV-39)** : `Incarner` porte `profile.speedPermille` (trait `speed`
+borné à 500..1500) et `profile.carrySlots = 12`. Côté PRISM, le profil est lu et le budget de
+déplacement est dépensé par pas (1 000 cardinal, 1 414 diagonal, divisé sur un chemin), accumulé
+entre ticks et persisté dans le checkpoint v3.
 
 **C3 — Portée de communication ramenée à 50 blocs (décision du 10 décembre 2026).** Le texte
 annonce 50 blocs, le défaut de `CommunicationSettings.TransmissionRange` vaut 55, et
