@@ -332,6 +332,9 @@ promesse d'équité entre agents.
 - Portée : **50 blocs** (D11), distance horizontale, positions du tick `t−1`. La `1.0.0` écrite
   dit 50 ; le code applique 55 par défaut. La `2.0.0` tranche pour 50 : le contrat fait
   autorité, et une portée courte garde l'information locale. **Exigé, non implémenté** (C3).
+- **Contact** (défini le 2026-12-10) : le contact entre deux agents se mesure dans le **rayon de
+  perception**, jamais par le partage de case. Le partage d'une case n'est ni nécessaire ni
+  suffisant pour échanger.
 - Aucun message ne traverse le contrat. PRISM ne connaît ni émetteur, ni destinataire, ni
   contenu.
 - Un message reçu au tick `t` peut modifier une croyance au tick `t` et une décision au tick
@@ -352,8 +355,8 @@ Pendant toute la durée d'un run couplé `2.0.0` :
 Occupation d'une case (règle écrite le 2026-12-10, REV-03 R6) : deux agents peuvent partager une
 case — c'est voulu (Q-08, ADR-010) — et l'occupation exclusive existe seulement pour les blocs
 (`agent_in_cell` à la pose) et pour les stations de fabrication (`station_busy` jusqu'à l'échéance
-de la réservation), jamais pour le déplacement ; aucun recalage d'empreinte n'est attaché à ce
-point.
+de la réservation), jamais pour le déplacement ; le contact, lui, se mesure dans le rayon de
+perception (§9) ; aucun recalage d'empreinte n'est attaché à ce point.
 
 Cadre réservé à la phase traditions (D4, option A, non implémentée) : SYNE décide naissance et
 mort, PRISM valide et exécute `Incarner`/`Retirer` ; identifiant monotone jamais réutilisé ;
@@ -445,6 +448,8 @@ Quatre phrases réécrites dans ce document, sans code, sans test, sans empreint
   randomiser incarnation et identifiants (§3.3).
 - « Une case par agent » est remplacée par la règle réelle : le déplacement partage la case, seuls
   les blocs et les stations excluent (décision du 10 décembre 2026, §10).
+- Le **contact** est défini dans le rayon de perception, jamais par le partage de case : le partage
+  d'une case n'est ni nécessaire ni suffisant pour échanger (§9).
 - « Une action différée par agent » décrit le remplacement réel et son compteur (§6.3).
 - Les mises à jour aléatoires ne sont plus « non implémentées » : `updates.enabled` entier 0/1,
   refus `updates.required` au démarrage, refus `updates.materials_missing` à la compilation ;
@@ -572,3 +577,4 @@ sans émetteur SYNE.
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 10 décembre 2026 | Création de la pré-release `2.0.0` : décisions D1 à D11, table des phases, états, commandes, observations, événements, frontière, population fixe, exemples, effets sur les empreintes, état de publication | REV-01 |
+| 10 décembre 2026 | Définition du contact : rayon de perception, jamais le partage de case (§9, §10) | décision du propriétaire du 10 décembre 2026, après l'analyse de la règle d'occupation (REV-03 R6) |

@@ -54,6 +54,12 @@ Sources : flux SYNE (`decision_made`, `action_completed`, `message_sent`, `messa
 | `group_mixing` | Part des groupes inférés contenant des agents des deux côtés | 5 000–10 000 |
 | `pre_opening_baseline` | Mêmes métriques avant 5 000 (doit être nulle pour les contacts croisés) | 0–5 000 |
 
+**Définition du contact (10 décembre 2026)** : `cross_side_contacts` et `cross_side_exchanges` se
+mesurent dans le **rayon de perception**, jamais par le partage de case. Le partage d'une case n'est
+ni nécessaire ni suffisant pour échanger. Le corridor ouvert au tick 5 000 reste d'**une case de
+large** (colonne `x = 128`, `y` de 96 à 159) : sa largeur ne change pas, et le partage de case n'est
+pas une condition de l'expérience.
+
 **Règle de décision (à préenregistrer)** : avant 5 000, `cross_side_contacts`, échanges et
 conflits croisés doivent être nuls (contrôle d'isolement). Après 5 000, une graine est positive si
 les contacts croisés augmentent et si `group_mixing` ou `alliance_edges` atteignent leurs seuils
@@ -134,3 +140,9 @@ bras (hors mur). Une divergence est attribuée et archivée.
 - [ ] Fixtures synthétiques des métriques croisées et des graphes d'alliance.
 - [ ] Seuils numériques figés avant le premier run.
 - [ ] Campagne et mesures (phase 2, autre agent).
+
+## Mises à jour
+
+| Date | Changement | Motif |
+| :-- | :-- | :-- |
+| 10 décembre 2026 | Définition du contact : rayon de perception, jamais le partage de case ; corridor d'une case de large inchangé (§4) | décision du propriétaire du 10 décembre 2026 (REV-03 R6) |
