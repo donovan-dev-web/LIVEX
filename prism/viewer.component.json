@@ -14,11 +14,6 @@
     "control": {
       "transport": "http",
       "launchArgument": "--control-port"
-    },
-    "readStream": {
-      "transport": "websocket",
-      "launchArgument": "--connect",
-      "path": "/data/read"
     }
   },
   "capabilities": [
