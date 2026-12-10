@@ -75,11 +75,18 @@ hasard à 100 agents, soit un agent sur dix) ; `hierarchy_depth ≥ 3` (motif : 
 suffisent à un couple, trois distinguent une hiérarchie) ; `influence_gini ≥ 0,3` (motif :
 concentration nette sans exiger un chef unique).
 
+**Statut des seuils (10 décembre 2026)** : les valeurs ci-dessus sont **préenregistrées à titre
+provisoire**, chacune avec son motif déjà écrit. Le propriétaire ne tranche pas les valeurs
+exactes : il demande qu'elles soient justifiées, puis testées. Elles seront confirmées ou
+ajustées après un premier passage de mesure. Tout ajustement est daté et justifié dans ce fichier,
+jamais fait en silence après avoir vu les résultats. L'ajustement se fait **avant** la campagne
+officielle, pas pendant : une fois la campagne commencée, les seuils sont gelés.
+
 **Règle de décision (à préenregistrer)** : le run est positif sur une graine si `influence_gini`
 dépasse son seuil, si `hierarchy_depth` atteint son seuil, et si `influence_share` des agents les
 plus centraux sort de la distribution nulle obtenue par permutation des identités (p < 0,05 figé).
-Les seuils sont *à faire* : ils seront figés avant le premier run. Un résultat positif sur au
-moins une des cinq graines est l'objectif de découverte.
+Les seuils sont provisoires (voir ci-dessus) : ils sont gelés avant la campagne officielle. Un
+résultat positif sur au moins une des cinq graines est l'objectif de découverte.
 
 ### 4.1 Un champ `leader` programmé ne vaut jamais preuve
 
@@ -162,5 +169,6 @@ indépendante.
       attendu).
 - [ ] Implémenter le test de permutation et figer sa graine d'analyse.
 - [ ] Confirmation des champs de liens de confiance sur un run technique court.
-- [ ] Seuils numériques figés dans un fichier de préenregistrement.
+- [ ] Seuils provisoires confirmés ou ajustés après le premier passage de mesure, puis figés dans
+      un fichier de préenregistrement.
 - [ ] Campagne et mesures (phase 2, autre agent).
