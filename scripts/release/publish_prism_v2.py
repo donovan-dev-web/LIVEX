@@ -220,7 +220,14 @@ def main() -> int:
                 f"  {entry['id']:<14} {entry['version']:<18} "
                 f"{entry['files']:>4} fichier(s)  {entry['bytes']:>12} o"
             )
-        print(f"  trace : {(staging / 'prism-artifacts.json').relative_to(ROOT)}")
+        trace = staging / "prism-artifacts.json"
+        try:
+            trace_label = trace.relative_to(ROOT)
+        except ValueError:
+            # Staging hors du dépôt (bundle de test externe) : afficher le chemin absolu
+            # plutôt que d'échouer après une publication pourtant réussie.
+            trace_label = trace
+        print(f"  trace : {trace_label}")
 
     return 0
 
