@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Prism.Core.Navigation;
 using Prism.Core.World;
 
@@ -146,6 +147,43 @@ public sealed class MoveOrderTests
         var completed = Assert.Single(lifecycle.AdvanceMoveOrders());
         Assert.True(completed.Completed);
         Assert.Equal(5, Assert.Single(lifecycle.SnapshotAgents()).Position.CellX);
+    }
+
+    [Fact]
+    public void CheckpointCarriesTheMoveBudgetSpentSinceTheLastCredit()
+    {
+        // REV-12 : le budget vaut 1 500 milli-pas, un pas cardinal en coûte 1 000. Après un pas,
+        // il reste 500 : une reprise qui repartirait de 0 ou du plafond se verrait ici.
+        var world = CreateFlatWorld(6, 1);
+        var lifecycle = CreateLifecycle(world);
+        lifecycle.MoveBudgetPerTick = 1500;
+        lifecycle.Incarnate(7, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
+        Assert.True(lifecycle.StartMoveOrder(
+            7,
+            "move-budget",
+            new BlockCoordinate(5, 0, 5),
+            out _,
+            out _));
+
+        lifecycle.BeginTick(0);
+        Assert.Empty(lifecycle.AdvanceMoveOrders());
+        Assert.Equal(1, Assert.Single(lifecycle.SnapshotAgents()).Position.CellX);
+
+        var checkpoint = lifecycle.CaptureState();
+        using var document = JsonDocument.Parse(checkpoint);
+        var budget = document.RootElement
+            .GetProperty("agents")[0]
+            .GetProperty("moveBudgetMilli")
+            .GetInt64();
+        Assert.Equal(500, budget);
+
+        var restored = CreateLifecycle(world);
+        restored.RestoreState(checkpoint);
+        Assert.Equal(checkpoint, restored.CaptureState());
+
+        restored.BeginTick(1);
+        Assert.Empty(restored.AdvanceMoveOrders());
+        Assert.Equal(2, Assert.Single(restored.SnapshotAgents()).Position.CellX);
     }
 
     [Fact]

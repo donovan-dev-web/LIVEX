@@ -9,10 +9,11 @@ using Prism.Contracts;
 using Prism.Core.World;
 using Prism.Host.Hosting;
 using Prism.Host.Persistence;
+using Xunit.Abstractions;
 
 namespace Prism.Host.Tests;
 
-public sealed class ContractHardeningTests
+public sealed class ContractHardeningTests(ITestOutputHelper output)
 {
     [Fact]
     public async Task ReadStreamPublishesMetricsWithStocksMatterAndFailures()
@@ -218,6 +219,126 @@ public sealed class ContractHardeningTests
     }
 
     [Fact]
+    public void CheckpointResumeMatchesTheContinuousRunOnTwoHundredTicks()
+    {
+        // REV-12 : preuve de déterminisme, pas de performance. Horizon court et fixe, graine fixe,
+        // checkpoint au tick 99, reprise jusqu'au tick 199. Les deux runs reçoivent les mêmes
+        // commandes, calculées depuis le tick seul.
+        const int horizon = 200;
+        const long checkpointTick = 99;
+        var root = MinimalContentDirectory();
+        var compilation = new ContentPackCompiler().CompileDirectory(root);
+        Assert.True(compilation.Succeeded, string.Join(Environment.NewLine, compilation.Errors));
+        var contentHash = compilation.Pack!.ContentHash;
+        var directory = Path.Combine(Path.GetTempPath(), $"prism-resume-200-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var store = new WorldCheckpointStore(Path.Combine(directory, "world.sqlite"));
+            var continuous = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            continuous.Prepare(new PrepareWorldRequest(123, contentHash, root));
+            var (origin, target) = FindFlatRun(continuous.WorldSnapshot!, minimumLength: 8);
+            continuous.Start(new StartWorldRequest());
+            var continuousResults = new List<string>(horizon);
+            string? agentsAtCheckpoint = null;
+            for (var tick = 0L; tick < horizon; tick++)
+            {
+                continuousResults.Add(ProtocolJson.Serialize(continuous.Step(new TickRequest(
+                    ProtocolVersion.Current.ToString(),
+                    tick,
+                    CommandsFor(tick, origin, target)))));
+                if (tick == checkpointTick)
+                {
+                    continuous.SaveCheckpoint("mid");
+                    agentsAtCheckpoint = JsonSerializer.Serialize(
+                        continuous.WorldSnapshot!.Agents,
+                        ProtocolJson.Options);
+                }
+            }
+
+            var continuousHash = continuous.WorldSnapshot!.WorldHash;
+
+            var restored = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            restored.RestoreCheckpoint("mid", contentHash);
+            Assert.Equal(
+                agentsAtCheckpoint,
+                JsonSerializer.Serialize(restored.WorldSnapshot!.Agents, ProtocolJson.Options));
+            restored.Start(new StartWorldRequest());
+            var restoredResults = new List<string>(horizon - (int)checkpointTick - 1);
+            for (var tick = checkpointTick + 1; tick < horizon; tick++)
+            {
+                restoredResults.Add(ProtocolJson.Serialize(restored.Step(new TickRequest(
+                    ProtocolVersion.Current.ToString(),
+                    tick,
+                    CommandsFor(tick, origin, target)))));
+            }
+
+            Assert.Equal(
+                continuousResults.Skip((int)checkpointTick + 1).ToArray(),
+                restoredResults.ToArray());
+            output.WriteLine(
+                $"continuous={continuousHash:X16} restored={restored.WorldSnapshot!.WorldHash:X16}");
+            Assert.Equal(continuousHash, restored.WorldSnapshot!.WorldHash);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void RestoreRefusesAWrongTickAndAModifiedContentHash()
+    {
+        var root = MinimalContentDirectory();
+        var compilation = new ContentPackCompiler().CompileDirectory(root);
+        Assert.True(compilation.Succeeded, string.Join(Environment.NewLine, compilation.Errors));
+        var contentHash = compilation.Pack!.ContentHash;
+        var directory = Path.Combine(Path.GetTempPath(), $"prism-resume-refusals-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var store = new WorldCheckpointStore(Path.Combine(directory, "world.sqlite"));
+            var source = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            source.Prepare(new PrepareWorldRequest(123, contentHash, root));
+            source.Start(new StartWorldRequest());
+            for (var tick = 0L; tick <= 9; tick++)
+            {
+                source.Step(new TickRequest(ProtocolVersion.Current.ToString(), tick, []));
+            }
+
+            source.SaveCheckpoint("mid");
+
+            var restored = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            var hashError = Assert.Throws<HostLifecycleException>(
+                () => restored.RestoreCheckpoint("mid", new string('0', contentHash.Length)));
+            Assert.Equal("content_hash_mismatch", hashError.ErrorCode);
+            Assert.Equal("idle", restored.Status.State);
+
+            restored.RestoreCheckpoint("mid", contentHash);
+            restored.Start(new StartWorldRequest());
+            var tickError = Assert.Throws<HostLifecycleException>(
+                () => restored.Step(new TickRequest(ProtocolVersion.Current.ToString(), 50, [])));
+            Assert.Equal("unexpected_tick", tickError.ErrorCode);
+            Assert.Contains("Expected tick 10", tickError.Message, StringComparison.Ordinal);
+            Assert.Equal(
+                10,
+                restored.Step(new TickRequest(ProtocolVersion.Current.ToString(), 10, [])).Tick);
+
+            var saved = store.Load("mid", contentHash);
+            store.Save(saved with { CheckpointId = "wrong-tick", Tick = 42 });
+            var target = new PrismHostRuntime(checkpointStore: store, checkpointOnStop: false);
+            var tickMismatch = Assert.Throws<InvalidDataException>(
+                () => target.RestoreCheckpoint("wrong-tick", contentHash));
+            Assert.Contains("Checkpoint tick 42", tickMismatch.Message, StringComparison.Ordinal);
+            Assert.Contains("snapshot tick 9", tickMismatch.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task HttpAndWebSocketLinksReportTheSameContractErrors()
     {
         using var listener = new TcpListener(IPAddress.Loopback, 0);
@@ -304,6 +425,23 @@ public sealed class ContractHardeningTests
             1,
             "Inconnue",
             payload.RootElement.Clone());
+    }
+
+    private static CommandEnvelope[] CommandsFor(
+        long tick,
+        BlockCoordinate origin,
+        BlockCoordinate target)
+    {
+        if (tick == 0)
+        {
+            return [Incarnate(tick, origin)];
+        }
+
+        // Un ordre toutes les cinq cases, en alternant les deux bouts : l'agent est toujours en
+        // route au tick du checkpoint, donc le budget de déplacement est entamé.
+        return tick % 5 == 1
+            ? [Move(tick, (tick / 5) % 2 == 1 ? target : origin)]
+            : [];
     }
 
     private static CommandEnvelope Incarnate(long tick, BlockCoordinate origin)
