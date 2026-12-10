@@ -363,7 +363,7 @@ public sealed class AgentLifecycleSystem
                 startY,
                 target.X,
                 target.Y,
-                MaximumSearchNodes,
+                MoveSearchNodes(startX, startY, target),
                 _searchCache,
                 _pathfinding);
             if (path.Status != PathfindingStatus.Found)
@@ -434,7 +434,7 @@ public sealed class AgentLifecycleSystem
             cached.StartY,
             cached.Target.X,
             cached.Target.Y,
-            MaximumSearchNodes);
+            MoveSearchNodes(cached.StartX, cached.StartY, cached.Target));
 
         var location =
             $"({cached.StartX},{cached.StartY}) -> ({cached.Target.X},{cached.Target.Y})";
@@ -532,13 +532,28 @@ public sealed class AgentLifecycleSystem
     }
 
     /// <summary>
-    /// Budget d'une recherche : le monde entier, comme avant PRISM-104. Le borner par la distance a
-    /// été essayé le 10 novembre 2026 et cassait deux empreintes (campagnes dorées, graines 1 et 3,
-    /// bot <c>random</c>) : une recherche qui aurait abouti échouait plus tôt, donc l'agent
-    /// renonçait au lieu d'arriver. Le budget reste donc l'état du monde ; ce sont les
-    /// <b>recherches inutiles</b> qu'on supprime, pas la portée de celles qui servent.
+    /// Budget d'une recherche : le monde entier. Une recherche vers une cible inatteignable
+    /// explore le monde complet (65 536 nœuds, ~350 ms) ; neuf agents dans ce cas suffisaient à
+    /// porter le tick couplé à 3 000 ms (REV-42, 10 décembre 2026).
     /// </summary>
     private int MaximumSearchNodes => Math.Max(1, checked(_world.Width * _world.Height));
+
+    /// <summary>
+    /// Budget d'une recherche de <b>déplacement</b>, proportionnel à la distance à vol d'oiseau
+    /// (REV-42, décision du propriétaire du 10 décembre 2026). Le 10 novembre 2026, une borne de
+    /// ce type avait été retirée : elle cassait deux empreintes de campagne (graines 1 et 3, bot
+    /// <c>random</c>) parce qu'elle refusait des recherches qui auraient abouti. Le propriétaire a
+    /// autorisé la réécriture de ces deux empreintes, et la borne est calibrée large pour ne
+    /// couper que les explorations sans issue : 64 nœuds par bloc de distance plus 1 024.
+    /// </summary>
+    private int MoveSearchNodes(int startX, int startY, BlockCoordinate target)
+    {
+        int dx = Math.Abs(target.X - startX);
+        int dy = Math.Abs(target.Y - startY);
+        int distance = Math.Max(dx, dy);
+        long budget = 1_024L + (64L * distance);
+        return (int)Math.Min(MaximumSearchNodes, budget);
+    }
 
     /// <summary>
     /// Allocation de déplacement d'un tick, en milli-blocs, lue dans le pack
@@ -701,7 +716,7 @@ public sealed class AgentLifecycleSystem
             agent.Position.CellY,
             target.X,
             target.Y,
-            MaximumSearchNodes,
+            MoveSearchNodes(agent.Position.CellX, agent.Position.CellY, target),
             _searchCache,
             _pathfinding);
         if (path.Status != PathfindingStatus.Found)
