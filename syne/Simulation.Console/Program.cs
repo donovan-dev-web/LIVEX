@@ -1191,6 +1191,20 @@ public static class Program
                                     $"KO {pending.Command.GetType().Name} reason={reason}");
                             }
 
+                            // REV-43 : séparer les deux causes d'un refus `source_not_found`.
+                            // (a) l'agent n'est pas sur la case d'approche ; (b) il y est et le
+                            // bloc n'est pas dans son volume de perception.
+                            if (string.Equals(reason, "source_not_found", StringComparison.Ordinal) &&
+                                pending.Command is GatherProductionCommand gatherCommand)
+                            {
+                                bool onApproach = gatherCommand.Hint is { } hintCell &&
+                                                  selfFeet.TryGetValue(pending.AgentId, out PrismBlockPosition feetNow) &&
+                                                  Math.Abs((long)hintCell.X - feetNow.X) +
+                                                  Math.Abs((long)hintCell.Y - feetNow.Y) +
+                                                  Math.Abs((long)hintCell.Z - feetNow.Z) <= 1;
+                                production?.NoteGatherMiss(onApproach);
+                            }
+
                             production?.MarkFailed(pending.AgentId, productionId, reason, result.Tick);
                         }
                     }
@@ -1344,7 +1358,11 @@ public static class Program
                             $"SYNE — production : {production.CompletedRuns} chaîne(s) terminée(s){completed}, " +
                             $"{production.AbandonedRuns} abandon(s), " +
                             $"{production.StationMissingRefusals} refus station_missing, " +
-                            $"{production.StaleFailures} refus non attribué(s){unsupported}.");
+                            $"{production.StaleFailures} refus non attribué(s), " +
+                            $"récoltes (a) hors case d'approche {production.GatherMissOffApproach}, " +
+                            $"(b) sur place sans perception {production.GatherMissUnperceived}, " +
+                            $"prélèvements {DescribeCarried(production.GathersCompleted)}, " +
+                            $"fabrications {production.CraftsCompleted}{unsupported}.");
                     }
                 }
             }

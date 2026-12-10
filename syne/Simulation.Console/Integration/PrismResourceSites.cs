@@ -55,6 +55,26 @@ public sealed class PrismResourceSites
         (0, 1),
     ];
 
+    /// <summary>
+    /// Voisinage d'exposition d'un bloc ressource (REV-43, 10 décembre 2026).
+    /// </summary>
+    /// <remarks>
+    /// Les huit cases du même niveau ont été essayées le 10 décembre 2026 : elles portent le
+    /// pack minimal de 35 à 45 gisements minéraux. La règle est refusée parce qu'elle est
+    /// <b>fausse</b> : l'exécution exige une adjacence de Manhattan ≤ 1 (une case de côté),
+    /// donc une case en diagonale est à distance 2 et la récolte rendrait `not_adjacent`. Un
+    /// gisement qu'on peut nommer mais pas exploiter n'est pas un gisement, et la même règle
+    /// aurait fait compter une eau entièrement ceinturée de pierre (`Build_SkipsWater…`).
+    /// Le voisinage reste donc latéral, et l'exposition relève de la perception, pas d'ici.
+    /// </remarks>
+    private static readonly (int Dx, int Dy)[] ExposureNeighbourhood =
+    [
+        (0, -1),
+        (-1, 0),
+        (1, 0),
+        (0, 1),
+    ];
+
     private readonly Dictionary<(int X, int Y, int Z), Site> _byBlock;
     private readonly Dictionary<string, Site> _byLabel;
     private readonly List<ResourceNode> _nodes;
@@ -119,7 +139,7 @@ public sealed class PrismResourceSites
             }
 
             PrismBlockPosition? approach = null;
-            foreach ((int dx, int dy) in Neighbourhood)
+            foreach ((int dx, int dy) in ExposureNeighbourhood)
             {
                 int x = block.X + dx;
                 int y = block.Y + dy;

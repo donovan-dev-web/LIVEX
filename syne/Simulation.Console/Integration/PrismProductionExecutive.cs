@@ -108,6 +108,37 @@ public sealed class PrismProductionExecutive
     /// <summary>Refus reçus pour une commande qui n'était plus en vol (attribution perdue).</summary>
     public int StaleFailures { get; private set; }
 
+    /// <summary>
+    /// Refus <c>source_not_found</c> alors que l'agent n'était pas sur la case d'approche
+    /// de son indice (cause a, REV-43) : le trajet n'a pas abouti.
+    /// </summary>
+    public int GatherMissOffApproach { get; private set; }
+
+    /// <summary>
+    /// Refus <c>source_not_found</c> alors que l'agent était sur la case d'approche
+    /// (cause b, REV-43) : le bloc n'est pas dans son volume de perception.
+    /// </summary>
+    public int GatherMissUnperceived { get; private set; }
+
+    /// <summary>Prélèvements réussis, par objet de contenu (mesure de bout en bout).</summary>
+    public SortedDictionary<string, int> GathersCompleted { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>Fabrications réussies (toutes recettes confondues).</summary>
+    public int CraftsCompleted { get; private set; }
+
+    /// <summary>Compte un refus de récolte selon que l'agent était sur la case d'approche ou non.</summary>
+    public void NoteGatherMiss(bool onApproach)
+    {
+        if (onApproach)
+        {
+            GatherMissUnperceived++;
+        }
+        else
+        {
+            GatherMissOffApproach++;
+        }
+    }
+
     /// <summary>Objectifs accomplis au moins une fois (détail du bilan de run).</summary>
     public SortedSet<string> CompletedGoals { get; } = new(StringComparer.Ordinal);
 
@@ -293,6 +324,18 @@ public sealed class PrismProductionExecutive
         run.PendingCommandId = null;
         run.Failures = 0;
         run.RetryAtTick = tick;
+        if (run.Index < run.Plan.Steps.Count)
+        {
+            switch (run.Plan.Steps[run.Index])
+            {
+                case GatherStep gather:
+                    GathersCompleted[gather.Item] = GathersCompleted.GetValueOrDefault(gather.Item) + 1;
+                    break;
+                case CraftStep:
+                    CraftsCompleted++;
+                    break;
+            }
+        }
         // L'étape a abouti : la source est trouvée, la prospection n'a plus d'objet.
         run.SearchItem = null;
         if (run.Index < run.Plan.Steps.Count &&
