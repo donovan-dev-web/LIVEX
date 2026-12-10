@@ -3,6 +3,14 @@
 **Statut global** : préparation seule. **Aucun run scientifique, aucune mesure et aucun test de campagne n'a été exécuté.**
 **Références** : [roadmap d'alignement](../reviews/ROADMAP-ALIGNEMENT-LIVEX.md) (R5, REV-08 et REV-14 à REV-20), [backlog de revue](../reviews/BACKLOG-REVUE-LIVEX.md).
 
+## Configuration de référence
+
+La référence est **tous les modules actifs** : une simulation complète les active tous. Une
+expérience est une **ablation** par rapport à cette configuration, jamais un assemblage de modules
+séparés : chaque protocole déclare ce qu'il éteint ou abaisse, et pourquoi. Un module faux par
+défaut dans le code n'est pas la référence : c'est un réglage à activer pour une simulation
+complète.
+
 Cette bibliothèque contient les protocoles **préenregistrables** des expériences prioritaires
 préparées à ce stade : E1 (colonies), E2 (commerce), E3 (hiérarchies), E5 (résilience), E6
 (économie) et E7 (coopération/conflit). E1 attend son pack PRISM à ressources distribuées, qui

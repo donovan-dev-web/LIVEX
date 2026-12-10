@@ -26,9 +26,13 @@ stables qu'un regroupement produit par le seul déplacement aléatoire.
 | Monde | `livex_e1_colonies` : ressources distribuées (à créer) | Même monde, même graine |
 | Surcouche SYNE | `e1-colonies-no-group-system.json` | `e1-colonies-generic-group-system.json` |
 | `groups.enabled` | `false` | `true` |
-| Confiance par co-présence | Sans objet | `groups.coPresenceTrust.enabled = true` (à ajouter à la surcouche) |
+| Confiance par co-présence | Active (configuration complète) | Active (identique) |
 | Communication | `maxSendsPerTick = 0`, `maxReceivesPerTick = 0`, `relayEnabled = false` | Identique |
 | Traits | Par défaut (hétérogènes) | Identique |
+
+Les deux bras partent de la **configuration complète**. La seule variable qui change est
+`groups.enabled`. La communication coupée est une **ablation déclarée**, identique dans les deux
+bras : sans elle, une colonie pourrait naître d'un message.
 
 Variables dépendantes : nombre de colonies stables, taille, durée de vie, stabilité des
 adhésions, recouvrement avec les zones de ressources, et — bras B seulement — accord entre les
@@ -63,12 +67,15 @@ une colonie d'un attroupement unique. Le pack `livex_e1_colonies` doit contenir 
 Le pack n'est pas créé ici. Sa création, sa compilation et la mesure de son `contentHash`
 précèdent tout run.
 
-### 3.2 Prérequis manquant : une source de confiance sans communication
+### 3.2 La confiance par co-présence fait partie de la configuration complète
 
-`GroupSystem` ne forme un groupe qu'à partir de liens de confiance existants. Avec la
-communication coupée, aucun message ne crée de confiance : le bras B mesurerait zéro par
-construction. La règle de confiance par co-présence (`groups.coPresenceTrust`) existe pour ce cas
-et est **fausse par défaut**. Le bras B doit l'activer dans sa surcouche.
+La référence active tous les modules : `groups.coPresenceTrust` est donc **actif dans les deux
+bras**. C'est lui qui fournit le lien de confiance quand la communication est coupée. Sans lui,
+`GroupSystem` ne formerait aucun groupe et le bras B mesurerait zéro par construction.
+
+Le bras A garde exactement la même configuration ; seule `groups.enabled` passe à `false`. La
+confiance par co-présence continue d'y produire des liens, mais aucun `GroupSystem` ne les
+regroupe : c'est la variable isolée.
 
 *Propositions à valider par le propriétaire* : `radius = 6.0` blocs (motif : rayon d'activation
 porté par le moteur, plus serré que la portée de perception) ; `bonusPerTick = 0.08` (motif :
@@ -176,8 +183,8 @@ corrigé a posteriori.
 }
 ```
 
-Le bras A reprend la même définition avec `config.groups.enabled = false` et sans le bloc
-`coPresenceTrust`.
+Le bras A reprend exactement la même définition, `config.groups.enabled = false` près : la
+confiance par co-présence reste active.
 
 ## 8. Données et exports
 
@@ -197,8 +204,9 @@ généralisation avant confirmation indépendante.
 
 - [ ] Créer le pack `livex_e1_colonies` (six zones, sites dispersés, `updates` déclaré), le
       compiler et mesurer son `contentHash`.
-- [ ] Ajouter le bloc `groups.coPresenceTrust` à la surcouche du bras B, puis vérifier que la
-      confiance franchit `groups.trustThreshold` sous la décroissance en vigueur après REV-39.
+- [ ] Porter le bloc `groups.coPresenceTrust` dans les **deux** surcouches (aujourd'hui absent),
+      puis vérifier que la confiance franchit `groups.trustThreshold` sous la décroissance en
+      vigueur après REV-39.
 - [ ] Tests et fixtures synthétiques de l'inférence de colonies (graphe de proximité, Jaccard).
 - [ ] Seuils numériques figés dans un fichier de préenregistrement.
 - [ ] Packs de contrôle (ressources concentrées, ressources retirées).
