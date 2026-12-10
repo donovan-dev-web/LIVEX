@@ -1,0 +1,53 @@
+{
+  "communication": {
+    "relayEnabled": true,
+    "shareObservedFacts": true
+  },
+  "groups": {
+    "enabled": true,
+    "coPresenceTrust": { "enabled": true }
+  },
+  "world": {
+    "events": true,
+    "obstacles": true,
+    "obstacleLayout": [
+      { "id": "full-rock", "x": 250, "y": 250, "radius": 10 }
+    ],
+    "seasons": { "enabled": true },
+    "territories": {
+      "enabled": true,
+      "zones": [
+        { "id": "full-centre", "centerX": 250, "centerY": 250, "radius": 40 }
+      ]
+    },
+    "books": { "enabled": true }
+  },
+  "agents": {
+    "knowledge": {
+      "enabled": true,
+      "recipes": [
+        {
+          "id": "make_stone_head",
+          "inputs": [{ "item": "stone", "quantity": 2 }],
+          "outputs": [{ "item": "stone_head", "quantity": 1 }]
+        },
+        {
+          "id": "craft_stone_pickaxe",
+          "inputs": [{ "item": "stone_head", "quantity": 1 }],
+          "outputs": [{ "item": "stone_pickaxe", "quantity": 1 }]
+        }
+      ]
+    },
+    "planner": { "enabled": true },
+    "actions": {
+      "plans": { "enabled": true },
+      "inventory": { "enabled": true },
+      "salience": { "enabled": true },
+      "commitments": { "enabled": true }
+    },
+    "desires": {
+      "instrumental": { "enabled": true },
+      "production": { "enabled": true, "goals": ["stone_pickaxe"] }
+    }
+  }
+}
