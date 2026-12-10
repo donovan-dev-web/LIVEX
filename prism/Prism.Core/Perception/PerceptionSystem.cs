@@ -1320,10 +1320,16 @@ public sealed class PerceptionSystem
             return true;
         }
 
+        // REV-43 (décision du propriétaire, 10 décembre 2026) : une colonne au **même**
+        // niveau peut porter une case libre à la hauteur du bloc (une case dégagée, une
+        // excavation, une rive dégagée). La comparaison stricte l'écartait, alors que
+        // `IsExposed` accepte ensuite une case ouverte de côté à cette hauteur — et que
+        // `PrismResourceSites.Build` nomme déjà un gisement sur ce même critère. Une pierre
+        // enterrée reste invisible : sa colonne n'a aucune case libre à son niveau.
         foreach (var (dx, dy) in SideOffsets)
         {
             if (world.TryGetSurfaceColumn(coordinate.X + dx, coordinate.Y + dy, out var neighbour) &&
-                neighbour.SurfaceZ < coordinate.Z)
+                neighbour.SurfaceZ <= coordinate.Z)
             {
                 return true;
             }
