@@ -274,7 +274,8 @@ public static class Program
         summary = string.IsNullOrWhiteSpace(contentDirectory)
             ? $"SYNE — contenu PRISM : aucun répertoire de contenu, {sites.Count} gisement(s) exposé(s)."
             : $"SYNE — contenu PRISM : {materials.Count} matériau(x) ressource, {sites.Count} gisement(s) " +
-              $"exposé(s) dont {sites.DrinkableCount} buvable(s).";
+              $"exposé(s) dont {sites.DrinkableCount} buvable(s), {sites.CountOf(ResourceKind.Mineral)} minéral(aux), " +
+              $"{sites.CountOf(ResourceKind.Wood)} bois.";
         return sites;
     }
 
@@ -736,9 +737,27 @@ public static class Program
                 agentId,
                 "Aller",
                 JsonSerializer.SerializeToElement(
-                    new { target = new { x = approach.X, y = approach.Y, z = 0 } },
+                    // REV-43 : l'altitude de la case d'approche est connue et doit partir
+                    // avec la commande. La forcer à 0 envoyait l'agent au-dessus d'un
+                    // gisement enterré, où il ne perçoit rien.
+                    new { target = new { x = approach.X, y = approach.Y, z = approach.Z } },
                     ProtocolJson.Options));
             return true;
+        }
+
+        // Indice de prélèvement (REV-43) : le gisement connu le plus proche de la
+        // matière demandée. Le plan le transporte jusqu'à `ObtenirObjet`, sinon
+        // l'hôte ne peut viser qu'une source déjà perçue.
+        PrismBlockPosition? HintFor(ulong agentId, string item)
+        {
+            if (!gatherKinds.TryGetValue(item, out ResourceKind kind) ||
+                !selfFeet.TryGetValue(agentId, out PrismBlockPosition feet) ||
+                !resourceSites.TryNearest(kind, feet.X, feet.Y, out PrismBlockPosition approach))
+            {
+                return null;
+            }
+
+            return approach;
         }
 
         // Write-back BDI → PRISM (P9) : chaque décision traduisible devient une
@@ -911,7 +930,11 @@ public static class Program
                                 goal,
                                 CarriedKeys(decision.EntityId),
                                 tick,
-                                out ProductionCommand productionCommand))
+                                out ProductionCommand productionCommand,
+                                item => HintFor(decision.EntityId, item),
+                                selfFeet.TryGetValue(decision.EntityId, out PrismBlockPosition feetCell)
+                                    ? feetCell
+                                    : null))
                         {
                             continue;
                         }
@@ -927,6 +950,15 @@ public static class Program
                                          productionCommand is CraftProductionCommand { StationItem: not null };
                         if (needsCell && cell is null)
                         {
+                            // REV-43 : la recette exige une station et l'agent n'en a pas
+                            // posé. Refus explicite et tracé, jamais une suppression muette.
+                            string expectedStation = productionCommand is PlaceProductionCommand place
+                                ? place.StationItem
+                                : ((CraftProductionCommand)productionCommand).StationItem!;
+                            System.Console.Error.WriteLine(
+                                $"[prod] tick {tick} agent {decision.EntityId} refused station_missing " +
+                                $"station={expectedStation} step={production.CurrentStepIndex(decision.EntityId)}");
+                            production.NoteStationMissing(decision.EntityId, tick);
                             continue;
                         }
 
@@ -1310,7 +1342,9 @@ public static class Program
                             : $" [{string.Join(", ", production.CompletedGoals)}]";
                         System.Console.WriteLine(
                             $"SYNE — production : {production.CompletedRuns} chaîne(s) terminée(s){completed}, " +
-                            $"{production.AbandonedRuns} abandon(s){unsupported}.");
+                            $"{production.AbandonedRuns} abandon(s), " +
+                            $"{production.StationMissingRefusals} refus station_missing, " +
+                            $"{production.StaleFailures} refus non attribué(s){unsupported}.");
                     }
                 }
             }

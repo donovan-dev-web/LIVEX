@@ -51,9 +51,21 @@ public static class PrismProductionCommandMapper
         {
             case GatherProductionCommand gather:
                 kind = "ObtenirObjet";
-                payload = JsonSerializer.SerializeToElement(
-                    new { item = gather.Item, quantity = gather.Quantity },
-                    ProtocolJson.Options);
+                // REV-43 : sans indice, l'hôte ne choisit que parmi les sources perçues
+                // au dispatch et rend `source_not_found` pour une matière enterrée.
+                payload = gather.Hint is { } hint
+                    ? JsonSerializer.SerializeToElement(
+                        new
+                        {
+                            item = gather.Item,
+                            quantity = gather.Quantity,
+                            hint = new { x = hint.X, y = hint.Y, z = hint.Z },
+                            hintRadius = PrismProductionExecutive.GatherHintRadius,
+                        },
+                        ProtocolJson.Options)
+                    : JsonSerializer.SerializeToElement(
+                        new { item = gather.Item, quantity = gather.Quantity },
+                        ProtocolJson.Options);
                 break;
 
             case CraftProductionCommand craft when craft.StationItem is null:

@@ -13,7 +13,15 @@ namespace Simulation.Console.Integration;
 public abstract record ProductionCommand;
 
 /// <summary>Prélever une matière première par la macro-action d'acquisition de l'hôte.</summary>
-public sealed record GatherProductionCommand(string Item, int Quantity) : ProductionCommand;
+/// <remarks>
+/// REV-43 : l'indice est la position d'un gisement connu de cette matière. Sans lui,
+/// l'hôte ne choisit que parmi les sources déjà perçues au dispatch, donc jamais une
+/// matière enterrée — la récolte rendait <c>source_not_found</c> à chaque tentative.
+/// </remarks>
+public sealed record GatherProductionCommand(
+    string Item,
+    int Quantity,
+    PrismBlockPosition? Hint = null) : ProductionCommand;
 
 /// <summary>Fabriquer une recette ; <paramref name="StationItem"/> est nulle à mains nues.</summary>
 public sealed record CraftProductionCommand(string RecipeId, string? StationItem) : ProductionCommand;
@@ -55,6 +63,9 @@ public sealed class PrismProductionExecutive
     /// <summary>Nombre de refus tolérés sur une même étape avant abandon du plan.</summary>
     public const int MaxStepFailures = 5;
 
+    /// <summary>Rayon de l'indice de prélèvement, en blocs (même calibrage que le pont de décision).</summary>
+    public const int GatherHintRadius = 8;
+
     /// <summary>
     /// Durée d'une prospection, en ticks : le temps d'aller vers un gisement
     /// connu et d'y percevoir la matière.
@@ -88,6 +99,15 @@ public sealed class PrismProductionExecutive
     /// <summary>Objectifs pour lesquels le pack ne fournit aucune recette.</summary>
     public SortedSet<string> UnsupportedGoals { get; } = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Refus <c>station_missing</c> (REV-43) : la recette exige une station et l'agent
+    /// n'en a pas posé. Compté pour que le refus soit visible dans le bilan de run.
+    /// </summary>
+    public int StationMissingRefusals { get; private set; }
+
+    /// <summary>Refus reçus pour une commande qui n'était plus en vol (attribution perdue).</summary>
+    public int StaleFailures { get; private set; }
+
     /// <summary>Objectifs accomplis au moins une fois (détail du bilan de run).</summary>
     public SortedSet<string> CompletedGoals { get; } = new(StringComparer.Ordinal);
 
@@ -107,7 +127,9 @@ public sealed class PrismProductionExecutive
         string goal,
         IReadOnlyDictionary<string, int> carried,
         long tick,
-        out ProductionCommand command)
+        out ProductionCommand command,
+        Func<string, PrismBlockPosition?>? hintFor = null,
+        PrismBlockPosition? feet = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(goal);
         ArgumentNullException.ThrowIfNull(carried);
@@ -178,13 +200,27 @@ public sealed class PrismProductionExecutive
 
             command = step switch
             {
-                GatherStep missing => new GatherProductionCommand(
-                    missing.Item,
-                    Math.Max(1, missing.Quantity - carried.GetValueOrDefault(missing.Item))),
+                GatherStep missing => BuildGather(run, missing, carried, hintFor, feet, tick),
                 CraftStep craft => new CraftProductionCommand(craft.RecipeId, craft.Station),
                 PlaceStep place => new PlaceProductionCommand(place.StationItem),
                 _ => throw new InvalidOperationException($"Étape de production inconnue : {step.GetType().Name}."),
             };
+
+            // Le trajet est armé et l'agent est encore loin : la récolte attend qu'il
+            // soit à portée. La condition exige la case de l'agent ; sans elle (appel
+            // hors exécution), l'étape part comme avant.
+            if (step is GatherStep pendingGather &&
+                run.SearchItem is not null &&
+                feet is { } here &&
+                hintFor?.Invoke(pendingGather.Item) is { } site &&
+                Math.Abs((long)site.X - here.X) +
+                Math.Abs((long)site.Y - here.Y) +
+                Math.Abs((long)site.Z - here.Z) > GatherHintRadius)
+            {
+                command = null!;
+                return false;
+            }
+
             return true;
         }
 
@@ -193,6 +229,46 @@ public sealed class PrismProductionExecutive
         _runs.Remove(agentId);
         AbandonedRuns++;
         return false;
+    }
+
+    /// <summary>
+    /// Prépare un prélèvement, ou demande le trajet d'abord (REV-43).
+    /// </summary>
+    /// <remarks>
+    /// L'hôte ne choisit une source que parmi ce que l'agent <b>perçoit</b> : envoyer
+    /// la récolte depuis l'autre bout de la carte rend <c>source_not_found</c> à coup
+    /// sûr, et le plan s'abandonne après cinq refus. Quand la case de l'agent est
+    /// connue et qu'elle est hors du rayon d'indice, l'étape arme la prospection au
+    /// lieu d'émettre : l'appelant conduit l'agent vers le gisement, et la récolte
+    /// part quand il est arrivé.
+    /// </remarks>
+    private ProductionCommand BuildGather(
+        ProductionRun run,
+        GatherStep step,
+        IReadOnlyDictionary<string, int> carried,
+        Func<string, PrismBlockPosition?>? hintFor,
+        PrismBlockPosition? feet,
+        long tick)
+    {
+        PrismBlockPosition? hint = hintFor?.Invoke(step.Item);
+        if (hint is { } target && feet is { } position)
+        {
+            long distance =
+                Math.Abs((long)target.X - position.X) +
+                Math.Abs((long)target.Y - position.Y) +
+                Math.Abs((long)target.Z - position.Z);
+            if (distance > GatherHintRadius)
+            {
+                run.SearchItem = step.Item;
+                run.SearchUntilTick = tick + SearchTicks;
+                run.RetryAtTick = tick;
+            }
+        }
+
+        return new GatherProductionCommand(
+            step.Item,
+            Math.Max(1, step.Quantity - carried.GetValueOrDefault(step.Item)),
+            hint);
     }
 
     /// <summary>Enregistre la commande émise : aucune autre ne partira avant son issue.</summary>
@@ -235,6 +311,9 @@ public sealed class PrismProductionExecutive
         if (!_runs.TryGetValue(agentId, out ProductionRun? run) ||
             !string.Equals(run.PendingCommandId, commandId, StringComparison.Ordinal))
         {
+            // Le refus concerne une commande qui n'est plus en vol : il ne peut plus
+            // armer d'étape, mais il ne doit pas disparaître du bilan (REV-43).
+            StaleFailures++;
             return;
         }
 
@@ -278,6 +357,21 @@ public sealed class PrismProductionExecutive
 
         item = run.SearchItem;
         return true;
+    }
+
+    /// <summary>
+    /// La recette exige une station et l'agent n'en a pas posé : refus explicite
+    /// <c>station_missing</c> (REV-43). Aucune commande n'est émise, mais le refus
+    /// est compté et le plan attend un délai avant de le redemander, au lieu de
+    /// supprimer l'étape en silence.
+    /// </summary>
+    public void NoteStationMissing(ulong agentId, long tick)
+    {
+        StationMissingRefusals++;
+        if (_runs.TryGetValue(agentId, out ProductionRun? run))
+        {
+            run.RetryAtTick = tick + _retryTicks;
+        }
     }
 
     /// <summary>

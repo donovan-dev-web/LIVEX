@@ -81,6 +81,9 @@ public sealed class PrismResourceSites
     /// <summary>Nombre de gisements buvables (seuls à porter une cible <c>Consommer</c>).</summary>
     public int DrinkableCount { get; }
 
+    /// <summary>Nombre de gisements d'une famille (compteur de diagnostic, REV-43).</summary>
+    public int CountOf(ResourceKind kind) => _nodes.Count(node => node.Kind == kind);
+
     /// <summary>
     /// Construit les gisements d'un monde : pour chaque bloc ressource, la
     /// première case praticable du voisinage (nord, ouest, est, sud) <b>au même
