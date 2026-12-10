@@ -901,6 +901,86 @@ public sealed class PrismHostRuntimeTests
         File.WriteAllText(parametersPath, JsonSerializer.Serialize(parameters, ProtocolJson.Options));
     }
 
+    [Fact]
+    public void PrepareRefusesAPackWithoutTheRandomUpdatesCapability()
+    {
+        // REV-04 V2 : une capacité absente ne doit jamais être implicite. Le refus nomme le
+        // fichier et la clé, avec un code stable.
+        var directory = CopyMinimalContent(parameters => parameters.Remove("updates"));
+        try
+        {
+            var compilation = new ContentPackCompiler().CompileDirectory(directory);
+            Assert.True(compilation.Succeeded, string.Join(Environment.NewLine, compilation.Errors));
+            var runtime = new PrismHostRuntime();
+
+            var exception = Assert.Throws<HostLifecycleException>(() =>
+                runtime.Prepare(new PrepareWorldRequest(123, compilation.Pack!.ContentHash, directory)));
+
+            Assert.Equal("updates.required", exception.ErrorCode);
+            Assert.Contains("updates.enabled", exception.Message, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void AProfileWithUpdatesDisabledStartsAndAppliesNoRandomUpdate()
+    {
+        // REV-04 V1 : `enabled: 0` démarre et la phase ne touche à rien. Le cas actif est couvert
+        // par `WorldTickPhaseIntegrationTests.RandomUpdatesPhaseAppliesDeterministicGrassSpread`.
+        var directory = CopyMinimalContent(parameters =>
+            parameters["updates"]!.AsObject()["enabled"] = 0);
+        try
+        {
+            var compilation = new ContentPackCompiler().CompileDirectory(directory);
+            Assert.True(compilation.Succeeded, string.Join(Environment.NewLine, compilation.Errors));
+            var runtime = new PrismHostRuntime();
+            runtime.Prepare(new PrepareWorldRequest(123, compilation.Pack!.ContentHash, directory));
+            runtime.Start(new StartWorldRequest());
+            ushort[] before = runtime.WorldSnapshot!.SurfaceColumns
+                .Select(static column => column.MaterialId)
+                .ToArray();
+
+            for (var tick = 0; tick < 5; tick++)
+            {
+                runtime.Step(new TickRequest(ProtocolVersion.Current.ToString(), tick, []));
+            }
+
+            ushort[] after = runtime.WorldSnapshot!.SurfaceColumns
+                .Select(static column => column.MaterialId)
+                .ToArray();
+            Assert.Equal(before, after);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    /// <summary>
+    /// Copie le pack minimal dans un dossier temporaire et laisse le test modifier ses paramètres.
+    /// </summary>
+    private static string CopyMinimalContent(Action<JsonObject> edit)
+    {
+        var source = Path.Combine(FindPrismRoot(), "content", "minimal");
+        var directory = Path.Combine(Path.GetTempPath(), $"prism-updates-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        foreach (var file in Directory.EnumerateFiles(source, "*", SearchOption.AllDirectories))
+        {
+            var target = Path.Combine(directory, Path.GetRelativePath(source, file));
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(file, target);
+        }
+
+        var parametersPath = Path.Combine(directory, "params.json");
+        var parameters = JsonNode.Parse(File.ReadAllText(parametersPath))!.AsObject();
+        edit(parameters);
+        File.WriteAllText(parametersPath, parameters.ToJsonString());
+        return directory;
+    }
+
     /// <summary>
     /// REV-04 V8 : the fixture declares the random-updates capability it already runs, so the pack
     /// states its capability instead of leaving it implicit. Values are the minimal pack's, so the
