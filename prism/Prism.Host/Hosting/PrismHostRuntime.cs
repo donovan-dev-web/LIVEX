@@ -1349,6 +1349,17 @@ public sealed class PrismHostRuntime : IWorldHost
             agentLifecycleSystem?.InitializeGroundItems(generatedWorld?.InitialGroundItems ?? []);
         }
         agentLifecycle = agentLifecycleSystem;
+        if (agentLifecycleSystem is not null &&
+            compiledPack?.Parameters is { ValueKind: JsonValueKind.Object } agentParameters &&
+            agentParameters.TryGetProperty("agent", out var agentObject) &&
+            agentObject.ValueKind == JsonValueKind.Object &&
+            agentObject.TryGetProperty("moveBudgetPerTick", out var budgetElement) &&
+            budgetElement.TryGetInt32(out var budgetValue) &&
+            budgetValue > 0)
+        {
+            // REV-39 : le budget de déplacement est une règle du pack, pas une constante du code.
+            agentLifecycleSystem.MoveBudgetPerTick = budgetValue;
+        }
         if (agentLifecycleSystem is not null && constructionSystem is not null)
         {
             agentLifecycleSystem.StructureEffects = new StructureEffectConsumer(constructionSystem);

@@ -171,8 +171,8 @@ public sealed class PrismWorldGridTests
         IReadOnlyList<CommandEnvelope> commands = PrismIncarnation.Build(
             7,
             [
-                (42UL, new PrismSpawnCell(10, 20, 11)),
-                (7UL, new PrismSpawnCell(3, 4, 5)),
+                (42UL, new PrismSpawnCell(10, 20, 11), 1.2),
+                (7UL, new PrismSpawnCell(3, 4, 5), 0.8),
             ]);
 
         Assert.Equal(2, commands.Count);
@@ -186,5 +186,11 @@ public sealed class PrismWorldGridTests
         Assert.Equal(10, position.GetProperty("x").GetInt32());
         Assert.Equal(20, position.GetProperty("y").GetInt32());
         Assert.Equal(11, position.GetProperty("z").GetInt32());
+
+        // REV-39 : le profil part avec la commande, sinon PRISM incarne à la vitesse nominale.
+        JsonElement profile = commands[1].Payload.GetProperty("profile");
+        Assert.Equal(1200, profile.GetProperty("speedPermille").GetInt32());
+        Assert.Equal(PrismIncarnation.CarrySlots, profile.GetProperty("carrySlots").GetInt32());
+        Assert.Equal(800, commands[0].Payload.GetProperty("profile").GetProperty("speedPermille").GetInt32());
     }
 }

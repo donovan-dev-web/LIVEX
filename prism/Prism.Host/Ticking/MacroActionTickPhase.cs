@@ -321,29 +321,42 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
             return false;
         }
 
-        var cellX = mover.Position.CellX;
-        var cellY = mover.Position.CellY;
-        if (field.Get(cellX, cellY) <= 1)
+        // REV-39 : la descente consomme le budget du tick, donc elle enchaîne les arêtes tant
+        // qu'il en reste. Chaque arête est un pas réel du graphe ; le champ s'arrête à la
+        // distance 1, comme avant.
+        var moved = false;
+        for (var guard = 0; guard < 64; guard++)
         {
-            return false;
+            var cellX = mover.Position.CellX;
+            var cellY = mover.Position.CellY;
+            if (field.Get(cellX, cellY) <= 1)
+            {
+                break;
+            }
+
+            var next = field.NextStep(cellX, cellY);
+            if (next is null)
+            {
+                break;
+            }
+
+            if (!_lifecycle!.TryStepTo(
+                    agentId,
+                    new BlockCoordinate(next.Value.x, next.Value.y, mover.Position.FeetZ),
+                    out var stepError))
+            {
+                if (!moved && !StringComparer.Ordinal.Equals(stepError, "move_budget_exhausted"))
+                {
+                    _lifecycle.CountGuidanceFallback();
+                }
+
+                break;
+            }
+
+            moved = true;
         }
 
-        var next = field.NextStep(cellX, cellY);
-        if (next is null)
-        {
-            return false;
-        }
-
-        if (!_lifecycle!.TryStepTo(
-                agentId,
-                new BlockCoordinate(next.Value.x, next.Value.y, mover.Position.FeetZ),
-                out _))
-        {
-            _lifecycle.CountGuidanceFallback();
-            return false;
-        }
-
-        return true;
+        return moved;
     }
 
     private StepExecution ExecuteStep(
@@ -391,13 +404,13 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
                         agentId, step, guidance, mover);
                     if (!moved)
                     {
-                        moved = _lifecycle.TryMoveOneStep(agentId, step.Target, out moveError);
+                        moved = _lifecycle.TryMoveToward(agentId, step.Target, out moveError, out _);
                     }
                 }
             }
             else
             {
-                moved = _lifecycle.TryMoveOneStep(agentId, step.Target, out moveError);
+                moved = _lifecycle.TryMoveToward(agentId, step.Target, out moveError, out _);
             }
             if (!moved && StringComparer.Ordinal.Equals(moveError, "path_not_found"))
             {

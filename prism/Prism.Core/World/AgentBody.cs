@@ -646,6 +646,29 @@ public sealed class AgentBody
     public AgentPosition Position { get; internal set; }
     public AgentBodyProfile Profile { get; }
     public AgentInventory Inventory { get; }
+
+    /// <summary>
+    /// Budget de déplacement accumulé, en milli-blocs (REV-39). Crédité une fois par tick de
+    /// <c>Profile.SpeedPermille × moveBudgetPerTick / 1000</c>, plafonné à une allocation plus un
+    /// pas maximal, et dépensé par chaque pas : 1 000 en cardinal, 1 414 en diagonal, divisé par
+    /// <c>PathSpeedupPermille</c> quand les deux cases sont sur un chemin. Il entre dans le
+    /// checkpoint : une reprise doit rendre exactement les mêmes pas.
+    /// </summary>
+    public long MoveBudgetMilli { get; internal set; }
+
+    internal void CreditMoveBudget(long amount, long cap) =>
+        MoveBudgetMilli = Math.Min(cap, checked(MoveBudgetMilli + amount));
+
+    internal bool TrySpendMoveBudget(int cost)
+    {
+        if (MoveBudgetMilli < cost)
+        {
+            return false;
+        }
+
+        MoveBudgetMilli -= cost;
+        return true;
+    }
 }
 
 public readonly record struct AgentItemStackAdvance(AgentItemStack? Stack, long SpoiledQuantity);

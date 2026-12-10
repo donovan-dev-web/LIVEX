@@ -60,7 +60,10 @@ public sealed class CropChainAcceptanceTests
         Assert.Equal(Material("farmland"), farmland.MaterialId);
 
         // Step aside so the crop cell is free, then plant the seed.
-        Assert.True(lifecycle.TryMoveOneStep(AgentId, new BlockCoordinate(0, 0, 5), out var moveError), moveError);
+        lifecycle.BeginTick(0);
+        Assert.True(
+            lifecycle.TryMoveToward(AgentId, new BlockCoordinate(0, 0, 5), out var moveError, out _),
+            moveError);
         Assert.True(agent.Inventory.TryAdd(Item("wheat_seed"), 1, 64, out remaining));
         Assert.Equal(0, remaining);
         var planted = CropActionSystem.Plant(

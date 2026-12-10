@@ -413,7 +413,7 @@ public static class Program
         IReadOnlyList<ObservationEnvelope> restoredPreviousObservations = [];
         Dictionary<ulong, Entity>? entitiesById = null;
         PrismWorldSynchronizer? synchronizer = null;
-        IReadOnlyList<(ulong AgentId, PrismSpawnCell Cell)>? incarnation = null;
+        IReadOnlyList<(ulong AgentId, PrismSpawnCell Cell, double Speed)>? incarnation = null;
         PrismResourceSites resourceSites = PrismResourceSites.Empty;
         // Étape 3b : ce que l'hôte sait obtenir. Sans pack de contenu lisible, le
         // pont retombe sur le vocabulaire minimal (Aller / Consommer à la source).
@@ -527,7 +527,7 @@ public static class Program
             if (!restoredFromCheckpoint)
             {
                 IReadOnlyList<PrismSpawnCell> cells = worldGrid.PlanSpawns(agents);
-                var assignments = new List<(ulong AgentId, PrismSpawnCell Cell)>(agents);
+                var assignments = new List<(ulong AgentId, PrismSpawnCell Cell, double Speed)>(agents);
                 int index = 0;
                 foreach (Entity entity in loop.World.Entities.OrderBy(e => e.Id.Value))
                 {
@@ -536,7 +536,9 @@ public static class Program
                         break;
                     }
 
-                    assignments.Add((entity.Id.Value, cells[index++]));
+                    // REV-39 : le trait `speed` part dans le profil d'incarnation, sinon PRISM
+                    // incarne tout le monde à la vitesse nominale.
+                    assignments.Add((entity.Id.Value, cells[index++], entity.Traits["speed"]));
                 }
 
                 incarnation = assignments;

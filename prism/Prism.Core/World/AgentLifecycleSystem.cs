@@ -27,7 +27,13 @@ public sealed record MoveOrderStatus(
 
 public sealed class AgentLifecycleSystem
 {
-    private const int CheckpointVersion = 2;
+    private const int CheckpointVersion = 3;
+
+    /// <summary>Pas le plus cher (diagonal hors chemin) : plafond d'un pas (REV-39).</summary>
+    private const int MaximumStepCost = 1414;
+
+    /// <summary>Borne d'un appel de déplacement : un pas par case du chemin, jamais plus.</summary>
+    private const int MaximumStepsPerCall = 64;
     private static readonly JsonSerializerOptions CheckpointJsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly WorldGrid _world;
@@ -254,9 +260,23 @@ public sealed class AgentLifecycleSystem
     public IReadOnlyList<PerceptionEntry> GetPerceivedEntries(ulong agentId) =>
         _perception.GetPerceivedEntries(agentId);
 
-    public bool TryMoveOneStep(ulong agentId, BlockCoordinate target, out string? errorCode)
+    /// <summary>
+    /// Avance l'agent vers <paramref name="target"/> tant que son budget de déplacement le permet
+    /// (REV-39) : plusieurs pas dans le même tick, dans la limite du budget accumulé. Un pas coûte
+    /// 1 000 en cardinal, 1 414 en diagonal, divisé par <c>PathSpeedupPermille</c> quand les deux
+    /// cases sont sur un chemin. Un budget épuisé n'est pas un échec : la méthode rend
+    /// <see langword="true"/> avec <paramref name="steps"/> à zéro, et l'appelant réessaiera au
+    /// tick suivant. Seuls un agent inconnu, une route absente et une arête disparue sont des
+    /// échecs.
+    /// </summary>
+    public bool TryMoveToward(
+        ulong agentId,
+        BlockCoordinate target,
+        out string? errorCode,
+        out int steps)
     {
         errorCode = null;
+        steps = 0;
         if (!_agents.TryGet(agentId, out var agent))
         {
             errorCode = "agent_not_found";
@@ -270,32 +290,38 @@ public sealed class AgentLifecycleSystem
             cached = null;
         }
 
-        if (cached is not null && cached.Target == target)
+        if (cached is not null && cached.Target == target && cached.Failed)
         {
-            if (cached.Failed)
+            // Un échec ne vaut que depuis la case où la recherche est partie : un ordre de
+            // déplacement (`IssueMoveOrder`) écrit la position sans toucher `_paths`, et la
+            // route absente d'ici peut exister de là-bas. La case de départ fait donc partie
+            // de la clé de validité, comme la cible et les régions lues.
+            if (cached.StartX == agent!.Position.CellX &&
+                cached.StartY == agent.Position.CellY)
             {
-                // Un échec ne vaut que depuis la case où la recherche est partie : un ordre de
-                // déplacement (`IssueMoveOrder`) écrit la position sans toucher `_paths`, et la
-                // route absente d'ici peut exister de là-bas. La case de départ fait donc partie
-                // de la clé de validité, comme la cible et les régions lues.
-                if (cached.StartX == agent!.Position.CellX &&
-                    cached.StartY == agent.Position.CellY)
+                if (_verifyCaches)
                 {
-                    if (_verifyCaches)
-                    {
-                        VerifyCachedPath(agentId, cached);
-                    }
-
-                    errorCode = cached.ErrorCode;
-                    return false;
+                    VerifyCachedPath(agentId, cached);
                 }
+
+                errorCode = cached.ErrorCode;
+                return false;
+            }
+        }
+
+        for (var guard = 0; guard < MaximumStepsPerCall; guard++)
+        {
+            if (agent!.Position.CellX == target.X && agent.Position.CellY == target.Y)
+            {
+                return true;
             }
 
             // Le chemin est une suite de cases déjà validée : on ne repart de la
             // position courante toute la suite n'est plus la bonne.
-            else if (cached.Offset < cached.Cells.Length &&
-                     cached.Cells[cached.Offset].X == agent!.Position.CellX &&
-                     cached.Cells[cached.Offset].Y == agent.Position.CellY)
+            if (cached is not null && cached.Target == target && !cached.Failed &&
+                cached.Offset < cached.Cells.Length &&
+                cached.Cells[cached.Offset].X == agent.Position.CellX &&
+                cached.Cells[cached.Offset].Y == agent.Position.CellY)
             {
                 if (_verifyCaches)
                 {
@@ -307,54 +333,63 @@ public sealed class AgentLifecycleSystem
                     return true;
                 }
 
-                EnsureRevisionAvailable();
                 var step = cached.Cells[cached.Offset + 1];
-                agent!.Position = AgentPosition.AtCell(step.X, step.Y, step.FeetZ);
+                if (!_movement.TryGetStepCost(
+                        agent.Position.CellX, agent.Position.CellY, step.X, step.Y, out var cost))
+                {
+                    errorCode = "step_blocked";
+                    return false;
+                }
+
+                if (!agent.TrySpendMoveBudget(cost))
+                {
+                    // Budget épuisé : pas un échec, l'agent reprendra au tick suivant.
+                    return true;
+                }
+
+                EnsureRevisionAvailable();
+                agent.Position = AgentPosition.AtCell(step.X, step.Y, step.FeetZ);
                 _revision++;
                 cached.Offset++;
-                return true;
+                steps++;
+                continue;
             }
 
-            _paths.Remove(agentId);
-        }
-
-        var startX = agent!.Position.CellX;
-        var startY = agent.Position.CellY;
-        var path = AStarPathfinder.FindPath(
-            _movement,
-            startX,
-            startY,
-            target.X,
-            target.Y,
-            MaximumSearchNodes,
-            _searchCache,
-            _pathfinding);
-        if (path.Status != PathfindingStatus.Found)
-        {
-            errorCode = path.Status == PathfindingStatus.NodeBudgetExceeded
-                ? "path_budget_exceeded"
-                : "path_not_found";
-
-            // Un échec ne dépend que des régions lues et de la cible : le mémoriser
-            // évite de relancer la même recherche impossible à chaque tick. Un échec
-            // sans lecture (`Reads` nul) n'a lancé aucune recherche — la cible n'est
-            // pas une case où l'on peut se tenir —, donc il n'y a rien à mémoriser :
-            // le refus est rendu par le même `GetNode` bon marché au tick suivant.
-            if (path.Reads is { } failureReads)
+            var startX = agent.Position.CellX;
+            var startY = agent.Position.CellY;
+            var path = AStarPathfinder.FindPath(
+                _movement,
+                startX,
+                startY,
+                target.X,
+                target.Y,
+                MaximumSearchNodes,
+                _searchCache,
+                _pathfinding);
+            if (path.Status != PathfindingStatus.Found)
             {
-                _paths[agentId] = new CachedPath(
-                    target, startX, startY, failureReads, [], 0, true, errorCode);
+                errorCode = path.Status == PathfindingStatus.NodeBudgetExceeded
+                    ? "path_budget_exceeded"
+                    : "path_not_found";
+
+                // Un échec ne dépend que des régions lues et de la cible : le mémoriser
+                // évite de relancer la même recherche impossible à chaque tick. Un échec
+                // sans lecture (`Reads` nul) n'a lancé aucune recherche — la cible n'est
+                // pas une case où l'on peut se tenir —, donc il n'y a rien à mémoriser :
+                // le refus est rendu par le même `GetNode` bon marché au tick suivant.
+                if (path.Reads is { } failureReads)
+                {
+                    _paths[agentId] = new CachedPath(
+                        target, startX, startY, failureReads, [], 0, true, errorCode);
+                }
+
+                return false;
             }
 
-            return false;
-        }
+            var reads = path.Reads ?? throw new InvalidOperationException(
+                "A path search that found a route must report the regions it read.");
 
-        var reads = path.Reads ?? throw new InvalidOperationException(
-            "A path search that found a route must report the regions it read.");
-
-        if (path.Path.Count <= 1)
-        {
-            _paths[agentId] = new CachedPath(
+            cached = new CachedPath(
                 target,
                 startX,
                 startY,
@@ -363,22 +398,14 @@ public sealed class AgentLifecycleSystem
                 0,
                 false,
                 null);
-            return true;
+            _paths[agentId] = cached;
+
+            if (cached.Cells.Length <= 1)
+            {
+                return true;
+            }
         }
 
-        EnsureRevisionAvailable();
-        var next = path.Path[1];
-        agent.Position = AgentPosition.AtCell(next.X, next.Y, next.FeetZ);
-        _revision++;
-        _paths[agentId] = new CachedPath(
-            target,
-            startX,
-            startY,
-            reads,
-            path.Path.Select(static cell => (cell.X, cell.Y, cell.FeetZ)).ToArray(),
-            1,
-            false,
-            null);
         return true;
     }
 
@@ -514,6 +541,35 @@ public sealed class AgentLifecycleSystem
     private int MaximumSearchNodes => Math.Max(1, checked(_world.Width * _world.Height));
 
     /// <summary>
+    /// Allocation de déplacement d'un tick, en milli-blocs, lue dans le pack
+    /// (<c>agent.moveBudgetPerTick</c>).
+    /// </summary>
+    public int MoveBudgetPerTick { get; set; } = 1000;
+
+    private long _budgetTick = -1;
+
+    /// <summary>
+    /// Crédite une fois par tick le budget de déplacement de chaque agent (REV-39) :
+    /// <c>SpeedPermille × MoveBudgetPerTick / 1000</c>, plafonné à une allocation plus un pas
+    /// maximal. Le plafond borne ce qu'un agent immobile peut accumuler sans jamais interdire un
+    /// pas diagonal. Un second appel dans le même tick ne crédite rien.
+    /// </summary>
+    public void BeginTick(long tick)
+    {
+        if (_budgetTick == tick)
+        {
+            return;
+        }
+
+        _budgetTick = tick;
+        foreach (var agent in _agents.Agents)
+        {
+            var allowance = (long)agent.Profile.SpeedPermille * MoveBudgetPerTick / 1000;
+            agent.CreditMoveBudget(allowance, allowance + MaximumStepCost);
+        }
+    }
+
+    /// <summary>
     /// Walks one step toward a block the agent has to stand <em>next to</em>.
     /// Mining, harvesting and crafting at a station all require adjacency
     /// (<see cref="BlockActionSystem.IsAdjacent"/>), and the block's own cell is never walkable,
@@ -554,7 +610,7 @@ public sealed class AgentLifecycleSystem
             _approachCells[key] = target;
         }
 
-        var moved = TryMoveOneStep(agentId, target, out errorCode);
+        var moved = TryMoveToward(agentId, target, out errorCode, out _);
         if (!moved)
         {
             // A target that cannot be reached must not be retried for ever: dropping it lets the
@@ -730,11 +786,44 @@ public sealed class AgentLifecycleSystem
                 continue;
             }
 
-            var next = order.Steps[order.NextStep];
-            EnsureRevisionAvailable();
-            agent.Position = AgentPosition.AtCell(next.X, next.Y, next.Z);
-            _revision++;
-            var remaining = order.Steps.Length - (order.NextStep + 1);
+            // Plusieurs pas dans le même tick, dans la limite du budget (REV-39). Un ordre ne
+            // rend qu'un statut par tick : l'arrivée, ou l'interruption.
+            var blocked = false;
+            while (order.NextStep < order.Steps.Length)
+            {
+                var next = order.Steps[order.NextStep];
+                if (!_movement.TryGetStepCost(
+                        agent.Position.CellX, agent.Position.CellY, next.X, next.Y, out var cost))
+                {
+                    blocked = true;
+                    break;
+                }
+
+                if (!agent.TrySpendMoveBudget(cost))
+                {
+                    break;
+                }
+
+                EnsureRevisionAvailable();
+                agent.Position = AgentPosition.AtCell(next.X, next.Y, next.Z);
+                _revision++;
+                order = order with { NextStep = order.NextStep + 1 };
+            }
+
+            if (blocked)
+            {
+                _moveOrders.Remove(agentId);
+                statuses.Add(new MoveOrderStatus(
+                    agentId,
+                    order.CommandId,
+                    Completed: false,
+                    "step_blocked",
+                    order.Steps.Length - order.NextStep,
+                    order.Target));
+                continue;
+            }
+
+            var remaining = order.Steps.Length - order.NextStep;
             if (remaining == 0)
             {
                 _moveOrders.Remove(agentId);
@@ -748,7 +837,7 @@ public sealed class AgentLifecycleSystem
                 continue;
             }
 
-            _moveOrders[agentId] = order with { NextStep = order.NextStep + 1 };
+            _moveOrders[agentId] = order;
         }
 
         return statuses;
@@ -1189,9 +1278,15 @@ public sealed class AgentLifecycleSystem
 
         var fromX = agent!.Position.CellX;
         var fromY = agent.Position.CellY;
-        if (!_movement.CanStep(fromX, fromY, cell.X, cell.Y))
+        if (!_movement.TryGetStepCost(fromX, fromY, cell.X, cell.Y, out var cost))
         {
             errorCode = "step_blocked";
+            return false;
+        }
+
+        if (!agent.TrySpendMoveBudget(cost))
+        {
+            errorCode = "move_budget_exhausted";
             return false;
         }
 
@@ -1277,7 +1372,8 @@ public sealed class AgentLifecycleSystem
                     agent.AgentId,
                     agent.Position,
                     agent.Profile,
-                    agent.Inventory.CaptureSlots()))
+                    agent.Inventory.CaptureSlots(),
+                    agent.MoveBudgetMilli))
                 .ToArray(),
             _groundItems.Snapshot().ToArray(),
             _groundItems.NextId,
@@ -1309,8 +1405,15 @@ public sealed class AgentLifecycleSystem
                              checkpointBytes,
                              CheckpointJsonOptions)
                          ?? throw new InvalidDataException("Agent lifecycle checkpoint is empty.");
-        if (checkpoint.Version is not (1 or CheckpointVersion) ||
-            checkpoint.SolidMaterials is null ||
+        if (checkpoint.Version != CheckpointVersion)
+        {
+            throw new InvalidDataException(
+                $"Agent lifecycle checkpoint version {checkpoint.Version} is not supported: " +
+                $"version {CheckpointVersion} is required because the movement budget is now part " +
+                "of the state (REV-39). Replay the run from its start instead of resuming it.");
+        }
+
+        if (checkpoint.SolidMaterials is null ||
             checkpoint.LiquidMaterials is null ||
             checkpoint.PathMaterials is null ||
             checkpoint.Agents is null ||
@@ -1360,6 +1463,7 @@ public sealed class AgentLifecycleSystem
             }
 
             agent.Inventory.RestoreSlots(entry.InventorySlots);
+            agent.MoveBudgetMilli = entry.MoveBudgetMilli;
         }
 
         var groundItems = new GroundItemStore();
@@ -1472,7 +1576,8 @@ public sealed class AgentLifecycleSystem
         ulong AgentId,
         AgentPosition Position,
         AgentBodyProfile Profile,
-        AgentItemStack?[] InventorySlots);
+        AgentItemStack?[] InventorySlots,
+        long MoveBudgetMilli);
 
     private sealed record PerceptionMaterialCheckpoint(
         ushort MaterialId,

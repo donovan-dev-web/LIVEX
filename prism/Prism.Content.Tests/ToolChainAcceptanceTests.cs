@@ -77,8 +77,9 @@ public sealed class ToolChainAcceptanceTests
         {
             while (agent.Position.CellX != x)
             {
+                lifecycle.BeginTick(tick++);
                 Assert.True(
-                    lifecycle.TryMoveOneStep(AgentId, new BlockCoordinate(x, 0, 5), out var error),
+                    lifecycle.TryMoveToward(AgentId, new BlockCoordinate(x, 0, 5), out var error, out _),
                     $"Walking to x={x} failed: {error}");
             }
         }

@@ -102,6 +102,11 @@ public sealed class DistanceFieldGuidanceTests
         var lifecycle = CreateLifecycle(world, DistanceFieldMode.Guidance);
         lifecycle.Incarnate(1, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
 
+        // REV-39 : une diagonale coûte 1 414 et un pas cardinal 1 000, donc un budget de 3 000
+        // laisse les deux arêtes dans le même tick. Le test porte sur « une arête par appel ».
+        lifecycle.MoveBudgetPerTick = 3000;
+        lifecycle.BeginTick(0);
+
         Assert.True(lifecycle.TryStepTo(1, new BlockCoordinate(1, 0, 5), out var diagonalError), diagonalError);
         Assert.True(lifecycle.TryStepTo(1, new BlockCoordinate(2, 1, 5), out var cardinalError), cardinalError);
 
@@ -134,8 +139,11 @@ public sealed class DistanceFieldGuidanceTests
         lifecycle.Incarnate(1, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
         var sources = new[] { new BlockCoordinate(11, 11, 5) };
 
+        // REV-39 : 2 000 par tick laisse passer une diagonale (1 414) à chaque tick.
+        lifecycle.MoveBudgetPerTick = 2000;
         for (var tick = 1; tick <= 40; tick++)
         {
+            lifecycle.BeginTick(tick);
             Assert.True(lifecycle.TryGetAgent(1, out var agent));
             var field = lifecycle.TryGetGuidanceField("stone", sources, tick);
             Assert.NotNull(field);

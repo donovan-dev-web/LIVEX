@@ -31,9 +31,17 @@ public sealed class PathMemoVerificationTests
 
         // Chaque appel après le premier réutilise le chemin mémorisé : le mode rejoue donc une
         // recherche complète à chaque pas, et doit rester muet tant que le monde est intact.
-        for (var step = 0; step < 11; step++)
+        // REV-39 : un tick de budget vaut deux pas sur la voie rapide (500 par case).
+        for (var tick = 0L; tick < 20; tick++)
         {
-            Assert.True(lifecycle.TryMoveOneStep(1, target, out var error), error);
+            Assert.True(lifecycle.TryGetAgent(1, out var walker));
+            if (walker!.Position.CellX == target.X)
+            {
+                break;
+            }
+
+            lifecycle.BeginTick(tick);
+            Assert.True(lifecycle.TryMoveToward(1, target, out var error, out _), error);
         }
 
         var agent = Assert.Single(lifecycle.SnapshotAgents());
@@ -49,9 +57,11 @@ public sealed class PathMemoVerificationTests
         lifecycle.Incarnate(1, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
         var target = new BlockCoordinate(11, 0, 5);
 
-        // Deux pas : le chemin mémorisé couvre encore les cases de la voie rapide.
-        Assert.True(lifecycle.TryMoveOneStep(1, target, out _));
-        Assert.True(lifecycle.TryMoveOneStep(1, target, out _));
+        // Un tick de budget vaut deux pas sur la voie rapide : le chemin mémorisé couvre encore
+        // les cases de la voie rapide.
+        lifecycle.BeginTick(0);
+        Assert.True(lifecycle.TryMoveToward(1, target, out _, out var walked));
+        Assert.Equal(2, walked);
 
         // La voie rapide devient lente sur trois cases, et la voie lente devient rapide en face :
         // le meilleur itinéraire change de rangée. Une écriture ordinaire périmerait le chemin ;
@@ -65,8 +75,9 @@ public sealed class PathMemoVerificationTests
                 world, x, 1, new SurfaceColumn(4, PathMaterial, 0, 0));
         }
 
+        lifecycle.BeginTick(1);
         var exception = Assert.Throws<CacheVerificationException>(
-            () => lifecycle.TryMoveOneStep(1, target, out _));
+            () => lifecycle.TryMoveToward(1, target, out _, out _));
 
         Assert.Equal("lifecycle.pathCache", exception.Cache);
         Assert.Equal(1UL, exception.AgentId);

@@ -319,6 +319,42 @@ public sealed class MovementGraph
         return TryGetNeighbor(new MovementNode(fromX, fromY, feetZ), offsetX, offsetY, cost, out _);
     }
 
+    /// <summary>
+    /// Coût d'un pas entre deux cases voisines, identique à celui de l'A* (REV-39) : 1 000 en
+    /// cardinal, 1 414 en diagonal, divisé par <see cref="Rules"/>.<c>PathSpeedupPermille</c> quand
+    /// les deux cases sont sur un chemin. C'est ce coût que le budget de déplacement dépense.
+    /// </summary>
+    public bool TryGetStepCost(int fromX, int fromY, int toX, int toY, out int cost)
+    {
+        cost = 0;
+        var offsetX = toX - fromX;
+        var offsetY = toY - fromY;
+        if (offsetX is < -1 or > 1 || offsetY is < -1 or > 1 || (offsetX == 0 && offsetY == 0))
+        {
+            return false;
+        }
+
+        if ((uint)fromX >= (uint)World.Width || (uint)fromY >= (uint)World.Height ||
+            (uint)toX >= (uint)World.Width || (uint)toY >= (uint)World.Height)
+        {
+            return false;
+        }
+
+        if (!CanStandAt(fromX, fromY, out var feetZ))
+        {
+            return false;
+        }
+
+        var baseCost = offsetX == 0 || offsetY == 0 ? 1000 : 1414;
+        if (!TryGetNeighbor(new MovementNode(fromX, fromY, feetZ), offsetX, offsetY, baseCost, out var edge))
+        {
+            return false;
+        }
+
+        cost = edge.Cost;
+        return true;
+    }
+
     public MovementNode? GetNode(int x, int y)
     {
         return CanStandAt(x, y, out var feetZ)

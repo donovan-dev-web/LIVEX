@@ -22,8 +22,10 @@ public sealed class MoveOrderTests
         Assert.Equal(2, steps);
         Assert.Equal(1, lifecycle.MoveOrderCount);
 
+        lifecycle.BeginTick(0);
         Assert.Empty(lifecycle.AdvanceMoveOrders());
         Assert.Equal(1, Assert.Single(lifecycle.SnapshotAgents()).Position.CellX);
+        lifecycle.BeginTick(1);
         var completed = Assert.Single(lifecycle.AdvanceMoveOrders());
         Assert.True(completed.Completed);
         Assert.Equal("move-1", completed.CommandId);
@@ -46,6 +48,7 @@ public sealed class MoveOrderTests
             out _,
             out var steps));
         Assert.Equal(0, steps);
+        lifecycle.BeginTick(0);
         var status = Assert.Single(lifecycle.AdvanceMoveOrders());
         Assert.True(status.Completed);
         Assert.Equal(1, Assert.Single(lifecycle.SnapshotAgents()).Position.CellX);
@@ -97,7 +100,9 @@ public sealed class MoveOrderTests
             new BlockCoordinate(5, 0, 5),
             out _,
             out _));
+        lifecycle.BeginTick(0);
         Assert.Empty(lifecycle.AdvanceMoveOrders());
+        lifecycle.BeginTick(1);
         Assert.Empty(lifecycle.AdvanceMoveOrders());
 
         var checkpoint = lifecycle.CaptureState();
@@ -106,12 +111,56 @@ public sealed class MoveOrderTests
 
         Assert.Equal(1, restored.MoveOrderCount);
         Assert.Equal(2, Assert.Single(restored.SnapshotAgents()).Position.CellX);
+        restored.BeginTick(2);
         Assert.Empty(restored.AdvanceMoveOrders());
+        restored.BeginTick(3);
         Assert.Empty(restored.AdvanceMoveOrders());
+        restored.BeginTick(4);
         var completed = Assert.Single(restored.AdvanceMoveOrders());
         Assert.True(completed.Completed);
         Assert.Equal("move-restored", completed.CommandId);
         Assert.Equal(5, Assert.Single(restored.SnapshotAgents()).Position.CellX);
+    }
+
+    [Fact]
+    public void MoveOrderWalksSeveralStepsInOneTickWhenTheBudgetAllows()
+    {
+        var world = CreateFlatWorld(6, 1);
+        var lifecycle = CreateLifecycle(world);
+        lifecycle.MoveBudgetPerTick = 3000;
+        lifecycle.Incarnate(7, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
+
+        Assert.True(lifecycle.StartMoveOrder(
+            7,
+            "move-3",
+            new BlockCoordinate(5, 0, 5),
+            out _,
+            out _));
+
+        // REV-39 : le budget du tick vaut trois pas cardinaux, donc trois cases d'un coup.
+        lifecycle.BeginTick(0);
+        Assert.Empty(lifecycle.AdvanceMoveOrders());
+        Assert.Equal(3, Assert.Single(lifecycle.SnapshotAgents()).Position.CellX);
+
+        lifecycle.BeginTick(1);
+        var completed = Assert.Single(lifecycle.AdvanceMoveOrders());
+        Assert.True(completed.Completed);
+        Assert.Equal(5, Assert.Single(lifecycle.SnapshotAgents()).Position.CellX);
+    }
+
+    [Fact]
+    public void RestoreRefusesACheckpointWithoutTheMovementBudget()
+    {
+        var world = CreateFlatWorld(2, 1);
+        var lifecycle = CreateLifecycle(world);
+        lifecycle.Incarnate(7, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
+        var text = System.Text.Encoding.UTF8.GetString(lifecycle.CaptureState())
+            .Replace("\"version\":3", "\"version\":2", StringComparison.Ordinal);
+
+        var restored = CreateLifecycle(world);
+        var error = Assert.Throws<InvalidDataException>(() =>
+            restored.RestoreState(System.Text.Encoding.UTF8.GetBytes(text)));
+        Assert.Contains("version 3 is required", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

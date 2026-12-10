@@ -23,6 +23,9 @@ public sealed class AgentLifecycleTickPhase(
             return;
         }
 
+        // REV-39 : le budget de déplacement se crédite une fois par tick, avant tout pas.
+        lifecycle.BeginTick(context.Tick);
+
         foreach (var status in lifecycle.AdvanceMoveOrders())
         {
             context.AddEvent(new EventEnvelope(
