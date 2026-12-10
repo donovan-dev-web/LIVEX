@@ -72,16 +72,9 @@ public sealed partial class CognitionPipeline
             }
         }
 
-        using (TickPhaseScope eventsScope = _budget?.Begin(TickPhase.EventsGroupsPopulation) ?? TickPhaseScope.Noop)
-        {
-            foreach (MindState mind in _minds.Values)
-            {
-                mind.Beliefs.Tick(currentTick, _options.Agents.Beliefs);
-                mind.Spatial.Tick(currentTick, _options.Agents.Beliefs);
-                mind.Trust.Tick();
-            }
-        }
-
+        // Une seule décroissance par tick (REV-01 C1, corrigé en REV-39) : `StepSocialSystems`
+        // applique déjà `Beliefs.Tick`, `Spatial.Tick` et `Trust.Tick`, exactement comme le chemin
+        // local `Step`. Les appliquer aussi ici donnait 0,81 au lieu de 0,9 par tick.
         StepSocialSystems(currentTick, ordered, managePopulation: false);
 
         return decisions;
