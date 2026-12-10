@@ -551,7 +551,10 @@ public sealed class AgentLifecycleSystem
         int dx = Math.Abs(target.X - startX);
         int dy = Math.Abs(target.Y - startY);
         int distance = Math.Max(dx, dy);
-        long budget = 1_024L + (64L * distance);
+        // 256 nœuds par bloc depuis REV-43 : dans une forêt dense, un trajet de 100 blocs
+        // consomme plus de six nœuds par bloc ; 64 refusait des routes qui aboutissaient
+        // (474 `path_budget_exceeded` sur 500 ticks, agents bloqués loin de leur gisement).
+        long budget = 1_024L + (256L * distance);
         return (int)Math.Min(MaximumSearchNodes, budget);
     }
 
