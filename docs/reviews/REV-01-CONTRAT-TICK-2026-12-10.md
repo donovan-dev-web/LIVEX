@@ -1,7 +1,7 @@
 # REV-01 — Autorités et contrat causal du tick SYNE↔PRISM
 
 **Document** : contrat normatif du tick (proposition, puis décisions)
-**Statut** : décisions du propriétaire consignées le 10 décembre 2026 (D1 à D10) ; contrat `1.0.0` **non modifié**
+**Statut** : décisions du propriétaire consignées le 10 décembre 2026 (D1 à D11) ; contrat `1.0.0` **non modifié**
 **Date** : 10 décembre 2026
 **Branche** : `review/projet-v2`
 **Portée** : tick couplé SYNE↔PRISM tel qu'il est implémenté dans le dépôt à cette date
@@ -558,6 +558,11 @@ ajoutés au texte. Un contrat qui promet six événements jamais émis trompe to
 snapshot SYNE ensuite, manifeste de commit après les deux — est correct et testé. Le point
 ouvert reste la persistance de la mémoire des refus et du miroir : c'est un autre sujet.
 
+**D11 — Portée de communication : 50 blocs, décidée le 10 décembre 2026.** Le contrat écrit
+fait autorité : le code s'aligne sur le texte, pas l'inverse. Une portée plus courte garde la
+communication locale, donc l'information locale, ce qui est la direction du projet. Le
+changement de valeur s'applique dans la passe REV-39, pas avant.
+
 ### 10.2 Règle du recalage unique
 
 > **Tous les changements qui recalent les empreintes dorées se font en une seule passe,
@@ -571,7 +576,7 @@ Cette passe couvre :
 - D6, la sémantique de `Aller` dans la `2.0.0` ;
 - C1, la double décroissance des croyances et de la confiance ;
 - C2, le trait de vitesse non transmis à l'incarnation ;
-- C3, la portée de communication incohérente ;
+- C3, la portée de communication ramenée à 50 blocs (D11) ;
 - C4, l'inventaire des kinds.
 
 Règles d'application :
@@ -599,10 +604,13 @@ effet. Attendu : `Incarner` porte `{speedPermille, carrySlots}` dès la populati
 C'est un défaut, pas une option : il change les trajectoires et recale les empreintes, dans la
 passe unique.
 
-**C3 — Portée de communication incohérente.** Le texte annonce 50 blocs, le défaut de
-`CommunicationSettings.TransmissionRange` vaut 55, et `reference.json` ne tranche pas. Une
-seule valeur doit être choisie, écrite et appliquée. Si la valeur retenue change le
-comportement actuel, elle recale dans la même passe ; sinon, seul le texte change.
+**C3 — Portée de communication ramenée à 50 blocs (décision du 10 décembre 2026).** Le texte
+annonce 50 blocs, le défaut de `CommunicationSettings.TransmissionRange` vaut 55, et
+`reference.json` ne tranche pas. La valeur retenue est **50 blocs**, la valeur du contrat
+écrit : le code s'aligne sur le texte, pas l'inverse. Motif : le contrat fait autorité, et une
+portée plus courte garde la communication locale, donc l'information locale. La correction
+s'applique dans la passe REV-39, pas maintenant ; elle change le comportement, donc elle
+recale les empreintes dans cette même passe.
 
 **C4 — Inventaire des kinds.** `CommandKinds.All` en publie 22, le texte en annonce 21. Le
 comptage est un défaut documentaire : il ne recale rien. Un ajout ou un retrait de kind, lui,
@@ -650,7 +658,7 @@ Aucune de ces contradictions n'est corrigée par ce document, conformément à l
 | 3 | REV-03 : arbitrage, sans recalage propre | D5 |
 | 4 | REV-04 : profil de mises à jour aléatoires explicite | D8 |
 | 5 | REV-02 : mécanismes collectifs choisis, avec test d'influence d'un message | D1, D2, D3 |
-| 6 | Correctifs C1 et C2, valeur unique de C3, alignement de C4 | 1 |
+| 6 | Correctifs C1, C2 et C3 (50 blocs), alignement de C4 | 1 |
 | 7 | **REV-39** : passe unique de recalage des empreintes, une seule référence datée | 3, 4, 5, 6, D6 |
 | 8 | Cadre de population et phase traditions | D4 |
 | 9 | `2.0.0` implémentée, tests de contrat sur les trois liaisons | 2, 7 |
