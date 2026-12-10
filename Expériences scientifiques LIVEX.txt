@@ -1,0 +1,169 @@
+Expériences scientifiques que LIVEX pourrait réaliser
+Expérience 1 : Émergence de colonies
+
+Configuration :
+
+nourriture répartie aléatoirement ;
+eau répartie aléatoirement ;
+agents sans capacité de communication.
+
+Question :
+
+Des regroupements stables apparaissent-ils ?
+
+Mesure :
+
+nombre de groupes ;
+taille moyenne ;
+durée de vie des groupes.
+
+Résultat intéressant :
+
+Des colonies persistent alors qu'aucune règle de regroupement n'existe.
+
+Expérience 2 : Émergence du commerce
+
+Configuration :
+
+certaines zones riches en nourriture ;
+d'autres riches en matériaux ;
+agents spécialisés naturellement par leurs expériences.
+
+Question :
+
+Des échanges apparaissent-ils spontanément ?
+
+Mesure :
+
+nombre d'échanges ;
+flux de ressources ;
+dépendance mutuelle entre agents.
+
+Résultat fort :
+
+Un réseau commercial sans règle "faire du commerce".
+
+Expérience 3 : Émergence de hiérarchies
+
+Configuration :
+
+Tous les agents sont identiques au départ.
+
+Question :
+
+Certains deviennent-ils centraux dans le réseau social ?
+
+Mesure :
+
+influence ;
+nombre d'interactions ;
+centralité du graphe social.
+
+Résultat intéressant :
+
+Des leaders apparaissent sans avoir été créés comme tels.
+
+Expérience 4 : Émergence de traditions
+
+Configuration :
+
+Les agents disposent de mémoire.
+
+On introduit plusieurs façons de résoudre un problème identique.
+
+Question :
+
+Certaines méthodes deviennent-elles dominantes ?
+
+Mesure :
+
+diffusion d'une stratégie ;
+persistance génération après génération.
+
+Résultat :
+
+L'apparition d'une culture primitive.
+
+Expérience 5 : Résilience collective
+
+Configuration :
+
+Une société stable est créée.
+
+Puis :
+
+sécheresse ;
+disparition d'une ressource ;
+catastrophe environnementale.
+
+Question :
+
+La société s'adapte-t-elle ?
+
+Mesure :
+
+mortalité ;
+vitesse de réorganisation ;
+nouveaux comportements.
+
+Cette expérience est très utilisée dans l'étude des systèmes complexes.
+
+Expérience 6 : Émergence d'une économie
+
+Configuration :
+
+ressources limitées ;
+besoins variés ;
+stockage autorisé.
+
+Question :
+
+Une valeur d'échange apparaît-elle ?
+
+Mesure :
+
+rareté ;
+circulation ;
+concentration des richesses.
+
+Résultat très intéressant :
+
+Certains objets deviennent une sorte de monnaie sans qu'elle soit programmée.
+
+Expérience 7 : Émergence de guerres ou coopérations
+
+Configuration :
+
+Deux groupes isolés.
+
+Puis ouverture d'un corridor entre eux.
+
+Question :
+
+Coopèrent-ils ou entrent-ils en concurrence ?
+
+Mesure :
+
+échanges ;
+conflits ;
+alliances.
+Le "Saint Graal" pour LIVEX
+
+L'expérience qui impressionnerait réellement la communauté scientifique serait quelque chose comme :
+
+Agents très simples.
+
+Quelques besoins fondamentaux.
+
+Pas de règles sociales codées.
+
+Au fil des simulations :
+
+villages,
+spécialisation des tâches,
+commerce,
+réseaux sociaux,
+traditions,
+institutions.
+
+apparaissent de façon reproductible.

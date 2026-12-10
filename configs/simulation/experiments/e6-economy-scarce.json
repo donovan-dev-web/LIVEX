@@ -1,0 +1,17 @@
+{
+  "agents": {
+    "needs": {
+      "hungerRate": 0.6,
+      "thirstRate": 0.8,
+      "hungerTriggerThreshold": 45.0,
+      "thirstTriggerThreshold": 45.0
+    }
+  },
+  "communication": {
+    "maxSendsPerTick": 2,
+    "maxReceivesPerTick": 2
+  },
+  "groups": {
+    "enabled": true
+  }
+}

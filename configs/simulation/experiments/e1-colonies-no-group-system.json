@@ -1,0 +1,10 @@
+{
+  "communication": {
+    "relayEnabled": false,
+    "maxSendsPerTick": 0,
+    "maxReceivesPerTick": 0
+  },
+  "groups": {
+    "enabled": false
+  }
+}

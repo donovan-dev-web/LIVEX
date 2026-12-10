@@ -1,0 +1,9 @@
+{
+  "communication": {
+    "maxSendsPerTick": 2,
+    "maxReceivesPerTick": 2
+  },
+  "groups": {
+    "enabled": true
+  }
+}

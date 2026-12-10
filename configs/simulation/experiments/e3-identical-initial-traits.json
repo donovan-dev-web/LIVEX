@@ -1,0 +1,14 @@
+{
+  "agents": {
+    "traitRanges": {
+      "bravery": { "min": 1.0, "max": 1.0 },
+      "curiosity": { "min": 1.0, "max": 1.0 },
+      "sociability": { "min": 1.0, "max": 1.0 },
+      "greed": { "min": 1.0, "max": 1.0 },
+      "pessimism": { "min": 1.0, "max": 1.0 },
+      "aggression": { "min": 1.0, "max": 1.0 },
+      "strength": { "min": 1.0, "max": 1.0 },
+      "speed": { "min": 1.0, "max": 1.0 }
+    }
+  }
+}
