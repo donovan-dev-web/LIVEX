@@ -1,7 +1,10 @@
 using System.Text.Json;
 using Prism.Contracts;
 using Simulation.Console.Integration;
+using Simulation.Core.Configuration;
 using Simulation.Core.Entities;
+using Simulation.Core.Loop;
+using Simulation.Core.Perception;
 using Simulation.Core.Prng;
 using Simulation.Core.World;
 using Xunit;
@@ -142,6 +145,47 @@ public sealed class PrismWorldSynchronizerTests
         Assert.True(PrismWorldSynchronizer.TryReadSelfPosition(document.RootElement, out Position position));
         Assert.Equal(WorldSpace.CellCenter(128, 64), position);
     }
+
+    [Fact]
+    public void MessageDistanceUsesTheMirrorPositionsOfTheReceivedTick()
+    {
+        // La portée d'une pulsation se lit sur les positions du miroir, celles que
+        // `PrismWorldSynchronizer` vient d'appliquer : à 150 blocs la pulsation n'atteint pas le
+        // second agent, à 10 blocs elle l'atteint.
+        var world = new PrismWorldAdapter(new WorldSize(500, 500), spatialCellSize: 25);
+        Entity sender = new(new EntityId(1), "Entité A", null, new Position(50, 50), TraitSet.NeutralAll, bornAt: 0);
+        Entity receiver = new(new EntityId(2), "Entité A", null, new Position(200, 50), TraitSet.NeutralAll, bornAt: 0);
+        world.AddEntity(sender);
+        world.AddEntity(receiver);
+
+        SimulationOptions options = ConfigLoader.LoadDefaults();
+        options.Communication.ShareObservedFacts = true;
+        var loop = new SimulationLoop(world, Xoshiro256StarStar.Create(7), options);
+        var synchronizer = new PrismWorldSynchronizer(world);
+
+        loop.Cognition.ApplyExternalObservations(
+            sender, [Seen(99, 120, 120, tick: 1)], currentTick: 1);
+        loop.Cognition.StepCoupled(currentTick: 1);
+
+        Assert.DoesNotContain(
+            loop.Cognition.MindOf(2).Beliefs.All,
+            belief => belief.Fact.Subject == "node-99");
+
+        Assert.True(synchronizer.Apply(Envelope(2, 2, new { position = new { x = 60_000, y = 50_000 } })));
+        Assert.Equal(new Position(60, 50), receiver.Position);
+
+        loop.Cognition.ApplyExternalObservations(
+            sender, [Seen(98, 130, 130, tick: 2)], currentTick: 2);
+        loop.Cognition.StepCoupled(currentTick: 2);
+
+        Assert.Contains(
+            loop.Cognition.MindOf(2).Beliefs.All,
+            belief => belief.Fact.Subject == "node-98");
+    }
+
+    private static Observation Seen(ulong entityId, double x, double y, ulong tick) =>
+        new(entityId, "node", new Position(x, y), confidence: 1.0, tick,
+            new Dictionary<string, string>(StringComparer.Ordinal));
 
     [Fact]
     public async Task CoupledRunner_NotifiesTheEnvelopeHookBeforeMapping()
