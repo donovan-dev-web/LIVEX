@@ -13,6 +13,6 @@
   },
   "granary": { "decaySlowdownPermille": 500 },
   "mastery": { "gainPerActionPermille": 5, "maxSpeedupPermille": 500 },
-  "updates": { "randomTicksPerChunkPerTick": 3, "grassSpreadChancePermille": 100 },
+  "updates": { "enabled": 1, "randomTicksPerRegionPerTick": 3, "grassSpreadChancePermille": 100 },
   "wear": { "structure": { "decayPerTickPermille": 0 } }
 }

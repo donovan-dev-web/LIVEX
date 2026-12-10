@@ -398,7 +398,7 @@ Implémenté sans déplacer aucune empreinte :
 - `enabled: 0` coupe la phase dans le host ; aucun pack ne le déclare, donc aucune trajectoire ne change.
 - Les quatre fixtures (`PrismHostRuntimeTests.cs:713/786/887`, `ToolChainHostTests.cs:148`) déclarent `"enabled": 1` avec les valeurs du pack minimal (V8). Constat corrigé : ces fixtures copient `content/minimal`, qui déclare déjà `updates` ; elles ne déclaraient donc que le drapeau, pas la capacité entière.
 
-Restent en REV-39 : le renommage `updates.randomTicksPerRegionPerTick` et `enabled` dans les huit packs, qui changent le `contentHash` (V5, V6).
+Appliqué en REV-39 (10 décembre 2026) : le renommage `updates.randomTicksPerRegionPerTick` et `enabled: 1` dans les huit packs, qui changent le `contentHash` (V5, V6).
 
 ---
 
@@ -409,3 +409,4 @@ Restent en REV-39 : le renommage `updates.randomTicksPerRegionPerTick` et `enabl
 | 10 décembre 2026 | Préparation de REV-04 : phase déjà branchée, quatre silences, refus de démarrage, huit profils, effet sur les empreintes, sept frictions | REV-04 du backlog de revue |
 | 10 décembre 2026 | Huit décisions du propriétaire enregistrées (V1 à V8) : drapeau entier 0/1, code `updates.required`, refus sans matériaux, empreinte par le comportement, `793A…` en REV-39, clé renommée par région, PRISM-040…045 confirmés, fixtures déclarées | mandat du propriétaire du 10 décembre 2026 |
 | 10 décembre 2026 | Implémentation de V1, V2, V3 et V8 (`updates.enabled` entier 0/1, `updates.required` au `Prepare`, `updates.materials_missing`, quatre fixtures déclarées) ; `793A…` et la campagne R1 vérifiés identiques | mandat du propriétaire du 10 décembre 2026 |
+| 10 décembre 2026 | V5 et V6 appliquées en REV-39 : `enabled: 1` et clé `updates.randomTicksPerRegionPerTick` dans les huit packs ; nouveau `contentHash` par pack, aucune trajectoire | passe unique de recalage REV-39 |

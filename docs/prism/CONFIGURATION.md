@@ -26,7 +26,7 @@ La configuration est un **contrat reproductible** : même `config.json`, même s
   "time": { "dayLengthTicks": 480, "seasonLengthDays": 4 },
   "perception": { "nearRadius": 16, "midRadiusChunks": 3, "maxObservedPerAgent": 256 },
   "agent": { "inventorySlots": 12, "moveBudgetPerTick": 1000, "transferMaxDistance": 3 },
-  "updates": { "randomTicksPerChunkPerTick": 3, "freshnessSweepTicks": 16 },
+  "updates": { "enabled": 1, "randomTicksPerRegionPerTick": 3, "freshnessSweepTicks": 16 },
   "mechanisms": {
     "mastery": true, "perishability": true, "carryLimit": true,
     "toolWear": true, "sharedStructures": true, "structureWear": false

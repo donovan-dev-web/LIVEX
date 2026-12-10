@@ -27,7 +27,7 @@ Le monde avance **au tick**. SYNE est l'horloge maîtresse : PRISM exécute le t
 | 5 | **Avancement des macro-actions** | Un pas par agent actif (déplacement, minage, fabrication…) ; produit des *intentions d'écriture* | agents en parallèle, lecture seule |
 | 6 | **Application des écritures** | Écriture des blocs, inventaires et conteneurs, dans l'ordre d'insertion de la file d'écritures | séquentiel, ordre de la file |
 | 7 | **Mises à jour programmées** | Tous les événements d'échéance `≤ t` (roue temporelle) et perturbations planifiées du pack | par région |
-| 8 | **Mises à jour aléatoires** | `randomTicksPerChunkPerTick` colonnes tirées par région (hasard à compteur) | par région en parallèle |
+| 8 | **Mises à jour aléatoires** | `randomTicksPerRegionPerTick` colonnes tirées par région (hasard à compteur) | par région en parallèle |
 | 9 | **Usure, péremption, chantiers** | Péremption des conteneurs, durabilité, intégrité des structures, avancement des chantiers | par entité |
 | 10 | **Calendrier** | Jour, saison ; événements `day_changed`, `season_changed` | séquentiel |
 | 11 | **Perception** | Pour chaque agent : observations différentielles à trois niveaux | agents en parallèle, lecture seule |
@@ -71,7 +71,7 @@ Deux agents peuvent viser le même bloc, la même case de pose, le même dernier
 | Mécanisme | Principe | Usage |
 | :-- | :-- | :-- |
 | **Programmées** | Un événement est inscrit pour un tick donné dans une **roue temporelle** (seaux par tick) | Stades de croissance des cultures, achèvement de fabrication à l'établi, expiration |
-| **Aléatoires** | Par tick et par région horizontale, `randomTicksPerChunkPerTick` (défaut 3) colonnes distinctes tirées par une permutation dérivée de `(seed, tick, regionId)` | Phénomènes diffus : propagation de l'herbe, repousse |
+| **Aléatoires** | Par tick et par région horizontale, `randomTicksPerRegionPerTick` (défaut 3) colonnes distinctes tirées par une permutation dérivée de `(seed, tick, regionId)` | Phénomènes diffus : propagation de l'herbe, repousse |
 
 **Croissance des cultures (décision Q-09).** Les cultures utilisent des **mises à jour programmées** (durée de stade + gigue tirée une fois à la plantation) ; les mises à jour aléatoires par région restent pour l'environnement. Les deux mécanismes sont benchmarkés (B3) sur un monde entièrement cultivé.
 
@@ -92,7 +92,7 @@ Le calendrier est **exprimé en ticks**, indépendant du `simulatedSecondsPerTic
 
 `WorldUpdateScheduler` dérive la gigue d'une clé de bloc, du tick d'ancrage du cycle actif (conservé dans l'événement) et de l'étape via le flux `growthJitter`, sans état aléatoire mutable. Une culture qui sort de dormance commence un nouveau cycle de croissance. Les délais planifiés sont au moins d'un tick.
 
-`RandomTickProcessor` choisit des colonnes distinctes par région à partir d'une permutation déterministe. Le calcul des mises à jour est parallèle et en lecture seule ; les écritures retournées sont appliquées ensuite en ordre croissant de région puis d'ordinal, au-dessus du bloc de surface, de sorte que le nombre de workers ne change pas le résultat. `RandomUpdatesTickPhase` relie le paramètre `updates.randomTicksPerChunkPerTick` du pack aux random ticks du host. `GrassSpreadSystem` est le consommateur actuellement branché : une terre exposée peut devenir de l'herbe si une colonne cardinale voisine en porte déjà, selon `updates.grassSpreadChancePermille` et le flux indépendant `grassSpread`.
+`RandomTickProcessor` choisit des colonnes distinctes par région à partir d'une permutation déterministe. Le calcul des mises à jour est parallèle et en lecture seule ; les écritures retournées sont appliquées ensuite en ordre croissant de région puis d'ordinal, au-dessus du bloc de surface, de sorte que le nombre de workers ne change pas le résultat. `RandomUpdatesTickPhase` relie le paramètre `updates.randomTicksPerRegionPerTick` du pack aux random ticks du host. `GrassSpreadSystem` est le consommateur actuellement branché : une terre exposée peut devenir de l'herbe si une colonne cardinale voisine en porte déjà, selon `updates.grassSpreadChancePermille` et le flux indépendant `grassSpread`.
 
 `CropGrowthSystem` plante une culture sur le matériau de support déclaré, vérifie l'eau dans le rayon Manhattan configuré et programme chaque stade selon le facteur saisonnier et la gigue déterministe. Les cultures dormantes peuvent être reprogrammées lors d'un changement de saison. L'arrivée au dernier stade publie un événement `crop_ripe` ; le flétrissement est programmé après le délai défini. `GrowthRuleRuntimeCompiler` relie les règles JSON compilées aux identifiants stables de matériaux. La récolte reste une action séparée.
 

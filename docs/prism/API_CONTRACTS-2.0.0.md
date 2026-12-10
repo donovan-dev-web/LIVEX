@@ -102,7 +102,7 @@ Une phase, un handler, dans cet ordre exact, sous un verrou unique. Les ticks so
 | P5 | Avancement des macro-actions | PRISM | avance les machines à états, peut programmer des commandes de macro | `macro_step_deferred` |
 | P6 | Application des écritures | PRISM | applique la file d'écritures **dans l'ordre d'insertion** | — |
 | P7 | Mises à jour programmées | PRISM | roue temporelle (cultures), perturbations du pack dans l'ordre `(tick, id)` | `crop_ripe`, `crop_withered`, `perturbation_applied` |
-| P8 | Mises à jour aléatoires | PRISM | `randomTicksPerChunkPerTick` colonnes par région, puis propagation d'herbe | — |
+| P8 | Mises à jour aléatoires | PRISM | `randomTicksPerRegionPerTick` colonnes par région, puis propagation d'herbe | — |
 | P9 | Usure, péremption, chantiers | PRISM | péremption des conteneurs, avancement et intégrité des structures | `item_spoiled` |
 | P10 | Calendrier | PRISM | jour et saison | `day_changed`, `season_changed` |
 | P11 | Perception | PRISM | une observation par agent : `changes` et `self` | observations |
@@ -122,9 +122,9 @@ au démarrage quand le groupe `updates` est absent, avec un message qui nomme `p
 clé ; et `updates.materials_missing` à la compilation quand `enabled: 1` est déclaré sans les
 matériaux `grass` et `dirt`. Une capacité inactive ne doit jamais l'être en silence.
 
-Restent ouverts, dans une autre passe : le drapeau **absent** vaut 1, ce qui laisse les huit
-profils actuels sans changement de `contentHash` ; la déclaration explicite du drapeau dans ces
-huit packs et le renommage de la clé `updates.randomTicksPerRegionPerTick` sont datés **REV-39**.
+Le drapeau **absent** vaut 1. Depuis REV-39 (10 décembre 2026), les huit packs déclarent
+explicitement `updates.enabled: 1` et la clé `updates.randomTicksPerRegionPerTick` : leur
+`contentHash` change, aucune trajectoire ne change.
 
 Ordre par identifiant (texte corrigé le 2026-12-10, REV-03 R2) : P3 trie les commandes par
 `(agentId, commandId, kind)`. Quand deux commandes visent la même ressource, l'agent de plus

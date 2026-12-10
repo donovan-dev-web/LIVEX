@@ -1586,7 +1586,7 @@ public sealed class PrismHostRuntime : IWorldHost
             enabled = flagValue == 1;
         }
 
-        if (!updates.TryGetProperty("randomTicksPerChunkPerTick", out var value))
+        if (!updates.TryGetProperty("randomTicksPerRegionPerTick", out var value))
         {
             return (enabled, 0);
         }
@@ -1594,7 +1594,7 @@ public sealed class PrismHostRuntime : IWorldHost
         if (!value.TryGetInt32(out var ticks) || ticks < 0)
         {
             throw new InvalidOperationException(
-                "Compiled parameter 'updates.randomTicksPerChunkPerTick' must be a non-negative integer.");
+                "Compiled parameter 'updates.randomTicksPerRegionPerTick' must be a non-negative integer.");
         }
 
         return (enabled, ticks);

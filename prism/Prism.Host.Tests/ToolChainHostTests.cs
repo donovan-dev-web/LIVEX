@@ -160,7 +160,7 @@ public sealed class ToolChainHostTests
         parameters["updates"] = new JsonObject
         {
             ["enabled"] = 1,
-            ["randomTicksPerChunkPerTick"] = 3,
+            ["randomTicksPerRegionPerTick"] = 3,
             ["grassSpreadChancePermille"] = 100,
         };
 

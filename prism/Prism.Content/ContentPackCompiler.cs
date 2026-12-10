@@ -44,7 +44,7 @@ public sealed class ContentPackCompiler
             ["mastery.gainPerActionPermille"] = (0, 1000),
             ["mastery.maxSpeedupPermille"] = (0, 1000),
             ["updates.enabled"] = (0, 1),
-            ["updates.randomTicksPerChunkPerTick"] = (0, int.MaxValue),
+            ["updates.randomTicksPerRegionPerTick"] = (0, int.MaxValue),
             ["updates.grassSpreadChancePermille"] = (0, 1000),
             ["wear.structure.decayPerTickPermille"] = (0, 1000),
         };

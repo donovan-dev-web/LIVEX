@@ -277,13 +277,13 @@ l'instantané et les checkpoints du monde; une perturbation déjà appliquée n'
 | `mastery.gainPerActionPermille` | 5 | ‰ | Spécialisation |
 | `mastery.maxSpeedupPermille` | 500 | ‰ | Division du travail |
 | `updates.enabled` | 1 (implicite s'il est absent) | entier 0/1 | Déclaration de la capacité de mises à jour aléatoires |
-| `updates.randomTicksPerChunkPerTick` | 3 | blocs | Coût de monde |
+| `updates.randomTicksPerRegionPerTick` | 3 | blocs | Coût de monde |
 | `updates.grassSpreadChancePermille` | 100 (pack minimal) | ‰ par random tick valide | Propagation des surfaces d'herbe |
 | `wear.structure.decayPerTickPermille` | 0 (désactivé) | ‰ | Entretien collectif |
 
 Les trois clés `perception.*` sont compilées en `PerceptionSettings` par `PerceptionSettingsRuntimeCompiler` au moment du `Prepare` : une clé absente garde sa valeur par défaut, une valeur hors bornes (`nearRadius ≥ 64`, valeur négative, `maxObservedPerAgent ≤ 0`) est refusée avant le premier tick. Le pack minimal déclare exactement les valeurs par défaut, donc les empreintes de run ne changent pas quand le câblage est actif. De même, `container.decayPermillePerTick` et `granary.decaySlowdownPermille` sont compilés par `ContainerDecayRuntimeCompiler` (bornes 0–10 000 et 0–1 000), une clé absente gardant son défaut.
 
-**Capacité de mises à jour aléatoires.** Un pack qui écrit `params.json` doit déclarer la capacité, jamais l'impliquer. `updates.enabled` est un **entier 0 ou 1** : toute autre valeur est refusée, et le message nomme `params.json:updates.enabled` (`true` et `"1"` sont refusés comme non entiers). Un `params.json` sans groupe `updates` compile encore, mais le host refuse de le démarrer avec le code `updates.required`, et le message nomme `params.json:updates.enabled`. `enabled: 1` est refusé avec le code `updates.materials_missing` quand le pack ne définit pas les matériaux `grass` et `dirt`, parce que la phase ne pourrait pas tourner. `enabled: 0` est accepté et coupe la phase. Quand la clé est absente, le paquet garde son comportement antérieur (`enabled` vaut 1) : c'est ce qui laisse les huit profils actuels sans changement de `contentHash`. Le renommage de `updates.randomTicksPerChunkPerTick` en `updates.randomTicksPerRegionPerTick` est daté pour REV-39, avec la mise à jour de `793A…`.
+**Capacité de mises à jour aléatoires.** Un pack qui écrit `params.json` doit déclarer la capacité, jamais l'impliquer. `updates.enabled` est un **entier 0 ou 1** : toute autre valeur est refusée, et le message nomme `params.json:updates.enabled` (`true` et `"1"` sont refusés comme non entiers). Un `params.json` sans groupe `updates` compile encore, mais le host refuse de le démarrer avec le code `updates.required`, et le message nomme `params.json:updates.enabled`. `enabled: 1` est refusé avec le code `updates.materials_missing` quand le pack ne définit pas les matériaux `grass` et `dirt`, parce que la phase ne pourrait pas tourner. `enabled: 0` est accepté et coupe la phase. Quand la clé est absente, le paquet garde son comportement antérieur (`enabled` vaut 1). Depuis REV-39 (10 décembre 2026), les huit packs déclarent explicitement `enabled: 1` et la clé `updates.randomTicksPerRegionPerTick` : leur `contentHash` change, aucune trajectoire ne change.
 
 ## 8. Compatibilité et évolutions
 
@@ -302,4 +302,5 @@ Les valeurs de §7 sont calibrées en phase P12. La liste du contenu minimal peu
 | 2 novembre 2026 | Pack minimal v0 compilé ; schéma des paramètres, hiérarchie des tags, versions/identifiants, recettes et drops validés | PRISM-021/022 |
 | 2 novembre 2026 | Compilateur initial : manifest, tags, matériaux, objets, recettes, références, cycles et hash SHA-256 ; couverture restante explicitée | PRISM-021 |
 | 10 décembre 2026 | `updates.enabled` entier 0/1 ; refus `updates.required` au démarrage sans groupe `updates` ; refus `updates.materials_missing` pour `enabled: 1` sans `grass`/`dirt` ; phase coupée par `enabled: 0` ; clé `randomTicksPerChunkPerTick` préfixée dans le tableau | REV-04, décisions V1 à V3 |
+| 10 décembre 2026 | Clé renommée `updates.randomTicksPerRegionPerTick` et `enabled: 1` déclaré dans les huit packs ; nouveau `contentHash` par pack | REV-39, décisions V5/V6 de REV-04 |
 | 1er novembre 2026 | Création | Refonte V2 |
