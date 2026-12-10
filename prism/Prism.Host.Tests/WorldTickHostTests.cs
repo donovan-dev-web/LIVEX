@@ -263,8 +263,71 @@ public sealed class WorldTickHostTests
         Assert.Contains(result.Events, eventEnvelope => eventEnvelope.Kind == "action_completed");
     }
 
+    [Fact]
+    public void DispatchTracesContestedCellAndNamesTheClaimantItsActionServed()
+    {
+        using var contested = JsonDocument.Parse("""{"target":{"x":4,"y":5,"z":6}}""");
+        using var elsewhere = JsonDocument.Parse("""{"target":{"x":7,"y":8,"z":9}}""");
+        var traces = new ConflictTraces();
+        // Le premier revendiquant échoue, le second réussit : la trace doit nommer le second, donc
+        // elle lit le résultat de l'action au lieu de choisir un gagnant.
+        var handler = new ServingCommandHandler(
+            "Miner",
+            command => command.AgentId == 2
+                ? CommandExecutionResult.Success(command.Payload)
+                : CommandExecutionResult.Failure("block_already_mined"));
+        var dispatch = new CommandDispatchPhase([handler], conflicts: traces);
+        var host = new OrderedWorldHost(Enum.GetValues<WorldTickPhase>()
+            .Select(phase => phase switch
+            {
+                WorldTickPhase.Receive => (IWorldTickPhaseHandler)dispatch.ReceivePhase,
+                WorldTickPhase.StartOrCancelActions => dispatch,
+                _ => new RecordingPhase(phase, []),
+            }));
+
+        _ = host.Step(new TickRequest(
+            "1.0.0",
+            0,
+            [
+                new CommandEnvelope("1.0.0", 0, "mine-1", 1, "Miner", contested.RootElement.Clone()),
+                new CommandEnvelope("1.0.0", 0, "mine-2", 2, "Miner", contested.RootElement.Clone()),
+            ]));
+
+        var trace = Assert.Single(traces.RecentTraces);
+        Assert.Equal(0, trace.Tick);
+        Assert.Equal(4, trace.X);
+        Assert.Equal(5, trace.Y);
+        Assert.Equal(6, trace.Z);
+        Assert.Equal(["1:mine-1", "2:mine-2"], trace.Claimants);
+        Assert.Equal("2:mine-2", trace.Winner);
+        Assert.Equal("same_tick", trace.Cause);
+        Assert.Equal("first_success", trace.Reason);
+        Assert.Equal(1, traces.CellConflictCount);
+
+        _ = host.Step(new TickRequest(
+            "1.0.0",
+            1,
+            [
+                new CommandEnvelope("1.0.0", 1, "mine-3", 1, "Miner", contested.RootElement.Clone()),
+                new CommandEnvelope("1.0.0", 1, "mine-4", 2, "Miner", elsewhere.RootElement.Clone()),
+            ]));
+
+        Assert.Single(traces.RecentTraces);
+        Assert.Equal(1, traces.CellConflictCount);
+    }
+
     private static OrderedWorldHost CreateHost(List<WorldTickPhase> executed) =>
         new(Enum.GetValues<WorldTickPhase>().Select(phase => new RecordingPhase(phase, executed)));
+
+    private sealed class ServingCommandHandler(
+        string kind,
+        Func<CommandEnvelope, CommandExecutionResult> execute) : IWorldCommandHandler
+    {
+        public string Kind => kind;
+
+        public CommandExecutionResult Execute(CommandEnvelope command, WorldTickContext context) =>
+            execute(command);
+    }
 
     private sealed class CountingCommandHandler(string kind) : IWorldCommandHandler
     {

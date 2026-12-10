@@ -376,7 +376,7 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
                 tick,
                 cell,
                 "same_tick",
-                winner is null ? "no_winner" : "canonical_order",
+                winner is null ? "no_winner" : "first_success",
                 winner,
                 claimants
                     .Select(static claimant => $"{claimant.AgentId}:{claimant.CommandId}")
