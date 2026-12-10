@@ -316,6 +316,61 @@ public sealed class WorldTickHostTests
         Assert.Equal(1, traces.CellConflictCount);
     }
 
+    [Fact]
+    public void DispatchCountsAPendingActionReplacedByANewerCommand()
+    {
+        // REV-03 : une commande différée qui arrive sur un agent qui a déjà une action en attente
+        // la remplace, et le compteur le dit. C'est une trace de mesure, pas une décision.
+        using var payload = JsonDocument.Parse("""{"target":{"x":4,"y":5,"z":6}}""");
+        var traces = new ConflictTraces();
+        var handler = new ServingCommandHandler(
+            "Miner",
+            command => CommandExecutionResult.Scheduled(command.Payload));
+        var dispatch = new CommandDispatchPhase([handler], conflicts: traces);
+        var host = new OrderedWorldHost(Enum.GetValues<WorldTickPhase>()
+            .Select(phase => phase switch
+            {
+                WorldTickPhase.Receive => (IWorldTickPhaseHandler)dispatch.ReceivePhase,
+                WorldTickPhase.StartOrCancelActions => dispatch,
+                _ => new RecordingPhase(phase, []),
+            }));
+
+        _ = host.Step(new TickRequest(
+            "1.0.0",
+            0,
+            [
+                new CommandEnvelope("1.0.0", 0, "mine-1", 1, "Miner", payload.RootElement.Clone()),
+                new CommandEnvelope("1.0.0", 0, "mine-2", 1, "Miner", payload.RootElement.Clone()),
+            ]));
+
+        Assert.Equal(1, traces.OverwrittenPendingActions);
+    }
+
+    [Fact]
+    public void DispatchDoesNotCountACommandWithoutAPendingAction()
+    {
+        using var payload = JsonDocument.Parse("""{"target":{"x":4,"y":5,"z":6}}""");
+        var traces = new ConflictTraces();
+        var handler = new ServingCommandHandler(
+            "Miner",
+            command => CommandExecutionResult.Scheduled(command.Payload));
+        var dispatch = new CommandDispatchPhase([handler], conflicts: traces);
+        var host = new OrderedWorldHost(Enum.GetValues<WorldTickPhase>()
+            .Select(phase => phase switch
+            {
+                WorldTickPhase.Receive => (IWorldTickPhaseHandler)dispatch.ReceivePhase,
+                WorldTickPhase.StartOrCancelActions => dispatch,
+                _ => new RecordingPhase(phase, []),
+            }));
+
+        _ = host.Step(new TickRequest(
+            "1.0.0",
+            0,
+            [new CommandEnvelope("1.0.0", 0, "mine-1", 1, "Miner", payload.RootElement.Clone())]));
+
+        Assert.Equal(0, traces.OverwrittenPendingActions);
+    }
+
     private static OrderedWorldHost CreateHost(List<WorldTickPhase> executed) =>
         new(Enum.GetValues<WorldTickPhase>().Select(phase => new RecordingPhase(phase, executed)));
 
