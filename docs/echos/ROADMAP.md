@@ -34,6 +34,36 @@
 
 La phase d’acceptation d’octobre 2026 a verrouillé par tests contractuels les quatre états de données (zéro mesuré, non mesuré, absent selon la cadence, trou de tick) sur batch et streaming, avec provenance alignée. Au relevé du 17 octobre : 11 tests contractuels dédiés; 372 réussis et 14 ignorés en exécution par défaut; la voie SYNE réel a donné 385 réussis, 1 ignoré, et la voie mock 373 réussis, 13 ignorés. Ces chiffres sont un résultat historique, pas une promesse de la suite courante. Voir le [rapport d’acceptation pérenne](../governance/realignment/ECHOS-ACCEPTANCE-2026-10.md); les contrats et tests maintenus sont dans ce composant.
 
+## 2 bis. Refonte V3 — décision du 10 décembre 2026
+
+**Toute la partie analyse ECHOS est mise de côté pour la V2.** Une refonte complète d'ECHOS est
+prévue en V3. La V2 recentre la priorité sur les capacités SYNE↔PRISM et sur l'activation de tous
+les modules ensemble.
+
+Raison : les métriques manquantes ne sont pas des détails d'implémentation. Une partie de ce que
+les protocoles E1 à E7 demandent — colonie, influence, transmission, alliance — n'existe pas dans
+l'analyse actuelle, et l'ajouter moteur par moteur sur une base qui va être remplacée coûterait
+plus cher qu'une refonte unique.
+
+Ce qui est différé : l'inférence de colonies (REV-50) et la métrique d'influence (REV-53) ne sont
+plus des bloquants. Les seuils des protocoles E1 et E3 restent provisoires jusqu'à la V3.
+
+Ce que la V2 doit continuer d'émettre, pour que la V3 puisse analyser :
+
+| À émettre | Métrique V3 visée |
+| :-- | :-- |
+| Position et trajectoire par agent et par tick | colonies (proximité R = 20, composante ≥ 5 agents, stabilité ≥ 1 000 ticks), réorganisation |
+| Trace de décision : tick, agent, `DesireKind`, cible, issue | influence (suivi de décision, Gini d'influence, profondeur) |
+| Événements sociaux : émission, réception, portée, changement de confiance | coopération, groupes, alliances |
+| Inventaire et chaîne de production, étape et issue | économie, spécialisation, inégalité de stocks |
+| Règlements d'échange et transferts | commerce, confiance |
+| Perturbation appliquée avec son tick et sa nature | résilience, retour à la normale |
+| Identité du run : graine, `contentHash`, version du moteur, tick de départ | comparaison, reproductibilité |
+
+Aucun de ces flux ne demande un calcul nouveau pendant la V2 : il suffit de ne pas les retirer et
+de ne pas les rendre silencieux. Un flux retiré pendant la V2 rend la V3 aveugle sur la question
+qu'il portait.
+
 ## 3. Jalons de validation
 
 | Jalon | Critère |
