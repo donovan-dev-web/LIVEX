@@ -387,9 +387,25 @@ le sort du drapeau pour un pack sans monde physique : le drapeau reste obligatoi
 
 ---
 
+## État d'implémentation (10 décembre 2026)
+
+Implémenté sans déplacer aucune empreinte :
+
+- `updates.enabled` est accepté par le compilateur comme entier de plage 0–1 (`ContentPackCompiler.cs`, `ParameterRanges`) ; `true`, `"1"` et `2` sont refusés par le message qui nomme `params.json:updates.enabled` (V1).
+- `enabled: 1` sans matériaux `grass` et `dirt` est refusé à la compilation, code `updates.materials_missing` (V3).
+- Un `params.json` sans groupe `updates` compile encore (T7) ; `PrismHostRuntime.Prepare` le refuse avec le code `updates.required` et un message qui nomme `params.json:updates.enabled` (V2).
+- Le drapeau absent vaut 1 : les huit profils actuels gardent leur comportement, donc leur `contentHash`. Vérifié : le pack minimal compile toujours en `793A8996…F04AA82`.
+- `enabled: 0` coupe la phase dans le host ; aucun pack ne le déclare, donc aucune trajectoire ne change.
+- Les quatre fixtures (`PrismHostRuntimeTests.cs:713/786/887`, `ToolChainHostTests.cs:148`) déclarent `"enabled": 1` avec les valeurs du pack minimal (V8). Constat corrigé : ces fixtures copient `content/minimal`, qui déclare déjà `updates` ; elles ne déclaraient donc que le drapeau, pas la capacité entière.
+
+Restent en REV-39 : le renommage `updates.randomTicksPerRegionPerTick` et `enabled` dans les huit packs, qui changent le `contentHash` (V5, V6).
+
+---
+
 ## Mises à jour
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 10 décembre 2026 | Préparation de REV-04 : phase déjà branchée, quatre silences, refus de démarrage, huit profils, effet sur les empreintes, sept frictions | REV-04 du backlog de revue |
 | 10 décembre 2026 | Huit décisions du propriétaire enregistrées (V1 à V8) : drapeau entier 0/1, code `updates.required`, refus sans matériaux, empreinte par le comportement, `793A…` en REV-39, clé renommée par région, PRISM-040…045 confirmés, fixtures déclarées | mandat du propriétaire du 10 décembre 2026 |
+| 10 décembre 2026 | Implémentation de V1, V2, V3 et V8 (`updates.enabled` entier 0/1, `updates.required` au `Prepare`, `updates.materials_missing`, quatre fixtures déclarées) ; `793A…` et la campagne R1 vérifiés identiques | mandat du propriétaire du 10 décembre 2026 |

@@ -377,9 +377,31 @@ corrections de contrat décidées ci-dessus ne sont donc **pas appliquées** ici
 
 ---
 
+## Constat de code — « une case par agent » (10 décembre 2026)
+
+R6 conserve la règle et demande de la constater dans le code. Constat : **le déplacement actuel ne
+la tient pas**.
+
+`AgentLifecycleSystem.TryMoveOneStep` valide la cible contre `MovementGraph`, qui ne contient que
+des blocs : la position des autres agents n'est jamais consultée. `TryMoveAdjacentToOneStep` et
+l'ordre de déplacement (`StartMoveOrder`, `IssueMoveOrder`) écrivent la position par le même chemin,
+sans contrôle d'occupation. Deux agents peuvent donc se tenir sur la même case sans refus, et rien
+dans le host ne le rattrape.
+
+Rien n'est corrigé ici : interdire la case changerait des positions, donc des empreintes. L'écart
+part en REV-39, avec la phrase de contrat à trancher — interdire la case, ou écrire que deux agents
+peuvent la partager.
+
+Les deux observations demandées par R1 et R5 sont implémentées le même jour sans changer la
+trajectoire : `ConflictTraces` enregistre chaque conflit de case (revendiquants, gagnant, motif) et
+compte les actions différées écrasées ; ces compteurs ne sont lus que par `/metrics`.
+
+---
+
 ## Mises à jour
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 10 décembre 2026 | Préparation de REV-03 : état réel de l'arbitrage, dix situations de revendication, mesure du branchement, quatre options, trois contradictions signalées | REV-03 du backlog de revue |
 | 10 décembre 2026 | Sept décisions du propriétaire enregistrées (R1 à R7) : option B, biais d'identifiant écrit au contrat, randomisation des identifiants en protocole, texte de `station_busy` corrigé, compteur d'actions différées, une case par agent, PRISM-055 confirmé | mandat du propriétaire du 10 décembre 2026 |
+| 10 décembre 2026 | Traces de conflit et compteur d'actions différées écrasées implémentés (`ConflictTraces`, `/metrics`) ; constat de code : la règle « une case par agent » n'est pas tenue, écart porté en REV-39 | mandat du propriétaire du 10 décembre 2026 (R1, R5, R6) |
