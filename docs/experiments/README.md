@@ -4,9 +4,10 @@
 **Références** : [roadmap d'alignement](../reviews/ROADMAP-ALIGNEMENT-LIVEX.md) (R5, REV-08 et REV-14 à REV-20), [backlog de revue](../reviews/BACKLOG-REVUE-LIVEX.md).
 
 Cette bibliothèque contient les protocoles **préenregistrables** des expériences prioritaires
-préparées à ce stade : E2 (commerce), E5 (résilience), E6 (économie) et E7 (coopération/conflit).
-E1 et E3 disposent déjà de surcouches moteur mais pas encore de protocole rédigé; E4 reste
-différée jusqu'aux mécanismes de population et de transmission intergénérationnelle.
+préparées à ce stade : E1 (colonies), E2 (commerce), E3 (hiérarchies), E5 (résilience), E6
+(économie) et E7 (coopération/conflit). E1 attend son pack PRISM à ressources distribuées, qui
+n'existe pas encore; E4 reste différée jusqu'aux mécanismes de population et de transmission
+intergénérationnelle.
 
 Chaque protocole fixe :
 
@@ -39,7 +40,9 @@ Chaque protocole fixe :
 
 | Expérience | Surcouche SYNE | Pack PRISM (`packId`, version) | Horizon | Graines de base |
 | :-- | :-- | :-- | --: | :-- |
+| E1 — Colonies | `configs/simulation/experiments/e1-colonies-no-group-system.json` (bras B : `e1-colonies-generic-group-system.json`) | `livex_e1_colonies` 0.1.0 (**à créer**) | 10 000 | 1201–1205 |
 | E2 — Commerce | `configs/simulation/experiments/e2-trade-specialized.json` (ablation : `e2-trade-no-communication.json`) | `livex_e2_trade` 0.1.0 | 50 000 | 4201–4205 |
+| E3 — Hiérarchies | `configs/simulation/experiments/e3-identical-initial-traits.json` | `livex_minimal` 0.1.0 | 10 000 | 3201–3205 |
 | E5 — Résilience | `configs/simulation/experiments/e5-resilience.json` | `livex_e5_resilience` 0.1.0 (contrôle : `livex_e5_resilience_control`) | 50 000 | 5201–5205 |
 | E6 — Économie | `configs/simulation/experiments/e6-economy-scarce.json` | `livex_e6_economy` 0.1.0 (contrôle : `livex_e6_economy_abundant`) | 50 000 | 6201–6205 |
 | E7 — Coopération/conflit | `configs/simulation/experiments/e7-cooperation-conflict.json` | `livex_e7_cooperation` 0.1.0 (contrôle : `livex_e7_cooperation_control`) | 10 000 | 7201–7205 |
@@ -60,7 +63,9 @@ Les packs PRISM vivent sous `prism/content/<dossier>/`. Le Launcher les sélecti
 
 ## Documents
 
+- [E1 — Colonies](E1-COLONIES.md)
 - [E2 — Commerce](E2-COMMERCE.md)
+- [E3 — Hiérarchies](E3-HIERARCHIES.md)
 - [E5 — Résilience](E5-RESILIENCE.md)
 - [E6 — Économie](E6-ECONOMIE.md)
 - [E7 — Coopération/conflit](E7-COOPERATION-CONFLIT.md)

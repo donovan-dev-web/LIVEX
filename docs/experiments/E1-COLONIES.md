@@ -1,0 +1,205 @@
+# E1 — Colonies
+
+**Statut** : protocole rédigé, **monde PRISM manquant**. **Pack, tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Références** : REV-14, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
+
+## 1. Hypothèse
+
+Des agents dotés des mêmes règles, **sans communication** et sans consigne de regroupement,
+forment des **colonies** durables autour de ressources distribuées : des ensembles d'agents qui
+restent proches, se déplacent ensemble et persistent dans le temps. Le mécanisme attendu est
+générique : la nourriture et l'eau sont dispersées, la survie pousse les agents à rester près
+d'une source, et la co-présence suffit à faire apparaître des ensembles stables.
+
+Deux bras : **A** sans `GroupSystem` (aucune notion de groupe dans le moteur), **B** avec
+`GroupSystem` actif. La communication est coupée dans les deux bras : aucune colonie ne peut
+résulter d'un échange de messages.
+
+**Hypothèse nulle** : le nombre et la durée des colonies du bras A ne dépassent pas ceux d'un
+monde où les ressources sont concentrées en un point, ou les ensembles observés ne sont pas plus
+stables qu'un regroupement produit par le seul déplacement aléatoire.
+
+## 2. Variables
+
+| Variable | Bras A (sans groupes) | Bras B (avec groupes) |
+| :-- | :-- | :-- |
+| Monde | `livex_e1_colonies` : ressources distribuées (à créer) | Même monde, même graine |
+| Surcouche SYNE | `e1-colonies-no-group-system.json` | `e1-colonies-generic-group-system.json` |
+| `groups.enabled` | `false` | `true` |
+| Confiance par co-présence | Sans objet | `groups.coPresenceTrust.enabled = true` (à ajouter à la surcouche) |
+| Communication | `maxSendsPerTick = 0`, `maxReceivesPerTick = 0`, `relayEnabled = false` | Identique |
+| Traits | Par défaut (hétérogènes) | Identique |
+
+Variables dépendantes : nombre de colonies stables, taille, durée de vie, stabilité des
+adhésions, recouvrement avec les zones de ressources, et — bras B seulement — accord entre les
+colonies inférées par ECHOS et les groupes du moteur.
+
+## 3. Profils et versions
+
+- Surcouche SYNE, bras A : `configs/simulation/experiments/e1-colonies-no-group-system.json`.
+- Surcouche SYNE, bras B : `configs/simulation/experiments/e1-colonies-generic-group-system.json`.
+- Pack PRISM : **inexistant**. `livex_e1_colonies` `0.1.0` est à créer sous
+  `prism/content/e1-colonies/`; `contentHash` **à mesurer** après création. Aucun hash n'est cité
+  ici, pour ne pas figer une valeur qui n'existe pas.
+- Horizon : **10 000 ticks**, cinq graines : `1201` à `1205` (`derived`, `baseSeed = 1201`).
+- Agents : **100**; monde : graine PRISM fixe par campagne (`seed = 1101`, proposition à valider
+  par le propriétaire).
+
+### 3.1 Prérequis manquant : le monde à ressources distribuées
+
+Le pack minimal ne convient pas : l'eau et la nourriture y sont trop concentrées pour distinguer
+une colonie d'un attroupement unique. Le pack `livex_e1_colonies` doit contenir :
+
+- **au moins six zones de ressources** séparées par plus que la portée de perception (50 blocs),
+  chacune avec de l'eau et une source de nourriture renouvelable ;
+- **des sites d'apparition dispersés**, au moins un par zone, pour que le premier tick ne place
+  pas tous les agents au même endroit ;
+- **aucun chemin direct** qui rende toutes les zones équivalentes en distance ;
+- **le groupe `updates` déclaré** (`enabled`, `randomTicksPerRegionPerTick`,
+  `grassSpreadChancePermille`), comme l'exige REV-04 ;
+- **des matériaux de surface** compatibles avec la pousse d'herbe si `updates.enabled = 1` ;
+- **aucun champ de groupe, de colonie ou de chef** : le monde ne code pas la réponse.
+
+Le pack n'est pas créé ici. Sa création, sa compilation et la mesure de son `contentHash`
+précèdent tout run.
+
+### 3.2 Prérequis manquant : une source de confiance sans communication
+
+`GroupSystem` ne forme un groupe qu'à partir de liens de confiance existants. Avec la
+communication coupée, aucun message ne crée de confiance : le bras B mesurerait zéro par
+construction. La règle de confiance par co-présence (`groups.coPresenceTrust`) existe pour ce cas
+et est **fausse par défaut**. Le bras B doit l'activer dans sa surcouche.
+
+*Propositions à valider par le propriétaire* : `radius = 6.0` blocs (motif : rayon d'activation
+porté par le moteur, plus serré que la portée de perception) ; `bonusPerTick = 0.08` (motif :
+valeur d'activation du moteur, choisie pour franchir `groups.trustThreshold = 0.3`) ;
+`ceiling = 0.5` (motif : la co-présence ne doit pas porter seule une confiance maximale). Ces
+trois valeurs sont des **paramètres de campagne**, pas des défauts : le moteur les documente comme
+à revalider après REV-39, qui a changé la décroissance de la confiance. Vérifier qu'elles
+franchissent encore `trustThreshold` avant de figer le protocole.
+
+## 4. Métriques et règle de décision
+
+Sources : flux SYNE (`decision_made`, `action_completed`, `agent_died`, `group_formed`,
+`group_dissolved`, `group_decision`), flux PRISM (`entity_snapshot`), positions reconstruites par
+ECHOS. Les champs exacts sont à confirmer sur un run technique court (à faire).
+
+### 4.1 Définition d'une colonie stable
+
+Une colonie est **inférée des positions**, jamais lue dans un champ du moteur :
+
+1. à chaque tick, un graphe de proximité relie deux agents vivants distants de **R = 20 blocs**
+   au plus (liaison simple) ;
+2. une composante connexe de **N = 5 agents** au moins est une colonie candidate ;
+3. elle est **stable** si elle dure **D = 1 000 ticks** consécutifs et si, à chaque fenêtre de
+   **W = 100 ticks**, l'indice de Jaccard entre ses membres au début et à la fin de la fenêtre
+   vaut **au moins 0,8**.
+
+*Propositions à valider par le propriétaire* : R = 20 blocs (motif : un groupe doit être plus
+serré que la portée de perception de 50 blocs, sinon deux zones voisines fusionnent) ; N = 5
+(motif : `MinGroupSize` vaut 3 dans `GroupSettings`, on garde une marge au-dessus du minimum du
+moteur) ; D = 1 000 ticks (motif : 10 % de l'horizon, assez long pour exclure une rencontre) ;
+W = 100 ticks (motif : 1 % de l'horizon, plus long que `ReviewIntervalTicks = 10`) ; Jaccard 0,8
+(motif : tolère un départ et une arrivée sur cinq membres sans perdre l'identité du groupe).
+
+| Métrique | Définition | Unité |
+| :-- | :-- | :-- |
+| `stable_colonies` | Nombre de colonies stables sur le run | colonies / run |
+| `colony_size` | Nombre moyen de membres d'une colonie stable | agents |
+| `colony_lifetime` | Durée moyenne d'une colonie stable | ticks |
+| `colony_stability` | Jaccard moyen entre membres à W ticks d'intervalle | proportion |
+| `colony_churn` | Entrées plus sorties, divisées par la taille moyenne | proportion / 1 000 ticks |
+| `resource_overlap` | Part des membres à moins de 20 blocs d'une source d'eau ou de nourriture | proportion |
+| `colonies_per_zone` | Nombre de colonies stables par zone de ressources | colonies / zone |
+| `engine_group_agreement` | Jaccard entre colonies inférées et groupes `group_formed` (bras B) | proportion |
+
+**Règle de décision (à préenregistrer)** : le bras A est positif sur une graine si
+`stable_colonies ≥ 2`, si `colony_lifetime` atteint un plancher figé et si `resource_overlap`
+dépasse un seuil figé. Le bras B est positif si `engine_group_agreement` atteint un seuil figé :
+les groupes du moteur doivent retrouver les colonies inférées, pas les remplacer. Les seuils sont
+*à faire* : ils seront mesurés sur le bras de contrôle puis figés avant le premier run. Un
+résultat positif sur au moins une des cinq graines est l'objectif de découverte; il ne prouve pas
+une formation de colonies générale.
+
+## 5. Contrôles et ablations
+
+1. **Ablation `GroupSystem`** : bras A contre bras B, même monde, mêmes graines, communication
+   coupée dans les deux. Si le bras A forme des colonies stables sans le mécanisme de groupe,
+   l'émergence vient du monde et des règles individuelles, pas du groupe.
+2. **Contrôle de communication coupée** : `message_sent` doit rester à zéro dans les deux bras.
+   Un seul message invalide le run.
+3. **Contrôle de concentration** (à faire) : un pack où toutes les ressources sont en un point
+   doit produire **une** colonie, pas plusieurs. Il exige un pack dédié.
+4. **Contrôle de brassage** (à faire) : mêmes agents, ressources retirées, doit faire tomber
+   `stable_colonies` à zéro. Il exige un pack dédié.
+5. **Contrôle d'absence de consigne** : vérifier dans le pack et la surcouche qu'aucun champ ne
+   nomme une colonie, un chef ou un point de rassemblement.
+6. **Contrôle de conservation** : l'audit de matière PRISM reste vert sur chaque run.
+
+## 6. Exclusions
+
+Sont exclus : les runs où `message_sent` n'est pas nul, les ticks précédant le premier agent
+vivant, les runs dont l'empreinte initiale diffère du profil gelé, les runs ayant subi une reprise
+non validée, et les ingestions ECHOS incomplètes. Un run invalide est rapporté comme tel, jamais
+corrigé a posteriori.
+
+## 7. Lancement (préparé, non exécuté)
+
+```json
+{
+  "schema": 1,
+  "id": "e1-colonies",
+  "title": "E1 — Colonies",
+  "profile": "analyse",
+  "simulation": "reference",
+  "runCount": 5,
+  "ticks": 10000,
+  "ticksPerSecond": 1000,
+  "agentCount": 100,
+  "seedStrategy": "derived",
+  "baseSeed": 1201,
+  "failurePolicy": "continue",
+  "world": {
+    "contentHash": "À MESURER",
+    "seed": 1101,
+    "seedStrategy": "fixed",
+    "packId": "livex_e1_colonies",
+    "packVersion": "0.1.0"
+  },
+  "config": {
+    "communication": { "maxSendsPerTick": 0, "maxReceivesPerTick": 0, "relayEnabled": false },
+    "groups": {
+      "enabled": true,
+      "coPresenceTrust": { "enabled": true, "radius": 6.0, "bonusPerTick": 0.08, "ceiling": 0.5 }
+    }
+  }
+}
+```
+
+Le bras A reprend la même définition avec `config.groups.enabled = false` et sans le bloc
+`coPresenceTrust`.
+
+## 8. Données et exports
+
+Par run : `experiment.json`, `config.resolved.json`, `run.json`, `provenance.json`,
+`stream.jsonl` SYNE, `data/prism/prism-read.jsonl` et son résumé, checkpoint PRISM de fin de run,
+rapport ECHOS, séries de colonies inférées et matrices de co-présence. Le paquet `.livexp` scellé
+est l'unité d'archive.
+
+## 9. Rejeu
+
+Rejouer une graine positive sur la **même machine, même build, même profil, même seed et même
+`contentHash`**. Comparer tick, commandes, événements, positions et empreintes PRISM/SYNE au run
+d'origine. Une divergence est attribuée au premier tick/champ divergent et archivée; aucune
+généralisation avant confirmation indépendante.
+
+## 10. À faire avant exécution
+
+- [ ] Créer le pack `livex_e1_colonies` (six zones, sites dispersés, `updates` déclaré), le
+      compiler et mesurer son `contentHash`.
+- [ ] Ajouter le bloc `groups.coPresenceTrust` à la surcouche du bras B, puis vérifier que la
+      confiance franchit `groups.trustThreshold` sous la décroissance en vigueur après REV-39.
+- [ ] Tests et fixtures synthétiques de l'inférence de colonies (graphe de proximité, Jaccard).
+- [ ] Seuils numériques figés dans un fichier de préenregistrement.
+- [ ] Packs de contrôle (ressources concentrées, ressources retirées).
+- [ ] Campagne et mesures (phase 2, autre agent).
