@@ -136,7 +136,10 @@ public sealed record WorldMetricsSnapshot(
     CommandFailureMetric[] Failures,
     long CellConflicts = 0,
     long OverwrittenPendingActions = 0,
-    CellConflictTrace[]? RecentConflicts = null);
+    CellConflictTrace[]? RecentConflicts = null,
+    long SharedCellPairs = 0,
+    long SharedCellTicks = 0,
+    int SharedCellPairsLastTick = 0);
 
 public sealed record GeneratedWorldSnapshot(
     long Tick,
@@ -187,6 +190,7 @@ public sealed class PrismHostRuntime : IWorldHost
     private WorldContainerStore? _containers;
     private CraftingStationRegistry? _stations;
     private ConflictTraces? _conflicts;
+    private SharedCellCounter? _sharedCells;
     private readonly SortedDictionary<string, long> _failures = new(StringComparer.Ordinal);
     private AgentLifecycleSystem? _agentLifecycle;
     private PrismHostState _state = PrismHostState.Idle;
@@ -598,6 +602,15 @@ public sealed class PrismHostRuntime : IWorldHost
                     : 0.0;
                 tickCommitted = true;
                 _lastCompletedTick = result.Tick;
+                // Le partage de case est une propriété assumée du monde (REV-03 R6) : ce compteur
+                // ne fait que l'observer. Il tourne hors du flux de tick, ne lit que des positions
+                // et n'écrit rien que /metrics ne lise : aucun ordre, aucun tirage, aucun
+                // checkpoint, aucune empreinte ne dépend de lui.
+                if (_agentLifecycle is not null)
+                {
+                    _sharedCells?.Observe(_agentLifecycle.SnapshotAgentCells());
+                }
+
                 TrackCommandFailures(result);
                 long sideStarted = RuntimeTickProfiling ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                 bool checkpointed = false;
@@ -947,7 +960,10 @@ public sealed class PrismHostRuntime : IWorldHost
                 .ToArray(),
             _conflicts?.CellConflictCount ?? 0,
             _conflicts?.OverwrittenPendingActions ?? 0,
-            _conflicts?.RecentTraces.ToArray() ?? []);
+            _conflicts?.RecentTraces.ToArray() ?? [],
+            _sharedCells?.SharedPairsTotal ?? 0,
+            _sharedCells?.TicksWithSharedCell ?? 0,
+            _sharedCells?.LastTickSharedPairs ?? 0);
     }
 
     private static void AddStock(SortedDictionary<ushort, long> stocks, ushort itemTypeId, int quantity) =>
@@ -1259,6 +1275,7 @@ public sealed class PrismHostRuntime : IWorldHost
         if (_customWorldHostFactory is not null)
         {
             _conflicts = null;
+            _sharedCells = null;
             construction = null;
             agentLifecycle = null;
             matterLedgerOut = null;
@@ -1268,6 +1285,7 @@ public sealed class PrismHostRuntime : IWorldHost
         }
 
         _conflicts = new ConflictTraces();
+        _sharedCells = new SharedCellCounter();
         return CreateDefaultWorldHost(
             generatedWorld,
             templates,

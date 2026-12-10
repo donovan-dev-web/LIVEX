@@ -349,12 +349,11 @@ Pendant toute la durée d'un run couplé `2.0.0` :
 3. SYNE ne crée ni ne retire d'entité : `StepCoupled` ne gère pas la population ;
 4. aucun profil ne doit laisser croire à une démographie active.
 
-Occupation d'une case (écart constaté le 2026-12-10, REV-03 R6) : le code **ne** garantit **pas**
-une case par agent. `AgentLifecycleSystem.TryMoveOneStep` valide la cible contre le graphe de
-blocs seul et ne consulte jamais la position des autres agents ; deux agents peuvent donc
-partager une case, et `SIMULATION_LOOP.md` le dit déjà. Aucune règle d'occupation exclusive
-n'est donc affirmée ici : la décision — interdire la case ou documenter le partage — et son
-recalage d'empreinte appartiennent à la passe REV-39.
+Occupation d'une case (règle écrite le 2026-12-10, REV-03 R6) : deux agents peuvent partager une
+case — c'est voulu (Q-08, ADR-010) — et l'occupation exclusive existe seulement pour les blocs
+(`agent_in_cell` à la pose) et pour les stations de fabrication (`station_busy` jusqu'à l'échéance
+de la réservation), jamais pour le déplacement ; aucun recalage d'empreinte n'est attaché à ce
+point.
 
 Cadre réservé à la phase traditions (D4, option A, non implémentée) : SYNE décide naissance et
 mort, PRISM valide et exécute `Incarner`/`Retirer` ; identifiant monotone jamais réutilisé ;
@@ -444,8 +443,8 @@ Quatre phrases réécrites dans ce document, sans code, sans test, sans empreint
   réservation — au lieu de le ranger parmi les codes jamais émis (§8).
 - L'ordre par identifiant est écrit comme un **biais connu**, avec l'obligation pour E1 à E7 de
   randomiser incarnation et identifiants (§3.3).
-- « Une case par agent » n'est **pas** affirmée comme tenue : c'est un écart constaté, renvoyé à
-  REV-39 (§10).
+- « Une case par agent » est remplacée par la règle réelle : le déplacement partage la case, seuls
+  les blocs et les stations excluent (décision du 10 décembre 2026, §10).
 - « Une action différée par agent » décrit le remplacement réel et son compteur (§6.3).
 - Les mises à jour aléatoires ne sont plus « non implémentées » : `updates.enabled` entier 0/1,
   refus `updates.required` au démarrage, refus `updates.materials_missing` à la compilation ;

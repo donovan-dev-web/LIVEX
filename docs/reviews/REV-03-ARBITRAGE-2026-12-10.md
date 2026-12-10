@@ -295,7 +295,8 @@ Repris du backlog, puis rendus vérifiables :
 9. Les protocoles E1 à E7 randomisent l'ordre d'incarnation et l'attribution des identifiants, et
    consignent la graine de ce tirage en provenance (R3).
 10. `station_busy` est décrit conformément au code, la réservation de station est nommée comme une
-    exclusion réelle, et la règle « une case par agent » est écrite (R4, R6).
+    exclusion réelle, et la règle d'occupation réelle est écrite : blocs et stations exclusifs,
+    déplacement partagé (R4, R6).
 
 ---
 
@@ -352,7 +353,7 @@ autrement.** Aucune des sept expériences E1 à E7 n'est bloquée par ces décis
 | R3 | **Règle de protocole** : l'ordre d'incarnation et l'attribution des identifiants sont randomisés dans les protocoles | sans cela, le biais est corrélé au traitement et E1 à E7 perdent leur validité | règle à écrire dans les protocoles de REV-08 ; tirage depuis la graine du run, consigné en provenance ; moteur inchangé |
 | R4 | `station_busy` : **corriger le texte**, pas le comportement | le code est testé et utilisé par la campagne R1 ; le texte ne l'est pas | §8 du contrat : retirer `station_busy` des codes non émis, nommer la réservation de station comme exclusion multi-tick |
 | R5 | Action différée écrasée : **documenter le fait et ajouter un compteur**, sans changer le comportement maintenant | le fait est réel et doit être visible ; le corriger changerait la trajectoire sans expérience qui l'exige | compteur exposé dans les métriques du host, hors flux de tick (donc sans empreinte) ; règle « une action en attente par agent » écrite au contrat |
-| R6 | Deux agents sur la même case : **comportement actuel conservé, une case par agent** ; documenter au contrat | aucune expérience ne l'exige autrement, et le changer déplacerait les positions | phrase au contrat. Le §3.2 de ce document reste la lecture de code : l'implémentation devra constater que le code tient cette règle ; sinon l'écart va en REV-39 |
+| R6 | Deux agents sur la même case : **le partage est la règle**, propriété assumée du monde ; l'occupation exclusive existe pour les blocs (`agent_in_cell`) et pour les stations (`station_busy`), jamais pour le déplacement | le code a raison (Q-08, ADR-010) ; aucune métrique d'E1, E5 ni E7 ne lit une case, et interdire la case ajouterait un biais d'ordre sans rendre aucune mesure plus juste | règle écrite au contrat §10 ; aucun recalage d'empreinte, le point quitte REV-39 |
 | R7 | **PRISM-055 est confirmé** comme ticket de référence | il couvre déjà l'arbitrage des intentions | la vérification GitHub reste à faire au moment de créer le ticket |
 
 **Ce qui n'est pas décidé** : le branchement de `ConflictArbitrator` et l'arbitrage équitable
@@ -370,7 +371,7 @@ corrections de contrat décidées ci-dessus ne sont donc **pas appliquées** ici
 | :-- | :-- | :-- |
 | `docs/prism/API_CONTRACTS-2.0.0.md` §8 (l. 292-294) | retirer `station_busy` de la liste des codes non émis ; nommer la réservation de station comme une exclusion qui dure plusieurs ticks | R4 |
 | même fichier, §8 | paragraphe sur le biais d'identifiant, avec sa distribution observée | R2 |
-| même fichier, §3.3 / §8 | règle « une action en attente par agent » et règle « une case par agent » | R5, R6 |
+| même fichier, §3.3 / §8 | règle « une action en attente par agent » ; règle d'occupation « blocs et stations exclusifs, déplacement partagé » (§10, **écrite le 10 décembre 2026**) | R5, R6 |
 | protocoles E1…E7 (REV-08) | randomisation de l'ordre d'incarnation et des identifiants, graine consignée | R3 |
 | host PRISM | compteur de conflits et compteur d'actions différées écrasées, hors flux de tick | R1, R5 |
 | passe REV-39 | seulement si C ou D est un jour exigée par une expérience | R1 |
@@ -379,22 +380,23 @@ corrections de contrat décidées ci-dessus ne sont donc **pas appliquées** ici
 
 ## Constat de code — « une case par agent » (10 décembre 2026)
 
-R6 conserve la règle et demande de la constater dans le code. Constat : **le déplacement actuel ne
-la tient pas**.
-
+**Constat (10 décembre 2026)** : le déplacement ne tient aucune règle d'occupation exclusive.
 `AgentLifecycleSystem.TryMoveOneStep` valide la cible contre `MovementGraph`, qui ne contient que
 des blocs : la position des autres agents n'est jamais consultée. `TryMoveAdjacentToOneStep` et
 l'ordre de déplacement (`StartMoveOrder`, `IssueMoveOrder`) écrivent la position par le même chemin,
 sans contrôle d'occupation. Deux agents peuvent donc se tenir sur la même case sans refus, et rien
 dans le host ne le rattrape.
 
-Rien n'est corrigé ici : interdire la case changerait des positions, donc des empreintes. L'écart
-part en REV-39, avec la phrase de contrat à trancher — interdire la case, ou écrire que deux agents
-peuvent la partager.
+**Décision du 10 décembre 2026 (R6 réécrite)** : le code a raison, le texte est faux. Le partage
+d'une case est une **propriété assumée du monde**, déjà tranchée par Q-08 et ADR-010. L'occupation
+exclusive existe pour les blocs (`agent_in_cell`) et pour les stations (`station_busy`), jamais pour
+le déplacement. Le moteur n'est pas corrigé, aucune mesure d'E1, E5 ni E7 ne lit une case, et ce
+point ne recale aucune empreinte : il quitte REV-39.
 
-Les deux observations demandées par R1 et R5 sont implémentées le même jour sans changer la
-trajectoire : `ConflictTraces` enregistre chaque conflit de case (revendiquants, gagnant, motif) et
-compte les actions différées écrasées ; ces compteurs ne sont lus que par `/metrics`.
+**Observations ajoutées sans changer la trajectoire** : `ConflictTraces` enregistre chaque conflit
+de case (revendiquants, gagnant, motif) et compte les actions différées écrasées ;
+`SharedCellCounter` compte les paires d'agents co-localisées, par tick. Ces compteurs ne sont lus
+que par `/metrics`.
 
 ---
 
@@ -406,3 +408,5 @@ compte les actions différées écrasées ; ces compteurs ne sont lus que par `/
 | 10 décembre 2026 | Sept décisions du propriétaire enregistrées (R1 à R7) : option B, biais d'identifiant écrit au contrat, randomisation des identifiants en protocole, texte de `station_busy` corrigé, compteur d'actions différées, une case par agent, PRISM-055 confirmé | mandat du propriétaire du 10 décembre 2026 |
 | 10 décembre 2026 | Traces de conflit et compteur d'actions différées écrasées implémentés (`ConflictTraces`, `/metrics`) ; constat de code : la règle « une case par agent » n'est pas tenue, écart porté en REV-39 | mandat du propriétaire du 10 décembre 2026 (R1, R5, R6) |
 | 10 décembre 2026 | Test dédié des traces (`WorldTickHostTests.DispatchTracesContestedCellAndNamesTheClaimantItsActionServed`) : un conflit donne une trace complète, le gagnant est celui dont l'action a réussi, un tick sans conflit n'ajoute rien | mandat du propriétaire du 10 décembre 2026 (T7) |
+| 10 décembre 2026 | R6 réécrite : le partage de case est la règle ; l'occupation exclusive se limite aux blocs et aux stations. Le point quitte REV-39 | décision du propriétaire du 10 décembre 2026, après constat de code |
+| 10 décembre 2026 | Compteur de cases partagées (`SharedCellCounter`, exposé par `prism_shared_cell_pairs_total`, `prism_shared_cell_ticks_total` et `prism_shared_cell_pairs_last_tick`) et son test `SharedCellCounterTests.CountsOnePairWhenTwoAgentsShareACellAndNoneOtherwise` | la fréquence du partage manquait pour interpréter les runs |

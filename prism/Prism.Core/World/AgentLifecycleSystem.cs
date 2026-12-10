@@ -197,6 +197,18 @@ public sealed class AgentLifecycleSystem
 
     public GroundItem[] SnapshotGroundItems() => _groundItems.Snapshot().ToArray();
 
+    /// <summary>
+    /// Positions only, without copying an inventory per agent. The host reads them once per tick
+    /// to count cells shared by several agents (REV-03 R6) : <see cref="SnapshotAgents"/> copies
+    /// every inventory, which a diagnostic must not pay at each tick. Nothing in the simulation
+    /// calls this method.
+    /// </summary>
+    public (ulong AgentId, BlockCoordinate Cell)[] SnapshotAgentCells() =>
+        _agents.Agents
+            .Select(agent => (agent.AgentId, new BlockCoordinate(
+                agent.Position.CellX, agent.Position.CellY, agent.Position.FeetZ)))
+            .ToArray();
+
     public void InitializeGroundItems(IReadOnlyList<InitialGroundItemSpawn> items)
     {
         ArgumentNullException.ThrowIfNull(items);

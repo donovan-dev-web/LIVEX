@@ -105,6 +105,9 @@ public static class PrismHostServer
                 lines.Add($"prism_active_structure_effects {metrics.ActiveStructureEffects}");
                 lines.Add($"prism_cell_conflicts_total {metrics.CellConflicts}");
                 lines.Add($"prism_overwritten_pending_actions_total {metrics.OverwrittenPendingActions}");
+                lines.Add($"prism_shared_cell_pairs_total {metrics.SharedCellPairs}");
+                lines.Add($"prism_shared_cell_ticks_total {metrics.SharedCellTicks}");
+                lines.Add($"prism_shared_cell_pairs_last_tick {metrics.SharedCellPairsLastTick}");
                 lines.AddRange((metrics.RecentConflicts ?? []).Select(conflict =>
                     $"prism_cell_conflict{{tick=\"{conflict.Tick}\",x=\"{conflict.X}\",y=\"{conflict.Y}\",z=\"{conflict.Z}\"," +
                     $"cause=\"{conflict.Cause}\",reason=\"{conflict.Reason}\",winner=\"{conflict.Winner ?? string.Empty}\"," +
