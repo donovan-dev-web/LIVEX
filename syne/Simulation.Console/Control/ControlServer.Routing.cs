@@ -12,6 +12,7 @@ using System.Text.Json;
 using Simulation.Console.Integration;
 using Simulation.Console.Observability;
 using Simulation.Core.Configuration;
+using Simulation.Core.Observability;
 
 namespace Simulation.Console.Control;
 
@@ -47,7 +48,7 @@ public sealed partial class ControlServer : IAsyncDisposable
 
         if (method == "GET" && path == "/info")
         {
-            return (200, ToJson(new { id = "syne", version = _version, protocolVersion = 1, instanceId = _instanceId }));
+            return (200, ToJson(new { id = "syne", version = ObservabilityContract.EngineVersion, protocolVersion = 1, instanceId = _instanceId }));
         }
 
         if (path == "/control/shutdown" && method == "POST")

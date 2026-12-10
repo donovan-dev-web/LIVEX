@@ -37,7 +37,6 @@ public sealed partial class ControlServer : IAsyncDisposable
     private readonly ObservabilityServer? _observability;
     private readonly string? _sessionToken;
     private readonly string _instanceId;
-    private readonly string _version;
     private readonly bool _healthOnly;
     private readonly ChannelWriter<string>? _coupledCheckpointRequests;
     private readonly CoupledPace? _coupledPace;
@@ -51,7 +50,6 @@ public sealed partial class ControlServer : IAsyncDisposable
         ObservabilityServer? observability = null,
         string? sessionToken = null,
         string instanceId = "syne",
-        string version = "0.18.0",
         bool initiallyReady = true,
         bool healthOnly = false,
         ChannelWriter<string>? coupledCheckpointRequests = null,
@@ -63,7 +61,6 @@ public sealed partial class ControlServer : IAsyncDisposable
         _controller = controller ?? new SimulationController(observability);
         _sessionToken = sessionToken;
         _instanceId = instanceId;
-        _version = version;
         _healthOnly = healthOnly;
         _coupledCheckpointRequests = coupledCheckpointRequests;
         _coupledPace = coupledPace;

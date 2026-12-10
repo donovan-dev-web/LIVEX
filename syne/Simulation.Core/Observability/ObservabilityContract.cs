@@ -5,6 +5,8 @@
 // Auteur : CHARTRAIN Donovan
 // Rôle : Contrat d'observabilité (SYNE-080) : messages JSON camelCase sur WebSocket, versionnés.
 
+using System.Reflection;
+
 namespace Simulation.Core.Observability;
 
 /// <summary>
@@ -144,8 +146,28 @@ public static class ObservabilityContract
     /// n'était adoptée et toutes les paires liées étaient déjà spatialement
     /// proches — les mécanismes supprimés y étaient inertes. Le bump MINOR porte
     /// les règles et le schéma, pas une altération mesurée.
+    ///
+    /// La valeur n'est pas écrite ici : elle vient de <c>syne/Directory.Build.props</c>
+    /// (<c>&lt;Version&gt;</c>), publiée en métadonnée d'assemblage <c>EngineVersion</c>
+    /// et lue au démarrage. Un seul endroit à changer pour le moteur, le serveur
+    /// de contrôle et les tests.
     /// </summary>
-    public const string EngineVersion = "0.19.0";
+    public static readonly string EngineVersion = ReadEngineVersion();
+
+    private static string ReadEngineVersion()
+    {
+        foreach (AssemblyMetadataAttribute attribute in typeof(ObservabilityContract).Assembly
+                     .GetCustomAttributes<AssemblyMetadataAttribute>())
+        {
+            if (attribute.Key == "EngineVersion" && !string.IsNullOrWhiteSpace(attribute.Value))
+            {
+                return attribute.Value;
+            }
+        }
+
+        throw new InvalidOperationException(
+            "Métadonnée d'assemblage « EngineVersion » absente : renseigner <Version> dans syne/Directory.Build.props.");
+    }
 
     public const string SnapshotType = "snapshot";
     public const string EventType = "event";

@@ -86,7 +86,9 @@ public class GroupBirthDeterminismTests
         Assert.Equal("group_dissolved", ObservabilityContract.GroupDissolved);
         Assert.Equal("group_decision", ObservabilityContract.GroupDecision);
         Assert.Equal("agent_spawned", ObservabilityContract.AgentSpawned);
-        Assert.Equal("0.19.0", ObservabilityContract.EngineVersion); // échanges BDI bilatéraux et reprise des négociations.
+        // La valeur vit dans syne/Directory.Build.props : on vérifie son format
+        // SemVer, pas une copie du numéro (qui dériverait à chaque bump).
+        Assert.Matches(@"^\d+\.\d+\.\d+$", ObservabilityContract.EngineVersion);
     }
 }
 

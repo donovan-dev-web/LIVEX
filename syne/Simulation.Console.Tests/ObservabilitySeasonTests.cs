@@ -113,7 +113,7 @@ public class ObservabilitySeasonTests
         JsonNode snapshot = Assert.Single(snapshots);
         Assert.Equal("spring", (string?)snapshot["season"]);
         Assert.Equal(0, snapshot["seasonIndex"]!.GetValue<int>());
-        Assert.Equal("0.19.0", (string?)snapshot["engineVersion"]);
+        Assert.Equal(ObservabilityContract.EngineVersion, (string?)snapshot["engineVersion"]);
     }
 
     [Fact]

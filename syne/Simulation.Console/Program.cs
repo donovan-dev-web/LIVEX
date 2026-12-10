@@ -1581,7 +1581,6 @@ public static class Program
             observability: observability,
             sessionToken: sessionToken,
             instanceId: cli.InstanceId!,
-            version: ObservabilityContract.EngineVersion,
             initiallyReady: false);
 
         if (cli.AutoStart)

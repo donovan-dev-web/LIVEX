@@ -9,6 +9,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.Json;
 using Simulation.Console.Control;
+using Simulation.Core.Observability;
 using Xunit;
 
 namespace Simulation.Console.Tests;
@@ -38,7 +39,7 @@ public sealed class LauncherSupervisionTests
         Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
         using JsonDocument info = JsonDocument.Parse(await client.GetStringAsync("info"));
         Assert.Equal("syne", info.RootElement.GetProperty("id").GetString());
-        Assert.Equal("0.19.0", info.RootElement.GetProperty("version").GetString());
+        Assert.Equal(ObservabilityContract.EngineVersion, info.RootElement.GetProperty("version").GetString());
         Assert.Equal(1, info.RootElement.GetProperty("protocolVersion").GetInt32());
         Assert.Equal("syne-instance", info.RootElement.GetProperty("instanceId").GetString());
 

@@ -7,6 +7,18 @@
   <PropertyGroup>
     <Copyright>Copyright (C) 2026 Donovan Chartrain</Copyright>
     <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <!--
+      Source de vérité unique de la version du moteur SYNE (SemVer, cf.
+      VERSIONING.md §2 et §3). Le code applicatif et les tests la lisent via
+      ObservabilityContract.EngineVersion, alimenté par la métadonnée
+      d'assemblage EngineVersion ci-dessous : ne jamais réécrire le numéro
+      dans un fichier .cs.
+    -->
+    <Version>0.19.0</Version>
   </PropertyGroup>
+
+  <ItemGroup>
+    <AssemblyMetadata Include="EngineVersion" Value="$(Version)" />
+  </ItemGroup>
 
 </Project>
