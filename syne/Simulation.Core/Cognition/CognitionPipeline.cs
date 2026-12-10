@@ -225,22 +225,19 @@ public sealed partial class CognitionPipeline
             commit.Clear();
         }
 
-        // Communication de masse en une passe (performance.batchCommunication,
-        // cartes après perception/décision/action
-        // — l'ordre causal est agent par agent puis réseau de communication.
+        StepSocialSystems(currentTick, ordered, managePopulation: true);
+    }
+
+    private void StepSocialSystems(
+        ulong currentTick,
+        IReadOnlyList<Entity> ordered,
+        bool managePopulation)
+    {
         using (TickPhaseScope communicationScope = _budget?.Begin(TickPhase.Communication) ?? TickPhaseScope.Noop)
         {
             _communication.Step(currentTick, _minds);
-
-            // Réception → croyance (D-13) : un message compris alimente une
-            // croyance nommée (provenance = émetteur, confiance = fiabilité de
-            // transmission × confiance relationnelle × confiance du témoignage).
+            ProcessExchangeMessages(currentTick, ordered);
             ApplyReceivedMessages(currentTick, ordered);
-
-            // Engagements (D5) : après la
-            // diffusion — création d'engagement à la réception d'une Response
-            // positive, réponse des entités très sociables aux Request comprises.
-            // Désactivé par défaut (trajectoire de référence).
             if (_options.Agents.Actions.Commitments.Enabled)
             {
                 ProcessCommitmentMessages(currentTick);
@@ -256,39 +253,33 @@ public sealed partial class CognitionPipeline
                 mind.Trust.Tick();
             }
 
-            // Engagements (D5) : résolution du cycle — honororation (le prometteur
-            // a porté aide/échange/socialisation ce tick) ou expiration (pénalité
-            // de confiance, distincte du mensonge factuel). Ordre : identifiants
-            // croissants.
             if (_options.Agents.Actions.Commitments.Enabled)
             {
                 ResolveCommitments(currentTick);
             }
 
-            // Groupes émergents (SYNE-060/061) puis naissances (SYNE-062) : après la
-            // boucle des entités, la communication de masse et les décréments de
-            // croyance/confiance — la population ne mute qu'après l'itération complète
-            // (ordre causal strict). La cohésion est évaluée sur les positions
-            // <b>finales</b> du tick (post-commit) : elles servent à INSTRUMENTER la
-            // distance des paires liées (arbitrage A0-3), jamais à filtrer la liaison.
-            // Positions construites seulement quand la revue de groupes a lieu :
-            // hors revue (LOD `reviewIntervalTicks`), la table serait un coût par
-            // tick pour un système qui n'itère même pas.
+            // Confiance par co-présence (REV-02, décision P2) : bonus réciproque
+            // borné, appliqué après la décroissance et avant la revue des groupes —
+            // la revue du tick lit donc la confiance que la co-présence vient
+            // d'établir. Éteint par défaut : aucun profil de référence n'est concerné.
+            StepCoPresenceTrust(ordered);
+
             bool groupsReview = _options.Groups.Enabled
                 && currentTick > 0
                 && currentTick % (ulong)_options.Groups.ReviewIntervalTicks == 0;
             Dictionary<ulong, World.Position>? positions = groupsReview ? Positions() : null;
             _groups.Step(currentTick, _minds, positions);
+            if (!managePopulation)
+            {
+                return;
+            }
+
             _birth.Step(currentTick, _world, _minds, _options);
             foreach ((ulong childId, MindState childMind) in _birth.NewbornMinds)
             {
                 _minds[childId] = childMind;
             }
 
-            // Mortalité (SYNE-074) : après les naissances — les nouveau-nés naissent à
-            // pleine énergie et ne meurent pas au tick de leur naissance. Retrait du
-            // monde, puis purge des esprits et des groupes (dissolution/redimension si
-            // passage sous la taille minimale). Tout se fait après l'itération complète.
             IReadOnlyList<ulong> deceased = _death.Step(currentTick, _world, _minds);
             if (deceased.Count > 0)
             {

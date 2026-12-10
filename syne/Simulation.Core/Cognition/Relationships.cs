@@ -80,6 +80,32 @@ public sealed class Relationships
     public double ObserveDeception(ulong peerId) => Penalize(peerId, Settings.LiePenalty);
 
     /// <summary>
+    /// Renforce la confiance envers un pair <b>sans marquer d'interaction</b> :
+    /// support de la confiance par co-présence (REV-02, décision P2), où le simple
+    /// voisinage n'est pas un échange. Le bonus ne retire jamais de confiance, ne
+    /// dépasse jamais <paramref name="ceiling"/> et laisse la décroissance du tick
+    /// s'appliquer normalement.
+    /// </summary>
+    /// <returns>La confiance retenue après l'opération.</returns>
+    public double Strengthen(ulong peerId, double amount, double ceiling)
+    {
+        if (amount <= 0.0)
+        {
+            return TrustWith(peerId);
+        }
+
+        double current = TrustWith(peerId);
+        double updated = Math.Min(current + amount, Math.Clamp(ceiling, 0.0, 1.0));
+        if (updated <= current)
+        {
+            return current;
+        }
+
+        _byPeer[peerId] = updated;
+        return updated;
+    }
+
+    /// <summary>
     /// Pénalité générique de confiance (plancher 0.0) — support de
     /// <see cref="ObserveDeception"/> et des ruptures d'engagement (D5 :
     /// <c>agents.trust.commitmentPenalty</c>). Le pair est marqué « interagi ».

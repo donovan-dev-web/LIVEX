@@ -5,6 +5,8 @@
 // Auteur : CHARTRAIN Donovan
 // Rôle : Validation des plages à l'import.
 
+using Simulation.Core.Entities;
+
 namespace Simulation.Core.Configuration;
 
 /// <summary>
@@ -70,9 +72,38 @@ public static partial class SimulationOptionsValidator
 
         foreach (var (key, value) in options.Agents.Traits)
         {
-            if (value < 0 || value > 2)
+            if (!double.IsFinite(value) || value < TraitSet.Min || value > TraitSet.Max)
             {
-                errors.Add($"agents.traits.{key} doit être dans [0, 2] (reçu : {value}).");
+                errors.Add($"agents.traits.{key} doit être dans [{TraitSet.Min}, {TraitSet.Max}] (reçu : {value}).");
+            }
+        }
+
+        if (options.Agents.TraitRanges is null)
+        {
+            errors.Add("agents.traitRanges ne peut pas être null.");
+        }
+        else
+        {
+            foreach (var (key, range) in options.Agents.TraitRanges)
+            {
+                if (!TraitSet.TraitNames.Contains(key, StringComparer.Ordinal))
+                {
+                    errors.Add($"agents.traitRanges.{key} ne correspond pas à un trait connu.");
+                    continue;
+                }
+
+                if (range is null)
+                {
+                    errors.Add($"agents.traitRanges.{key} ne peut pas être null.");
+                    continue;
+                }
+
+                if (!double.IsFinite(range.Min) || !double.IsFinite(range.Max)
+                    || range.Min < TraitSet.Min || range.Max > TraitSet.Max || range.Min > range.Max)
+                {
+                    errors.Add(
+                        $"agents.traitRanges.{key} doit définir min et max dans [{TraitSet.Min}, {TraitSet.Max}] avec min <= max.");
+                }
             }
         }
 
@@ -313,6 +344,27 @@ public static partial class SimulationOptionsValidator
         if (options.Groups.ConsensusThreshold is < 0.0 or > 1.0)
         {
             errors.Add($"groups.consensusThreshold doit être dans [0, 1] (reçu : {options.Groups.ConsensusThreshold}).");
+        }
+
+        // Confiance par co-présence (REV-02, décision P2) : les valeurs ne sont
+        // contrôlées que lorsque la règle est allumée — un profil de référence la
+        // laisse éteinte et ne doit rien payer pour son existence.
+        if (options.Groups.CoPresenceTrust.Enabled)
+        {
+            if (options.Groups.CoPresenceTrust.Radius <= 0.0)
+            {
+                errors.Add($"groups.coPresenceTrust.radius doit être > 0 (reçu : {options.Groups.CoPresenceTrust.Radius}).");
+            }
+
+            if (options.Groups.CoPresenceTrust.BonusPerTick <= 0.0)
+            {
+                errors.Add($"groups.coPresenceTrust.bonusPerTick doit être > 0 (reçu : {options.Groups.CoPresenceTrust.BonusPerTick}).");
+            }
+
+            if (options.Groups.CoPresenceTrust.Ceiling is <= 0.0 or > 1.0)
+            {
+                errors.Add($"groups.coPresenceTrust.ceiling doit être dans ]0, 1] (reçu : {options.Groups.CoPresenceTrust.Ceiling}).");
+            }
         }
 
         if (options.Reproduction.IntervalTicks < 1)

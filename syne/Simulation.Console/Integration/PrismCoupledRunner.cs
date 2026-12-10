@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System;
+using System.Diagnostics;
+using System.Threading.Channels;
 using Prism.Contracts;
 using Simulation.Core.Perception;
 
@@ -21,26 +23,32 @@ public sealed class PrismCoupledRunner
     private readonly Func<TickRequest, CancellationToken, Task<TickResult>> _stepAsync;
     private readonly Func<long, IReadOnlyList<ObservationEnvelope>, IReadOnlyList<CommandEnvelope>> _decide;
     private readonly Action<ulong, IReadOnlyList<Observation>, long>? _onObservations;
-    private readonly Func<string, long, CancellationToken, Task>? _saveCheckpointAsync;
+    private readonly Func<string, long, IReadOnlyList<ObservationEnvelope>, CancellationToken, Task>? _saveCheckpointAsync;
     private readonly Func<string, long, CancellationToken, Task>? _restoreCheckpointAsync;
     private readonly Action<ObservationEnvelope, long>? _onEnvelope;
+    private readonly Func<long, CancellationToken, Task>? _onTickApplied;
     private readonly Action<TickResult>? _onTickResult;
     private readonly PrismResourceSites? _resourceSites;
     private readonly PrismItemCatalog? _itemCatalog;
     private readonly Action<ulong, string, string, string, long>? _onCommandFailed;
+    private readonly ChannelReader<string>? _manualCheckpointRequests;
+    private readonly CoupledPace? _pace;
     private readonly PrismCoupledProfile? _profile = PrismCoupledProfile.FromEnvironment();
 
     public PrismCoupledRunner(
         Func<TickRequest, CancellationToken, Task<TickResult>> stepAsync,
         Func<long, IReadOnlyList<ObservationEnvelope>, IReadOnlyList<CommandEnvelope>>? decide = null,
         Action<ulong, IReadOnlyList<Observation>, long>? onObservations = null,
-        Func<string, long, CancellationToken, Task>? saveCheckpointAsync = null,
+        Func<string, long, IReadOnlyList<ObservationEnvelope>, CancellationToken, Task>? saveCheckpointAsync = null,
         Func<string, long, CancellationToken, Task>? restoreCheckpointAsync = null,
         Action<ObservationEnvelope, long>? onEnvelope = null,
+        Func<long, CancellationToken, Task>? onTickApplied = null,
         PrismResourceSites? resourceSites = null,
         Action<TickResult>? onTickResult = null,
         PrismItemCatalog? itemCatalog = null,
-        Action<ulong, string, string, string, long>? onCommandFailed = null)
+        Action<ulong, string, string, string, long>? onCommandFailed = null,
+        ChannelReader<string>? manualCheckpointRequests = null,
+        CoupledPace? pace = null)
     {
         ArgumentNullException.ThrowIfNull(stepAsync);
         _stepAsync = stepAsync;
@@ -49,10 +57,13 @@ public sealed class PrismCoupledRunner
         _saveCheckpointAsync = saveCheckpointAsync;
         _restoreCheckpointAsync = restoreCheckpointAsync;
         _onEnvelope = onEnvelope;
+        _onTickApplied = onTickApplied;
         _resourceSites = resourceSites;
         _onTickResult = onTickResult;
         _itemCatalog = itemCatalog;
         _onCommandFailed = onCommandFailed;
+        _manualCheckpointRequests = manualCheckpointRequests;
+        _pace = pace;
     }
 
     public async Task<PrismCoupledRunResult> RunAsync(
@@ -60,6 +71,8 @@ public sealed class PrismCoupledRunner
         long startTick = 0,
         string? checkpointId = null,
         long checkpointEvery = 0,
+        double ticksPerSecond = 0,
+        IReadOnlyList<ObservationEnvelope>? initialObservations = null,
         CancellationToken cancellationToken = default)
     {
         if (ticks < 0)
@@ -77,6 +90,19 @@ public sealed class PrismCoupledRunner
             throw new ArgumentOutOfRangeException(nameof(checkpointEvery));
         }
 
+        if (!double.IsFinite(ticksPerSecond) || ticksPerSecond < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(ticksPerSecond));
+        }
+
+        if (initialObservations is not null &&
+            initialObservations.Any(observation => observation.Tick != startTick - 1))
+        {
+            throw new ArgumentException(
+                "Initial observations must belong to the tick immediately before startTick.",
+                nameof(initialObservations));
+        }
+
         var result = new PrismCoupledRunResult { StartTick = startTick, Profile = _profile };
 
         if (startTick > 0 && !string.IsNullOrWhiteSpace(checkpointId) && _restoreCheckpointAsync is not null)
@@ -86,9 +112,17 @@ public sealed class PrismCoupledRunner
             result.RestoredCheckpointTick = startTick;
         }
 
-        IReadOnlyList<ObservationEnvelope> previousObservations = [];
+        IReadOnlyList<ObservationEnvelope> previousObservations = initialObservations ?? [];
         for (long i = 0; i < ticks; i++)
         {
+            // La cadence se relit à chaque tick : un réglage demandé pendant le
+            // run s'applique à la frontière suivante, sans interrompre un tick
+            // déjà engagé (REV-13).
+            double currentTicksPerSecond = _pace?.TicksPerSecond ?? ticksPerSecond;
+            TimeSpan tickInterval = currentTicksPerSecond > 0d
+                ? TimeSpan.FromSeconds(1d / currentTicksPerSecond)
+                : TimeSpan.Zero;
+            long tickStarted = tickInterval > TimeSpan.Zero ? Stopwatch.GetTimestamp() : 0;
             long tick = startTick + i;
             cancellationToken.ThrowIfCancellationRequested();
 
@@ -154,6 +188,14 @@ public sealed class PrismCoupledRunner
 
             _profile?.EndApply(tickResult.Observations.Count, receivedChanges);
 
+            // Hook d'après-tick (REV-02, décision P4) : SYNE peut publier son flux
+            // d'observabilité une fois l'état du tick complètement appliqué. Ce hook
+            // ne reçoit aucun état et ne rend rien : il observe, il ne décide pas.
+            if (_onTickApplied is not null)
+            {
+                await _onTickApplied(tick, cancellationToken).ConfigureAwait(false);
+            }
+
             previousObservations = tickResult.Observations;
             result.TicksCompleted++;
 
@@ -165,9 +207,30 @@ public sealed class PrismCoupledRunner
                 string id = string.IsNullOrWhiteSpace(checkpointId)
                     ? $"coupled-{tick}"
                     : $"{checkpointId}-{tick}";
-                await _saveCheckpointAsync!(id, tick, cancellationToken).ConfigureAwait(false);
+                await _saveCheckpointAsync!(id, tick, tickResult.Observations, cancellationToken).ConfigureAwait(false);
                 result.LastCheckpointId = id;
                 result.LastCheckpointTick = tick;
+            }
+
+            while (_manualCheckpointRequests?.TryRead(out var requestedId) == true)
+            {
+                if (_saveCheckpointAsync is null)
+                {
+                    throw new InvalidOperationException("La sauvegarde couplée n'est pas configurée.");
+                }
+
+                await _saveCheckpointAsync(requestedId, tick, tickResult.Observations, cancellationToken).ConfigureAwait(false);
+                result.LastCheckpointId = requestedId;
+                result.LastCheckpointTick = tick;
+            }
+
+            if (tickInterval > TimeSpan.Zero)
+            {
+                var remaining = tickInterval - Stopwatch.GetElapsedTime(tickStarted);
+                if (remaining > TimeSpan.Zero)
+                {
+                    await Task.Delay(remaining, cancellationToken).ConfigureAwait(false);
+                }
             }
         }
 

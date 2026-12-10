@@ -30,6 +30,14 @@ public sealed class GroupSettings
     /// <summary>Quorum : une décision collective est adoptée quand ≥ cette fraction des membres partage la même intention.</summary>
     public double ConsensusThreshold { get; set; } = 0.5;
 
+    /// <summary>
+    /// Confiance par co-présence (REV-02, décision P2) : section séparée de la
+    /// communication, <b>fausse par défaut</b>. Voir
+    /// <see cref="CoPresenceTrustSettings"/> pour le motif et les paramètres de
+    /// campagne.
+    /// </summary>
+    public CoPresenceTrustSettings CoPresenceTrust { get; set; } = new();
+
     // Arbitrage A0-3 (17/10/2026) : les réglages `proximityRequired` et
     // `proximityRadius` ont été SUPPRIMÉS — la liaison de cohésion n'a plus
     // aucune clause de proximité explicite (la décroissance de confiance

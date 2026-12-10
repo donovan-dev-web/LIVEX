@@ -9,11 +9,15 @@
 
 using System.Globalization;
 using System.Text;
+using Prism.Contracts;
+using Simulation.Console.Integration;
 using Simulation.Console.Observability;
 using Simulation.Core.Cognition;
+using Simulation.Core.Communication;
 using Simulation.Core.Configuration;
 using Simulation.Core.Entities;
 using Simulation.Core.Loop;
+using Simulation.Core.Persistence;
 using Simulation.Core.Prng;
 using Simulation.Core.World;
 using Xunit;
@@ -88,7 +92,10 @@ public class ObservabilityNonIntrusionTests
         }
     }
 
-    private static SimulationLoop BuildScenario(ulong seed, ulong entityCount)
+    private static SimulationLoop BuildScenario(
+        ulong seed,
+        ulong entityCount,
+        Action<SimulationOptions>? configure = null)
     {
         var world = new WorldType(new WorldSize(500, 500), spatialCellSize: 50);
         world.AddObstacle(new Obstacle("rocher-1", new Position(250, 150), radius: 15));
@@ -101,7 +108,9 @@ public class ObservabilityNonIntrusionTests
             world.AddEntity(entity);
         }
 
-        return new SimulationLoop(world, rng, ConfigLoader.LoadDefaults());
+        SimulationOptions options = ConfigLoader.LoadDefaults();
+        configure?.Invoke(options);
+        return new SimulationLoop(world, rng, options);
     }
 
     private static ulong Fnv1a(string text)
@@ -191,5 +200,140 @@ public class ObservabilityNonIntrusionTests
         }
 
         Assert.Equal(Fnv1a(string.Concat(sinkA.Frames)), Fnv1a(string.Concat(sinkB.Frames)));
+    }
+
+    // ── Observableur du run couplé (REV-02, décision P4) ──
+
+    /// <summary>Sink sans abonné : l'émetteur doit alors sauter la capture du snapshot.</summary>
+    private sealed class MuteSink : IObservabilitySink, IObservabilityDemand
+    {
+        public bool HasSubscribers => false;
+
+        public Task BroadcastAsync(string text) => Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Exécute une boucle couplée minimale — délibération seule, hôte muet, aucune
+    /// commande — avec ou sans émission d'observabilité après chaque tick. C'est
+    /// exactement la forme du chemin de production, sans réseau ni PRISM réel.
+    /// </summary>
+    private static async Task<(SimulationLoop Loop, PrismCoupledRunResult Run)> RunCoupledTicksAsync(
+        ulong seed,
+        int ticks,
+        IObservabilitySink? sink)
+    {
+        SimulationLoop loop = BuildScenario(seed, entityCount: 5);
+        ObservabilityTickEmitter? emitter = sink is null
+            ? null
+            : new ObservabilityTickEmitter(loop, seed, sink);
+
+        Func<long, IReadOnlyList<ObservationEnvelope>, IReadOnlyList<CommandEnvelope>> decide =
+            (tick, _) =>
+            {
+                loop.Cognition.StepCoupled((ulong)tick);
+                return [];
+            };
+        Func<TickRequest, CancellationToken, Task<TickResult>> step =
+            (request, _) => Task.FromResult(
+                new TickResult(ProtocolVersion.Current.ToString(), request.Tick, [], []));
+
+        var runner = new PrismCoupledRunner(
+            step,
+            decide: decide,
+            onTickApplied: emitter is null ? null : (_, _) => emitter.EmitCurrentTickAsync());
+
+        PrismCoupledRunResult run = await runner.RunAsync(ticks, startTick: 1);
+        return (loop, run);
+    }
+
+    [Fact]
+    public async Task CoupledTickPublishesSnapshotDecisionsAndMessages()
+    {
+        SimulationLoop loop = BuildScenario(4242, entityCount: 4);
+        var sink = new RecordingSink();
+        var emitter = new ObservabilityTickEmitter(loop, seed: 4242, sink);
+
+        Entity first = loop.World.Entities.OrderBy(entity => entity.Id.Value).First();
+        loop.Cognition.StepCoupled(currentTick: 1);
+
+        // Pulsation produite par le système, pas injectée dans la file de ticks :
+        // on vérifie le flux émis, pas la décision qui l'a créée.
+        loop.Cognition.MindOf(first.Id.Value).Communication.Enqueue(
+            CommunicationSystem.CreateMessage(
+                first.Id.Value,
+                targetId: null,
+                MessageType.Information,
+                "entity|1|10.00|10.00|1.000",
+                tick: 2,
+                sequence: 1));
+        loop.Cognition.StepCoupled(currentTick: 2);
+
+        await emitter.EmitCurrentTickAsync();
+
+        string stream = string.Concat(sink.Frames);
+        Assert.Contains("\"snapshot\"", stream, StringComparison.Ordinal);
+        Assert.Contains("\"tick_summary\"", stream, StringComparison.Ordinal);
+        Assert.Contains("\"decision_made\"", stream, StringComparison.Ordinal);
+        Assert.Contains("\"message_sent\"", stream, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CoupledRunWithAndWithoutSubscriberHasTheSameFingerprint()
+    {
+        (SimulationLoop muted, PrismCoupledRunResult mutedRun) =
+            await RunCoupledTicksAsync(seed: 99, ticks: 20, sink: new MuteSink());
+        (SimulationLoop observed, PrismCoupledRunResult observedRun) =
+            await RunCoupledTicksAsync(seed: 99, ticks: 20, sink: new RecordingSink());
+
+        Assert.True(mutedRun.Succeeded);
+        Assert.True(observedRun.Succeeded);
+        Assert.Equal(CoupledFingerprint.Compute(muted, 20), CoupledFingerprint.Compute(observed, 20));
+        Assert.Equal(RunIdentity.StateHash(muted), RunIdentity.StateHash(observed));
+    }
+
+    [Fact]
+    public async Task PublishingConsumesNoRandomDraw()
+    {
+        (SimulationLoop muted, _) = await RunCoupledTicksAsync(seed: 31, ticks: 15, sink: new MuteSink());
+        (SimulationLoop observed, _) = await RunCoupledTicksAsync(seed: 31, ticks: 15, sink: new RecordingSink());
+
+        muted.Rng.NextUInt64(out ulong plainTail);
+        observed.Rng.NextUInt64(out ulong observedTail);
+
+        Assert.Equal(plainTail, observedTail);
+    }
+
+    [Fact]
+    public async Task EmitterAdvancesNoTick()
+    {
+        // `RunAsync` avancerait la simulation ; le chemin couplé appelle
+        // `EmitCurrentTickAsync`, qui publie le tick courant sans le déplacer.
+        SimulationLoop loop = BuildScenario(5, entityCount: 3);
+        var emitter = new ObservabilityTickEmitter(loop, seed: 5, new RecordingSink());
+
+        await emitter.EmitCurrentTickAsync();
+
+        Assert.Equal(0UL, loop.CurrentTick);
+        Assert.Equal(1UL, emitter.TicksEmitted);
+    }
+
+    [Fact]
+    public async Task TickBuffersAreDrainedWithoutSubscriber()
+    {
+        var world = new WorldType(new WorldSize(500, 500));
+        var options = new SimulationOptions();
+        options.World.Books.Enabled = true;
+        world.AddEntity(new Entity(
+            new EntityId(1), "Entité", null, new Position(10, 10), TraitSet.NeutralAll, bornAt: 0));
+        var loop = new SimulationLoop(world, Xoshiro256StarStar.Create(11), options);
+        loop.AdvanceOneTick();
+        loop.WriteBook(new Book("b1", 1, "Notes", "Savoir"));
+
+        Assert.Single(loop.LastBookChanges);
+
+        var emitter = new ObservabilityTickEmitter(loop, seed: 11, new MuteSink());
+        await emitter.EmitCurrentTickAsync();
+
+        Assert.Empty(loop.LastBookChanges);
     }
 }

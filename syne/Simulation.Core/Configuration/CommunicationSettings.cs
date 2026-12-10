@@ -15,6 +15,22 @@ public sealed class CommunicationSettings
     /// <summary>Max de réceptions traitées par tick et par entité (3 ; calibration B1 : 1).</summary>
     public int MaxReceivesPerTick { get; set; } = 1;
 
+    /// <summary>
+    /// Partage d'une perception en pulsation <c>Information</c> (REV-02, décisions P1
+    /// et P3 du 10 décembre 2026) : un agent perçoit un fait qu'il <b>ne croit pas
+    /// encore</b> et le partage, une pulsation par tick au plus, dans le budget
+    /// d'envoi commun <see cref="MaxSendsPerTick"/>. Partager un fait déjà cru
+    /// n'apprend rien au pair et sature le canal : seule l'originalité d'un partage
+    /// lui donne sa valeur.
+    /// <para>
+    /// <b>Faux par défaut</b> : l'activer change la trajectoire (des croyances
+    /// viennent des pairs, donc des décisions et des positions), et cette activation
+    /// par défaut appartient à la passe unique de recalage REV-39. Le mode couplé
+    /// seul est concerné : la boucle locale émet déjà ses pulsations de perception.
+    /// </para>
+    /// </summary>
+    public bool ShareObservedFacts { get; set; }
+
     /// <summary>Probabilité d'incompréhension d'un message reçu (0.05).</summary>
     public double IncomprehensionRate { get; set; } = 0.05;
 

@@ -36,10 +36,73 @@ public sealed partial class CognitionPipeline
 
         MindState mind = GetOrCreate(self.Id.Value, self);
         mind.Factors ??= new AgentFactors(self.Traits);
+        AgentFactors shareFactors = mind.Factors ?? new AgentFactors(self.Traits);
+        bool shared = false;
+
         foreach (Observation observation in observations)
         {
+            // Partage d'une perception (REV-02, décisions P1 et P3) : seule une
+            // information que l'agent ne détient pas encore a une valeur pour son
+            // pair — partager ce qu'il croit déjà n'apprend rien et sature le canal.
+            // Le test d'originalité est fait <b>avant</b> l'écriture de la croyance
+            // par cette observation, sinon tout fait paraîtrait déjà cru. Une
+            // pulsation par agent et par tick au plus, dans l'ordre canonique, avec
+            // le budget d'envoi commun (aucun second budget).
+            bool shareIt = !shared
+                && _options.Communication.ShareObservedFacts
+                && WantsToShare(shareFactors, observation)
+                && !BelievesFact(mind, observation, currentTick);
+
             StoreObservation(mind, self, observation, currentTick, source);
+
+            if (shareIt)
+            {
+                EnqueueSharePulse(self, observation, mind, currentTick);
+                shared = true;
+            }
         }
+    }
+
+    /// <summary>
+    /// L'agent croit-il déjà le fait porté par cette observation ? Même prédicat que
+    /// la déduplication de <see cref="StoreObservation"/> : une croyance absente ou
+    /// expirée ne compte pas. Un type d'observation sans croyance associée (chantier,
+    /// structure, obstacle) est réputé connu : il n'entre pas dans le partage.
+    /// </summary>
+    private bool BelievesFact(MindState mind, Observation observation, ulong currentTick) =>
+        observation.EntityType switch
+        {
+            "entity" => Believes(
+                mind,
+                new Fact(
+                    EntitySubject(observation.EntityId),
+                    KnowledgeBuilder.EntityPositionPredicate,
+                    CachedPosition(observation)),
+                currentTick),
+            "node" => Believes(mind, NodeStateFact(observation), currentTick),
+            _ => true,
+        };
+
+    /// <summary>Croyance courante et non expirée sur ce fait — même seuil que la déduplication mémoire.</summary>
+    private static bool Believes(MindState mind, Fact fact, ulong currentTick) =>
+        mind.Beliefs.TryGet(fact, out Belief? known)
+        && known is { } found
+        && !found.IsExpired(currentTick);
+
+    /// <summary>
+    /// Fait de gisement canonique d'une observation : l'écriture de croyance et le
+    /// test d'originalité lisent ainsi <b>exactement</b> le même sujet et la même valeur.
+    /// </summary>
+    private Fact NodeStateFact(Observation observation)
+    {
+        string label = observation.Attributes.TryGetValue("label", out string? resolved)
+            ? resolved
+            : observation.EntityId.ToString(CultureInfo.InvariantCulture);
+        string amount = observation.Attributes.TryGetValue("amount", out string? quantity) ? quantity : "0";
+        return new Fact(
+            $"node-{label}",
+            KnowledgeBuilder.NodeStatePredicate,
+            string.Concat(CanonicalPosition(observation.Position), ",", amount));
     }
 
     /// <summary>
@@ -145,14 +208,7 @@ public sealed partial class CognitionPipeline
         }
         else if (observation.EntityType == "node")
         {
-            string label = observation.Attributes.TryGetValue("label", out string? resolved)
-                ? resolved
-                : observation.EntityId.ToString(CultureInfo.InvariantCulture);
-            string amount = observation.Attributes.TryGetValue("amount", out string? quantity) ? quantity : "0";
-            Fact state = new(
-                $"node-{label}",
-                KnowledgeBuilder.NodeStatePredicate,
-                string.Concat(CanonicalPosition(observation.Position), ",", amount));
+            Fact state = NodeStateFact(observation);
 
             // Déduplication par la croyance (O(1), sans état caché : la croyance est
             // persistée) : un gisement dont l'état est <b>déjà cru et non expiré</b>

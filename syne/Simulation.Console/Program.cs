@@ -9,6 +9,7 @@ using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Threading.Channels;
 using Simulation.Console.Batch;
 using Simulation.Console.Control;
 using Simulation.Console.Integration;
@@ -289,7 +290,7 @@ public static class Program
             throw new ArgumentException($"URL PRISM invalide : {cli.PrismUrl}");
         }
 
-        int ticks = cli.PrismTicks ?? 100;
+        long ticks = cli.PrismTicks ?? long.MaxValue;
         if (ticks <= 0)
         {
             throw new ArgumentException("--prism-ticks doit être strictement positif.");
@@ -298,6 +299,16 @@ public static class Program
         using var httpClient = new HttpClient { BaseAddress = baseUri };
         string sessionToken = Environment.GetEnvironmentVariable("LIVEX_SESSION_TOKEN") ?? "dev-token";
         var client = new PrismClient(httpClient, sessionToken);
+        var manualCheckpointRequests = Channel.CreateBounded<string>(
+            new BoundedChannelOptions(16)
+            {
+                FullMode = BoundedChannelFullMode.Wait,
+                SingleReader = true,
+                SingleWriter = false,
+            });
+        // Cadence partagée avec la surface de contrôle (REV-13) : la boucle la
+        // relit à chaque tick, un réglage à chaud s'applique à la frontière suivante.
+        var pace = new CoupledPace(cli.PrismTicksPerSecond ?? 0);
 
         // Lancé par le Launcher, SYNE reçoit --control-port : on expose la santé et
         // l'arrêt sur ce port, sans exposer les commandes de contrôle locales (le
@@ -316,7 +327,9 @@ public static class Program
                     // cognition construite : le Launcher attend ce signal avant
                     // d'ouvrir le viewer, donc avant tout démarrage possible.
                     initiallyReady: !cli.PrismStandby,
-                    healthOnly: true);
+                    healthOnly: true,
+                    coupledCheckpointRequests: manualCheckpointRequests.Writer,
+                    coupledPace: pace);
                 controlServer.Start();
                 _ = Task.Run(async () =>
                 {
@@ -331,7 +344,8 @@ public static class Program
             }
         }
 
-        if (cli.PrismSeed is { } seed && cli.PrismContentHash is { } contentHash)
+        string? prismContentHash = cli.PrismContentHash;
+        if (cli.PrismSeed is { } seed && prismContentHash is { } contentHash)
         {
             var prepared = await client.PrepareAsync(seed, contentHash, cli.PrismContentDir);
             System.Console.WriteLine($"PRISM prepare : {prepared.State} (tick {prepared.LastCompletedTick})");
@@ -347,9 +361,19 @@ public static class Program
         bool restoredFromCheckpoint = false;
         if (!string.IsNullOrWhiteSpace(cli.PrismRestoreCheckpoint))
         {
+            string restoreContentHash = prismContentHash ??
+                (await client.GetStatusAsync().ConfigureAwait(false)).ContentHash ??
+                throw new InvalidOperationException("PRISM n'a fourni aucun contentHash pour valider la reprise.");
+            prismContentHash = restoreContentHash;
             var restored = await client.RestoreCheckpointAsync(
                 cli.PrismRestoreCheckpoint!,
-                cli.PrismContentHash ?? string.Empty);
+                restoreContentHash);
+            if (!string.Equals(restored.ContentHash, restoreContentHash, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "PRISM a restauré un checkpoint dont le contentHash ne correspond pas au contenu demandé.");
+            }
+
             restoredCheckpointTick = restored.LastCompletedTick;
             // Reprise sans `--prism-seed` (le host est déjà préparé par le
             // checkpoint) : la graine vient du host restauré, sinon SYNE se
@@ -358,7 +382,9 @@ public static class Program
             restoredSeed = restored.Seed;
             restoredFromCheckpoint = true;
             startTick = CoupledCheckpointStore.NextTickAfterRestore(restoredCheckpointTick);
-            ticks = (int)Math.Max(0, ticks - startTick);
+            ticks = cli.PrismTicks is null
+                ? long.MaxValue - startTick
+                : Math.Max(0, ticks - startTick);
             System.Console.WriteLine(
                 $"PRISM restauration : {restored.State} (dernier tick achevé {restoredCheckpointTick}, reprise à {startTick})");
         }
@@ -367,7 +393,7 @@ public static class Program
         {
             try
             {
-                var started = await client.StartAsync(maxTicks: ticks + (int)startTick);
+                var started = await client.StartAsync(maxTicks: checked(ticks + startTick));
                 System.Console.WriteLine($"PRISM start : {started.State}");
             }
             catch (PrismClientException exception)
@@ -384,6 +410,7 @@ public static class Program
         string checkpointDirectory = cli.PrismCheckpointDir ?? CoupledCheckpointStore.DefaultDirectory;
 
         SimulationLoop? loop = null;
+        IReadOnlyList<ObservationEnvelope> restoredPreviousObservations = [];
         Dictionary<ulong, Entity>? entitiesById = null;
         PrismWorldSynchronizer? synchronizer = null;
         IReadOnlyList<(ulong AgentId, PrismSpawnCell Cell)>? incarnation = null;
@@ -402,6 +429,7 @@ public static class Program
         var stationCells = new Dictionary<ulong, PrismBlockPosition>();
         var placementBlacklist = new Dictionary<ulong, HashSet<PrismBlockPosition>>();
         var pendingProduction = new Dictionary<string, (ulong AgentId, ProductionCommand Command, PrismBlockPosition Cell)>();
+        var exchangeCommandsInFlight = new HashSet<string>(StringComparer.Ordinal);
         // Trace du plan de production : sans elle, un abandon ne dit pas quelle
         // étape a dérivé (les compteurs d'issues ne portent pas l'étape).
         bool productionTrace =
@@ -523,8 +551,13 @@ public static class Program
         if (!string.IsNullOrWhiteSpace(cli.PrismRestoreCheckpoint) && loop is not null)
         {
             long expectedTick = restoredFromCheckpoint ? restoredCheckpointTick : startTick;
+            string expectedContentHash = prismContentHash ??
+                throw new InvalidOperationException("Aucun contentHash PRISM n'est disponible pour valider le snapshot SYNE.");
             CoupledCheckpointLoad load = CoupledCheckpointStore.Load(
-                checkpointDirectory, cli.PrismRestoreCheckpoint!, expectedTick);
+                checkpointDirectory,
+                cli.PrismRestoreCheckpoint!,
+                expectedTick,
+                expectedContentHash);
             if (!load.Succeeded)
             {
                 System.Console.Error.WriteLine($"SYNE — reprise couplée refusée : {load.Error}");
@@ -533,7 +566,11 @@ public static class Program
 
             Simulation.Core.Persistence.SimulationSnapshot restored =
                 Simulation.Core.Persistence.SimulationSnapshotCodec.FromJson(load.Checkpoint!.SnapshotJson);
-            Simulation.Core.Persistence.SimulationSnapshotRestorer.RestoreCognition(loop, restored);
+            Simulation.Core.Persistence.SimulationSnapshotRestorer.RestoreCognition(
+                loop,
+                restored,
+                expectedContentHash);
+            restoredPreviousObservations = load.Checkpoint.PreviousObservations!;
             entitiesById = loop.World.Entities.ToDictionary(e => e.Id.Value);
             System.Console.WriteLine(
                 $"SYNE — cognition restaurée : {restored.Minds.Count} esprit(s) depuis {load.Path} (tick {load.Checkpoint.Tick}, empreinte {load.Checkpoint.Fingerprint}).");
@@ -542,19 +579,51 @@ public static class Program
         // Le checkpoint PRISM et le snapshot SYNE sont écrits au même identifiant
         // et au même tick ; le snapshot SYNE est validé avant toute reprise — un
         // désalignement est refusé plutôt que corrigé en silence.
-        Func<string, long, CancellationToken, Task>? saveCheckpoint = null;
-        if (!string.IsNullOrWhiteSpace(cli.PrismCheckpointId))
+        Func<string, long, IReadOnlyList<ObservationEnvelope>, CancellationToken, Task> saveCheckpoint =
+            async (id, tick, observations, ct) =>
         {
-            saveCheckpoint = async (id, tick, ct) =>
+            if (loop is null)
             {
-                await client.SaveCheckpointAsync(id, ct).ConfigureAwait(false);
-                if (loop is not null)
-                {
-                    string path = CoupledCheckpointStore.Save(checkpointDirectory, id, tick, loop);
-                    System.Console.WriteLine($"SYNE — snapshot couplé : {path} (tick {tick})");
-                }
-            };
-        }
+                throw new InvalidOperationException(
+                    "Impossible de créer un checkpoint couplé avant l'initialisation de la cognition SYNE.");
+            }
+
+            CoupledCheckpointStore.EnsureCheckpointIdAvailable(checkpointDirectory, id);
+            PrismClientStatus status = await client.GetStatusAsync(ct).ConfigureAwait(false);
+            if (status.LastCompletedTick != tick)
+            {
+                throw new InvalidOperationException(
+                    $"Le checkpoint SYNE demande le tick {tick}, mais PRISM est au tick {status.LastCompletedTick}.");
+            }
+
+            string contentHash = status.ContentHash ??
+                throw new InvalidOperationException("PRISM n'a fourni aucun contentHash pour le checkpoint.");
+            if (prismContentHash is not null &&
+                !string.Equals(prismContentHash, contentHash, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "Le contentHash PRISM a changé depuis l'initialisation de la simulation.");
+            }
+
+            prismContentHash = contentHash;
+            PrismClientStatus prismCheckpoint = await client.SaveCheckpointAsync(id, ct).ConfigureAwait(false);
+            if (prismCheckpoint.LastCompletedTick != tick ||
+                !string.Equals(prismCheckpoint.ContentHash, contentHash, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException(
+                    "PRISM a confirmé un checkpoint dont le tick ou le contentHash ne correspond pas à SYNE.");
+            }
+
+            string path = CoupledCheckpointStore.Save(
+                checkpointDirectory,
+                id,
+                tick,
+                loop,
+                contentHash,
+                observations);
+            CoupledCheckpointStore.Commit(checkpointDirectory, id, tick, contentHash);
+            System.Console.WriteLine($"SYNE — snapshot couplé : {path} (tick {tick})");
+        };
 
         // Position SYNE → case PRISM d'approche. L'altitude n'entre pas dans le
         // cheminement PRISM (A* en 2D, `StartMoveOrder` ne contrôle que x/y), elle
@@ -697,6 +766,47 @@ public static class Program
             System.Console.WriteLine("SYNE — démarrage demandé : pilotage du run.");
         }
 
+        // Observabilité (REV-02, décision P4) : un run couplé publie son flux SYNE —
+        // instantanés, décisions, messages et groupes — pour qu'ECHOS puisse le lire.
+        // L'émetteur ne touche pas l'état simulé (lecture et sérialisation ; seuls les
+        // tampons de changement, réservés à l'observabilité, sont vidés). Il est appelé
+        // par `EmitCurrentTickAsync` et jamais par `RunAsync`, qui avancerait la
+        // simulation d'un tick et changerait la trajectoire.
+        Observability.ObservabilityServer? coupledObservability = null;
+        Observability.ObservabilityTickEmitter? coupledEmitter = null;
+        if (loop is not null)
+        {
+            try
+            {
+                coupledObservability = new Observability.ObservabilityServer(
+                    cli.ObservePort ?? Observability.ObservabilityServer.DefaultPort);
+                coupledObservability.Start();
+                coupledEmitter = new Observability.ObservabilityTickEmitter(
+                    loop,
+                    loop.Options.Random.Seed,
+                    coupledObservability);
+                System.Console.WriteLine(
+                    $"SYNE — observabilité couplée : ws://127.0.0.1:{coupledObservability.Port}/");
+            }
+            catch (Exception exception) when (exception is System.Net.HttpListenerException or InvalidOperationException)
+            {
+                // L'observabilité est un service rendu, jamais une condition du run :
+                // un port occupé est signalé et le couplage continue sans elle.
+                coupledObservability = null;
+                coupledEmitter = null;
+                System.Console.Error.WriteLine(
+                    $"SYNE couplé : observabilité indisponible : {exception.Message}");
+            }
+        }
+
+        async Task EmitCoupledTickAsync(long tick, CancellationToken cancellationToken)
+        {
+            if (coupledEmitter is not null)
+            {
+                await coupledEmitter.EmitCurrentTickAsync().ConfigureAwait(false);
+            }
+        }
+
         var runner = new PrismCoupledRunner(
             (request, ct) => StepWhenRunningAsync(client, request, ct),
             decide: (tick, observed) =>
@@ -715,10 +825,37 @@ public static class Program
                     return commands;
                 }
 
-                IReadOnlyList<DecisionRecord> decisions = loop.Cognition.StepCoupled((ulong)tick);
+                IReadOnlyList<DecisionRecord> decisions = loop.Cognition.StepCoupled(
+                    (ulong)tick,
+                    itemCatalog.ExchangeProfiles);
                 decisionsSeen += decisions.Count;
+                foreach (ExchangeSettlement settlement in loop.Cognition.PendingExchangeSettlements)
+                {
+                    if (exchangeCommandsInFlight.Contains(settlement.Offer.OfferId))
+                    {
+                        continue;
+                    }
+
+                    CommandEnvelope? exchangeCommand = PrismExchangeCommandMapper.Map(tick, settlement, itemCatalog);
+                    if (exchangeCommand is null)
+                    {
+                        System.Console.Error.WriteLine(
+                            $"SYNE — règlement d'échange {settlement.Offer.OfferId} impossible : objet absent du catalogue PRISM.");
+                        continue;
+                    }
+
+                    exchangeCommandsInFlight.Add(settlement.Offer.OfferId);
+                    commands.Add(exchangeCommand);
+                    commandsSent++;
+                }
+
                 foreach (DecisionRecord decision in decisions)
                 {
+                    if (decision.Chosen == DesireKind.Trade && decision.Target is { TargetType: "entity" } tradeTarget)
+                    {
+                        loop.Cognition.TryCreateTradeOffer(decision, tradeTarget.TargetId);
+                    }
+
                     decisionsByKind[decision.Chosen] = decisionsByKind.GetValueOrDefault(decision.Chosen) + 1;
                     if (decision.Target is not null)
                     {
@@ -939,6 +1076,18 @@ public static class Program
                 // que PRISM n'exécute rien.
                 foreach (EventEnvelope envelope in result.Events)
                 {
+                    if (envelope.Payload.ValueKind == JsonValueKind.Object &&
+                        envelope.Payload.TryGetProperty("commandId", out JsonElement exchangeIdElement) &&
+                        exchangeIdElement.ValueKind == JsonValueKind.String &&
+                        exchangeIdElement.GetString() is { } exchangeCommandId &&
+                        exchangeCommandId.StartsWith("syne:exchange:", StringComparison.Ordinal) &&
+                        envelope.Kind is "action_completed" or "action_failed")
+                    {
+                        string offerId = exchangeCommandId["syne:exchange:".Length..];
+                        loop?.Cognition.CompleteExchangeSettlement(offerId);
+                        exchangeCommandsInFlight.Remove(offerId);
+                    }
+
                     string reason = envelope.Payload.ValueKind == JsonValueKind.Object &&
                                     envelope.Payload.TryGetProperty("reason", out JsonElement reasonElement) &&
                                     reasonElement.ValueKind == JsonValueKind.String
@@ -1020,17 +1169,37 @@ public static class Program
             },
             onCommandFailed: (agentId, kind, payload, reason, failureTick) =>
             {
+                if (kind == "Echanger")
+                {
+                    using JsonDocument failedPayload = JsonDocument.Parse(payload);
+                    if (failedPayload.RootElement.ValueKind == JsonValueKind.Object &&
+                        failedPayload.RootElement.TryGetProperty("offerId", out JsonElement offerElement) &&
+                        offerElement.ValueKind == JsonValueKind.String &&
+                        offerElement.GetString() is { } offerId)
+                    {
+                        loop?.Cognition.CompleteExchangeSettlement(offerId);
+                        exchangeCommandsInFlight.Remove(offerId);
+                        System.Console.Error.WriteLine(
+                            $"SYNE — échange {offerId} refusé par PRISM à t={failureTick}: {reason}");
+                    }
+                }
+
                 // Refus durable (`path_not_found`, `source_not_found`) : la cible
                 // sort du write-back pour la fenêtre de réessai.
                 failureMemory.Record(agentId, kind, payload, reason, failureTick);
-            });
+            },
+            manualCheckpointRequests: manualCheckpointRequests.Reader,
+            onTickApplied: coupledEmitter is null ? null : EmitCoupledTickAsync,
+            pace: pace);
 
         System.Console.WriteLine($"SYNE — boucle couplée PRISM : {ticks} ticks (départ {startTick})...");
         var run = await runner.RunAsync(
             ticks,
             startTick: startTick,
             checkpointId: cli.PrismCheckpointId,
-            checkpointEvery: cli.PrismCheckpointEvery ?? 0);
+            checkpointEvery: cli.PrismCheckpointEvery ?? 0,
+            ticksPerSecond: pace.TicksPerSecond,
+            initialObservations: restoredPreviousObservations);
         run.Profile?.Report(System.Console.Out);
         if (run.Profile is not null)
         {
@@ -1051,6 +1220,13 @@ public static class Program
                         $"SYNE — relevé JSON du profil couplé non écrit : {exception.Message}");
                 }
             }
+        }
+
+        if (coupledObservability is not null)
+        {
+            System.Console.WriteLine(
+                $"SYNE — observabilité couplée arrêtée : {coupledEmitter?.TicksEmitted ?? 0} tick(s) diffusé(s).");
+            await coupledObservability.DisposeAsync().ConfigureAwait(false);
         }
 
         if (run.LastCheckpointId is not null)
@@ -1544,7 +1720,7 @@ public static class Program
         Xoshiro256StarStar rng = Xoshiro256StarStar.Create(seed);
         Simulation.Core.World.IWorld world;
 
-        EntityTemplate template = EntityTemplate.DefaultA;
+        EntityTemplate template = Simulation.Core.Configuration.AgentTemplateCompiler.Compile(options.Agents);
         if (options.World.ExternalWorld)
         {
             // SYNE-220 étape 2 : bascule par profil — SYNE ne génère plus de
