@@ -42,18 +42,18 @@ public sealed class DeterministicCampaignTests
     // greedy 172e14bab11e7e7e / 6896049703c9b10a / 0181f2dc0e0c3dc5 ;
     // planner ffde28674bbc6174 / 9ec59c6e8875c763 / 779321ec07449a5f.
     [Theory]
-    [InlineData(1UL, "random", "45feb3a52e671d3d")]
+    [InlineData(1UL, "random", "3fc1dc03809961e6")]
     // 9 novembre 2026 : le graphe de déplacement accepte la cellule d'un trou miné (PRISM-102),
     // une station se pose sur le sol de la colonne voisine et le bot outils ne perd plus la
     // chaîne sur `path_not_found`. Greedy et planner bougent, donc leurs empreintes bougent.
-    [InlineData(1UL, "greedy", "07e969d10ef39b57")]
-    [InlineData(1UL, "planner", "ded32fb5921715d9")]
-    [InlineData(2UL, "random", "4d1a06500c08e514")]
-    [InlineData(2UL, "greedy", "b05368e2d80cc52e")]
-    [InlineData(2UL, "planner", "1a97a5ad921b5421")]
-    [InlineData(3UL, "random", "07fbbbe4e6c93f87")]
-    [InlineData(3UL, "greedy", "8b1941833423a638")]
-    [InlineData(3UL, "planner", "d52cb29b82602fa4")]
+    [InlineData(1UL, "greedy", "00784e4161d61d57")]
+    [InlineData(1UL, "planner", "3a34ef571342c49b")]
+    [InlineData(2UL, "random", "d8ffec8a41e0a784")]
+    [InlineData(2UL, "greedy", "ccfba1d979b1c998")]
+    [InlineData(2UL, "planner", "091d79e39b79697d")]
+    [InlineData(3UL, "random", "d2e45d3cc2e9204a")]
+    [InlineData(3UL, "greedy", "533864bf7dbc543d")]
+    [InlineData(3UL, "planner", "f062a53374269913")]
     public void ReducedGoldenCampaignKeepsItsFingerprint(ulong seed, string bot, string expected)
     {
         var root = Path.Combine(BotRunnerTests.FindPrismRoot(), "content", "minimal");

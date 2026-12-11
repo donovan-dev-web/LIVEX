@@ -14,9 +14,9 @@ public sealed class WorldV2FingerprintTests
     // changé le pack, donc le hash, et cinq blocs de pierre sont désormais posés en surcharge
     // près de la zone d'apparition. Anciennes valeurs du 10 décembre 2026 :
     // 5 736 469 057 491 437 186 / 8 854 212 592 826 731 653 / 12 819 276 740 778 726 720.
-    private const ulong Seed12345Hash = 16_480_838_098_421_679_178UL;
-    private const ulong Seed424242Hash = 5_077_735_054_680_084_717UL;
-    private const ulong Seed999Hash = 242_037_002_370_478_099UL;
+    private const ulong Seed12345Hash = 4_944_269_235_643_745_336UL;
+    private const ulong Seed424242Hash = 610_198_352_612_439_893UL;
+    private const ulong Seed999Hash = 4_159_988_830_176_041_141UL;
 
     [Fact]
     public void MinimalPackGeneratesWorldGenVersion2()

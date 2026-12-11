@@ -24,7 +24,11 @@ public sealed class TwoLevelFingerprintTests
     [Fact]
     public void AReorderedInternalEmissionLeavesTheTrajectoryFingerprintUnchanged()
     {
-        var (run, recorded) = RunRecorded(Ticks, agents: 6);
+        // REV-43 (11 décembre 2026) : dix agents au lieu de six. Le monde porte maintenant seize
+        // blocs de pierre près de la zone d'apparition, les agents s'y retrouvent et le tick
+        // publie de nouveau plusieurs observations — la condition du test (« un tick publie au
+        // moins deux observations ») n'était plus remplie à six agents.
+        var (run, recorded) = RunRecorded(Ticks, agents: 10);
 
         // The run is long enough for whole sampling windows, and the runner's own accumulation
         // agrees with a recomputation from the recorded ticks: the two paths hash the same frames.
