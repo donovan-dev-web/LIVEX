@@ -108,13 +108,27 @@ Décisions :
 4. Je n'ajoute aucun événement « obstacle vu » : ce serait une donnée de PRISM présentée comme une
    donnée de SYNE, donc un mensonge d'attribution.
 
-Questions pour le propriétaire :
+## 6. Réponses du propriétaire (12 décembre 2026) — et ce qu'elles changent
 
-1. **Autorité de géométrie** : PRISM seul, ou flux PRISM → SYNE ? Si flux, c'est un ajout au contrat
-   SYNE↔PRISM — décision de contrat, pas de câblage.
-2. **Forme des obstacles vus par SYNE** : cases (fidèles) ou disques (avec un rayon à choisir) ?
-3. **Effet** : observation pure, ligne de vue réactivée, ou navigation ? La ligne de vue est déjà
-   écrite mais neutralisée ; la réactiver change la trajectoire, donc c'est une décision de
-   campagne avec empreintes recalées.
-4. **Clés inertes** : faut-il un avertissement au chargement quand `world.obstacles` est vrai en
-   monde externe (aujourd'hui silence total), ou documenter l'inertie et rien d'autre ?
+1. **Autorité sur la géométrie : PRISM seul, pour l'instant.** Un flux PRISM → SYNE est un ajout au
+   contrat SYNE↔PRISM : il ne se décide pas la nuit et doit être justifié par une expérience, pas
+   par symétrie avec les territoires. Question consignée. **Aucun code.**
+2. **Forme reçue : aucune** tant que le flux n'existe pas. Si un jour il existe, la fidélité prime :
+   cases `{x, y, z, material}`, pas de disque, donc **aucun rayon à choisir**. **Aucun code.**
+3. **Effet : observation pure d'abord.** Réactiver la ligne de vue est une règle déjà écrite mais
+   neutralisée, et elle recale des empreintes : décision à froid, pas cette nuit. La navigation
+   reste chez PRISM. **Aucun code.**
+4. **Clés inertes : documenter l'inertie**, et ajouter l'avertissement au chargement quand
+   `world.obstacles` est vrai en monde externe — « si c'est petit et que ça ne touche aucune
+   empreinte, sinon dans la phase de nettoyage ». **Reporté à la phase de nettoyage** :
+   `SimulationOptionsValidator` ne rend que des erreurs (une erreur casserait `full.json`, qui
+   déclare `obstacles: true`), et un canal d'avertissement est un ajout d'API, pas un ajout de
+   ligne. Je ne l'ai pas forcé cette nuit, pour deux raisons : ce serait du code hors sujet dans une
+   pièce de mesures, et il aurait invalidé la provenance du relevé machine (le JSON enregistre le
+   commit et l'état de l'arbre). L'inertie est documentée ici et dans le backlog.
+
+## 7. Ce que la revue retient (constat inchangé)
+
+Les obstacles restent inertes dans SYNE, et c'est **cohérent** avec la décision d'architecture :
+la géométrie est chez PRISM, le launcher l'affiche depuis PRISM, et `world.obstacleLayout` est une
+clé sans effet qu'il faut annoncer comme telle plutôt que faire semblant.

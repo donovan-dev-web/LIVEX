@@ -1,0 +1,702 @@
+{
+  "schema": "livex.prism.coupled-tick-benchmark.v1",
+  "runVersion": 1,
+  "generatedAtUtc": "2026-12-11T22:02:21Z",
+  "seed": 7,
+  "contentHash": "603EBB241CDED4271F72507563708A5036EC1343E29CC61B0F3C8510B16EE9E1",
+  "protocol": {
+    "contentDir": "prism/content/minimal",
+    "production": [
+      "stone_pickaxe",
+      "chest",
+      "wooden_bucket",
+      "stone_hoe",
+      "furnace"
+    ],
+    "runsPerScenario": 3,
+    "warmupRunsPerScenario": 1,
+    "highPriorityProcesses": true,
+    "varianceThresholdPct": 10.0,
+    "varianceDefinition": "(max - min) / mediane des medianes de run, en % (publie)",
+    "reproducibilityMetric": "erreur-type relative des medianes de run : ecart-type / sqrt(n) / mediane, en %",
+    "varianceGatedOn": "phases publiees (perception, pathfinding, macros, writes, total)",
+    "p95Definition": "interpolation lineaire sur les ticks mesures de chaque run, puis mediane des runs",
+    "excludedTicksPerRun": "tick 0 (caches froids) et dernier tick (arret du run)",
+    "checkpointOnStop": false,
+    "checkpointOnStopReason": "le checkpoint d'arret n'est pas un cout de tick ; a 1 000 agents sa serialisation depasse la limite JSON de 125 Mo et ferait echouer le run",
+    "phases": {
+      "perception": "phase Perception du monde",
+      "pathfinding": "phase ApplyWrites (recherche de chemin et application des ecritures differees)",
+      "macros": "phase AdvanceMacroActions",
+      "writes": "duree cumulee des ecritures differees, sous-ensemble d'ApplyWrites",
+      "updates": "somme des phases ScheduledUpdates, RandomUpdates, WearExpiryAndConstruction, Calendar",
+      "transport": "appel /data/tick cote client moins le tick du monde cote hote",
+      "total": "duree du tick du monde (toutes phases + serialisation du resultat)",
+      "roundTrip": "appel /data/tick cote client (transport + handler complet de l'hote)"
+    },
+    "budgetsFrom": "docs/prism/PERFORMANCE.md §2 (1000 agents) et §1 (100 agents)"
+  },
+  "provenance": {
+    "gitCommit": "72b131a",
+    "gitBranch": "review/projet-v2",
+    "workingTreeDirty": false,
+    "dotnet": "10.0.405",
+    "platform": "win32",
+    "python": "3.12.10",
+    "cpus": 12,
+    "host": "prism/Prism.Host (Release), PRISM_BENCHMARK_JSON",
+    "client": "syne/Simulation.Console (Release), SYNE_COUPLED_PROFILE_JSON"
+  },
+  "scenarios": [
+    {
+      "agents": 100,
+      "ticks": 25,
+      "runs": 3,
+      "measuredTicksPerRun": [
+        23,
+        23,
+        23
+      ],
+      "excludedTicks": {
+        "firstTick": 0,
+        "lastTick": 24,
+        "reason": "caches froids et checkpoint d'arret"
+      },
+      "fingerprints": [
+        "a9bfc78c7f13a6dd",
+        "a9bfc78c7f13a6dd",
+        "a9bfc78c7f13a6dd"
+      ],
+      "fingerprintStable": true,
+      "completedTicks": [
+        "25/25",
+        "25/25",
+        "25/25"
+      ],
+      "phases": {
+        "perception": {
+          "medianMs": 19.099,
+          "p95Ms": 29.435,
+          "runMediansMs": [
+            19.099,
+            19.651,
+            16.094
+          ],
+          "runP95Ms": [
+            29.435,
+            27.685,
+            33.92
+          ],
+          "spreadPct": 18.62,
+          "standardErrorPct": 5.79
+        },
+        "pathfinding": {
+          "medianMs": 0.268,
+          "p95Ms": 7.359,
+          "runMediansMs": [
+            0.305,
+            0.268,
+            0.178
+          ],
+          "runP95Ms": [
+            7.771,
+            7.116,
+            7.359
+          ],
+          "spreadPct": 47.39,
+          "standardErrorPct": 14.07
+        },
+        "macros": {
+          "medianMs": 2.868,
+          "p95Ms": 25.867,
+          "runMediansMs": [
+            3.136,
+            2.163,
+            2.868
+          ],
+          "runP95Ms": [
+            21.385,
+            31.581,
+            25.867
+          ],
+          "spreadPct": 33.93,
+          "standardErrorPct": 10.12
+        },
+        "total": {
+          "medianMs": 31.196,
+          "p95Ms": 602.379,
+          "runMediansMs": [
+            33.119,
+            28.75,
+            31.196
+          ],
+          "runP95Ms": [
+            587.043,
+            602.379,
+            607.154
+          ],
+          "spreadPct": 14.01,
+          "standardErrorPct": 4.05,
+          "budgetMs": 50.0,
+          "gapMs": -18.804,
+          "gapPctOfBudget": -37.6
+        },
+        "writes": {
+          "medianMs": 0.264,
+          "p95Ms": 7.351,
+          "runMediansMs": [
+            0.3,
+            0.264,
+            0.175
+          ],
+          "runP95Ms": [
+            7.763,
+            7.11,
+            7.351
+          ],
+          "spreadPct": 47.35,
+          "standardErrorPct": 14.07
+        },
+        "updates": {
+          "medianMs": 0.197,
+          "p95Ms": 0.264,
+          "runMediansMs": [
+            0.197,
+            0.197,
+            0.177
+          ],
+          "runP95Ms": [
+            0.264,
+            0.269,
+            0.235
+          ],
+          "spreadPct": 10.15,
+          "standardErrorPct": 3.38
+        },
+        "transport": {
+          "medianMs": 15.921,
+          "p95Ms": 125.07,
+          "runMediansMs": [
+            13.871,
+            16.472,
+            15.921
+          ],
+          "runP95Ms": [
+            125.07,
+            127.096,
+            121.625
+          ],
+          "spreadPct": 16.34,
+          "standardErrorPct": 4.97
+        }
+      },
+      "allocation": {
+        "medianBytesPerTick": 8033272.0,
+        "medianMbPerTick": 7.7,
+        "runMediansBytesPerTick": [
+          8033272.0,
+          8034016.0,
+          8031600.0
+        ],
+        "medianBytesPerTickInWrites": 8200.0,
+        "variancePct": 0.03
+      },
+      "gcPause": {
+        "medianMsPerTick": 1.768,
+        "p95MsPerTick": 31.896,
+        "runMediansMsPerTick": [
+          1.768,
+          2.101,
+          1.515
+        ],
+        "variancePct": 33.14
+      },
+      "roundTrip": {
+        "medianMs": 48.206,
+        "p95Ms": 661.215,
+        "runMediansMs": [
+          48.443,
+          48.206,
+          45.754
+        ],
+        "variancePct": 5.58
+      },
+      "client": {
+        "decide": {
+          "medianMs": 8.993,
+          "runMediansMs": [
+            7.722,
+            11.194,
+            8.993
+          ],
+          "variancePct": 38.61
+        },
+        "apply": {
+          "medianMs": 18.513,
+          "runMediansMs": [
+            17.862,
+            21.515,
+            18.513
+          ],
+          "variancePct": 19.73
+        }
+      },
+      "variance": {
+        "spreadDefinition": "(max - min) / mediane des medianes de run, en %",
+        "standardErrorDefinition": "ecart-type des medianes de run / sqrt(n) / mediane, en %",
+        "gatedMetric": "standardErrorPct",
+        "gatedPhases": [
+          "perception",
+          "pathfinding",
+          "macros",
+          "writes",
+          "total"
+        ],
+        "maxVariancePct": 47.39,
+        "maxStandardErrorPct": 14.07,
+        "thresholdPct": 10.0,
+        "passed": false
+      }
+    },
+    {
+      "agents": 500,
+      "ticks": 10,
+      "runs": 3,
+      "measuredTicksPerRun": [
+        8,
+        8,
+        8
+      ],
+      "excludedTicks": {
+        "firstTick": 0,
+        "lastTick": 9,
+        "reason": "caches froids et checkpoint d'arret"
+      },
+      "fingerprints": [
+        "cc012044c081b15d",
+        "cc012044c081b15d",
+        "cc012044c081b15d"
+      ],
+      "fingerprintStable": true,
+      "completedTicks": [
+        "10/10",
+        "10/10",
+        "10/10"
+      ],
+      "phases": {
+        "perception": {
+          "medianMs": 89.403,
+          "p95Ms": 173.106,
+          "runMediansMs": [
+            91.75,
+            89.403,
+            85.787
+          ],
+          "runP95Ms": [
+            174.305,
+            173.106,
+            165.667
+          ],
+          "spreadPct": 6.67,
+          "standardErrorPct": 1.94
+        },
+        "pathfinding": {
+          "medianMs": 2.085,
+          "p95Ms": 12.843,
+          "runMediansMs": [
+            1.792,
+            2.085,
+            2.323
+          ],
+          "runP95Ms": [
+            11.928,
+            13.409,
+            12.843
+          ],
+          "spreadPct": 25.47,
+          "standardErrorPct": 7.37
+        },
+        "macros": {
+          "medianMs": 20.662,
+          "p95Ms": 30.416,
+          "runMediansMs": [
+            20.662,
+            20.594,
+            21.523
+          ],
+          "runP95Ms": [
+            30.416,
+            32.063,
+            29.225
+          ],
+          "spreadPct": 4.5,
+          "standardErrorPct": 1.45
+        },
+        "total": {
+          "medianMs": 961.642,
+          "p95Ms": 2138.688,
+          "runMediansMs": [
+            956.918,
+            961.642,
+            976.881
+          ],
+          "runP95Ms": [
+            2173.091,
+            2133.699,
+            2138.688
+          ],
+          "spreadPct": 2.08,
+          "standardErrorPct": 0.63
+        },
+        "writes": {
+          "medianMs": 2.074,
+          "p95Ms": 12.833,
+          "runMediansMs": [
+            1.784,
+            2.074,
+            2.308
+          ],
+          "runP95Ms": [
+            11.917,
+            13.398,
+            12.833
+          ],
+          "spreadPct": 25.24,
+          "standardErrorPct": 7.3
+        },
+        "updates": {
+          "medianMs": 0.182,
+          "p95Ms": 0.326,
+          "runMediansMs": [
+            0.172,
+            0.182,
+            0.185
+          ],
+          "runP95Ms": [
+            0.326,
+            0.325,
+            0.335
+          ],
+          "spreadPct": 7.4,
+          "standardErrorPct": 2.24
+        },
+        "transport": {
+          "medianMs": 92.123,
+          "p95Ms": 709.657,
+          "runMediansMs": [
+            90.067,
+            92.123,
+            97.644
+          ],
+          "runP95Ms": [
+            746.123,
+            657.835,
+            709.657
+          ],
+          "spreadPct": 8.22,
+          "standardErrorPct": 2.46
+        }
+      },
+      "allocation": {
+        "medianBytesPerTick": 308940056.0,
+        "medianMbPerTick": 294.6,
+        "runMediansBytesPerTick": [
+          316356020.0,
+          308940056.0,
+          304193356.0
+        ],
+        "medianBytesPerTickInWrites": 307500.0,
+        "variancePct": 3.94
+      },
+      "gcPause": {
+        "medianMsPerTick": 36.037,
+        "p95MsPerTick": 158.229,
+        "runMediansMsPerTick": [
+          34.923,
+          38.654,
+          36.037
+        ],
+        "variancePct": 10.35
+      },
+      "roundTrip": {
+        "medianMs": 1389.069,
+        "p95Ms": 2667.739,
+        "runMediansMs": [
+          1398.082,
+          1345.155,
+          1389.069
+        ],
+        "variancePct": 3.81
+      },
+      "client": {
+        "decide": {
+          "medianMs": 36.858,
+          "runMediansMs": [
+            36.971,
+            36.858,
+            35.178
+          ],
+          "variancePct": 4.86
+        },
+        "apply": {
+          "medianMs": 94.011,
+          "runMediansMs": [
+            94.011,
+            96.725,
+            89.506
+          ],
+          "variancePct": 7.68
+        }
+      },
+      "variance": {
+        "spreadDefinition": "(max - min) / mediane des medianes de run, en %",
+        "standardErrorDefinition": "ecart-type des medianes de run / sqrt(n) / mediane, en %",
+        "gatedMetric": "standardErrorPct",
+        "gatedPhases": [
+          "perception",
+          "pathfinding",
+          "macros",
+          "writes",
+          "total"
+        ],
+        "maxVariancePct": 25.47,
+        "maxStandardErrorPct": 7.37,
+        "thresholdPct": 10.0,
+        "passed": true
+      }
+    },
+    {
+      "agents": 1000,
+      "ticks": 8,
+      "runs": 3,
+      "measuredTicksPerRun": [
+        6,
+        6,
+        6
+      ],
+      "excludedTicks": {
+        "firstTick": 0,
+        "lastTick": 7,
+        "reason": "caches froids et checkpoint d'arret"
+      },
+      "fingerprints": [
+        "276b0534a390b724",
+        "276b0534a390b724",
+        "276b0534a390b724"
+      ],
+      "fingerprintStable": true,
+      "completedTicks": [
+        "8/8",
+        "8/8",
+        "8/8"
+      ],
+      "phases": {
+        "perception": {
+          "medianMs": 185.453,
+          "p95Ms": 255.937,
+          "runMediansMs": [
+            185.453,
+            186.605,
+            184.573
+          ],
+          "runP95Ms": [
+            267.57,
+            255.937,
+            252.113
+          ],
+          "spreadPct": 1.1,
+          "standardErrorPct": 0.32,
+          "budgetMs": 35.0,
+          "gapMs": 150.453,
+          "gapPctOfBudget": 429.9
+        },
+        "pathfinding": {
+          "medianMs": 3.244,
+          "p95Ms": 13.793,
+          "runMediansMs": [
+            3.244,
+            3.699,
+            3.191
+          ],
+          "runP95Ms": [
+            14.097,
+            13.793,
+            13.656
+          ],
+          "spreadPct": 15.66,
+          "standardErrorPct": 4.97,
+          "budgetMs": 90.0,
+          "gapMs": -86.756,
+          "gapPctOfBudget": -96.4
+        },
+        "macros": {
+          "medianMs": 33.287,
+          "p95Ms": 59.056,
+          "runMediansMs": [
+            32.871,
+            33.287,
+            38.822
+          ],
+          "runP95Ms": [
+            59.056,
+            61.687,
+            58.495
+          ],
+          "spreadPct": 17.87,
+          "standardErrorPct": 5.76
+        },
+        "total": {
+          "medianMs": 394.438,
+          "p95Ms": 4112.276,
+          "runMediansMs": [
+            410.688,
+            392.836,
+            394.438
+          ],
+          "runP95Ms": [
+            4197.378,
+            4112.276,
+            4024.23
+          ],
+          "spreadPct": 4.53,
+          "standardErrorPct": 1.45,
+          "budgetMs": 250.0,
+          "gapMs": 144.438,
+          "gapPctOfBudget": 57.8
+        },
+        "writes": {
+          "medianMs": 3.232,
+          "p95Ms": 13.782,
+          "runMediansMs": [
+            3.232,
+            3.688,
+            3.178
+          ],
+          "runP95Ms": [
+            14.085,
+            13.782,
+            13.645
+          ],
+          "spreadPct": 15.77,
+          "standardErrorPct": 5.0
+        },
+        "updates": {
+          "medianMs": 0.195,
+          "p95Ms": 0.349,
+          "runMediansMs": [
+            0.195,
+            0.202,
+            0.181
+          ],
+          "runP95Ms": [
+            0.334,
+            0.642,
+            0.349
+          ],
+          "spreadPct": 10.51,
+          "standardErrorPct": 3.09,
+          "budgetMs": 20.0,
+          "gapMs": -19.805,
+          "gapPctOfBudget": -99.0
+        },
+        "transport": {
+          "medianMs": 455.55,
+          "p95Ms": 1309.923,
+          "runMediansMs": [
+            510.167,
+            447.143,
+            455.55
+          ],
+          "runP95Ms": [
+            1325.052,
+            1309.923,
+            1275.811
+          ],
+          "spreadPct": 13.83,
+          "standardErrorPct": 4.34,
+          "budgetMs": 40.0,
+          "gapMs": 415.55,
+          "gapPctOfBudget": 1038.9
+        }
+      },
+      "allocation": {
+        "medianBytesPerTick": 141923648.0,
+        "medianMbPerTick": 135.3,
+        "runMediansBytesPerTick": [
+          141923648.0,
+          134212924.0,
+          142457232.0
+        ],
+        "medianBytesPerTickInWrites": 508400.0,
+        "variancePct": 5.81
+      },
+      "gcPause": {
+        "medianMsPerTick": 29.136,
+        "p95MsPerTick": 280.799,
+        "runMediansMsPerTick": [
+          29.136,
+          34.367,
+          28.502
+        ],
+        "variancePct": 20.13
+      },
+      "roundTrip": {
+        "medianMs": 1131.082,
+        "p95Ms": 5278.003,
+        "runMediansMs": [
+          1165.19,
+          1125.219,
+          1131.082
+        ],
+        "variancePct": 3.53
+      },
+      "client": {
+        "decide": {
+          "medianMs": 86.843,
+          "runMediansMs": [
+            84.962,
+            86.843,
+            88.602
+          ],
+          "variancePct": 4.19
+        },
+        "apply": {
+          "medianMs": 365.066,
+          "runMediansMs": [
+            360.106,
+            365.066,
+            369.516
+          ],
+          "variancePct": 2.58
+        }
+      },
+      "variance": {
+        "spreadDefinition": "(max - min) / mediane des medianes de run, en %",
+        "standardErrorDefinition": "ecart-type des medianes de run / sqrt(n) / mediane, en %",
+        "gatedMetric": "standardErrorPct",
+        "gatedPhases": [
+          "perception",
+          "pathfinding",
+          "macros",
+          "writes",
+          "total"
+        ],
+        "maxVariancePct": 17.87,
+        "maxStandardErrorPct": 5.76,
+        "thresholdPct": 10.0,
+        "passed": true
+      }
+    }
+  ],
+  "acceptance": {
+    "command": "python scripts/prism-coupled-benchmark.py",
+    "runsPerScenario": 3,
+    "varianceThresholdPct": 10.0,
+    "maxVariancePct": 47.39,
+    "maxStandardErrorPct": 14.07,
+    "gatedMetric": "standardErrorPct",
+    "allVariancesUnderThreshold": false,
+    "allFingerprintsStable": true
+  },
+  "durationSeconds": 466.3
+}
