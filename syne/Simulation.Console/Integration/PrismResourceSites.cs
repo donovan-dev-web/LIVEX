@@ -130,6 +130,11 @@ public sealed class PrismResourceSites
         var nodes = new List<ResourceNode>();
         var claimedColumns = new HashSet<(int X, int Y, ResourceKind)>();
         var countsByKind = new Dictionary<ResourceKind, int>();
+        // REV-43 (11 décembre 2026) : une case d'approche ne sert qu'à un bloc. Sans ce
+        // contrôle, deux blocs distants de 2 revendiquaient la même case (« premier voisin
+        // praticable »), et douze agents s'entassaient sur une case qui ne dessert que deux
+        // blocs. Mesuré : 26 dispatches de pierre sur 6 cases, dont 12 sur (104,71,35).
+        var claimedApproach = new HashSet<(int X, int Y, int Z)>();
 
         foreach (PrismBlockCell block in grid.Blocks
                      .OrderBy(block => block.Y)
@@ -143,17 +148,26 @@ public sealed class PrismResourceSites
             }
 
             PrismBlockPosition? approach = null;
+            PrismBlockPosition? shareable = null;
             foreach ((int dx, int dy) in ExposureNeighbourhood)
             {
                 int x = block.X + dx;
                 int y = block.Y + dy;
                 if (grid.TryFeetZ(x, y, out int feetZ) && feetZ == block.Z)
                 {
-                    approach = new PrismBlockPosition(x, y, feetZ);
-                    break;
+                    var candidate = new PrismBlockPosition(x, y, feetZ);
+                    // Repli : si toutes les cases voisines sont déjà revendiquées, mieux
+                    // vaut partager une case que perdre le bloc.
+                    shareable ??= candidate;
+                    if (claimedApproach.Add((x, y, feetZ)))
+                    {
+                        approach = candidate;
+                        break;
+                    }
                 }
             }
 
+            approach ??= shareable;
             if (approach is not { } cell)
             {
                 continue;

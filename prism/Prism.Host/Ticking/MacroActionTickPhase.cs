@@ -63,6 +63,43 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
 
     private readonly ActionDurationTracker? _durations;
 
+    /// <summary>
+    /// Délai d'expiration d'une macro-actions sans progrès, en ticks (REV-43, 11 décembre 2026).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// Motif : mesuré le 11 décembre 2026, 24 macros de pierre sur 26 n'avaient ni succès ni
+    /// refus à 500 ticks. Une macro qui ne bouge plus bloquait donc en silence, et l'agent
+    /// restait occupé indéfiniment sans que rien ne le dise. Un abandon muet est un piège
+    /// d'interprétation : la même faute que les six événements promis et jamais émis (D9).
+    /// </para>
+    /// <para>
+    /// Valeur : <b>300</b> ticks, choisie sur deux mesures, pas au hasard.
+    /// <list type="number">
+    /// <item>la macro productive la plus longue mesurée le 11 décembre 2026 (graine 7, 100
+    /// agents, profil minimal) a duré <b>81</b> ticks : 300 vaut 3,7 fois ce maximum ;</item>
+    /// <item>c'est la fenêtre déjà employée par SYNE pour un refus durable
+    /// (`PrismCommandFailureMemory`, 300 ticks) : une seule durée de mémoire dans le projet.</item>
+    /// </list>
+    /// La borne est un constat, pas une garantie : un profil plus vaste (trajet plus long que
+    /// l'indice de 8 blocs) la dépasserait, et il faudra la re-mesurer.
+    /// </para>
+    /// </remarks>
+    public const long MacroStalledTicks = 300;
+
+    /// <summary>
+    /// Tick d'ouverture de la macro-actions en cours, par agent.
+    /// </summary>
+    /// <remarks>
+    /// La borne porte sur la <b>durée de vie</b> de la macro, pas sur un silence de progrès :
+    /// mesuré le 11 décembre 2026, les macros de pierre qui n'aboutissent pas continuent de
+    /// faire des pas et changent d'étape. Une borne sur le silence ne les voit donc jamais
+    /// (zéro expiration mesurée ainsi), alors qu'elles durent plus de 300 ticks.
+    /// Non persisté : reconstruit vide après une reprise, comme la mémoire des refus durables
+    /// de SYNE. Une reprise redonne un délai plein, ce qui ne peut que retarder un abandon.
+    /// </remarks>
+    private readonly Dictionary<ulong, long> _macroSince = [];
+
     public WorldTickPhase Phase => WorldTickPhase.AdvanceMacroActions;
 
     public void Execute(WorldTickContext context)
@@ -80,6 +117,24 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
 
         foreach (var agentId in _macros.ActiveAgentIds)
         {
+            // Durée de vie de la macro, avant tout `continue` : une macro en attente d'une
+            // action différée ou occupée par une action à durée ne passe jamais par la suite
+            // de la boucle, et un contrôle placé plus bas ne la voit donc jamais (mesuré :
+            // zéro expiration avec le contrôle après les `continue`).
+            if (_macroSince.TryGetValue(agentId, out long since))
+            {
+                if (context.Tick - since >= MacroStalledTicks)
+                {
+                    _macroSince.Remove(agentId);
+                    FailMacro(context, agentId, "macro_stalled", 0);
+                    continue;
+                }
+            }
+            else
+            {
+                _macroSince[agentId] = context.Tick;
+            }
+
             if (_deferred is not null && _deferred.TryTake(agentId, out var resolution))
             {
                 CompleteDeferredStep(context, agentId, resolution);
@@ -172,6 +227,15 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
                 Console.Error.WriteLine($"[macro] agent {agentId} tick {context.Tick}: queuing Plant at {step.Target}");
             }
             QueueStep(context, agentId, step, sources);
+        }
+
+        if (_macroSince.Count != 0)
+        {
+            var active = _macros.ActiveAgentIds;
+            foreach (var finished in _macroSince.Keys.Where(key => !active.Contains(key)).ToArray())
+            {
+                _macroSince.Remove(finished);
+            }
         }
     }
 

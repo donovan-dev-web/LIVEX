@@ -309,6 +309,16 @@ Chaque événement porte `{protocolVersion, tick, eventId, kind, agentId?, paylo
 | `macro_step_deferred` | `commandId`, étape en attente de résolution |
 | `perturbation_applied` | tick, identifiant, aire, matériau |
 
+Code d'échec ajouté le 11 décembre 2026 (REV-43) — **MINOR**, par la règle du §14 :
+
+- `macro_stalled` — une macro-actions (`ObtenirObjet`, `FabriquerMacro`, `Cultiver`) a duré
+  plus de 300 ticks sans aboutir ; elle est retirée et l'échec est motivé. Avant ce correctif,
+  la macro disparaissait sans événement : mesuré le 11 décembre 2026, 24 macros de pierre sur
+  26 n'avaient ni succès ni refus à 500 ticks, et rien ne le disait. La borne est un constat
+  daté (3,7 × la macro productive la plus longue mesurée, 81 ticks), pas une garantie : un
+  profil dont l'indice dépasserait 8 blocs la dépasserait. Détail :
+  [REV-43](../reviews/REV-43-ETUDE-MACRO-ABANDON-2026-12-11.md).
+
 **Réservés, non promis** (D9) : `action_interrupted`, `block_changed_nearby`, `site_progress`,
 `structure_completed`, `structure_damaged`, `agent_status_changed`. Aucun host `1.0.0` ne les
 émet ; la `2.0.0` ne les promet pas. Un consommateur ne doit jamais fonder une replanification
@@ -585,3 +595,4 @@ sans émetteur SYNE.
 | :-- | :-- | :-- |
 | 10 décembre 2026 | Création de la pré-release `2.0.0` : décisions D1 à D11, table des phases, états, commandes, observations, événements, frontière, population fixe, exemples, effets sur les empreintes, état de publication | REV-01 |
 | 10 décembre 2026 | Définition du contact : rayon de perception, jamais le partage de case (§9, §10) | décision du propriétaire du 10 décembre 2026, après l'analyse de la règle d'occupation (REV-03 R6) |
+| 11 décembre 2026 | Nouveau code d'échec `macro_stalled` documenté au §8 (ajout **MINOR**, aucun kind ni événement nouveau) | REV-43 : une macro qui n'aboutit pas rendait auparavant aucun événement (24 cas mesurés sur 26) |
