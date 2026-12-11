@@ -852,6 +852,12 @@ public static class Program
                     loop,
                     loop.Options.Random.Seed,
                     coupledObservability);
+                // REV-46 : la trace des engagements de production est branchée sur
+                // l'émetteur — lecture seule, l'exécutif n'est pas modifié.
+                if (production is { } engagementSource)
+                {
+                    coupledEmitter.AttachProductionEngagements(engagementSource);
+                }
                 System.Console.WriteLine(
                     $"SYNE — observabilité couplée : ws://127.0.0.1:{coupledObservability.Port}/");
             }
@@ -1023,7 +1029,8 @@ public static class Program
                             continue;
                         }
 
-                        production.MarkIssued(decision.EntityId, productionCommandId);
+                        // REV-46 : le tick d'émission entre dans la trace de l'engagement.
+                        production.MarkIssued(decision.EntityId, productionCommandId, tick);
                         pendingProduction[productionCommandId] = (
                             decision.EntityId,
                             productionCommand,

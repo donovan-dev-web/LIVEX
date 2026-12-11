@@ -23,12 +23,18 @@ public sealed record TrustObservation(string PeerId, double Trust);
 /// champ additif du snapshot agent (contrat 0.3.0), émis sous drapeau
 /// <c>agents.actions.commitments.enabled</c>.
 /// </summary>
+/// <remarks>
+/// REV-46 (11 décembre 2026) : <c>ResolvedTick</c> ajouté (additif) — l'échéance
+/// existait, l'issue existait (<c>Status</c>), mais pas l'instant de l'issue. La
+/// valeur est 0 tant que l'engagement est en attente, comme dans le monde.
+/// </remarks>
 public sealed record CommitmentObservation(
     string ToEntityId,
     string RequestType,
     string Status,
     ulong CreatedTick,
-    ulong ExpiryTick);
+    ulong ExpiryTick,
+    ulong ResolvedTick);
 
 /// <summary>
 /// État d'une entité dans un <see cref="WorldSnapshot"/>.
@@ -191,7 +197,8 @@ public sealed record AgentSnapshot
                 commitment.RequestType,
                 commitment.Status.ToString(),
                 commitment.CreatedTick,
-                commitment.ExpiryTick));
+                commitment.ExpiryTick,
+                commitment.ResolvedTick));
         }
 
         return new AgentSnapshot(

@@ -81,6 +81,8 @@ public sealed partial class CognitionPipeline
         mind.DeliberatedThisTick = false;
         mind.InterruptedThisTick = false;
         mind.DecisionStateThisTick = DecisionState.None;
+        // REV-46 : la trace de plan est celle du tick courant, jamais celle d'hier.
+        mind.LastPlanTrace = null;
 
         int observed = 0;
         bool announced = false;

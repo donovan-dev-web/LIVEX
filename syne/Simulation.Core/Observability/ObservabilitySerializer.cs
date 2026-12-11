@@ -398,6 +398,8 @@ public static class ObservabilitySerializer
                     ["status"] = commitment.Status,
                     ["createdTick"] = commitment.CreatedTick,
                     ["expiryTick"] = commitment.ExpiryTick,
+                    // REV-46 : instant de l'issue (0 tant que l'engagement est en attente).
+                    ["resolvedTick"] = commitment.ResolvedTick,
                 });
             }
 

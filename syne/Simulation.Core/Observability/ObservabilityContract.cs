@@ -36,8 +36,19 @@ public static class ObservabilityContract
     /// `members.Count`). Décision du propriétaire du 11 décembre 2026 : un test n'est pas
     /// un consommateur légitime ; les tests concernés calculent désormais la valeur sur
     /// les membres. Aucun autre champ n'est retiré ; rien d'autre ne change.
+    ///
+    /// 0.7.0 → 0.8.0 (REV-46, 11 décembre 2026) : **champs additifs** de trace du
+    /// planificateur et des engagements — `plan` dans `decision_made`
+    /// (`{key, target, stepIndex, stepCount, steps[]}`, `null` sans plan), deux
+    /// événements typés `plan_changed` (`{key, target, stepIndex, stepCount, kind,
+    /// steps[], reason?}`) et `production_engagement` (`{goal, stepIndex, stepCount,
+    /// step, commandId, issuedTick, retryAtTick, failures, lastReason}`), et
+    /// `resolvedTick` dans `agents[].commitments[]`. Donnée brute seulement, aucun
+    /// compteur ni moyenne ; `reason` reprend le motif d'issue existant
+    /// (`macro_stalled`, `source_not_found`, …). Rien n'est retiré, renommé ni
+    /// altéré côté contrat SYNE↔PRISM.
     /// </remarks>
-    public const string Version = "0.7.0";
+    public const string Version = "0.8.0";
 
     /// <summary>
     /// Version du moteur : identifie les
@@ -186,6 +197,24 @@ public static class ObservabilityContract
 
     /// <summary>Exécution d'action terminée (SYNE-040).</summary>
     public const string ActionCompleted = "action_completed";
+
+    /// <summary>
+    /// Changement de plan d'un esprit (REV-46) : plan adopté, étape franchie, plan
+    /// terminé, ou replanification après échec. Émis par l'émetteur au tick exact,
+    /// uniquement quand le planificateur est actif et qu'un changement a eu lieu.
+    /// Charge utile {kind, key, target, stepIndex, stepCount, steps[], reason?}.
+    /// </summary>
+    public const string PlanChanged = "plan_changed";
+
+    /// <summary>
+    /// Engagement de production d'un agent (REV-46) : objectif visé, étape courante,
+    /// commande en vol, échéance du prochain essai et motif brut de la dernière
+    /// issue (`macro_stalled`, `source_not_found`, `station_missing`, …). Émis par
+    /// l'émetteur en mode couplé, pour chaque agent ayant un engagement ouvert.
+    /// Charge utile {goal, stepIndex, stepCount, step, commandId, issuedTick,
+    /// retryAtTick, failures, lastReason}.
+    /// </summary>
+    public const string ProductionEngagement = "production_engagement";
 
     /// <summary>Pulsation émise (envoi ou relais) — SYNE-050,.</summary>
     public const string MessageSent = "message_sent";

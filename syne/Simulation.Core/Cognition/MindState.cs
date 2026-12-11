@@ -164,6 +164,14 @@ public sealed class MindState
     /// </summary>
     public PlannerState? Plan { get; set; }
 
+    /// <summary>
+    /// Dernier changement de plan <b>du tick courant</b> (REV-46) : adopté, étape
+    /// franchie, terminé ou replanifié, avec la cause brute. Remis à zéro au début
+    /// de chaque tick (comme <see cref="DeliberatedThisTick"/>) ; l'observabilité le
+    /// lit pour tracer le plan sans le reconstruire.
+    /// </summary>
+    public PlanTrace? LastPlanTrace { get; internal set; }
+
     public UtilityScore? LastDecision { get; private set; }
 
     /// <summary>Trace complète de la dernière décision.</summary>

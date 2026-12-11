@@ -56,12 +56,16 @@ public sealed partial class CognitionPipeline
                 : runtime.Cache.Put(Planner.Build(intention, target, runtime.Settings.MaxPlanSteps));
             state = new PlannerState(plan, target);
             mind.Plan = state;
+            // REV-46 : le plan retenu est tracé à l'instant où il le devient, avec
+            // ses étapes dans l'ordre — la trace dit quel plan, pas combien de plans.
+            mind.LastPlanTrace = new PlanTrace(PlanTraceKind.Adopted, plan, 0, target);
         }
 
         while (state.Step + 1 < state.Plan.Count && StepSatisfied(state, self))
         {
             state.Step++;
             runtime.StepsCompleted++;
+            mind.LastPlanTrace = new PlanTrace(PlanTraceKind.Stepped, state.Plan, state.Step, state.Target);
         }
 
         return state.Current.Kind;
@@ -99,6 +103,11 @@ public sealed partial class CognitionPipeline
             if (runtime.Settings.ReplanOnFailure)
             {
                 runtime.Cache.Invalidate(state.Plan.Key);
+                // REV-46 : la cause brute de l'invalidation est la raison de l'issue
+                // d'action (`macro_stalled`, `source_not_found`, …) — le même motif
+                // que `action_completed`, aucun second vocabulaire.
+                mind.LastPlanTrace = new PlanTrace(
+                    PlanTraceKind.Replanned, state.Plan, state.Step, state.Target, result.Reason);
                 mind.Plan = null;
                 runtime.Replans++;
             }
@@ -109,6 +118,8 @@ public sealed partial class CognitionPipeline
         if (state.Step + 1 >= state.Plan.Count)
         {
             runtime.StepsCompleted++;
+            mind.LastPlanTrace = new PlanTrace(
+                PlanTraceKind.Completed, state.Plan, state.Step, state.Target, result.Reason);
             mind.Plan = null;
         }
     }

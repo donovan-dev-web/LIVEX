@@ -107,6 +107,11 @@ public static partial class EventSensor
                 value["resultReason"] = reason;
             }
         }
+
+        // REV-46 : le plan retenu et l'état de ses étapes, à chaque tick. Donnée
+        // brute (aucun compteur) ; `null` quand aucun plan n'est en cours.
+        value["plan"] = PlanJson(mind.Plan);
+
         return new ExternalEvent(
             ObservabilityContract.DecisionMade,
             tick,
@@ -116,6 +121,79 @@ public static partial class EventSensor
             Value: value);
     }
 
+
+    /// <summary>
+    /// Plan courant en JSON (REV-46) : clé stable, cible, indice d'étape et étapes
+    /// dans l'ordre avec leur état (<c>done</c> avant l'indice, <c>current</c> à
+    /// l'indice, <c>pending</c> après). <c>null</c> sans plan en cours — jamais un
+    /// objet vide, qui se confondrait avec un plan terminé.
+    /// </summary>
+    internal static System.Text.Json.Nodes.JsonNode? PlanJson(Cognition.PlannerState? state)
+    {
+        if (state is null)
+        {
+            return null;
+        }
+
+        return PlanJson(state.Plan, state.Step, state.Target);
+    }
+
+    /// <summary>Plan en JSON à un indice donné (REV-46) — même forme pour les deux messages.</summary>
+    internal static System.Text.Json.Nodes.JsonObject PlanJson(
+        Cognition.Plan plan,
+        int stepIndex,
+        Cognition.GoalTarget? target)
+    {
+        ArgumentNullException.ThrowIfNull(plan);
+        var steps = new System.Text.Json.Nodes.JsonArray();
+        for (int index = 0; index < plan.Steps.Count; index++)
+        {
+            Cognition.PlanStep step = plan.Steps[index];
+            steps.Add((System.Text.Json.Nodes.JsonNode)new System.Text.Json.Nodes.JsonObject
+            {
+                ["kind"] = step.Kind.ToString(),
+                ["label"] = step.Label,
+                ["state"] = index < stepIndex ? "done" : index == stepIndex ? "current" : "pending",
+            });
+        }
+
+        return new System.Text.Json.Nodes.JsonObject
+        {
+            ["key"] = plan.Key,
+            ["target"] = target is { } aimed ? aimed.Canonical : null,
+            ["stepIndex"] = stepIndex,
+            ["stepCount"] = plan.Steps.Count,
+            ["steps"] = steps,
+        };
+    }
+
+    /// <summary>
+    /// Événement <c>plan_changed</c> (REV-46) : changement de plan du tick — plan
+    /// adopté, étape franchie, plan terminé ou replanifié, avec la cause brute
+    /// reprise de l'issue d'action (<c>macro_stalled</c>, <c>source_not_found</c>, …).
+    /// </summary>
+    public static ExternalEvent PlanChanged(ulong tick, ulong agentId, Cognition.PlanTrace trace)
+    {
+        ArgumentNullException.ThrowIfNull(trace);
+        System.Text.Json.Nodes.JsonObject plan = PlanJson(trace.Plan, trace.StepIndex, trace.Target);
+        plan["kind"] = trace.Kind.ToString().ToLowerInvariant();
+        if (trace.Reason is { } reason)
+        {
+            plan["reason"] = reason;
+        }
+        else
+        {
+            plan["reason"] = null;
+        }
+
+        return new ExternalEvent(
+            ObservabilityContract.PlanChanged,
+            tick,
+            AgentId: agentId.ToString(CultureInfo.InvariantCulture),
+            Action: trace.Plan.Steps[Math.Clamp(trace.StepIndex, 0, trace.Plan.Steps.Count - 1)].Kind.ToString(),
+            Cause: trace.Reason,
+            Value: plan);
+    }
 
     /// <summary>
     /// Événement <c>action_completed</c> par entité : issue de l'exécution atomique

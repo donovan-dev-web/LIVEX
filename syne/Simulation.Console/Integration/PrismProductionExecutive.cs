@@ -30,6 +30,25 @@ public sealed record CraftProductionCommand(string RecipeId, string? StationItem
 public sealed record PlaceProductionCommand(string StationItem) : ProductionCommand;
 
 /// <summary>
+/// Engagement de production observé (REV-46) : l'objectif visé, l'étape courante,
+/// la commande en vol et son échéance, et le motif brut de la dernière issue.
+/// <b>Donnée brute</b> : aucun compteur global, aucune moyenne. Le motif
+/// (<c>macro_stalled</c>, <c>source_not_found</c>, <c>station_missing</c>) est celui
+/// de l'hôte, repris tel quel — aucun second vocabulaire.
+/// </summary>
+public sealed record ProductionEngagementObservation(
+    ulong AgentId,
+    string Goal,
+    int StepIndex,
+    int StepCount,
+    string? Step,
+    string? CommandId,
+    long IssuedTick,
+    long RetryAtTick,
+    int Failures,
+    string? LastReason);
+
+/// <summary>
 /// Exécutif du <b>plan de production</b> (SYNE-223, étape 4) : il avance dans un
 /// <see cref="ProductionPlan"/> dérivé du graphe de recettes et de l'inventaire
 /// observé, et rend la prochaine commande à émettre. Il ne contient aucune chaîne
@@ -312,12 +331,47 @@ public sealed class PrismProductionExecutive
 
     /// <summary>Enregistre la commande émise : aucune autre ne partira avant son issue.</summary>
     public void MarkIssued(ulong agentId, string commandId)
+        => MarkIssued(agentId, commandId, 0);
+
+    /// <summary>
+    /// Enregistre la commande émise avec son tick d'émission (REV-46) : sans lui, un
+    /// engagement en vol ne dit pas depuis quand il attend son issue.
+    /// </summary>
+    public void MarkIssued(ulong agentId, string commandId, long tick)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(commandId);
         if (_runs.TryGetValue(agentId, out ProductionRun? run))
         {
             run.PendingCommandId = commandId;
+            run.IssuedTick = tick;
         }
+    }
+
+    /// <summary>
+    /// Engagements ouverts, un par agent, triés par agent (REV-46) : c'est la trace
+    /// brute que lit l'observabilité — objectif, étape, commande en vol, échéance du
+    /// prochain essai et motif de la dernière issue.
+    /// </summary>
+    public IReadOnlyList<ProductionEngagementObservation> ObserveEngagements()
+    {
+        var observed = new List<ProductionEngagementObservation>(_runs.Count);
+        foreach ((ulong agentId, ProductionRun run) in _runs.OrderBy(pair => pair.Key))
+        {
+            string? step = run.Index < run.Plan.Steps.Count ? run.Plan.Steps[run.Index].Label : null;
+            observed.Add(new ProductionEngagementObservation(
+                agentId,
+                run.Goal,
+                run.Index,
+                run.Plan.Steps.Count,
+                step,
+                run.PendingCommandId,
+                run.IssuedTick,
+                run.RetryAtTick,
+                run.Failures,
+                run.LastReason));
+        }
+
+        return observed;
     }
 
     /// <summary>L'hôte a publié <c>action_completed</c> : l'étape est franchie.</summary>
@@ -330,6 +384,7 @@ public sealed class PrismProductionExecutive
         }
 
         run.PendingCommandId = null;
+        run.IssuedTick = 0;
         run.Failures = 0;
         run.RetryAtTick = tick;
         bool stepReachedQuantity = true;
@@ -379,7 +434,10 @@ public sealed class PrismProductionExecutive
         }
 
         run.PendingCommandId = null;
+        run.IssuedTick = 0;
         run.Failures++;
+        // REV-46 : la raison de l'hôte est conservée telle quelle pour la trace.
+        run.LastReason = reason;
         run.RetryAtTick = tick + _retryTicks;
 
         // `source_not_found` n'est pas un refus de l'hôte : c'est un agent qui ne
@@ -479,6 +537,12 @@ public sealed class PrismProductionExecutive
         public int Index { get; set; }
 
         public string? PendingCommandId { get; set; }
+
+        /// <summary>Tick d'émission de la commande en vol (REV-46), 0 hors vol.</summary>
+        public long IssuedTick { get; set; }
+
+        /// <summary>Motif brut de la dernière issue d'action (REV-46), <c>null</c> avant tout refus.</summary>
+        public string? LastReason { get; set; }
 
         public int Failures { get; set; }
 

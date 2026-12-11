@@ -63,6 +63,23 @@ public sealed class ObservabilityTickEmitter
 
     public ulong TicksEmitted { get; private set; }
 
+    /// <summary>
+    /// Engagements de production à tracer (REV-46), en mode couplé seulement :
+    /// l'exécutif vit dans la console de couplage, pas dans la boucle. Sans lui,
+    /// aucun événement <c>production_engagement</c> n'est émis.
+    /// </summary>
+    private Integration.PrismProductionExecutive? _engagements;
+
+    /// <summary>
+    /// Branche la trace des engagements de production (REV-46). Lecture seule :
+    /// l'émetteur ne fait qu'observer l'état des engagements, il ne le modifie pas.
+    /// </summary>
+    public void AttachProductionEngagements(Integration.PrismProductionExecutive executive)
+    {
+        ArgumentNullException.ThrowIfNull(executive);
+        _engagements = executive;
+    }
+
     /// <summary>Exécute la boucle jusqu'au tick n° <paramref name="maxTicks"/> en diffusant chaque tick.</summary>
     public async Task RunAsync(int maxTicks)
     {
@@ -158,6 +175,47 @@ public sealed class ObservabilityTickEmitter
                         ObservabilitySerializer.ToJsonText(
                             ObservabilitySerializer.EventMessage(EventSensor.ActionCompleted(_loop.CurrentTick, entity.Id.Value, actionResult))));
                 }
+
+                // REV-46 : un changement de plan du tick est tracé une fois, au tick
+                // exact, avec sa cause brute. Rien n'est émis quand rien ne change.
+                if (mind.LastPlanTrace is { } planTrace)
+                {
+                    await SafeBroadcastAsync(
+                        ObservabilitySerializer.ToJsonText(
+                            ObservabilitySerializer.EventMessage(
+                                EventSensor.PlanChanged(_loop.CurrentTick, entity.Id.Value, planTrace))));
+                }
+            }
+        }
+
+        // REV-46 : engagements de production ouverts, un par agent — objectif, étape,
+        // commande en vol, échéance du prochain essai, motif de la dernière issue.
+        if (_engagements is { } engagements)
+        {
+            foreach (Integration.ProductionEngagementObservation engagement in engagements.ObserveEngagements())
+            {
+                var value = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["goal"] = engagement.Goal,
+                    ["stepIndex"] = engagement.StepIndex,
+                    ["stepCount"] = engagement.StepCount,
+                    ["step"] = engagement.Step,
+                    ["commandId"] = engagement.CommandId,
+                    ["issuedTick"] = engagement.IssuedTick,
+                    ["retryAtTick"] = engagement.RetryAtTick,
+                    ["failures"] = engagement.Failures,
+                    ["lastReason"] = engagement.LastReason,
+                };
+                var engagementEvent = new ExternalEvent(
+                    ObservabilityContract.ProductionEngagement,
+                    _loop.CurrentTick,
+                    AgentId: engagement.AgentId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    Action: engagement.Step,
+                    Cause: engagement.LastReason,
+                    Value: value);
+                await SafeBroadcastAsync(
+                    ObservabilitySerializer.ToJsonText(
+                        ObservabilitySerializer.EventMessage(engagementEvent)));
             }
         }
 

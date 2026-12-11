@@ -76,6 +76,12 @@ couplée, et le correctif ne touche ni le monde, ni la cognition, ni le contrat 
 - SYNE : **871/871** (`Simulation.Core.Tests` 636, `Simulation.Console.Tests` 235).
 - PRISM : **576/576**, non modifié par ce correctif.
 
+## 5 bis. `groups[].size` : gardé (arbitrage du propriétaire)
+
+Le propriétaire a tranché le 11 décembre 2026 : `groups[].size` **reste**. Le retirer obligerait à
+modifier le launcher, et le launcher relève de sa phase UI/UX, pas d'un allègement d'émissions.
+C'est le seul agrégat restant qui serait pourtant recalculable (`members.Count`).
+
 ## 6. Décision du propriétaire : `territories[].memberCount` retiré (11 décembre 2026)
 
 Décision : « un test n'est pas un consommateur légitime : il vérifie un comportement, il ne

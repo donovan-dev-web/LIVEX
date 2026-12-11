@@ -185,6 +185,39 @@ public sealed class PlannerState
 }
 
 /// <summary>
+/// Nature d'un changement de plan d'un esprit (REV-46) : plan adopté (cache ou
+/// construction), étape franchie, plan terminé, ou replanification après échec.
+/// <b>Trace brute</b> : aucune statistique, aucun compteur.
+/// </summary>
+public enum PlanTraceKind
+{
+    /// <summary>Un plan (cache ou construit) devient le plan courant de l'esprit.</summary>
+    Adopted = 0,
+
+    /// <summary>Une étape a été franchie : l'indice a avancé.</summary>
+    Stepped = 1,
+
+    /// <summary>La dernière étape a été exécutée : le plan est clos sans échec.</summary>
+    Completed = 2,
+
+    /// <summary>Une étape a échoué et le plan a été invalidé (REV-46) : cause brute reprise.</summary>
+    Replanned = 3,
+}
+
+/// <summary>
+/// Changement de plan du tick (REV-46) : le fait brut — quel plan, à quel indice,
+/// par quelle cause. Le motif (<see cref="Reason"/>) vient de l'issue d'action
+/// existante (<c>ActionResult.Reason</c>, ex. <c>macro_stalled</c>) : aucun
+/// vocabulaire d'abandon n'est réinventé ici.
+/// </summary>
+public sealed record PlanTrace(
+    PlanTraceKind Kind,
+    Plan Plan,
+    int StepIndex,
+    GoalTarget? Target,
+    string? Reason = null);
+
+/// <summary>
 /// Constructeur de plans (SYNE-223) : transforme une intention en suite d'étapes
 /// avec le <b>vocabulaire d'actions existant</b> — aucune action nouvelle, aucun
 /// tirage. La décomposition livrée est la chaîne de survie localisée :

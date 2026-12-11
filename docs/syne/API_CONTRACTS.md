@@ -257,6 +257,19 @@ Exemple :
 > `distance ≤ radius`, 0 tirage PRNG — DETERMINISM.md §3) ; centré sur les répliques, chaque
 > zone rejoue la même séquence.
 
+> **`plan_changed` et `production_engagement` (REV-46, contrat 0.8.0 — additif)** : trace brute du
+> planificateur et des engagements. `plan_changed` (1/entité/tick au plus, seulement quand le plan
+> change) : `agentId` = entité, `action` = étape courante, `cause` = motif de l'issue quand il y en
+> a un, `value = {kind: "adopted"|"stepped"|"completed"|"replanned", key, target, stepIndex,
+> stepCount, steps: [{kind, label, state: "done"|"current"|"pending"}], reason}`. Le `reason` est
+> le motif **existant** de l'issue d'action (`macro_stalled`, `source_not_found`, …) — aucun second
+> vocabulaire. `production_engagement` (mode couplé, 1/agent et par tick tant qu'un engagement est
+> ouvert) : `agentId`, `action` = étape, `cause` = dernier motif, `value = {goal, stepIndex,
+> stepCount, step, commandId, issuedTick, retryAtTick, failures, lastReason}`. `decision_made` porte
+> en plus `value.plan` (même objet que ci-dessus, ou `null` sans plan) et `agents[].commitments[]`
+> porte `resolvedTick` (0 tant que l'engagement est en attente). Donnée brute seulement : aucun
+> compteur, aucune moyenne.
+
 > **`world.book_written` / `world.book_read` (SYNE-121)** : mutations émises après le snapshot correspondant. Écriture : `agentId` auteur, `targetId` livre, `value = {id, title, writtenTick, cost}`. Lecture : `agentId` lecteur, `targetId` livre, `value = {id, readBenefit}`. Le snapshot `books[]` (seulement si `world.books.enabled`) contient `{id, authorId, title, content, writtenTick, readers[]}`. Les lecteurs distincts conservent l’ordre de première lecture. Aucun effet cognitif n’est appliqué avant le futur moteur mémoire.
 
 ## 3. Contrat de contrôle — HTTP (5181 par défaut)
