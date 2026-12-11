@@ -47,6 +47,7 @@ public static class WorldGenerationConfigCompiler
         var spawnResources = TryCreateSpawnResources(pack, waterMaterialId);
         var spawnConfig = spawnResources is null ? null : new SpawnSiteConfig();
         var initialResources = ReadInitialResources(pack, width, height);
+        var stoneOutcrops = ReadStoneOutcrops(pack.Parameters);
         return new WorldGenerationConfig(
             width,
             height,
@@ -68,7 +69,51 @@ public static class WorldGenerationConfigCompiler
             SpawnResources: spawnResources,
             SpawnConfig: spawnConfig,
             ContentHash: pack.ContentHash,
-            InitialResources: initialResources);
+            InitialResources: initialResources,
+            StoneOutcrops: stoneOutcrops);
+    }
+
+    /// <summary>
+    /// Lit <c>world.stoneOutcrops</c> : l'affleurement de pierre posé près de chaque zone
+    /// d'apparition (REV-43). La section absente désactive l'affleurement, ce qui garde les
+    /// mondes des packs qui ne la déclarent pas tels quels.
+    /// </summary>
+    private static StoneOutcropConfig? ReadStoneOutcrops(JsonElement? parameters)
+    {
+        if (parameters is not { ValueKind: JsonValueKind.Object } root ||
+            !root.TryGetProperty("world", out var world) ||
+            world.ValueKind != JsonValueKind.Object ||
+            !world.TryGetProperty("stoneOutcrops", out var section))
+        {
+            return null;
+        }
+
+        if (section.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidDataException("World parameter 'stoneOutcrops' must be an object.");
+        }
+
+        var radius = StoneOutcropGenerator.DefaultSearchRadius;
+        var minimumDistance = StoneOutcropGenerator.DefaultMinimumDistance;
+        foreach (var property in section.EnumerateObject())
+        {
+            switch (property.Name)
+            {
+                case "radius" when property.Value.TryGetInt32(out var value):
+                    radius = value;
+                    break;
+                case "minimumDistance" when property.Value.TryGetInt32(out var value):
+                    minimumDistance = value;
+                    break;
+                default:
+                    throw new InvalidDataException(
+                        $"Stone outcrop parameter '{property.Name}' is unknown or not an integer.");
+            }
+        }
+
+        var config = new StoneOutcropConfig(radius, minimumDistance);
+        config.Validate();
+        return config;
     }
 
     private static IReadOnlyList<InitialGroundResourceDefinition> ReadInitialResources(

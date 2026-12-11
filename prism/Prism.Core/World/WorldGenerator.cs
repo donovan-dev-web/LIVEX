@@ -18,7 +18,8 @@ public sealed record WorldGenerationConfig(
     WorldResourceMaterials? SpawnResources = null,
     SpawnSiteConfig? SpawnConfig = null,
     string ContentHash = "",
-    IReadOnlyList<InitialGroundResourceDefinition>? InitialResources = null);
+    IReadOnlyList<InitialGroundResourceDefinition>? InitialResources = null,
+    StoneOutcropConfig? StoneOutcrops = null);
 
 public sealed record InitialGroundResourceDefinition(
     string Id,
@@ -47,7 +48,8 @@ public sealed record WorldGenerationResult(
     IReadOnlyList<BlockCoordinate> SpawnSites,
     string ContentHash,
     ulong WorldHash,
-    IReadOnlyList<InitialGroundItemSpawn> InitialGroundItems);
+    IReadOnlyList<InitialGroundItemSpawn> InitialGroundItems,
+    int StoneBlocksPlaced = 0);
 
 public sealed class WorldGenerationException(
     string code,
@@ -113,6 +115,20 @@ public static class WorldGenerator
                 spawnSites = selection.Sites;
             }
 
+            // REV-43 : la pierre du sous-sol n'est pas une surcharge, donc jamais un
+            // gisement. Une croix de pierre posée en surcharge près de chaque zone
+            // d'apparition rend la récolte de pierre possible.
+            var stoneBlocksPlaced = config.StoneOutcrops is not null &&
+                                    config.SpawnResources is not null &&
+                                    spawnSites.Count > 0
+                ? StoneOutcropGenerator.Place(
+                    surface.Grid,
+                    spawnSites,
+                    config.SpawnResources.Stone,
+                    config.SpawnResources,
+                    config.StoneOutcrops)
+                : 0;
+
             var initialGroundItems = InitialGroundResourceGenerator.Generate(
                 surface.Grid,
                 seed,
@@ -138,7 +154,8 @@ public static class WorldGenerator
                 spawnSites,
                 config.ContentHash,
                 metadataHash,
-                initialGroundItems);
+                initialGroundItems,
+                stoneBlocksPlaced);
         }
 
         throw new WorldGenerationException(

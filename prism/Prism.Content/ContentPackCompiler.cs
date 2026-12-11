@@ -43,6 +43,9 @@ public sealed class ContentPackCompiler
             ["granary.decaySlowdownPermille"] = (0, 1000),
             ["mastery.gainPerActionPermille"] = (0, 1000),
             ["mastery.maxSpeedupPermille"] = (0, 1000),
+            // REV-43 : affleurement de pierre par zone d'apparition.
+            ["world.stoneOutcrops.radius"] = (2, 32),
+            ["world.stoneOutcrops.minimumDistance"] = (2, 32),
             ["updates.enabled"] = (0, 1),
             ["updates.randomTicksPerRegionPerTick"] = (0, int.MaxValue),
             ["updates.grassSpreadChancePermille"] = (0, 1000),
@@ -51,7 +54,7 @@ public sealed class ContentPackCompiler
 
     private static readonly HashSet<string> ParameterObjects = new(StringComparer.Ordinal)
     {
-        "world", "perception", "communication", "agent", "time", "growth", "growth.wheat",
+        "world", "world.stoneOutcrops", "perception", "communication", "agent", "time", "growth", "growth.wheat",
         "movement", "tools", "tools.stonePickaxe", "tools.ironPickaxe", "mining", "food",
         "food.rawWheat", "food.flatbread", "granary", "mastery", "updates", "wear",
         "wear.structure",

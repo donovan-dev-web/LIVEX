@@ -1,5 +1,9 @@
 {
-  "world": { "size": [256, 256, 64], "regionSize": [16, 16] },
+  "world": {
+    "size": [256, 256, 64],
+    "regionSize": [16, 16],
+    "stoneOutcrops": { "radius": 12, "minimumDistance": 3 }
+  },
   "time": { "dayLengthTicks": 480, "seasonLengthDays": 4 },
   "perception": { "nearRadius": 16, "midRadiusChunks": 3, "maxObservedPerAgent": 256 },
   "agent": { "inventorySlots": 12, "moveBudgetPerTick": 1000 },
