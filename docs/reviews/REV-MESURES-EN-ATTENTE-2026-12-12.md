@@ -103,14 +103,32 @@ différemment selon la population, et la perception dépend de la densité local
 l'inversion est suffisamment nette pour ne pas être passée sous silence. **Constat, chiffré,
 non expliqué** : ticket de diagnostic à ouvrir. Je n'ai rien corrigé.
 
-### Anomalie de provenance (défaut du harnais, constaté)
+### Anomalie de provenance (défaut du harnais) — **réparée le 12 décembre 2026**
 
-Le harnais porte en dur un `contentHash` **périmé** : son exécution par défaut échoue
-immédiatement avec `409 content_hash_mismatch` (« The requested contentHash does not match the
-compiled pack »). Il a fallu passer `--content-hash 603EBB241CDED427…B16EE9E1`, la valeur déjà
-utilisée partout ailleurs dans la revue. **Défaut de provenance, pas de mesure** : tant qu'il n'est
-pas corrigé, un relevé produit « par défaut » est impossible, et un relevé produit avec une valeur
-passée à la main n'est pas auto-documenté. Ticket à ouvrir ; non corrigé cette nuit.
+Le relevé publié ci-dessus a été produit avec `--content-hash 603EBB241CDED427…B16EE9E1` passé à la
+main, parce que le harnais portait en dur un hash **périmé** (`4001351F…`) et échouait par défaut en
+`409 content_hash_mismatch`. C'était un défaut de provenance, pas de mesure.
+
+**Réparation** (script de mesure uniquement, aucun code de PRISM, de SYNE ni de simulation) : le
+harnais lit désormais le hash **à la source canonique**, celle que le code et les tests lisent déjà —
+`prism-host --content-hash <dir>`, qui compile le pack avec `ContentPackCompiler` et imprime
+`Pack.ContentHash`, exactement la valeur que l'hôte compare dans `/control/prepare`. Aucune valeur en
+double dans le script. Une valeur explicite reste acceptée pour rejouer un relevé historique, et le
+JSON publie `contentHashSource` pour dire laquelle des deux voies a servi. Si la lecture échoue
+(dossier absent, binaire absent, compilation refusée, sortie sans hash), le harnais **s'arrête** avec
+un message explicite : aucune valeur par défaut.
+
+**Preuve** : exécution par défaut, sans `--content-hash`, 100 agents × 25 ticks, 3 runs + 1 chauffe,
+graine 7, `--no-build` — relevé
+`docs/prism/benchmarks/B9-provenance-check-2026-12-12-v1.json`, `contentHashSource` =
+`prism-host --content-hash (pack compile a la demande)`, `contentHash` `603EBB24…B16EE9E1`.
+Empreinte **`a9bfc78c7f13a6dd` sur 3/3 runs, identique au relevé B9 publié**. Le relevé B9 n'a pas été
+réécrit.
+
+Ce run de contrôle porte la variance de la machine au moment où il tourne (macros 12,97 %,
+erreur-type max 13,0 %) : le harnais l'a donc déclaré « relevé publié mais non acceptable », comme il
+doit. Il prouve la **provenance** et l'**égalité d'empreinte**, pas un niveau de performance — c'est
+le relevé complet du jour qui porte les chiffres.
 
 ## 2. REV-07 — déterminisme local du couplage
 
@@ -188,9 +206,15 @@ son protocole ; les mesures avec variance trop élevée sont qualifiées non con
    pathfinding 90 ms à 1 000 agents est tenu (3,244 ms). Aucun budget n'est appliqué au round-trip ni
    au `decide` de SYNE, qui n'en ont pas.
 4. **Variance trop élevée = non concluant** : appliqué tel quel. À 100 agents, pathfinding (14,07 %)
-   et les deux phases SYNE (38,61 % et 19,73 %) sont déclarés **non concluants** ; la perception de
-   B9 du 15 novembre reste non concluante comme ses auteurs l'avaient écrit. Les phases sous 10 %
-   sont concluantes.
+   et les deux phases SYNE (38,61 % et 19,73 %) sont déclarés **non concluants en relatif** ; la
+   perception de B9 du 15 novembre reste non concluante comme ses auteurs l'avaient écrit. Les phases
+   sous 10 % sont concluantes.
+   **Le pathfinding n'est pas un risque pour autant** (lecture demandée par le propriétaire le
+   12 décembre 2026) : 0,268 ms de médiane contre un budget de 50 ms sur le tick total, soit 0,5 % du
+   budget. La métrique de ce poste reste la **médiane** — le p95 ne sert pas à sauver un poste ; on
+   écrit que la phase est **concluante en absolu** et **non concluante en relatif**, parce que la
+   variance d'une valeur aussi petite est du bruit d'horloge, inexploitable en pourcentage. La
+   conclusion utile se lit ainsi : le poste existe, il est mesuré, il ne pèse pas.
 5. **La baseline courante nomme son protocole** : le JSON du jour porte le schéma
    `livex.prism.coupled-tick-benchmark.v1`, la graine, l'empreinte de contenu, la liste des
    productions, le nombre de runs et de chauffes, les ticks exclus, la définition de la variance et
@@ -219,15 +243,34 @@ Décisions :
    périmé dans le harnais) sont décrites et chiffrées, renvoyées à des tickets.
 4. Le JSON du relevé est **commité** (`docs/prism/benchmarks/`), comme la convention PRISM-106 le
    prévoit : c'est la preuve de la mesure, avec sa provenance.
+5. **Provenance réparée plutôt que documentée** : le harnais lit le `contentHash` à la source
+   canonique (`prism-host --content-hash`), pas dans une constante. Un relevé par défaut est
+   désormais reproductible par un tiers, sans retouche.
+6. **L'anomalie 500 / 1 000 devient le ticket REV-57** (diagnostic seulement, aucune correction) :
+   un scénario plus petit deux fois plus lent est un signal, pas un artefact de présentation.
+7. **Le relevé B9 publié n'est pas réécrit** : le run de contrôle est un fichier séparé, daté, et
+   nommé pour ce qu'il prouve. La valeur du jour n'a pas changé (`603EBB24…`), donc aucune note de
+   changement de valeur n'était nécessaire ; la note de provenance est celle du champ
+   `contentHashSource`.
+8. **Métrique du pathfinding à 100 agents : la médiane reste la métrique.** Pas de passage au p95.
+   Le poste est concluant en absolu, non concluant en relatif.
 
-Questions pour le propriétaire :
+Réponses du propriétaire (12 décembre 2026), consignées ici et dans le backlog :
 
-1. **Anomalie 500 vs 1 000** : ouvrir un ticket de diagnostic (densité locale de perception) ou
-   considérer que les scénarios ne sont pas comparables et publier une note ?
-2. **R3** : faut-il demander aux auteurs la confirmation de l'hypothèse « 8,4 ms = décision SYNE »
-   avant de clore REV-09 ?
-3. **Linux** : REV-07 exige des campagnes Linux « supportées ». Elles restent non mesurées ; faut-il
-   les planifier ou les déclarer hors périmètre pour cette revue ?
-4. **Scénario 100 agents** : le pathfinding (0,268 ms de médiane, 14,07 % d'erreur-type) est
-   non concluant **en relatif** à cause de sa petitesse absolue. Faut-il relever le p95 plutôt que la
-   médiane comme métrique de ce poste, ou accepter qu'il soit non concluant ?
+1. **Anomalie 500 / 1 000** : ticket de diagnostic, avec les chiffres et les deux hypothèses (plans
+   d'incarnation différents, perception dépendante de la densité locale). Pas de note « scénarios non
+   comparables ». Ticket seulement → **REV-57**.
+2. **R3** : la question est posée **par le propriétaire**, pas par la revue. Consigne exacte :
+   « les 8,4 ms de R3 désignent-ils la décision SYNE seule ? » Jusqu'à la réponse, REV-09 reste
+   **partiellement satisfait**.
+3. **Linux** : **hors périmètre de cette revue**. REV-07 est satisfait sur Windows avec des empreintes
+   identiques ; la portée Linux va dans le ticket de mesure, pas dans la clôture.
+4. **Pathfinding** : médiane conservée ; concluant en absolu (0,268 ms, négligeable devant 50 ms),
+   non concluant en relatif (bruit d'horloge sur une valeur aussi petite).
+
+Questions qui restent ouvertes, pour le propriétaire :
+
+1. **R3** : « les 8,4 ms désignent-ils la décision SYNE seule ? » — à poser aux auteurs de R3.
+2. **REV-57** : après diagnostic, la cause de l'inversion 500 / 1 000 est-elle un défaut à corriger
+   ou un plan d'incarnation à documenter ?
+3. **Linux** : quelle campagne, et dans quel ticket de mesure, porte la portée Linux de REV-07 ?

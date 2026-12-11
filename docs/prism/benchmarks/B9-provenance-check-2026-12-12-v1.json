@@ -1,0 +1,274 @@
+{
+  "schema": "livex.prism.coupled-tick-benchmark.v1",
+  "runVersion": 1,
+  "generatedAtUtc": "2026-12-11T22:20:29Z",
+  "seed": 7,
+  "contentHash": "603EBB241CDED4271F72507563708A5036EC1343E29CC61B0F3C8510B16EE9E1",
+  "contentHashSource": "prism-host --content-hash (pack compile a la demande)",
+  "protocol": {
+    "contentDir": "prism/content/minimal",
+    "production": [
+      "stone_pickaxe",
+      "chest",
+      "wooden_bucket",
+      "stone_hoe",
+      "furnace"
+    ],
+    "runsPerScenario": 3,
+    "warmupRunsPerScenario": 1,
+    "highPriorityProcesses": true,
+    "varianceThresholdPct": 10.0,
+    "varianceDefinition": "(max - min) / mediane des medianes de run, en % (publie)",
+    "reproducibilityMetric": "erreur-type relative des medianes de run : ecart-type / sqrt(n) / mediane, en %",
+    "varianceGatedOn": "phases publiees (perception, pathfinding, macros, writes, total)",
+    "p95Definition": "interpolation lineaire sur les ticks mesures de chaque run, puis mediane des runs",
+    "excludedTicksPerRun": "tick 0 (caches froids) et dernier tick (arret du run)",
+    "checkpointOnStop": false,
+    "checkpointOnStopReason": "le checkpoint d'arret n'est pas un cout de tick ; a 1 000 agents sa serialisation depasse la limite JSON de 125 Mo et ferait echouer le run",
+    "phases": {
+      "perception": "phase Perception du monde",
+      "pathfinding": "phase ApplyWrites (recherche de chemin et application des ecritures differees)",
+      "macros": "phase AdvanceMacroActions",
+      "writes": "duree cumulee des ecritures differees, sous-ensemble d'ApplyWrites",
+      "updates": "somme des phases ScheduledUpdates, RandomUpdates, WearExpiryAndConstruction, Calendar",
+      "transport": "appel /data/tick cote client moins le tick du monde cote hote",
+      "total": "duree du tick du monde (toutes phases + serialisation du resultat)",
+      "roundTrip": "appel /data/tick cote client (transport + handler complet de l'hote)"
+    },
+    "budgetsFrom": "docs/prism/PERFORMANCE.md §2 (1000 agents) et §1 (100 agents)"
+  },
+  "provenance": {
+    "gitCommit": "f5cc05b",
+    "gitBranch": "review/projet-v2",
+    "workingTreeDirty": true,
+    "dotnet": "10.0.405",
+    "platform": "win32",
+    "python": "3.12.10",
+    "cpus": 12,
+    "host": "prism/Prism.Host (Release), PRISM_BENCHMARK_JSON",
+    "client": "syne/Simulation.Console (Release), SYNE_COUPLED_PROFILE_JSON"
+  },
+  "scenarios": [
+    {
+      "agents": 100,
+      "ticks": 25,
+      "runs": 3,
+      "measuredTicksPerRun": [
+        23,
+        23,
+        23
+      ],
+      "excludedTicks": {
+        "firstTick": 0,
+        "lastTick": 24,
+        "reason": "caches froids et checkpoint d'arret"
+      },
+      "fingerprints": [
+        "a9bfc78c7f13a6dd",
+        "a9bfc78c7f13a6dd",
+        "a9bfc78c7f13a6dd"
+      ],
+      "fingerprintStable": true,
+      "completedTicks": [
+        "25/25",
+        "25/25",
+        "25/25"
+      ],
+      "phases": {
+        "perception": {
+          "medianMs": 17.036,
+          "p95Ms": 32.066,
+          "runMediansMs": [
+            16.966,
+            17.036,
+            18.191
+          ],
+          "runP95Ms": [
+            32.066,
+            27.657,
+            37.354
+          ],
+          "spreadPct": 7.19,
+          "standardErrorPct": 2.33
+        },
+        "pathfinding": {
+          "medianMs": 0.225,
+          "p95Ms": 7.108,
+          "runMediansMs": [
+            0.225,
+            0.237,
+            0.208
+          ],
+          "runP95Ms": [
+            7.053,
+            7.108,
+            8.393
+          ],
+          "spreadPct": 12.89,
+          "standardErrorPct": 3.74
+        },
+        "macros": {
+          "medianMs": 2.64,
+          "p95Ms": 25.961,
+          "runMediansMs": [
+            3.234,
+            2.64,
+            2.048
+          ],
+          "runP95Ms": [
+            24.045,
+            36.12,
+            25.961
+          ],
+          "spreadPct": 44.92,
+          "standardErrorPct": 12.97
+        },
+        "total": {
+          "medianMs": 28.461,
+          "p95Ms": 598.842,
+          "runMediansMs": [
+            26.272,
+            28.461,
+            30.528
+          ],
+          "runP95Ms": [
+            598.842,
+            557.133,
+            644.703
+          ],
+          "spreadPct": 14.95,
+          "standardErrorPct": 4.32,
+          "budgetMs": 50.0,
+          "gapMs": -21.539,
+          "gapPctOfBudget": -43.1
+        },
+        "writes": {
+          "medianMs": 0.22,
+          "p95Ms": 7.1,
+          "runMediansMs": [
+            0.22,
+            0.232,
+            0.203
+          ],
+          "runP95Ms": [
+            7.046,
+            7.1,
+            8.385
+          ],
+          "spreadPct": 13.18,
+          "standardErrorPct": 3.82
+        },
+        "updates": {
+          "medianMs": 0.189,
+          "p95Ms": 0.255,
+          "runMediansMs": [
+            0.196,
+            0.189,
+            0.189
+          ],
+          "runP95Ms": [
+            1.49,
+            0.247,
+            0.255
+          ],
+          "spreadPct": 3.7,
+          "standardErrorPct": 1.23
+        },
+        "transport": {
+          "medianMs": 15.723,
+          "p95Ms": 122.307,
+          "runMediansMs": [
+            15.217,
+            15.868,
+            15.723
+          ],
+          "runP95Ms": [
+            121.5,
+            122.307,
+            126.557
+          ],
+          "spreadPct": 4.14,
+          "standardErrorPct": 1.26
+        }
+      },
+      "allocation": {
+        "medianBytesPerTick": 8034736.0,
+        "medianMbPerTick": 7.7,
+        "runMediansBytesPerTick": [
+          8024304.0,
+          8034736.0,
+          8039752.0
+        ],
+        "medianBytesPerTickInWrites": 8200.0,
+        "variancePct": 0.19
+      },
+      "gcPause": {
+        "medianMsPerTick": 1.745,
+        "p95MsPerTick": 15.837,
+        "runMediansMsPerTick": [
+          1.745,
+          1.793,
+          1.538
+        ],
+        "variancePct": 14.61
+      },
+      "roundTrip": {
+        "medianMs": 46.346,
+        "p95Ms": 667.226,
+        "runMediansMs": [
+          44.035,
+          46.346,
+          48.748
+        ],
+        "variancePct": 10.17
+      },
+      "client": {
+        "decide": {
+          "medianMs": 8.202,
+          "runMediansMs": [
+            8.202,
+            8.871,
+            7.928
+          ],
+          "variancePct": 11.5
+        },
+        "apply": {
+          "medianMs": 19.142,
+          "runMediansMs": [
+            19.26,
+            18.992,
+            19.142
+          ],
+          "variancePct": 1.4
+        }
+      },
+      "variance": {
+        "spreadDefinition": "(max - min) / mediane des medianes de run, en %",
+        "standardErrorDefinition": "ecart-type des medianes de run / sqrt(n) / mediane, en %",
+        "gatedMetric": "standardErrorPct",
+        "gatedPhases": [
+          "perception",
+          "pathfinding",
+          "macros",
+          "writes",
+          "total"
+        ],
+        "maxVariancePct": 44.92,
+        "maxStandardErrorPct": 12.97,
+        "thresholdPct": 10.0,
+        "passed": false
+      }
+    }
+  ],
+  "acceptance": {
+    "command": "python scripts/prism-coupled-benchmark.py",
+    "runsPerScenario": 3,
+    "varianceThresholdPct": 10.0,
+    "maxVariancePct": 44.92,
+    "maxStandardErrorPct": 12.97,
+    "gatedMetric": "standardErrorPct",
+    "allVariancesUnderThreshold": false,
+    "allFingerprintsStable": true
+  },
+  "durationSeconds": 116.2
+}

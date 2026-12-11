@@ -14,6 +14,13 @@ et p95 par phase. Aucune lecture de log : l'hote ecrit un JSONL opt-in par tick
 (PRISM_BENCHMARK_JSON) et le client un JSON par run
 (SYNE_COUPLED_PROFILE_JSON).
 
+Le `contentHash` n'est jamais recopie : il est lu a la source canonique, celle que le
+code et les tests lisent deja — `prism-host --content-hash <dir>`, qui compile le
+pack et imprime le hash de `ContentPackCompiler`. Meme source, une seule valeur :
+un pack modifie ne peut pas diverger de la valeur mesuree. `--content-hash <valeur>`
+reste disponible pour rejouer un relevé historique, et la provenance du JSON dit
+laquelle des deux voies a servi.
+
 Criteres de PRISM-106 verifies ici :
 - une commande unique ;
 - un JSON date et versionne dans docs/prism/benchmarks/ ;
@@ -53,9 +60,8 @@ from pathlib import Path
 SCHEMA = "livex.prism.coupled-tick-benchmark.v1"
 RUN_VERSION = 1
 DEFAULT_SEED = 7
-DEFAULT_CONTENT_HASH = (
-    "4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F"
-)
+CONTENT_HASH_SOURCE = "prism-host --content-hash (pack compile a la demande)"
+CONTENT_HASH_ARGUMENT = "argument --content-hash (valeur fournie, non compilee)"
 DEFAULT_CONTENT_DIR = "prism/content/minimal"
 DEFAULT_PRODUCTION = "stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace"
 DEFAULT_SCENARIOS = "100x25,500x10,1000x8"
@@ -251,6 +257,70 @@ def host_dll(repo: Path) -> Path:
 
 def client_dll(repo: Path) -> Path:
     return repo / "syne/Simulation.Console/bin/Release/net10.0/Simulation.Console.dll"
+
+
+def resolve_content_hash(repo: Path, content_dir: Path, explicit: str | None) -> tuple[str, str]:
+    """Hash du pack depuis sa source canonique, jamais une valeur recopiee.
+
+    `prism-host --content-hash <dir>` est la voie que le host utilise lui-meme pour
+    valider `/control/prepare` : il compile le pack avec `ContentPackCompiler` et
+    imprime `Pack.ContentHash`. Le harnais lisant cette sortie, le hash mesure et le
+    hash attendu par le host ne peuvent pas diverger. Une valeur explicite est
+    acceptee pour rejouer un relevé historique, et sa provenance est publiee.
+    """
+    if explicit:
+        value = explicit.strip().upper()
+        if not re.fullmatch(r"[0-9A-F]{64}", value):
+            raise SystemExit(
+                f"--content-hash invalide : 64 caracteres hexadecimaux attendus, recu {explicit!r}."
+            )
+        return value, CONTENT_HASH_ARGUMENT
+
+    if not content_dir.is_dir():
+        raise SystemExit(
+            f"Dossier de contenu introuvable : {content_dir}. "
+            "Le harnais en lit le contentHash ; passer --content-dir ou --content-hash."
+        )
+
+    binary = host_dll(repo)
+    if not binary.exists():
+        raise SystemExit(
+            f"Binaire {binary} absent : impossible de lire le contentHash a la source. "
+            "Construire prism/Prism.Host en Release (sans --no-build), ou passer --content-hash."
+        )
+
+    command = ["dotnet", str(binary), "--content-hash", str(content_dir)]
+    try:
+        completed = subprocess.run(
+            command,
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            timeout=600,
+            env={**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1"},
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        raise SystemExit(
+            f"Lecture du contentHash impossible ({error}). "
+            "Le harnais s'arrete : aucune valeur par defaut n'est utilisee."
+        ) from error
+
+    if completed.returncode != 0:
+        detail = (completed.stderr or completed.stdout).strip()
+        raise SystemExit(
+            f"Compilation du pack {content_dir} echouee (code {completed.returncode}) :\n{detail}\n"
+            "Le harnais s'arrete : aucune valeur par defaut n'est utilisee."
+        )
+
+    match = re.search(r"\b[0-9A-Fa-f]{64}\b", completed.stdout)
+    if match is None:
+        raise SystemExit(
+            "Sortie de `prism-host --content-hash` sans hash de 64 caracteres :\n"
+            f"{completed.stdout.strip()}\n"
+            "Le harnais s'arrete : aucune valeur par defaut n'est utilisee."
+        )
+
+    return match.group(0).upper(), CONTENT_HASH_SOURCE
 
 
 def git_provenance(repo: Path) -> dict:
@@ -742,7 +812,14 @@ def main() -> int:
         help="executions de chauffe jetees avant les runs mesures (defaut : 1)",
     )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
-    parser.add_argument("--content-hash", default=DEFAULT_CONTENT_HASH)
+    parser.add_argument(
+        "--content-hash",
+        default=None,
+        help=(
+            "force un hash (relevé historique) ; par defaut le harnais lit celui du pack "
+            "via `prism-host --content-hash <--content-dir>`"
+        ),
+    )
     parser.add_argument("--content-dir", default=DEFAULT_CONTENT_DIR, help="relatif a la racine du depot")
     parser.add_argument("--production", default=DEFAULT_PRODUCTION)
     parser.add_argument("--out", default=None, help="chemin du JSON (defaut : docs/prism/benchmarks/B9-coupled-tick-<date>-v1.json)")
@@ -769,6 +846,10 @@ def main() -> int:
             "Binaires Release absents : lancer sans --no-build, ou construire "
             "prism/Prism.Host et syne/Simulation.Console en Release."
         )
+
+    args.content_hash, content_hash_source = resolve_content_hash(
+        repo, (repo / args.content_dir).resolve(), args.content_hash
+    )
 
     work_root = repo / "prism" / "build" / "bench-tmp"
     work_root.mkdir(parents=True, exist_ok=True)
@@ -843,6 +924,7 @@ def main() -> int:
         "generatedAtUtc": generated_at.isoformat(timespec="seconds").replace("+00:00", "Z"),
         "seed": args.seed,
         "contentHash": args.content_hash,
+        "contentHashSource": content_hash_source,
         "protocol": {
             "contentDir": args.content_dir,
             "production": args.production.split(","),
