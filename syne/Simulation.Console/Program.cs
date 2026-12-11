@@ -1166,6 +1166,20 @@ public static class Program
                                     $"OK {pending.Command.GetType().Name} acquired={acquired}");
                             }
 
+                            // Sonde temporaire REV-43 : la même commande de récolte, côté
+                            // croyance, quand elle aboutit (comparaison avec la pierre).
+                            if (pending.Command is GatherProductionCommand doneGather)
+                            {
+                                StoneProbeLog.RecordGather(
+                                    result.Tick,
+                                    pending.AgentId,
+                                    doneGather,
+                                    selfFeet.TryGetValue(pending.AgentId, out PrismBlockPosition doneFeet)
+                                        ? doneFeet
+                                        : null,
+                                    "ok");
+                            }
+
                             production?.MarkCompleted(pending.AgentId, productionId, result.Tick);
                         }
                         else if (envelope.Kind == "action_failed")
@@ -1203,6 +1217,15 @@ public static class Program
                                                   Math.Abs((long)hintCell.Y - feetNow.Y) +
                                                   Math.Abs((long)hintCell.Z - feetNow.Z) <= 1;
                                 production?.NoteGatherMiss(onApproach);
+
+                                // Sonde temporaire REV-43 : la case crue et la distance,
+                                // à comparer à ce que PRISM voit au même tick.
+                                StoneProbeLog.RecordGather(
+                                    result.Tick,
+                                    pending.AgentId,
+                                    gatherCommand,
+                                    selfFeet.TryGetValue(pending.AgentId, out PrismBlockPosition probed) ? probed : null,
+                                    onApproach ? "miss_b" : "miss_a");
                             }
 
                             production?.MarkFailed(pending.AgentId, productionId, reason, result.Tick);

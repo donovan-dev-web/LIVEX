@@ -83,6 +83,7 @@ public sealed class MacroActionCommandHandler : IWorldCommandHandler
             _cropRules,
             null);
         MacroActionResult result;
+        ObtainObjectRequest? obtainRequest = null;
         switch (Kind)
         {
             case "ObtenirObjet":
@@ -91,6 +92,7 @@ public sealed class MacroActionCommandHandler : IWorldCommandHandler
                     return CommandExecutionResult.Failure("invalid_payload");
                 }
 
+                obtainRequest = request;
                 result = _macros.StartObtainObject(agent!, request, sources);
                 break;
             case "FabriquerMacro":
@@ -131,6 +133,23 @@ public sealed class MacroActionCommandHandler : IWorldCommandHandler
                 break;
             default:
                 return CommandExecutionResult.Failure("unknown_command");
+        }
+
+        // Sonde temporaire REV-43 (reprise du 11 décembre 2026) : inerte hors
+        // `LIVEX_STONE_PROBE`. Elle écrit la vérité du monde au dispatch, pour
+        // départager la position crue de SYNE et la perception réelle du bloc.
+        if (obtainRequest is not null)
+        {
+            StoneProbe.RecordObtain(
+                context.Tick,
+                command.AgentId,
+                agent!,
+                obtainRequest,
+                sources,
+                result,
+                _world,
+                _content,
+                _lifecycle);
         }
 
         if (!result.Succeeded)
