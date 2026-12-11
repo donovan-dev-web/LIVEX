@@ -120,7 +120,13 @@ public sealed class PrismProductionExecutive
     /// </summary>
     public int GatherMissUnperceived { get; private set; }
 
-    /// <summary>Prélèvements réussis, par objet de contenu (mesure de bout en bout).</summary>
+    /// <summary>
+    /// Unités prélevées, par objet de contenu (mesure de bout en bout).
+    /// </summary>
+    /// <remarks>
+    /// REV-43 (11 décembre 2026) : une prise porte <b>une unité</b>, donc ce compteur compte des
+    /// unités et non des étapes. Deux prélèvements de pierre pour une étape qui en demande deux.
+    /// </remarks>
     public SortedDictionary<string, int> GathersCompleted { get; } = new(StringComparer.Ordinal);
 
     /// <summary>Fabrications réussies (toutes recettes confondues).</summary>
@@ -220,18 +226,20 @@ public sealed class PrismProductionExecutive
                 carried.GetValueOrDefault(gather.Item) >= gather.Quantity)
             {
                 run.Index++;
+                run.StepGathered = 0;
                 continue;
             }
 
             if (step is PlaceStep && run.StationPlaced)
             {
                 run.Index++;
+                run.StepGathered = 0;
                 continue;
             }
 
             command = step switch
             {
-                GatherStep missing => BuildGather(run, missing, carried, hintFor, feet, tick),
+                GatherStep missing => BuildGather(run, missing, hintFor, feet, tick),
                 CraftStep craft => new CraftProductionCommand(craft.RecipeId, craft.Station),
                 PlaceStep place => new PlaceProductionCommand(place.StationItem),
                 _ => throw new InvalidOperationException($"Étape de production inconnue : {step.GetType().Name}."),
@@ -276,7 +284,6 @@ public sealed class PrismProductionExecutive
     private ProductionCommand BuildGather(
         ProductionRun run,
         GatherStep step,
-        IReadOnlyDictionary<string, int> carried,
         Func<string, PrismBlockPosition?>? hintFor,
         PrismBlockPosition? feet,
         long tick)
@@ -296,10 +303,11 @@ public sealed class PrismProductionExecutive
             }
         }
 
-        return new GatherProductionCommand(
-            step.Item,
-            Math.Max(1, step.Quantity - carried.GetValueOrDefault(step.Item)),
-            hint);
+        // REV-43 (11 décembre 2026) : une prise porte une unité, jamais la quantité de l'étape.
+        // Une macro qui demande deux blocs d'un coup n'en ramène qu'un quand le second n'est pas
+        // à portée, et l'étape n'aboutit jamais. L'étape se répète ; `TryNext` la saute dès que
+        // l'inventaire observé atteint la quantité demandée.
+        return new GatherProductionCommand(step.Item, 1, hint);
     }
 
     /// <summary>Enregistre la commande émise : aucune autre ne partira avant son issue.</summary>
@@ -324,12 +332,18 @@ public sealed class PrismProductionExecutive
         run.PendingCommandId = null;
         run.Failures = 0;
         run.RetryAtTick = tick;
+        bool stepReachedQuantity = true;
         if (run.Index < run.Plan.Steps.Count)
         {
             switch (run.Plan.Steps[run.Index])
             {
                 case GatherStep gather:
+                    // Une unité est entrée : l'étape ne se termine que si la quantité demandée
+                    // est atteinte. Sinon elle reste à son index, et la prise suivante part sur
+                    // une autre source perçue (REV-43).
                     GathersCompleted[gather.Item] = GathersCompleted.GetValueOrDefault(gather.Item) + 1;
+                    run.StepGathered++;
+                    stepReachedQuantity = run.StepGathered >= gather.Quantity;
                     break;
                 case CraftStep:
                     CraftsCompleted++;
@@ -345,7 +359,11 @@ public sealed class PrismProductionExecutive
             run.StationItem = placed.StationItem;
         }
 
-        run.Index++;
+        if (stepReachedQuantity)
+        {
+            run.Index++;
+            run.StepGathered = 0;
+        }
     }
 
     /// <summary>L'hôte a publié <c>action_failed</c> : réarmer l'étape, ou abandonner.</summary>
@@ -473,5 +491,8 @@ public sealed class PrismProductionExecutive
         public string? SearchItem { get; set; }
 
         public long SearchUntilTick { get; set; }
+
+        /// <summary>Unités déjà prélevées pour l'étape de récolte courante (REV-43).</summary>
+        public int StepGathered { get; set; }
     }
 }
