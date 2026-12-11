@@ -78,6 +78,16 @@ public static class SimulationFactory
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(options);
 
+        // REV-44 (11 décembre 2026) : les zones de territoire déclarées par
+        // `world.territories.zones[]` sont posées ici, une seule fois, avant les
+        // entités. Aucun chemin de production ne l'appelait : le suivi, le snapshot
+        // et les événements existaient, mais aucune zone n'existait en run. Le run
+        // CLI et le run supervisé passent tous deux par cette fonction.
+        if (world is Simulation.Core.World.PrismWorldAdapter adapter)
+        {
+            adapter.ApplyConfiguredLayout(options.World);
+        }
+
         EntityTemplate template = AgentTemplateCompiler.Compile(options.Agents);
         for (ulong i = 0; i < population; i++)
         {

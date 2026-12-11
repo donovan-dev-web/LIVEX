@@ -874,6 +874,11 @@ public static class Program
 
         async Task EmitCoupledTickAsync(long tick, CancellationToken cancellationToken)
         {
+            // REV-44 : les appartenances de territoire se calculent en fin de tick
+            // couplé, comme en boucle locale (`AdvanceOneTick`). Le mode couplé ne
+            // passe pas par `AdvanceOneTick`, donc sans cet appel le suivi restait
+            // mort. L'appel ne dépend pas du flux d'observabilité.
+            loop?.TrackCoupledObservations();
             if (coupledEmitter is not null)
             {
                 await coupledEmitter.EmitCurrentTickAsync().ConfigureAwait(false);
@@ -1329,7 +1334,8 @@ public static class Program
                 failureMemory.Record(agentId, kind, payload, reason, failureTick);
             },
             manualCheckpointRequests: manualCheckpointRequests.Reader,
-            onTickApplied: coupledEmitter is null ? null : EmitCoupledTickAsync,
+            // REV-44 : le suivi de territoire tourne même sans observabilité.
+            onTickApplied: EmitCoupledTickAsync,
             pace: pace);
 
         System.Console.WriteLine($"SYNE — boucle couplée PRISM : {ticks} ticks (départ {startTick})...");
@@ -1870,9 +1876,15 @@ public static class Program
         {
             // SYNE-220 étape 2 : bascule par profil — SYNE ne génère plus de
             // monde local, il s'appuie sur l'adaptateur externe (PRISM).
-            world = new Simulation.Core.World.PrismWorldAdapter(
+            var external = new Simulation.Core.World.PrismWorldAdapter(
                 new Simulation.Core.World.WorldSize(options.Simulation.WorldWidth, options.Simulation.WorldHeight),
                 options.Agents.Perception.SpatialCellSize);
+
+            // REV-44 : les zones de territoire de la configuration sont posées aussi
+            // en mode couplé. Sans cet appel, `world.territories` était déclaré mais
+            // aucune zone n'existait dans le monde PRISM, donc le suivi restait vide.
+            external.ApplyConfiguredLayout(options.World);
+            world = external;
 
             for (ulong i = 0; i < population; i++)
             {

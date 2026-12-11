@@ -110,12 +110,12 @@ Décisions :
 7. L'ordre est celui de l'émission, et `world_delta` vient en tête : un lecteur qui rejoue le
    journal voit d'abord l'état du monde, puis ce qui s'y est passé.
 
-Questions pour le propriétaire :
+## 8. Réponse du propriétaire (11 décembre 2026) — appliquée
 
-1. **Double émission** : garder la trame individuelle **et** l'entrée de journal (choix actuel,
-   volume doublé pour les faits du monde), ou ne garder que le journal et retirer les trames
-   individuelles (retrait de contrat, à décider) ?
-2. **Périmètre** : faut-il un jour mettre aussi les traces par agent dans le journal, au prix du
-   volume, pour n'avoir qu'un seul flux à lire ?
-3. **ECHOS** : le journal est lu par le launcher et les rapports, comme les autres trames ; le
-   modèle ECHOS s'écrira à la refonte V3, comme pour REV-46.
+**On garde les deux** ce soir : la trame individuelle **et** l'entrée de journal. Retirer les
+trames individuelles est un retrait de contrat : cela se décide **à froid, après la revue**, pas
+pendant la nuit. Le retrait reste donc une question à trancher **après la clôture de la revue** ;
+le code ne bouge pas d'ici là.
+
+Les deux autres questions restent ouvertes : périmètre du journal (faut-il y mettre aussi les
+traces par agent ?) et modèle ECHOS, qui s'écrira à la refonte V3.

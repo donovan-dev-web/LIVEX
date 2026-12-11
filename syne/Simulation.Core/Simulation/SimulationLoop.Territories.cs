@@ -42,6 +42,21 @@ public sealed partial class SimulationLoop
 
 
     /// <summary>
+    /// Rafraîchit les observations de monde en fin de tick, hors boucle locale
+    /// (REV-44). Le mode couplé n'appelle pas <c>AdvanceOneTick</c> : il pilote
+    /// <c>CognitionPipeline.StepCoupled</c>, et le suivi de territoire n'était donc
+    /// jamais exécuté. Appelé par la console de couplage après l'application du tick,
+    /// avant l'émission d'observabilité.
+    /// <para>
+    /// <b>Aucune règle nouvelle</b> : c'est exactement <see cref="TrackTerritoryMembership"/>
+    /// — appartenance = fonction pure des positions (<c>distance ≤ radius</c>), 0 tirage
+    /// PRNG, aucun comportement agentique. Aucun partage de case n'intervient : le
+    /// calcul ne connaît que des positions.
+    /// </para>
+    /// </summary>
+    public void TrackCoupledObservations() => TrackTerritoryMembership();
+
+    /// <summary>
     /// Suivi de l'appartenance aux zones de territoire au tick courant (SYNE-073,
     /// la présence d'une entité dans le disque la classe membre du
     /// territoire effectif. Recalculée à chaque tick (les positions sont finales
