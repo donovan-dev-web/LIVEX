@@ -110,11 +110,12 @@ Décisions :
 4. Aucune zone n'est ajoutée ni déplacée : `full.json` est inchangé.
 5. Aucune mesure de contact n'est ajoutée : le câblage n'en a pas besoin, et ce serait une règle.
 
-Questions pour le propriétaire :
+## 8. Réponses du propriétaire (11 décembre 2026) — appliquées
 
-1. **Placement des zones** : `full-centre` (250, 250, rayon 40) ne contient aucun agent sur le run de
-   référence. Faut-il la déplacer vers la zone d'incarnation, en ajouter une par « point de survie »
-   réel, ou laisser la configuration telle quelle en attendant la campagne ?
-2. **Mesure du contact** : faut-il un jour mesurer, pour un territoire, les paires de membres dans
-   le rayon de perception (donnée brute par paire), ou le suivi par présence suffit-il ?
+1. **Placement des zones : on ne le change pas cette nuit.** Le contenu du monde et le placement des
+   zones relèvent de la campagne, pas d'un câblage. La zone de `full.json` reste où elle est.
+   Question consignée pour le propriétaire. **Aucun code de contenu n'a été touché.**
+2. **Mesure du contact dans le rayon de perception : pas maintenant.** Émettre les paires de membres
+   serait une mesure nouvelle, donc une règle en plus ; le suivi par présence suffit à prouver que
+   le câblage fonctionne. Question consignée pour après la revue. **Aucun code ajouté.**
 3. **ECHOS** : modèle des territoires à écrire à la refonte V3, comme pour REV-46 et REV-47.
