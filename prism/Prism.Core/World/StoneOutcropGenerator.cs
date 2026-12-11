@@ -21,12 +21,12 @@ namespace Prism.Core.World;
 /// comprise, donc il doit pouvoir se tenir sur une case de côté <b>au même niveau</b>.</item>
 /// </list>
 /// <para>
-/// Géométrie choisie : une croix de cinq blocs à plat sur le sol — le centre et ses quatre
-/// voisins —, posée sur un carré de 3 × 3 dont toutes les colonnes ont la même altitude et
-/// aucune surcharge. Les quatre bras donnent chacun un gisement nommé (la case libre est
-/// celle de l'extérieur), et le centre donne la matière visible qui rend l'ensemble
-/// lisible. Cinq blocs suffisent : c'est la plus petite forme qui donne plusieurs gisements
-/// à portée d'un même point.
+/// Géométrie choisie : seize blocs <b>isolés</b>, à pas de 2 dans un carré de 7 × 7, à plat
+/// sur le sol. Chaque bloc a ses quatre côtés libres, donc il est perçu et récoltable comme
+/// une veine de minerai exposée. Une plaque pleine a été essayée le 11 décembre : ses blocs
+/// de bord sont entourés de pierre sur trois côtés et la récolte rendait `not_perceived`.
+/// Seize blocs parce que cent agents se disputent la même zone d'apparition et que l'étape
+/// du plan demande deux pierres.
 /// </para>
 /// </remarks>
 public sealed record StoneOutcropConfig(
@@ -47,7 +47,9 @@ public sealed record StoneOutcropConfig(
             throw new ArgumentOutOfRangeException(nameof(SearchRadius), "Stone outcrop search radius must be between 3 and 32 blocks.");
         }
 
-        if (MinimumDistanceFromSite < 3 || MinimumDistanceFromSite > SearchRadius)
+        // L'emprise fait 2 × HalfSide + 1 cases de large : une distance plus courte laisserait
+        // l'affleurement recouvrir la case d'apparition, et l'agent naîtrait dans la pierre.
+        if (MinimumDistanceFromSite < StoneOutcropGenerator.HalfSide + 1 || MinimumDistanceFromSite > SearchRadius)
         {
             throw new ArgumentOutOfRangeException(
                 nameof(MinimumDistanceFromSite),
@@ -61,11 +63,14 @@ public static class StoneOutcropGenerator
     /// <summary>Rayon par défaut : douze blocs autour de la zone d'apparition.</summary>
     public const int DefaultSearchRadius = 12;
 
-    /// <summary>Distance minimale par défaut : trois blocs, pour laisser la case d'apparition libre.</summary>
-    public const int DefaultMinimumDistance = 3;
+    /// <summary>
+    /// Distance minimale par défaut : quatre blocs, soit un de plus que le demi-côté, pour que
+    /// l'emprise ne recouvre jamais la case d'apparition.
+    /// </summary>
+    public const int DefaultMinimumDistance = 4;
 
-    /// <summary>Demi-côté de l'emprise : 2, donc un carré de 5 × 5 cases.</summary>
-    public const int HalfSide = 2;
+    /// <summary>Demi-côté de l'emprise : 3, donc un carré de 7 × 7 cases.</summary>
+    public const int HalfSide = 3;
 
     /// <summary>
     /// Pas entre deux blocs : 2, donc chaque bloc est <b>isolé</b>, avec ses quatre côtés
@@ -76,8 +81,8 @@ public static class StoneOutcropGenerator
     /// </summary>
     public const int Spacing = 2;
 
-    /// <summary>Blocs posés par affleurement (neuf blocs isolés, 3 × 3).</summary>
-    public const int BlocksPerOutcrop = 9;
+    /// <summary>Blocs posés par affleurement (seize blocs isolés, 4 × 4).</summary>
+    public const int BlocksPerOutcrop = 16;
 
     /// <summary>
     /// Pose un affleurement près de chaque zone d'apparition, dans l'ordre canonique.
@@ -124,8 +129,12 @@ public static class StoneOutcropGenerator
         {
             for (var dx = -config.SearchRadius; dx <= config.SearchRadius; dx++)
             {
-                int distance = Math.Abs(dx) + Math.Abs(dy);
-                if (distance < config.MinimumDistanceFromSite || distance > config.SearchRadius * 2)
+                // Distance de Chebyshev, pas de Manhattan : l'emprise est un carré. Un centre
+                // à (3, 3) est à Manhattan 6 mais son carré de 7 × 7 recouvre la case
+                // d'apparition — mesuré le 11 décembre : l'agent naissait dans la pierre et ne
+                // bougeait plus (quatre campagnes dorées rendaient la même empreinte vide).
+                int distance = Math.Max(Math.Abs(dx), Math.Abs(dy));
+                if (distance < config.MinimumDistanceFromSite || distance > config.SearchRadius)
                 {
                     continue;
                 }
