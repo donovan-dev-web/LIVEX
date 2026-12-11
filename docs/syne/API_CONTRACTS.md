@@ -265,7 +265,7 @@ Exemple :
 > le motif **existant** de l'issue d'action (`macro_stalled`, `source_not_found`, …) — aucun second
 > vocabulaire. `production_engagement` (mode couplé, 1/agent et par tick tant qu'un engagement est
 > ouvert) : `agentId`, `action` = étape, `cause` = dernier motif, `value = {goal, stepIndex,
-> stepCount, step, commandId, issuedTick, retryAtTick, failures, lastReason}`. `decision_made` porte
+> stepCount, step, commandId, issuedTick, retryAtTick, lastReason}`. `decision_made` porte
 > en plus `value.plan` (même objet que ci-dessus, ou `null` sans plan) et `agents[].commitments[]`
 > porte `resolvedTick` (0 tant que l'engagement est en attente). Donnée brute seulement : aucun
 > compteur, aucune moyenne.

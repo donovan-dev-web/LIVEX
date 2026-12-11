@@ -6,6 +6,7 @@
 // Rôle : Émetteur du flux d'observabilité : une trame par tick vers les cibles.
 
 using System.Net.WebSockets;
+using System.Text.Json.Nodes;
 using Simulation.Core.Loop;
 using Simulation.Core.Observability;
 using Simulation.Core.Population;
@@ -149,6 +150,11 @@ public sealed class ObservabilityTickEmitter
         await SafeBroadcastAsync(
             ObservabilitySerializer.ToJsonText(ObservabilitySerializer.SnapshotMessage(snapshot)));
 
+        // REV-47 : journal du monde du tick. Chaque fait du monde entre ici avec sa
+        // trame d'origine (même type, même charge utile) ; aucune trace par agent et
+        // par tick n'y est recopiée, et aucun compteur n'y figure.
+        var journal = new System.Collections.Generic.List<System.Text.Json.Nodes.JsonObject>();
+
         await SafeBroadcastAsync(
             ObservabilitySerializer.ToJsonText(
                 ObservabilitySerializer.EventMessage(EventSensor.TickSummary(_loop.CurrentTick, snapshot.AliveCount))));
@@ -158,6 +164,7 @@ public sealed class ObservabilityTickEmitter
             await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(
                 ObservabilitySerializer.WorldDeltaMessage(
                     _loop.CurrentTick, _runId, environmentChanges)));
+            journal.Add(ObservabilitySerializer.WorldDeltaEntry(_loop.CurrentTick, environmentChanges));
         }
 
         foreach (Simulation.Core.Entities.Entity entity in _loop.World.Entities.OrderBy(e => e.Id.Value))
@@ -203,7 +210,9 @@ public sealed class ObservabilityTickEmitter
                     ["commandId"] = engagement.CommandId,
                     ["issuedTick"] = engagement.IssuedTick,
                     ["retryAtTick"] = engagement.RetryAtTick,
-                    ["failures"] = engagement.Failures,
+                    // REV-46 : `failures` retiré (décision du propriétaire du 11 décembre
+                    // 2026) — un compteur se recalcule à la lecture sur `lastReason` et
+                    // les trames d'événement. Aucun agrégat, même petit.
                     ["lastReason"] = engagement.LastReason,
                 };
                 var engagementEvent = new ExternalEvent(
@@ -221,16 +230,16 @@ public sealed class ObservabilityTickEmitter
 
         foreach (Simulation.Core.Communication.MessageSent sent in _loop.Cognition.Communication.LastSent)
         {
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(
-                    ObservabilitySerializer.EventMessage(EventSensor.MessageSent(_loop.CurrentTick, sent))));
+            JsonObject sentJson = ObservabilitySerializer.EventMessage(EventSensor.MessageSent(_loop.CurrentTick, sent));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(sentJson));
+            journal.Add(sentJson);
         }
 
         foreach (Simulation.Core.Communication.MessageReceived received in _loop.Cognition.Communication.LastReceived)
         {
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(
-                    ObservabilitySerializer.EventMessage(EventSensor.MessageReceived(_loop.CurrentTick, received))));
+            JsonObject receivedJson = ObservabilitySerializer.EventMessage(EventSensor.MessageReceived(_loop.CurrentTick, received));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(receivedJson));
+            journal.Add(receivedJson);
         }
 
         foreach (GroupFormation formed in _loop.Cognition.Groups.LastFormed)
@@ -244,53 +253,55 @@ public sealed class ObservabilityTickEmitter
                 continue;
             }
 
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(
-                    ObservabilitySerializer.EventMessage(EventSensor.GroupFormed(_loop.CurrentTick, group))));
+            JsonObject formedJson = ObservabilitySerializer.EventMessage(EventSensor.GroupFormed(_loop.CurrentTick, group));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(formedJson));
+            journal.Add(formedJson);
         }
 
         foreach (GroupDissolution dissolved in _loop.Cognition.Groups.LastDissolved)
         {
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(
-                    ObservabilitySerializer.EventMessage(EventSensor.GroupDissolved(_loop.CurrentTick, dissolved))));
+            JsonObject dissolvedJson = ObservabilitySerializer.EventMessage(EventSensor.GroupDissolved(_loop.CurrentTick, dissolved));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(dissolvedJson));
+            journal.Add(dissolvedJson);
         }
 
         foreach (GroupDecision decision in _loop.Cognition.Groups.LastDecisions)
         {
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(
-                    ObservabilitySerializer.EventMessage(EventSensor.GroupDecision(_loop.CurrentTick, decision))));
+            JsonObject decisionJson = ObservabilitySerializer.EventMessage(EventSensor.GroupDecision(_loop.CurrentTick, decision));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(decisionJson));
+            journal.Add(decisionJson);
         }
 
         foreach (BirthObservation birth in _loop.Cognition.Birth.LastBirths)
         {
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(
-                    ObservabilitySerializer.EventMessage(EventSensor.AgentSpawned(_loop.CurrentTick, birth))));
+            JsonObject birthJson = ObservabilitySerializer.EventMessage(EventSensor.AgentSpawned(_loop.CurrentTick, birth));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(birthJson));
+            journal.Add(birthJson);
         }
 
         foreach (DeathObservation death in _loop.Cognition.Death.LastDeaths)
         {
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(
-                    ObservabilitySerializer.EventMessage(EventSensor.AgentDied(_loop.CurrentTick, death))));
+            JsonObject diedJson = ObservabilitySerializer.EventMessage(EventSensor.AgentDied(_loop.CurrentTick, death));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(diedJson));
+            journal.Add(diedJson);
         }
 
         // SYNE-220 étape 3c : plus de modification d'environnement locale.
 
         foreach (Simulation.Core.Configuration.SeasonChange change in seasonChanges)
         {
-            ExternalEvent seasonEvent = EventSensor.SeasonChanged(_loop.CurrentTick, change);
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(ObservabilitySerializer.EventMessage(seasonEvent)));
+            JsonObject seasonJson = ObservabilitySerializer.EventMessage(
+                EventSensor.SeasonChanged(_loop.CurrentTick, change));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(seasonJson));
+            journal.Add(seasonJson);
         }
 
         foreach (Simulation.Core.World.TerritoryMembershipChange change in territoryChanges)
         {
-            ExternalEvent membershipEvent = EventSensor.TerritoryMembershipChanged(_loop.CurrentTick, change);
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(ObservabilitySerializer.EventMessage(membershipEvent)));
+            JsonObject membershipJson = ObservabilitySerializer.EventMessage(
+                EventSensor.TerritoryMembershipChanged(_loop.CurrentTick, change));
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(membershipJson));
+            journal.Add(membershipJson);
         }
 
         foreach (Simulation.Core.World.BookChange change in bookChanges)
@@ -298,8 +309,17 @@ public sealed class ObservabilityTickEmitter
             ExternalEvent bookEvent = change.Kind == Simulation.Core.World.BookChangeKind.Written
                 ? EventSensor.BookWritten(_loop.CurrentTick, change)
                 : EventSensor.BookRead(_loop.CurrentTick, change);
-            await SafeBroadcastAsync(
-                ObservabilitySerializer.ToJsonText(ObservabilitySerializer.EventMessage(bookEvent)));
+            JsonObject bookJson = ObservabilitySerializer.EventMessage(bookEvent);
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(bookJson));
+            journal.Add(bookJson);
+        }
+
+        // REV-47 : la trame de journal clôt le tick — elle ne sort que si le tick a
+        // produit au moins un fait du monde, jamais vide.
+        if (journal.Count > 0)
+        {
+            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(
+                ObservabilitySerializer.WorldEventsMessage(_loop.CurrentTick, _runId, journal)));
         }
 
         DrainTickBuffers();

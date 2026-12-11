@@ -47,8 +47,20 @@ public static class ObservabilityContract
     /// compteur ni moyenne ; `reason` reprend le motif d'issue existant
     /// (`macro_stalled`, `source_not_found`, …). Rien n'est retiré, renommé ni
     /// altéré côté contrat SYNE↔PRISM.
+    ///
+    /// 0.8.0 → 0.9.0 (REV-47, 11 décembre 2026) : **journal du monde** additif —
+    /// message <c>world.events</c>, une trame par tick, qui réunit les faits du monde
+    /// déjà émis ce tick-là (mêmes types, mêmes charges utiles ; rien n'est renommé
+    /// ni dupliqué dans le vocabulaire) : <c>world_delta</c>, saison, territoire,
+    /// livre, construction, naissance, mort, groupe, message. Aucun compteur, aucun
+    /// total. Les traces par agent et par tick (<c>decision_made</c>,
+    /// <c>action_completed</c>, <c>plan_changed</c>, <c>production_engagement</c>,
+    /// <c>tick_summary</c>) restent hors du journal : ce sont des traces d'agent, pas
+    /// des faits du monde, et les y dupliquer doublerait le volume. REV-46 :
+    /// <c>failures</c> retiré de <c>production_engagement</c> (compteur recalculable,
+    /// décision du propriétaire du 11 décembre 2026).
     /// </remarks>
-    public const string Version = "0.8.0";
+    public const string Version = "0.9.0";
 
     /// <summary>
     /// Version du moteur : identifie les
@@ -276,6 +288,15 @@ public static class ObservabilityContract
     /// </summary>
     public const string BookRead = "world.book_read";
     public const string WorldDelta = "world_delta";
+
+    /// <summary>
+    /// Journal du monde (REV-47) : <b>message</b> récapitulatif, une trame par tick,
+    /// qui réunit les faits du monde du tick. Ce n'est pas un type de fait : les
+    /// entrées gardent leur type d'origine (<c>world_delta</c>,
+    /// <c>world.season_changed</c>, <c>agent_spawned</c>, …). Émis seulement si le
+    /// tick a produit au moins un fait.
+    /// </summary>
+    public const string WorldEvents = "world.events";
 
     public static string RunIdFor(ulong seed) => $"run-{seed}";
 }

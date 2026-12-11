@@ -307,6 +307,47 @@ public static class ObservabilitySerializer
         };
     }
 
+    /// <summary>
+    /// Journal du monde (REV-47) : une trame par tick qui réunit les faits du monde
+    /// déjà émis ce tick-là, dans l'ordre d'émission. Chaque entrée est <b>le même
+    /// objet</b> que la trame d'origine (même type, mêmes clés, mêmes valeurs) : un
+    /// lecteur qui sait lire une trame sait lire une entrée de journal, et une entrée
+    /// ne porte aucun compteur.
+    /// </summary>
+    public static JsonObject WorldEventsMessage(
+        ulong tick, string runId, IReadOnlyList<JsonObject> entries)
+    {
+        ArgumentNullException.ThrowIfNull(entries);
+        ArgumentException.ThrowIfNullOrWhiteSpace(runId);
+        var events = new JsonArray();
+        foreach (JsonObject entry in entries)
+        {
+            ArgumentNullException.ThrowIfNull(entry);
+            events.Add(entry);
+        }
+
+        return new System.Text.Json.Nodes.JsonObject
+        {
+            ["type"] = ObservabilityContract.WorldEvents,
+            ["runId"] = runId,
+            ["tick"] = tick,
+            ["events"] = events,
+        };
+    }
+
+    /// <summary>
+    /// Entrée de journal pour une modification d'environnement (REV-47) : même
+    /// charge utile que la trame <c>world_delta</c>, sans <c>runId</c> (il est porté
+    /// une fois par le journal).
+    /// </summary>
+    public static JsonObject WorldDeltaEntry(ulong tick, IReadOnlyList<EnvironmentChange> changes)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        JsonObject message = WorldDeltaMessage(tick, ObservabilityContract.RunIdFor(0), changes);
+        message.Remove("runId");
+        return message;
+    }
+
     public static string ToJsonText(JsonObject message) => message.ToJsonString(Options);
 
     private static JsonObject AgentJson(AgentSnapshot agent)

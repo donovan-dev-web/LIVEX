@@ -12,7 +12,7 @@ Contrat d'observabilité **0.7.0 → 0.8.0** (extension additive MINOR). Le cont
 | :-- | :-- | :-- |
 | `decision_made.value.plan` | objet, `null` sans plan | le plan **retenu** à ce tick : `{key, target, stepIndex, stepCount, steps: [{kind, label, state}]}` |
 | événement `plan_changed` | 1/tick au plus, seulement quand le plan change | `{type, tick, agentId, action, cause, value: {kind, key, target, stepIndex, stepCount, steps[], reason}}` — `kind` ∈ `adopted`, `stepped`, `completed`, `replanned` |
-| événement `production_engagement` | 1/agent et par tick tant que l'engagement est ouvert (mode couplé) | `{goal, stepIndex, stepCount, step, commandId, issuedTick, retryAtTick, failures, lastReason}` |
+| événement `production_engagement` | 1/agent et par tick tant que l'engagement est ouvert (mode couplé) | `{goal, stepIndex, stepCount, step, commandId, issuedTick, retryAtTick, lastReason}` — `failures` **retiré** (voir §7) |
 | `agents[].commitments[]` | snapshot, sous drapeau existant | `{toEntityId, requestType, status, createdTick, expiryTick, resolvedTick}` — **`resolvedTick` est nouveau** |
 
 `state` d'une étape : `done` avant l'indice courant, `current` à l'indice, `pending` après.
@@ -32,9 +32,12 @@ Contrat d'observabilité **0.7.0 → 0.8.0** (extension additive MINOR). Le cont
 {"type": "production_engagement", "tick": 0, "agentId": "9", "action": "gather:log:1",
  "cause": "source_not_found",
  "value": {"goal": "stone_pickaxe", "stepIndex": 0, "stepCount": 10, "step": "gather:log:1",
-           "commandId": null, "issuedTick": 0, "retryAtTick": 31, "failures": 1,
+           "commandId": null, "issuedTick": 0, "retryAtTick": 31,
            "lastReason": "source_not_found"}}
 ```
+
+*(Relevé du 11 décembre, avant la décision du propriétaire : la trame portait alors
+`"failures": 1`. Le champ est retiré depuis — voir §7.)*
 
 Comptage sur ce run : **800/800** `decision_made` portent `plan` (20 agents × 40 ticks),
 **38** `plan_changed` (uniquement les changements), **690** `production_engagement`.
@@ -103,18 +106,19 @@ chaque tick).
 6. `production_engagement` est émis en **mode couplé uniquement** : l'exécutif de production vit
    dans la console de couplage, pas dans la boucle. Branchement par `AttachProductionEngagements`,
    en lecture seule.
-7. `failures` reste dans la trace d'engagement : c'est un **compteur brut par engagement**, déjà
-   présent dans l'exécutif, pas une statistique sur les plans. Il dit combien de fois cette étape
-   précise a été refusée.
+7. *`failures` reste dans la trace d'engagement* — décision **renversée** par le propriétaire le
+   11 décembre 2026 : le champ est retiré (§7).
 8. Version d'observabilité **0.8.0** (MINOR, additif). Pas de bump du moteur : aucune règle ne
    change.
 
-## 7. Questions qui appartiennent au propriétaire
+## 7. Réponses du propriétaire (11 décembre 2026) — appliquées
 
-1. **`production_engagement.failures`** : garder ce compteur brut par engagement, ou le retirer
-   pour ne laisser que `lastReason` ? Je l'ai gardé parce qu'il décrit un engagement précis, mais
-   c'est un compteur dans un flux qu'on veut brut.
-2. **Cadence de `plan_changed`** : je n'émets que sur changement. Faut-il aussi une trame par étape
-   même sans changement, pour que les protocoles puissent compter des durées d'étape ?
-3. **Consommation ECHOS** : faut-il modéliser `plan_changed` et `production_engagement` dans
-   ECHOS (donc V3), ou rester côté launcher et rapports ? Ce correctif les émet sans les modéliser.
+1. **`production_engagement.failures` : retiré.** C'est un compteur recalculable ; `lastReason` et
+   les trames d'événement suffisent à compter les échecs à la lecture. Le champ est retiré de
+   l'observation et de la trame ; l'exécutif garde son compte interne pour borner les essais.
+2. **`plan_changed` : reste sur changement seulement.** Une trame par étape sans changement serait
+   du volume sans information ; les durées se recalculent à partir de l'adoption et du
+   franchissement d'étape. Aucun changement de code.
+3. **Modélisation ECHOS : ni l'un ni l'autre pour l'instant.** ECHOS est mis de côté pour la V2 et
+   sera refondu en V3 ; les trames restent lues par le launcher et les rapports. Le modèle ECHOS
+   s'écrira quand la refonte s'ouvrira. Aucun changement de code.

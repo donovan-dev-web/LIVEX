@@ -36,6 +36,11 @@ public sealed record PlaceProductionCommand(string StationItem) : ProductionComm
 /// (<c>macro_stalled</c>, <c>source_not_found</c>, <c>station_missing</c>) est celui
 /// de l'hôte, repris tel quel — aucun second vocabulaire.
 /// </summary>
+/// <remarks>
+/// REV-46 : le nombre d'échecs n'est <b>pas</b> publié (décision du propriétaire du
+/// 11 décembre 2026) — un compteur se recalcule à la lecture sur <see cref="LastReason"/>
+/// et les trames d'événement. L'exécutif le garde en interne pour borner les essais.
+/// </remarks>
 public sealed record ProductionEngagementObservation(
     ulong AgentId,
     string Goal,
@@ -45,7 +50,6 @@ public sealed record ProductionEngagementObservation(
     string? CommandId,
     long IssuedTick,
     long RetryAtTick,
-    int Failures,
     string? LastReason);
 
 /// <summary>
@@ -367,7 +371,6 @@ public sealed class PrismProductionExecutive
                 run.PendingCommandId,
                 run.IssuedTick,
                 run.RetryAtTick,
-                run.Failures,
                 run.LastReason));
         }
 
