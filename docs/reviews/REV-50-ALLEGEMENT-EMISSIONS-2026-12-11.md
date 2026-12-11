@@ -4,8 +4,9 @@ Audit complet des émissions de SYNE, puis un seul retrait. **Le flux d'observab
 presque entièrement de la donnée brute** : la consigne a trouvé peu à retirer, et c'est le
 résultat honnête de l'audit.
 
-- **Retiré** : `readCount` dans `books[]` du snapshot — un compte recalculable, réémis à chaque
-  tick.
+- **Retiré** : `readCount` dans `books[]` et `memberCount` dans `territories[]` — deux comptes
+  recalculables, réémis à chaque tick. Le second a été retiré sur décision du propriétaire du
+  11 décembre 2026 (§6).
 - **Gardé** : tout le reste, parce que chaque agrégat restant est lu par un protocole, un test,
   le launcher, ECHOS, ou strictement nécessaire à l'inspection. Liste et citations au §3.
 - **Aucune empreinte déplacée**, aucun comportement d'agent modifié, contrat SYNE↔PRISM intact.
@@ -15,6 +16,7 @@ résultat honnête de l'audit.
 | Champ | Message | Motif du retrait | Volume |
 | :-- | :-- | :-- | :-- |
 | `books[].readCount` | `snapshot`, un livre par tick | valait `readers.Count`, dans le **même message**, juste à côté de `readers[]` ; aucun lecteur côté ECHOS (modèle `Book` sans ce champ), aucun côté launcher | ≈ 15 octets par livre et par tick (`"readCount":1,`) |
+| `territories[].memberCount` | `snapshot`, une zone par tick | valait `members.Count`, dans le **même message**, juste à côté de `members[]` ; seuls deux tests le lisaient, et ils calculent maintenant la valeur sur les membres | ≈ 20 octets par zone et par tick (`"memberCount":12,`) |
 
 Le champ est retiré du JSON, de l'enregistrement `BookSnapshot` et de son calcul. La propriété
 `Book.ReadCount` du monde reste : c'est un état interne, pas une émission.
@@ -48,7 +50,6 @@ Aucune promesse de gain de tick n'est faite ici, et aucun gain de tick n'a été
 | `groups[].size` | agrégat (= `members.Count`) | lu par le launcher pour l'inspection | `launcher/Launcher.App/Composition/EchosTelemetryService.cs` (`ReadInt32(item, "size")`), `Views/GroupsGraphControl.cs` |
 | `groups[].cohesion`, `consensus` | moyennes | lues par ECHOS (modèle `Group`) et par le launcher | `echos/echos/ingestion/models.py` |
 | `groups[].maxBondDistance`, `meanBondDistance` | maximum et **moyenne** | lus par le protocole **E3 — Hiérarchies** et par un test d'ADR | `docs/experiments/E3-HIERARCHIES.md`, `AdrGroupObserverTests.cs` |
-| `territories[].memberCount` | agrégat (= `members.Count`) | **deux tests** l'exigent explicitement | `ObservabilityTerritoryTests.cs`, `Simulation.Core.Tests/World/TerritoryTests.cs` |
 | `resources[].quantity` | total de réserve | lu par ECHOS (modèle `Resource`) | `echos/echos/ingestion/models.py` |
 | `world_delta`, `crop_*`, `item_*`, `message_*`, `group_*`, `agent_*` | événements bruts | faits datés par entité | `ObservabilityTickEmitter.cs` |
 | Résumés console de fin de run (`write-back`, `production`, contenu PRISM) | agrégats | **surface d'inspection** de chaque run ; c'est ce qu'on lit pour juger une campagne | `Simulation.Console/Program.cs` |
@@ -75,10 +76,22 @@ couplée, et le correctif ne touche ni le monde, ni la cognition, ni le contrat 
 - SYNE : **871/871** (`Simulation.Core.Tests` 636, `Simulation.Console.Tests` 235).
 - PRISM : **576/576**, non modifié par ce correctif.
 
-## 6. Question pour Donovan
+## 6. Décision du propriétaire : `territories[].memberCount` retiré (11 décembre 2026)
 
-Le seul agrégat restant qui serait retirable sans casser un test est `territories[].memberCount` :
-deux tests l'exigent aujourd'hui. **Faut-il retirer le champ et adapter les deux tests, ou
-garder le champ parce qu'un test est un consommateur comme un autre ?** Je ne tranche pas : la
-règle de la maison dit qu'un agrégat lu par un test reste, et la direction dit de retirer les
-agrégats recalculables. Les deux se contredisent sur ce champ précis.
+Décision : « un test n'est pas un consommateur légitime : il vérifie un comportement, il ne
+justifie pas un champ redondant ». Le champ est donc retiré, et les deux tests adaptés :
+
+| Test | Avant | Après |
+| :-- | :-- | :-- |
+| `Simulation.Core.Tests/World/TerritoryTests.cs` (sérialisation) | `Assert.Equal(1, zone["memberCount"])` | `Assert.False(zone.ContainsKey("memberCount"))` puis vérification des membres `[1]` |
+| `Simulation.Core.Tests/World/TerritoryTests.cs` (instantané) | `Assert.Equal(2, zone.MemberCount)` | `Assert.Equal(2, zone.Members.Count)` |
+| `Simulation.Console.Tests/ObservabilityTerritoryTests.cs` | `Assert.Equal(3, zone["memberCount"])` | `Assert.False(zone.ContainsKey("memberCount"))` puis vérification des membres `[1,2,3]` |
+
+Aucun test n'a perdu son objet : chacun vérifie toujours l'appartenance effective à la zone
+(quelle zone, quels membres, à quel tick). Le compte se lit sur `members`, qui est la donnée
+brute.
+
+Volume : **≈ 20 octets par zone et par tick** en moins quand le suivi de territoires est actif,
+**0 octet par tick** sur le profil de référence (suivi désactivé par défaut). Contrat
+d'observabilité `0.6.0` → `0.7.0`, note datée dans `ObservabilityContract.cs`, et
+`docs/syne/API_CONTRACTS.md`, `DATA_MODEL.md`, `SYSTEMS_SPEC.md` alignés.
