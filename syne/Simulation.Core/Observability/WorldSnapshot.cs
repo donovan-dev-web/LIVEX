@@ -50,8 +50,9 @@ public sealed record TerritorySnapshot(
 /// Livre au snapshot (SYNE-121) :
 /// identifiant, auteur, titre, tick d'écriture (poinçonné par la boucle,
 /// <c>writtenTick</c>) et liste des lecteurs distincts (ordre de première
-/// consultation, <c>readCount</c> = taille redondante mais explicite).
-/// Émise quand <c>world.books.enabled</c> est actif (désactivé par défaut).
+/// consultation). Le compte de lecteurs n'est plus porté : il valait
+/// <c>readers.Count</c> et était réémis à chaque tick (retiré le 11 décembre 2026,
+/// REV-50). Émise quand <c>world.books.enabled</c> est actif (désactivé par défaut).
 /// </summary>
 public sealed record BookSnapshot(
     string Id,
@@ -59,8 +60,7 @@ public sealed record BookSnapshot(
     string Title,
     string Content,
     ulong WrittenTick,
-    IReadOnlyList<ulong> Readers,
-    int ReadCount);
+    IReadOnlyList<ulong> Readers);
 
 public sealed record WorldChangeSnapshot(
     string Kind,
@@ -198,7 +198,7 @@ public sealed record WorldSnapshot(
             loop.BooksEnabled
                 ? loop.World.Books.Select(book => new BookSnapshot(
                     book.Id, book.AuthorId, book.Title, book.Content, book.WrittenTick,
-                    book.Readers.ToArray(), book.ReadCount)).ToArray()
+                    book.Readers.ToArray())).ToArray()
                 : [],
             Array.Empty<WorldChangeSnapshot>(),
             actions);

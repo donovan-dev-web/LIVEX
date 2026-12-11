@@ -29,7 +29,13 @@ public static class ObservabilityContract
     /// instrumentations de la distance des paires liées de groupe. Aucun champ
     /// existant retiré ni altéré côté observabilité.
     /// </summary>
-    public const string Version = "0.6.0";
+    /// <remarks>
+    /// 0.6.0 → 0.7.0 (REV-50, 11 décembre 2026) : **retrait** de `readCount` dans
+    /// `books[]` du snapshot. Ce champ valait `readers.Count`, dans le même message, et
+    /// était réémis à chaque tick : un agrégat recalculable, sans lecteur côté ECHOS ni
+    /// côté launcher. Aucun autre champ n'est retiré ; rien d'autre ne change.
+    /// </remarks>
+    public const string Version = "0.7.0";
 
     /// <summary>
     /// Version du moteur : identifie les

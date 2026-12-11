@@ -129,8 +129,9 @@ public static class ObservabilitySerializer
 
     /// <summary>
     /// Livres au serializer (SYNE-121) :
-    /// chaque livre est émis en <c>{id, authorId, title, writtenTick, readCount,
-    /// readers[]}</c> (lecteurs distincts dans l'ordre de première consultation)
+    /// chaque livre est émis en <c>{id, authorId, title, writtenTick, readers[]}</c>
+    /// (lecteurs distincts dans l'ordre de première consultation) ; `readCount` a été
+    /// retiré le 11 décembre 2026 (REV-50) comme agrégat recalculable
     /// — champ books[] additif, émis seulement quand world.books.enabled est actif
     /// (désactivé par défaut ⇒ trajectoire du scénario de référence inchangée,
     /// checksums dorés ré-épinglés inchangés, pin contractuel).
@@ -153,7 +154,10 @@ public static class ObservabilitySerializer
                 ["title"] = book.Title,
                 ["content"] = book.Content,
                 ["writtenTick"] = book.WrittenTick,
-                ["readCount"] = book.ReadCount,
+                // REV-50 (11 décembre 2026) : `readCount` retiré. C'était le compte de
+                // `readers` (même tableau, même message) : un agrégat recalculable, émis
+                // à chaque tick pour chaque livre. Voir
+                // docs/reviews/REV-50-ALLEGEMENT-EMISSIONS-2026-12-11.md.
                 ["readers"] = readers,
             });
         }
