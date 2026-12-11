@@ -524,15 +524,23 @@ public sealed class MacroActionSystem
                 throw new ArgumentException("A failed macro step requires a reason.", nameof(failureCode));
             }
 
+            // REV-43 (11 décembre 2026) : `not_perceived` sur une étape de prise n'est pas la
+            // fin de la macro. Le bloc visé a été miné par un autre agent entre le choix de la
+            // source et l'action ; d'autres sources perçues produisent le même objet. Mesuré
+            // le 11 décembre : 27 refus `not_perceived` et zéro prélèvement de pierre terminé,
+            // alors que seize blocs de pierre étaient à portée.
             var sourceFailed = step.Kind is MacroStepKind.Move && step.SourceId != 0 ||
-                               step.Kind is MacroStepKind.Mine && step.SourceId != 0 &&
-                               StringComparer.Ordinal.Equals(failureCode, "support_required");
+                               step.SourceId != 0 &&
+                               step.Kind is MacroStepKind.Mine or MacroStepKind.Harvest or MacroStepKind.Take &&
+                               (StringComparer.Ordinal.Equals(failureCode, "support_required") ||
+                                StringComparer.Ordinal.Equals(failureCode, "not_perceived"));
             if (sourceFailed)
             {
                 // A source can be perceived and still be unreachable from where the agent
                 // stands (no path at this altitude), or be the block the agent is standing on
                 // (mining it would strand the agent, so the world refuses with
-                // `support_required`). That is not "nothing left to take": the source is
+                // `support_required`), or be gone because another agent took it first
+                // (`not_perceived`). That is not "nothing left to take": the source is
                 // exhausted and the next tick picks another one. Aborting the whole macro
                 // here made an obtain fail after its first step even when other perceived
                 // sources were reachable.
