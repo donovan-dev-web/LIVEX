@@ -9,11 +9,14 @@ namespace Prism.Content.Tests;
 /// </summary>
 public sealed class WorldV2FingerprintTests
 {
-    // Relevé du 10 décembre 2026 (REV-39) — pack minimal, 256 × 256 × 64. L'empreinte de monde
-    // dépend du `contentHash` du pack, donc la déclaration des mises à jour l'a déplacée.
-    private const ulong Seed12345Hash = 5_736_469_057_491_437_186UL;
-    private const ulong Seed424242Hash = 8_854_212_592_826_731_653UL;
-    private const ulong Seed999Hash = 12_819_276_740_778_726_720UL;
+    // Relevé du 11 décembre 2026 (REV-43) — pack minimal, 256 × 256 × 64. L'empreinte de monde
+    // dépend du `contentHash` du pack : l'affleurement de pierre (`world.stoneOutcrops`) a
+    // changé le pack, donc le hash, et cinq blocs de pierre sont désormais posés en surcharge
+    // près de la zone d'apparition. Anciennes valeurs du 10 décembre 2026 :
+    // 5 736 469 057 491 437 186 / 8 854 212 592 826 731 653 / 12 819 276 740 778 726 720.
+    private const ulong Seed12345Hash = 16_480_838_098_421_679_178UL;
+    private const ulong Seed424242Hash = 5_077_735_054_680_084_717UL;
+    private const ulong Seed999Hash = 242_037_002_370_478_099UL;
 
     [Fact]
     public void MinimalPackGeneratesWorldGenVersion2()
