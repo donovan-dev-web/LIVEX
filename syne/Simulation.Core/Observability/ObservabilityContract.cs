@@ -30,10 +30,12 @@ public static class ObservabilityContract
     /// existant retiré ni altéré côté observabilité.
     /// </summary>
     /// <remarks>
-    /// 0.6.0 → 0.7.0 (REV-50, 11 décembre 2026) : **retrait** de `readCount` dans
-    /// `books[]` du snapshot. Ce champ valait `readers.Count`, dans le même message, et
-    /// était réémis à chaque tick : un agrégat recalculable, sans lecteur côté ECHOS ni
-    /// côté launcher. Aucun autre champ n'est retiré ; rien d'autre ne change.
+    /// 0.6.0 → 0.7.0 (REV-50, 11 décembre 2026) : **retrait** de deux agrégats
+    /// recalculables réémis à chaque tick — `readCount` dans `books[]` (valait
+    /// `readers.Count`) et `memberCount` dans `territories[]` (valait
+    /// `members.Count`). Décision du propriétaire du 11 décembre 2026 : un test n'est pas
+    /// un consommateur légitime ; les tests concernés calculent désormais la valeur sur
+    /// les membres. Aucun autre champ n'est retiré ; rien d'autre ne change.
     /// </remarks>
     public const string Version = "0.7.0";
 

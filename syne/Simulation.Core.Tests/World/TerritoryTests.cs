@@ -247,7 +247,8 @@ public class TerritoryTests
         Assert.Equal(250, zone.X);
         Assert.Equal(250, zone.Y);
         Assert.Equal(50, zone.Radius);
-        Assert.Equal(2, zone.MemberCount);
+        // Le compte n'est plus émis (REV-50) : il se calcule à partir des membres.
+        Assert.Equal(2, zone.Members.Count);
         Assert.Equal([1UL, 3UL], zone.Members);
     }
 
@@ -277,7 +278,9 @@ public class TerritoryTests
         Assert.Equal(250, zone["x"]!.GetValue<double>());
         Assert.Equal(250, zone["y"]!.GetValue<double>());
         Assert.Equal(50, zone["radius"]!.GetValue<double>());
-        Assert.Equal(1, zone["memberCount"]!.GetValue<int>());
+        // REV-50 : plus de `memberCount` — la zone est vérifiée par ses membres, qui sont
+        // la donnée brute, et le compte se lit dessus.
+        Assert.False(zone.ContainsKey("memberCount"));
         var members = (JsonArray)zone["members"]!;
         Assert.Equal([1UL], members.Select(member => member!.GetValue<ulong>()));
     }

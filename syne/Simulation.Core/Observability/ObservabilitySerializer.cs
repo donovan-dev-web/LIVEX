@@ -119,7 +119,9 @@ public static class ObservabilitySerializer
                 ["x"] = zone.X,
                 ["y"] = zone.Y,
                 ["radius"] = zone.Radius,
-                ["memberCount"] = zone.MemberCount,
+                // REV-50 (11 décembre 2026) : `memberCount` retiré. C'était le compte de
+                // `members` (même tableau, même message) : un agrégat recalculable, émis
+                // à chaque tick pour chaque zone.
                 ["members"] = members,
             });
         }

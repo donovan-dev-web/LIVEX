@@ -145,7 +145,7 @@ Exemple (format condensé) :
   "resources": [ { "type": "food", "quantity": 90 }, { "type": "water", "quantity": 912 },
                   { "type": "wood", "quantity": 50 }, { "type": "mineral", "quantity": 0 } ],
   "obstacles": [ { "id": "maison-1", "x": 100.0, "y": 100.0, "radius": 10.0 } ],
-  "territories": [ { "id": "camp", "x": 250.0, "y": 250.0, "radius": 40.0, "memberCount": 12,
+  "territories": [ { "id": "camp", "x": 250.0, "y": 250.0, "radius": 40.0, 
                      "members": [1, 2, 3, 4, 5] } ],
   "groups": [ { "groupId": 1, "members": [1, 2, 3], "size": 3,
                 "leaderId": 1, "bornTick": 5000, "cohesion": 0.42,
@@ -168,7 +168,7 @@ Exemple (format condensé) :
 > champ `books[]` du snapshot, **additifs** MINOR ; les ajouts précédents de saisons/territoires restent actifs). Les champs `season`/`seasonIndex`
 > (SYNE-072) donnent la saison courante (nom camelCase + index 0..3, déterministe depuis le tick).
 > Le champ `territories[]` (SYNE-073, présent seulement si `world.territories.enabled`) liste les
-> zones « points de survie » suivies `{id, x, y, radius, memberCount, members[]}` : la **présence**
+> zones « points de survie » suivies `{id, x, y, radius, members[]}` : la **présence**
 > des entités délimite le territoire effectif (décision n°21) — `members[]` par identifiant
 > croissant, suivi déterministe 0 PRNG (DETERMINISM.md §3).
 > Les champs `obstacles[]`

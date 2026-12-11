@@ -108,8 +108,11 @@ public class ObservabilityTerritoryTests
         JsonArray territories = (JsonArray)snapshot["territories"]!;
         JsonObject zone = (JsonObject)territories[0]!;
         Assert.Equal("camp", (string?)zone["id"]);
-        Assert.Equal(3, zone["memberCount"]!.GetValue<int>());
+        // REV-50 : plus de `memberCount` — l'objet du test est l'appartenance effective,
+        // vérifiée par les membres, et le compte se lit dessus.
+        Assert.False(zone.ContainsKey("memberCount"));
         var members = (JsonArray)zone["members"]!;
+        Assert.Equal(3, members.Count);
         Assert.Equal([1UL, 2UL, 3UL], members.Select(member => member!.GetValue<ulong>()));
         Assert.Equal(ObservabilityContract.EngineVersion, (string?)snapshot["engineVersion"]);
     }

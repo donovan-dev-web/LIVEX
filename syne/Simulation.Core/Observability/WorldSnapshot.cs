@@ -35,15 +35,15 @@ public sealed record ObstacleSnapshot(string Id, double X, double Y, double Radi
 
 /// <summary>
 /// Zone de territoire au snapshot (SYNE-073) :
-/// disque « point de survie » + members courants (identifiants croissants,
-/// <c>memberCount</c> = taille, redondante mais explicite à l'émission JSON).
+/// disque « point de survie » + members courants (identifiants croissants).
+/// Le compte de membres n'est plus porté : il valait <c>members.Count</c> et était
+/// réémis à chaque tick (retiré le 11 décembre 2026, REV-50).
 /// </summary>
 public sealed record TerritorySnapshot(
     string Id,
     double X,
     double Y,
     double Radius,
-    int MemberCount,
     IReadOnlyList<ulong> Members);
 
 /// <summary>
@@ -175,7 +175,6 @@ public sealed record WorldSnapshot(
                     Math.Round(zone.Center.X, 4),
                     Math.Round(zone.Center.Y, 4),
                     Math.Round(zone.Radius, 4),
-                    members.Count,
                     members));
             }
         }
