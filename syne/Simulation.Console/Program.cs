@@ -752,11 +752,26 @@ public static class Program
         // Indice de prélèvement (REV-43) : le gisement connu le plus proche de la
         // matière demandée. Le plan le transporte jusqu'à `ObtenirObjet`, sinon
         // l'hôte ne peut viser qu'une source déjà perçue.
-        PrismBlockPosition? HintFor(ulong agentId, string item)
+        //
+        // REV-43 (11 décembre 2026) : la case d'approche qui vient d'échouer pour CET agent est
+        // écartée pendant `ApproachCooldownTicks`, puis revient. C'est une mémoire par agent et
+        // par case, jamais une exclusion globale : écarter la case occupée pour tout le monde a
+        // déjà coûté la moitié du bois (85 → 45) au commit 72bde68.
+        PrismBlockPosition? HintFor(ulong agentId, string item, long tick)
         {
             if (!gatherKinds.TryGetValue(item, out ResourceKind kind) ||
-                !selfFeet.TryGetValue(agentId, out PrismBlockPosition feet) ||
-                !resourceSites.TryNearestForItem(item, kind, feet.X, feet.Y, out PrismBlockPosition approach))
+                !selfFeet.TryGetValue(agentId, out PrismBlockPosition feet))
+            {
+                return null;
+            }
+
+            if (!resourceSites.TryNearestForItem(
+                    item,
+                    kind,
+                    feet.X,
+                    feet.Y,
+                    out PrismBlockPosition approach,
+                    cell => !IsOnCooldown(agentId, cell, tick)))
             {
                 return null;
             }
@@ -782,6 +797,33 @@ public static class Program
         // Mémoire des refus durables : une cible que PRISM vient de déclarer
         // inatteignable n'est pas redemandée à chaque fenêtre de rafraîchissement.
         var failureMemory = new PrismCommandFailureMemory();
+
+        // Mémoire d'échec PAR AGENT et PAR CASE d'approche (REV-43, 11 décembre 2026) : la case
+        // qui vient de refuser une récolte pour cet agent est écartée de son indice le temps
+        // qu'il tente ailleurs, puis elle redevient disponible.
+        //
+        // Durée : 120 ticks. Justification mesurée le 11 décembre 2026 — la macro productive la
+        // plus longue du profil minimal dure 81 ticks, donc 120 laisse à l'agent le temps d'un
+        // aller-retour et d'une prise sur une autre case. Ce n'est ni une exclusion définitive
+        // ni une exclusion globale.
+        const long ApproachCooldownTicks = 120;
+        var approachCooldown = new Dictionary<ulong, Dictionary<(int X, int Y, int Z), long>>();
+
+        bool IsOnCooldown(ulong agentId, PrismBlockPosition cell, long tick) =>
+            approachCooldown.TryGetValue(agentId, out var cells) &&
+            cells.TryGetValue((cell.X, cell.Y, cell.Z), out long until) &&
+            tick < until;
+
+        void NoteApproachFailure(ulong agentId, PrismBlockPosition cell, long tick)
+        {
+            if (!approachCooldown.TryGetValue(agentId, out var cells))
+            {
+                cells = [];
+                approachCooldown[agentId] = cells;
+            }
+
+            cells[(cell.X, cell.Y, cell.Z)] = tick + ApproachCooldownTicks;
+        }
 
         if (cli.PrismStandby)
         {
@@ -935,7 +977,7 @@ public static class Program
                                 CarriedKeys(decision.EntityId),
                                 tick,
                                 out ProductionCommand productionCommand,
-                                item => HintFor(decision.EntityId, item),
+                                item => HintFor(decision.EntityId, item, tick),
                                 selfFeet.TryGetValue(decision.EntityId, out PrismBlockPosition feetCell)
                                     ? feetCell
                                     : null))
@@ -1209,6 +1251,15 @@ public static class Program
                                     $"KO {pending.Command.GetType().Name} reason={reason}");
                             }
 
+                            // Une macro abandonnée écarte aussi sa case pour cet agent : sinon
+                            // il repart vers le même point qui vient d'échouer (REV-43).
+                            if (string.Equals(reason, "macro_stalled", StringComparison.Ordinal) &&
+                                pending.Command is GatherProductionCommand stalledGather &&
+                                stalledGather.Hint is { } stalledCell)
+                            {
+                                NoteApproachFailure(pending.AgentId, stalledCell, result.Tick);
+                            }
+
                             // REV-43 : séparer les deux causes d'un refus `source_not_found`.
                             // (a) l'agent n'est pas sur la case d'approche ; (b) il y est et le
                             // bloc n'est pas dans son volume de perception.
@@ -1221,6 +1272,13 @@ public static class Program
                                                   Math.Abs((long)hintCell.Y - feetNow.Y) +
                                                   Math.Abs((long)hintCell.Z - feetNow.Z) <= 1;
                                 production?.NoteGatherMiss(onApproach);
+
+                                // La case qui vient d'échouer sort de l'indice de CET agent,
+                                // pour un temps borné (REV-43).
+                                if (gatherCommand.Hint is { } failedCell)
+                                {
+                                    NoteApproachFailure(pending.AgentId, failedCell, result.Tick);
+                                }
 
                                 // Sonde temporaire REV-43 : la case crue et la distance,
                                 // à comparer à ce que PRISM voit au même tick.

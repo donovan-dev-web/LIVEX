@@ -268,10 +268,26 @@ public sealed class PrismResourceSites
         ResourceKind kind,
         int fromX,
         int fromY,
-        out PrismBlockPosition approach)
+        out PrismBlockPosition approach,
+        Func<PrismBlockPosition, bool>? allow = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(item);
-        if (TryNearestMatching(kind, fromX, fromY, site => site.DropItems.Contains(item), out approach))
+        // REV-43 (11 décembre 2026) : `allow` sert à écarter, POUR UN AGENT ET POUR UN TEMPS
+        // BORNÉ, la seule case d'approche qui vient d'échouer. Le repli sur la recherche sans
+        // filtre garantit qu'une exclusion n'est jamais définitive : si toutes les cases sont
+        // écartées, la plus proche revient.
+        if (TryNearestMatching(
+                kind,
+                fromX,
+                fromY,
+                site => site.DropItems.Contains(item) && (allow is null || allow(site.Approach)),
+                out approach))
+        {
+            return true;
+        }
+
+        if (allow is not null &&
+            TryNearestMatching(kind, fromX, fromY, site => site.DropItems.Contains(item), out approach))
         {
             return true;
         }
