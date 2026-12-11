@@ -148,6 +148,45 @@ public static class PrismContentMaterials
         return table;
     }
 
+    /// <summary>
+    /// Produits de chaque matériau, indexés par son identifiant PRISM (REV-43).
+    /// </summary>
+    /// <remarks>
+    /// La famille ne suffit pas : `Mineral` range la pierre et les minerais ensemble. Avec
+    /// cette table, une demande de `stone` peut viser un bloc qui produit vraiment de la
+    /// pierre, au lieu de la veine la plus proche.
+    /// </remarks>
+    public static IReadOnlyDictionary<ushort, IReadOnlySet<string>> LoadDropItems(string? contentDirectory)
+    {
+        IReadOnlyList<MaterialFile> materials = ReadMaterials(contentDirectory);
+        if (materials.Count == 0)
+        {
+            return EmptyDropsByMaterial;
+        }
+
+        // Même règle d'identifiant que `Load` : index après tri ordinal des noms.
+        var ids = materials.Select(material => material.Id).ToList();
+        ids.Sort(StringComparer.Ordinal);
+        var table = new Dictionary<ushort, IReadOnlySet<string>>();
+        for (int index = 0; index < ids.Count; index++)
+        {
+            MaterialFile material = materials.First(candidate =>
+                string.Equals(candidate.Id, ids[index], StringComparison.Ordinal));
+            if (material.DropItems.Count == 0)
+            {
+                continue;
+            }
+
+            table[(ushort)index] = new HashSet<string>(material.DropItems, StringComparer.Ordinal);
+        }
+
+        return table;
+    }
+
+    /// <summary>Table de produits vide : aucune demande ne sera filtrée par objet.</summary>
+    public static IReadOnlyDictionary<ushort, IReadOnlySet<string>> EmptyDropsByMaterial { get; } =
+        new Dictionary<ushort, IReadOnlySet<string>>();
+
     private readonly record struct MaterialFile(string Id, ResourceKind? Kind, IReadOnlyList<string> DropItems);
 
     private static IReadOnlyList<MaterialFile> ReadMaterials(string? contentDirectory)

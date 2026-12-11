@@ -45,7 +45,10 @@ public sealed class PrismResourceSites
         string Label,
         ResourceKind Kind,
         PrismBlockPosition Approach,
-        PrismBlockPosition? Source);
+        PrismBlockPosition? Source,
+        IReadOnlySet<string> DropItems);
+
+    private static readonly IReadOnlySet<string> NoDrops = new HashSet<string>(StringComparer.Ordinal);
 
     private static readonly (int Dx, int Dy)[] Neighbourhood =
     [
@@ -112,7 +115,8 @@ public sealed class PrismResourceSites
     /// </summary>
     public static PrismResourceSites Build(
         PrismWorldGrid grid,
-        IReadOnlyDictionary<ushort, ResourceKind> materialKinds)
+        IReadOnlyDictionary<ushort, ResourceKind> materialKinds,
+        IReadOnlyDictionary<ushort, IReadOnlySet<string>>? dropItemsByMaterial = null)
     {
         ArgumentNullException.ThrowIfNull(grid);
         ArgumentNullException.ThrowIfNull(materialKinds);
@@ -163,7 +167,13 @@ public sealed class PrismResourceSites
                 "-",
                 ordinal.ToString(System.Globalization.CultureInfo.InvariantCulture));
             var source = new PrismBlockPosition(block.X, block.Y, block.Z);
-            var site = new Site(label, kind, cell, kind == ResourceKind.Water ? source : null);
+            // REV-43 (11 décembre 2026) : les produits du bloc, pour qu'une demande d'objet
+            // (« stone ») ne parte plus vers une veine qui produit autre chose.
+            IReadOnlySet<string> drops = dropItemsByMaterial is not null &&
+                                         dropItemsByMaterial.TryGetValue(block.MaterialId, out IReadOnlySet<string>? produced)
+                ? produced
+                : NoDrops;
+            var site = new Site(label, kind, cell, kind == ResourceKind.Water ? source : null, drops);
             byBlock[(block.X, block.Y, block.Z)] = site;
             byLabel[label] = site;
             nodes.Add(new ResourceNode(
@@ -189,7 +199,16 @@ public sealed class PrismResourceSites
     /// l'agent ne perçoit aucune source. Un gisement connu lui donne une direction
     /// honnête — un lieu qu'il sait atteindre, pas une matière devinée.
     /// </remarks>
-    public bool TryNearest(ResourceKind kind, int fromX, int fromY, out PrismBlockPosition approach)
+    public bool TryNearest(ResourceKind kind, int fromX, int fromY, out PrismBlockPosition approach) =>
+        TryNearestMatching(kind, fromX, fromY, static _ => true, out approach);
+
+    /// <summary>Gisement le plus proche d'une famille, restreint par un prédicat.</summary>
+    private bool TryNearestMatching(
+        ResourceKind kind,
+        int fromX,
+        int fromY,
+        Func<Site, bool> predicate,
+        out PrismBlockPosition approach)
     {
         approach = default;
         bool found = false;
@@ -197,7 +216,9 @@ public sealed class PrismResourceSites
         string bestLabel = string.Empty;
         foreach (ResourceNode node in _nodes)
         {
-            if (node.Kind != kind || !_byLabel.TryGetValue(node.Id, out Site site))
+            if (node.Kind != kind ||
+                !_byLabel.TryGetValue(node.Id, out Site site) ||
+                !predicate(site))
             {
                 continue;
             }
@@ -216,6 +237,32 @@ public sealed class PrismResourceSites
         }
 
         return found;
+    }
+
+    /// <summary>
+    /// Gisement connu le plus proche d'une famille <b>qui produit réellement cet objet</b>
+    /// (REV-43, 11 décembre 2026).
+    /// </summary>
+    /// <remarks>
+    /// La famille <see cref="ResourceKind.Mineral"/> range la pierre et les minerais sous le
+    /// même nom : sans ce filtre, une demande de <c>stone</c> envoyait l'agent vers la veine
+    /// de charbon la plus proche, où il n'y a pas de pierre à prélever. Le repli sur la
+    /// famille garde le comportement d'avant quand aucun gisement ne produit l'objet demandé.
+    /// </remarks>
+    public bool TryNearestForItem(
+        string item,
+        ResourceKind kind,
+        int fromX,
+        int fromY,
+        out PrismBlockPosition approach)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(item);
+        if (TryNearestMatching(kind, fromX, fromY, site => site.DropItems.Contains(item), out approach))
+        {
+            return true;
+        }
+
+        return TryNearest(kind, fromX, fromY, out approach);
     }
 
     /// <summary>

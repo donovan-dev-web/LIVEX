@@ -270,7 +270,11 @@ public static class Program
         out string summary)
     {
         IReadOnlyDictionary<ushort, ResourceKind> materials = PrismContentMaterials.Load(contentDirectory);
-        PrismResourceSites sites = PrismResourceSites.Build(grid, materials);
+        // REV-43 : les produits par matériau, pour viser un bloc qui produit l'objet demandé.
+        PrismResourceSites sites = PrismResourceSites.Build(
+            grid,
+            materials,
+            PrismContentMaterials.LoadDropItems(contentDirectory));
         summary = string.IsNullOrWhiteSpace(contentDirectory)
             ? $"SYNE — contenu PRISM : aucun répertoire de contenu, {sites.Count} gisement(s) exposé(s)."
             : $"SYNE — contenu PRISM : {materials.Count} matériau(x) ressource, {sites.Count} gisement(s) " +
@@ -714,7 +718,7 @@ public static class Program
             command = null;
             if (!gatherKinds.TryGetValue(item, out ResourceKind kind) ||
                 !selfFeet.TryGetValue(agentId, out PrismBlockPosition feet) ||
-                !resourceSites.TryNearest(kind, feet.X, feet.Y, out PrismBlockPosition approach))
+                !resourceSites.TryNearestForItem(item, kind, feet.X, feet.Y, out PrismBlockPosition approach))
             {
                 return false;
             }
@@ -752,7 +756,7 @@ public static class Program
         {
             if (!gatherKinds.TryGetValue(item, out ResourceKind kind) ||
                 !selfFeet.TryGetValue(agentId, out PrismBlockPosition feet) ||
-                !resourceSites.TryNearest(kind, feet.X, feet.Y, out PrismBlockPosition approach))
+                !resourceSites.TryNearestForItem(item, kind, feet.X, feet.Y, out PrismBlockPosition approach))
             {
                 return null;
             }
