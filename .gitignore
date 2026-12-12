@@ -78,4 +78,19 @@ echos/data/
 
 # Documentation generee (graphe du codebase) - non suivie, deplacee avant commit
 docs/codebase/
-.agentsroom/handoff-context-*.txt
+
+# Outils de travail locaux (absents du depot : ils portent des chemins et des
+# transcriptions propres a la machine du proprietaire)
+.agentsroom/
+.freebuff/
+.cloud-attachments/
+
+# Artefacts de build et de test qui echappent aux regles ci-dessus
+*.trx
+*.orig
+*.rej
+*.bak
+coverage/
+_ReSharper*/
+.dotCover/
+site/.astro/
