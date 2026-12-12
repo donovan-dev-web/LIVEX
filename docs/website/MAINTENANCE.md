@@ -72,7 +72,7 @@ n'est pas servi à la racine, mais sous `/LIVEX/`).
 
 ## 5. Mettre à jour un fait (version, test, couverture)
 
-1. Vérifier la source de gouvernance (`docs/governance/LIVEX-STATUS.md`,
+1. Vérifier la source de gouvernance (`docs/ARCHIVES.md`,
    `VERSIONING.md`, `CHANGELOG.md`).
 2. Modifier `site/src/data/release.ts` (et/ou `components.ts`).
 3. Si l'affirmation est nouvelle ou sensible, l'ajouter à `claims.ts`

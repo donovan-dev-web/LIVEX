@@ -259,7 +259,7 @@ release.
 Flux conforme à `docs/governance/GITFLOW.md` :
 
 1. `release/1.0.0` depuis `develop`, gel des fonctionnalités ;
-2. bump des versions (D1), `CHANGELOG.md`, `CITATION.cff`, `LIVEX-STATUS.md` ;
+2. bump des versions (D1), `CHANGELOG.md`, `CITATION.cff`, `LIVEX-CURRENT-STATUS.md` ;
 3. build des entrées externes sur le HEAD gelé, puis tag **`prism-v1.0.0`** sur
    `release/1.0.0` et upload des trois archives d'entrée ;
 4. PR `release/1.0.0` → `main` (CI verte, aucune fonctionnalité nouvelle) ;

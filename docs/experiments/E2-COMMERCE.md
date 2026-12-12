@@ -1,6 +1,11 @@
 # E2 — Commerce
 
 **Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+
+**Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
+
+> **Mesure non réalisable en V2** — données absentes côté ECHOS — reportée en V3.
+
 **Références** : REV-15, R1, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse

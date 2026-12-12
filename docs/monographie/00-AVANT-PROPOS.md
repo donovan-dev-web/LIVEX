@@ -53,7 +53,7 @@ les contrats Unreal de V1 restent des faits historiques ; ils ne sont plus le
 modèle d'intégration actuel.
 
 Le relevé V1 détaillé, arrêté au 31 octobre, est conservé dans le [statut de la
-release](../governance/LIVEX-STATUS.md). L'état transversal V2 est synthétisé
+release](../ARCHIVES.md). L'état transversal V2 est synthétisé
 séparément dans le [statut courant](../governance/LIVEX-CURRENT-STATUS.md), afin
 que les compteurs mesurés à des dates différentes ne soient pas additionnés.
 

@@ -105,7 +105,7 @@ et la validation graphique Linux.
 Les documents de [`prism/`](prism/README.md) décrivent les fonctions V2
 implémentées et les travaux restant à livrer. Pour l'état transversal courant,
 consulter [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md).
-Le relevé détaillé [`governance/LIVEX-STATUS.md`](governance/LIVEX-STATUS.md)
+Le relevé détaillé [`ARCHIVES.md`](ARCHIVES.md)
 reste la photographie de la release V1 au 31 octobre.
 
 ## Sources de vérité et limites du mock

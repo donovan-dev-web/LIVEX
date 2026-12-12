@@ -316,7 +316,7 @@ LIVEX/
 | [Installateur](docs/installer/README.md) · [guide utilisateur](docs/installer/GUIDE-UTILISATEUR.md) | Télécharger, installer, mettre à jour, réparer et désinstaller LIVEX 1.0.0. |
 | [Monographie actualisée](docs/monographie/00-SOMMAIRE-GENERAL.md) · [photographie V0.1](docs/presentation/Monographie-Prototype-V01/LIVEX-Monographie_SnapV0-1.pdf) | Lire les fondements, l’état actuel de PRISM V2 et les chapitres historiques. |
 | [SYNE](docs/syne/README.md) · [ECHOS](docs/echos/README.md) · [PRISM](docs/prism/README.md) | Entrer dans la documentation d’un composant. |
-| [Relevé de release V1](docs/governance/LIVEX-STATUS.md) · [portail documentaire](docs/README.md) · [captures](docs/captures/README.md) | Distinguer les résultats historiques de la release et parcourir les ressources. |
+| [Relevé de release V1](docs/ARCHIVES.md) · [portail documentaire](docs/README.md) · [captures](docs/captures/README.md) | Distinguer les résultats historiques de la release et parcourir les ressources. |
 
 ## Contribuer
 

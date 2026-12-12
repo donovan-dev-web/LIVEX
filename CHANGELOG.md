@@ -22,6 +22,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / PRISM — un seul profil de simulation (`reference`)** : le profil `prism` (256 × 256, cellule 16, 6 TPS, 5 s/tick, décor en disques) est retiré du moteur, du CLI (`--simulation`), du Launcher et de `syne-mock`. PRISM n'est plus un monde Unreal mais un module du projet : la géométrie de son monde est lue dans l'instantané PRISM (ADR-013), donc un profil dédié ne dupliquait plus qu'une calibration SYNE (et ralentissait les désirs). Le mode couplé résout le profil de référence ; l'échelle temporelle reste réglable par `simulation.simulatedSecondsPerTick`.
 
 ### Documentation
+- **`docs/governance/LIVEX-STATUS.md` déplacé vers `docs/governance/archive/`** : le fichier est un relevé
+  figé de la release 1.0.0 au 31 octobre 2026, pas un document vivant. Il rejoint l'archive, entre dans
+  `docs/ARCHIVES.md` et perd ses deux bandeaux d'historique. Seize renvois corrigés : les contextes « état
+  courant » pointent vers `LIVEX-CURRENT-STATUS.md`, les contextes « relevé de release » vers `docs/ARCHIVES.md`.
+- **Protocoles d'expérience : colonne « Mesure réalisable en V2 »** : E1 bloqué par un pack absent ; E2 et E3
+  non mesurables en V2, données absentes côté ECHOS, reportées en V3 sans ticket ECHOS ; E5, E6 et E7 bloqués
+  par des seuils, tests et fixtures non figés. Chaque protocole déclare qu'aucun run n'a eu lieu. Le mot
+  `seeds` est remplacé par `graines`, terme du glossaire.
 - **Spécification Qt de l'installateur déplacée vers `docs/installer/archive/`** : le fichier
   `docs/installer/Spécification fonctionnelle et technique de l'installateur.md` rejoint le dossier
   d'archive de son composant, avec son entrée dans le nouvel index `docs/ARCHIVES.md`. Aucun lien vivant

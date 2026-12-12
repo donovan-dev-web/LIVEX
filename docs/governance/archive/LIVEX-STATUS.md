@@ -1,11 +1,7 @@
 # LIVEX — état du projet
 
 **Composant** : LIVEX (général) · **Statut** : [RELEASE 1.0.0] · **Dernière mise à jour** : 31 octobre 2026
-**Dépend de** : [`ROADMAP.md`](ROADMAP.md), [`VERSIONING.md`](../../VERSIONING.md), manifestes, contrats et tests des composants
-
-> **Archive figée.** Ce relevé décrit la release 1.0.0 au 31 octobre 2026. Il n'est plus mis à jour. Pour l'état courant, voir [`LIVEX-CURRENT-STATUS.md`](LIVEX-CURRENT-STATUS.md).
-
-> **Photographie historique de la release V1 au 31/10/2026.** La release publique `livex-v1.0.0` est publiée et taguée. Les suites des composants ont été exécutées et validées pour cette release ; ce relevé en conserve les compteurs. Il ne décrit pas l'état d'intégration de PRISM V2. Consulter le [statut transversal actuel](LIVEX-CURRENT-STATUS.md) pour les travaux V2. Un test vert valide le comportement couvert, pas toute la pile ni une conclusion scientifique générale.
+**Dépend de** : [`ROADMAP.md`](../ROADMAP.md), [`VERSIONING.md`](../../../VERSIONING.md), manifestes, contrats et tests des composants
 
 | Référence | Valeur |
 | :-- | :-- |
@@ -21,15 +17,15 @@
 
 ## Sommaire
 
-1. [Synthèse](#1-synthèse)
-2. [Périmètre et méthode](#2-périmètre-et-méthode)
-3. [Versions et contrats](#3-versions-et-contrats)
-4. [Inventaire des tests](#4-inventaire-des-tests)
-5. [Inventaire du code, des fichiers et des langages](#5-inventaire-du-code-des-fichiers-et-des-langages)
-6. [Détail de validation des composants](#6-détail-de-validation-des-composants)
-7. [État fonctionnel par composant](#7-état-fonctionnel-par-composant)
-8. [Limites et portes non franchies](#8-limites-et-portes-non-franchies)
-9. [Sources de référence](#9-sources-de-référence)
+1. [Synthèse](../../#1-synthèse)
+2. [Périmètre et méthode](../../#2-périmètre-et-méthode)
+3. [Versions et contrats](../../#3-versions-et-contrats)
+4. [Inventaire des tests](../../#4-inventaire-des-tests)
+5. [Inventaire du code, des fichiers et des langages](../../#5-inventaire-du-code-des-fichiers-et-des-langages)
+6. [Détail de validation des composants](../../#6-détail-de-validation-des-composants)
+7. [État fonctionnel par composant](../../#7-état-fonctionnel-par-composant)
+8. [Limites et portes non franchies](../../#8-limites-et-portes-non-franchies)
+9. [Sources de référence](../../#9-sources-de-référence)
 
 ## 1. Synthèse
 
@@ -59,7 +55,7 @@ Les tests et campagnes ne prouvent pas l’émergence générale. Les résultats
 | PRISM / PRISM-LDK | `1.0.0`; consommateur observabilité `0.5.0` / monde `1.1` | PRISM packagé Windows/Linux; plugin Unreal `PrismLdk` réalisé et packagé. |
 | Installateur | `1.0.0` (V1) | Implémenté et inclus dans les distributions publiques Windows/Linux. |
 
-Le code déclare `SCHEMA_VERSION = "6"` dans [`sqlite.py`](../../echos/echos/storage/sqlite.py); une migration y reconstruit `decision_traces` pour rendre `utility` nullable et ajoute `held_utility`, `decision_state` et `decision_tick`. Les tests appellent cela « v7 », mais la valeur écrite dans `_meta.schema_version` est toujours celle de la constante `6`. Les mentions « schéma v7 » doivent donc être qualifiées de révision de migration BL-09 jusqu’à harmonisation du versionnage.
+Le code déclare `SCHEMA_VERSION = "6"` dans [`sqlite.py`](../../../echos/echos/storage/sqlite.py); une migration y reconstruit `decision_traces` pour rendre `utility` nullable et ajoute `held_utility`, `decision_state` et `decision_tick`. Les tests appellent cela « v7 », mais la valeur écrite dans `_meta.schema_version` est toujours celle de la constante `6`. Les mentions « schéma v7 » doivent donc être qualifiées de révision de migration BL-09 jusqu’à harmonisation du versionnage.
 
 ## 4. Inventaire des tests
 
@@ -78,7 +74,7 @@ Le bilan consolidé des suites exécutées pour LIVEX 1.0.0 compte **1 566 cas :
 | Launcher | Unitaire | 174 réussis, 0 échec | `Launcher.Tests.Unit`. |
 | Launcher | Intégration | 20 réussis, 0 échec | `Launcher.Tests.Integration`. |
 | Launcher | End-to-end réel | 33 cas : 33 réussis, 0 échec | SYNE publié; les deux parcours J3 réels passent. |
-| PRISM / PRISM-LDK | Automation Specs Unreal | 76 specs : 71 `succeeded`, 5 `SuccessWithWarnings`, 0 `failed` | Validation UE 5.8 consignée dans [`docs/prism/TESTING.md`](../prism/TESTING.md). |
+| PRISM / PRISM-LDK | Automation Specs Unreal | 76 specs : 71 `succeeded`, 5 `SuccessWithWarnings`, 0 `failed` | Validation UE 5.8 consignée dans [`docs/prism/TESTING.md`](../../prism/TESTING.md). |
 | Installateur | Tests xUnit `Setup.Tests.*` | 118 cas : Unit 72, App 34, Integration 6, EndToEnd 6; tous réussis | Suites Unit, App, Integration et EndToEnd exécutées pour la release. |
 
 **Bilan de validation de la release : 1 566 cas = 1 550 réussis + 16 ignorés + 0 échec.** Ce total comprend SYNE (695), ECHOS (397), `syne-mock` (53), Launcher (227), PRISM/PRISM-LDK (76) et installateur (118). Les totaux de sous-suites suivent les sorties des runners respectifs.
@@ -182,15 +178,15 @@ PRISM et PRISM-LDK `1.0.0` sont réalisés et packagés pour la release ; PRISM 
 4. **Numéro de schéma ECHOS :** code et tests/commentaires divergent sur v6/v7; ne pas publier « v7 » comme valeur courante de `SCHEMA_VERSION` sans harmoniser migrations et code.
 5. **Portée scientifique :** les campagnes sont bornées à leurs graines, configurations, critères et horizons. Verdict global conservé : « émergence non établie ».
 6. **PRISM, CI et release :** PRISM/PrismLdk et l'installateur sont livrés dans la release publique `livex-v1.0.0`. Les résultats de validation de toutes les suites exécutées pour la release sont consolidés aux §4 et §6. Tokei décrit les fichiers visibles dans le checkout du tag, avec les limites de périmètre du §5.
-7. **Mesures de performance bornées :** le relevé [`LIVEX-PERFORMANCE-2026-10.md`](LIVEX-PERFORMANCE-2026-10.md) porte sur une machine de bureau unique (i7-8750H, 15,8 Go). Le débit SYNE dépend fortement de l’horizon (accumulation mémoire/croyances) — un débit à horizon court ne vaut pas pour un run long — et la pile SYNE+ECHOS est bornée par l’ingestion ECHOS mono-thread (~13 t/s à 100 agents, 6 t/s visés à la cadence PRISM). PRISM n’a pas été mesuré (éditeur Unreal absent).
+7. **Mesures de performance bornées :** le relevé [`LIVEX-PERFORMANCE-2026-10.md`](../LIVEX-PERFORMANCE-2026-10.md) porte sur une machine de bureau unique (i7-8750H, 15,8 Go). Le débit SYNE dépend fortement de l’horizon (accumulation mémoire/croyances) — un débit à horizon court ne vaut pas pour un run long — et la pile SYNE+ECHOS est bornée par l’ingestion ECHOS mono-thread (~13 t/s à 100 agents, 6 t/s visés à la cadence PRISM). PRISM n’a pas été mesuré (éditeur Unreal absent).
 
-Les roadmaps transverse et composants font foi pour les travaux à venir. Les rapports versionnés de réalignement et d’acceptation sont indexés dans [`realignment/README.md`](realignment/README.md).
+Les roadmaps transverse et composants font foi pour les travaux à venir. Les rapports versionnés de réalignement et d’acceptation sont indexés dans [`realignment/README.md`](../realignment/README.md).
 
 ## 9. Sources de référence
 
-- [`VERSIONING.md`](../../VERSIONING.md), [`syne/component.json`](../../syne/component.json), [`ObservabilityContract.cs`](../../syne/Simulation.Core/Observability/ObservabilityContract.cs), [`SimulationSnapshotCodec.cs`](../../syne/Simulation.Core/Persistence/SimulationSnapshotCodec.cs).
-- [`echos/pyproject.toml`](../../echos/pyproject.toml), [`sqlite.py`](../../echos/echos/storage/sqlite.py), tests de migration `echos/echos/tests/test_sqlite_store.py`.
-- [`Directory.Build.props`](../../launcher/Directory.Build.props), suites `launcher/Launcher.Tests.Unit`, `Launcher.Tests.Integration` et `Launcher.Tests.EndToEnd`; inventaire du code recalculé avec Tokei 13.0.0 (commande §5).
-- [Tests PRISM](../prism/TESTING.md), [roadmap transverse](ROADMAP.md), [roadmap ECHOS](../echos/ROADMAP.md), [roadmap Launcher](../launcher/ROADMAP.md).
-- [Rapport de performance et de tests](LIVEX-PERFORMANCE-2026-10.md), harnais [`benchmark-windows.py`](../../scripts/benchmark-windows.py), référence moteur [`docs/syne/PERFORMANCE.md`](../syne/PERFORMANCE.md).
-- [Réalignement SYNE 0.17.0](realignment/SYNE-REALIGNMENT-0.17.0.md), [validation expérimentale](realignment/EXPERIMENTAL-VALIDATION-2026-10.md), [acceptation ECHOS](realignment/ECHOS-ACCEPTANCE-2026-10.md), [acceptation PRISM](realignment/PRISM-ACCEPTANCE-2026-10.md), [acceptation Launcher](realignment/LAUNCHER-ACCEPTANCE-2026-10.md).
+- [`VERSIONING.md`](../../../VERSIONING.md), [`syne/component.json`](../../../syne/component.json), [`ObservabilityContract.cs`](../../../syne/Simulation.Core/Observability/ObservabilityContract.cs), [`SimulationSnapshotCodec.cs`](../../../syne/Simulation.Core/Persistence/SimulationSnapshotCodec.cs).
+- [`echos/pyproject.toml`](../../../echos/pyproject.toml), [`sqlite.py`](../../../echos/echos/storage/sqlite.py), tests de migration `echos/echos/tests/test_sqlite_store.py`.
+- [`Directory.Build.props`](../../../launcher/Directory.Build.props), suites `launcher/Launcher.Tests.Unit`, `Launcher.Tests.Integration` et `Launcher.Tests.EndToEnd`; inventaire du code recalculé avec Tokei 13.0.0 (commande §5).
+- [Tests PRISM](../../prism/TESTING.md), [roadmap transverse](../ROADMAP.md), [roadmap ECHOS](../../echos/ROADMAP.md), [roadmap Launcher](../../launcher/ROADMAP.md).
+- [Rapport de performance et de tests](../LIVEX-PERFORMANCE-2026-10.md), harnais [`benchmark-windows.py`](../../../scripts/benchmark-windows.py), référence moteur [`docs/syne/PERFORMANCE.md`](../../syne/PERFORMANCE.md).
+- [Réalignement SYNE 0.17.0](../realignment/SYNE-REALIGNMENT-0.17.0.md), [validation expérimentale](../realignment/EXPERIMENTAL-VALIDATION-2026-10.md), [acceptation ECHOS](../realignment/ECHOS-ACCEPTANCE-2026-10.md), [acceptation PRISM](../realignment/PRISM-ACCEPTANCE-2026-10.md), [acceptation Launcher](../realignment/LAUNCHER-ACCEPTANCE-2026-10.md).

@@ -14,7 +14,7 @@
 > **Relevé historique du 19/10/2026 (release V1)** : Unit 174/174, Integration
 > 20/20 et EndToEnd 33/33 avec SYNE publié, soit 227 cas. Ce résultat n'a pas
 > été relancé dans la mise à jour documentaire du 31/10 ; le compte global et
-> ses réserves figurent dans [`../governance/LIVEX-STATUS.md`](../governance/LIVEX-STATUS.md#4-inventaire-des-tests).
+> ses réserves figurent dans [`../ARCHIVES.md`](../ARCHIVES.md).
 
 ---
 

@@ -45,7 +45,7 @@ Cette photographie documentaire actualise les versions et ajoute le résultat de
 | `syne-mock` | 0.1.0 | Outil de test; 51 réussis, 2 ignorés sous Windows. |
 | Installateur | (aucune version) | Spécification, non implémenté. |
 
-Le livre garde sa date de référence historique du 12 octobre 2026 pour ses descriptions narratives et campagnes de cette date. Le présent tableau n'actualise pas rétroactivement leurs protocoles ou résultats; consulter [`LIVEX-STATUS.md`](../../governance/LIVEX-STATUS.md) pour le détail complet des vérifications et limites.
+Le livre garde sa date de référence historique du 12 octobre 2026 pour ses descriptions narratives et campagnes de cette date. Le présent tableau n'actualise pas rétroactivement leurs protocoles ou résultats; consulter [`ARCHIVES.md`](../../ARCHIVES.md) pour le détail complet des vérifications et limites.
 
 ## 4. État de PRISM V2 au 4 novembre 2026
 
