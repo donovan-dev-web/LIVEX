@@ -25,4 +25,17 @@ public sealed class SpatialMemorySettings
 
     /// <summary>Confiance sous laquelle un chunk est oublié.</summary>
     public double ForgetThreshold { get; set; } = 0.05;
+
+    /// <summary>
+    /// Bit du tag <c>drinkable</c> dans le masque de région publié par PRISM (REV-79),
+    /// lu dans le pack de contenu (<c>tags.json</c> + registre trié par ordinal).
+    /// <c>0</c> = inconnu : la recherche d'eau reste aveugle, elle ne vise aucune région.
+    /// </summary>
+    public uint WaterTagMask { get; set; }
+
+    /// <summary>
+    /// Côté d'une région PRISM en cellules (REV-79) : le résumé de région ne porte que
+    /// des indices, c'est cette taille qui les ramène à une position du monde.
+    /// </summary>
+    public int RegionSizeCells { get; set; } = 16;
 }

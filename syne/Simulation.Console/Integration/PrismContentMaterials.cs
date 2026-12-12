@@ -149,6 +149,151 @@ public static class PrismContentMaterials
     }
 
     /// <summary>
+    /// Bit du tag <c>drinkable</c> dans le masque de région de PRISM (REV-79), lu dans
+    /// <c>tags.json</c>.
+    /// </summary>
+    /// <remarks>
+    /// PRISM publie cette correspondance (<c>Prism.Core.Perception.RegionTagMask</c>) : le bit
+    /// d'un tag est son identifiant de registre, c'est-à-dire l'index de son nom après tri
+    /// ordinal (<c>StableIdRegistry</c>). SYNE applique la même règle sur le même fichier ; le
+    /// pack minimal donne <c>drinkable</c> = 2, donc le masque <c>0b100</c>. Rend <c>0</c> si
+    /// le tag n'existe pas : la recherche d'eau reste alors aveugle, sans supposition.
+    /// </remarks>
+    public static uint LoadDrinkableTagMask(string? contentDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(contentDirectory))
+        {
+            return 0u;
+        }
+
+        string tagsPath = Path.Combine(contentDirectory, "tags.json");
+        if (!File.Exists(tagsPath))
+        {
+            return 0u;
+        }
+
+        var names = new List<string>();
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(tagsPath));
+            if (document.RootElement.ValueKind != JsonValueKind.Array)
+            {
+                return 0u;
+            }
+
+            foreach (JsonElement tag in document.RootElement.EnumerateArray())
+            {
+                if (tag.ValueKind == JsonValueKind.Object &&
+                    tag.TryGetProperty("id", out JsonElement idElement) &&
+                    idElement.ValueKind == JsonValueKind.String)
+                {
+                    names.Add(idElement.GetString()!);
+                }
+            }
+        }
+        catch (Exception exception) when (exception is JsonException or IOException)
+        {
+            return 0u;
+        }
+
+        names.Sort(StringComparer.Ordinal);
+        int index = names.IndexOf("drinkable");
+        return index < 0 ? 0u : 1u << index;
+    }
+
+    /// <summary>
+    /// Côté d'une région PRISM en cellules, lu dans <c>params.json</c>
+    /// (<c>world.regionSize</c>, REV-79). Défaut 16 : c'est la valeur du pack minimal.
+    /// </summary>
+    public static int LoadWorldRegionSize(string? contentDirectory)
+    {
+        if (ReadWorldParameters(contentDirectory) is not { } parameters)
+        {
+            return 16;
+        }
+
+        return parameters.TryGetProperty("regionSize", out JsonElement regionSize) &&
+               regionSize.ValueKind == JsonValueKind.Array &&
+               regionSize.GetArrayLength() > 0 &&
+               regionSize[0].TryGetInt32(out int size) && size > 0
+            ? size
+            : 16;
+    }
+
+    /// <summary>
+    /// Capacité de portage annoncée par le pack (<c>agent.inventorySlots</c>, REV-79) :
+    /// la quantité qu'une acquisition cherche à ramener pour remplir une réserve.
+    /// </summary>
+    public static int LoadCarrySlots(string? contentDirectory)
+    {
+        if (ReadParametersRoot(contentDirectory) is not { } parameters ||
+            !parameters.TryGetProperty("agent", out JsonElement agent) ||
+            agent.ValueKind != JsonValueKind.Object ||
+            !agent.TryGetProperty("inventorySlots", out JsonElement slots) ||
+            !slots.TryGetInt32(out int value) ||
+            value <= 0)
+        {
+            return 1;
+        }
+
+        return value;
+    }
+
+    private static JsonElement? ReadParametersRoot(string? contentDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(contentDirectory))
+        {
+            return null;
+        }
+
+        string paramsPath = Path.Combine(contentDirectory, "params.json");
+        if (!File.Exists(paramsPath))
+        {
+            return null;
+        }
+
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(paramsPath));
+            return document.RootElement.ValueKind == JsonValueKind.Object
+                ? document.RootElement.Clone()
+                : null;
+        }
+        catch (Exception exception) when (exception is JsonException or IOException)
+        {
+            return null;
+        }
+    }
+
+    private static JsonElement? ReadWorldParameters(string? contentDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(contentDirectory))
+        {
+            return null;
+        }
+
+        string paramsPath = Path.Combine(contentDirectory, "params.json");
+        if (!File.Exists(paramsPath))
+        {
+            return null;
+        }
+
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(paramsPath));
+            return document.RootElement.ValueKind == JsonValueKind.Object &&
+                   document.RootElement.TryGetProperty("world", out JsonElement world) &&
+                   world.ValueKind == JsonValueKind.Object
+                ? world.Clone()
+                : null;
+        }
+        catch (Exception exception) when (exception is JsonException or IOException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
     /// Produits de chaque matériau, indexés par son identifiant PRISM (REV-43).
     /// </summary>
     /// <remarks>

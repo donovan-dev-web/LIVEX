@@ -2,7 +2,8 @@
   "world": {
     "size": [256, 256, 64],
     "regionSize": [16, 16],
-    "stoneOutcrops": { "radius": 12, "minimumDistance": 4 }
+    "stoneOutcrops": { "radius": 12, "minimumDistance": 4 },
+    "ponds": { "spacingRegions": 2, "radius": 2 }
   },
   "time": { "dayLengthTicks": 480, "seasonLengthDays": 4 },
   "perception": { "nearRadius": 16, "midRadiusChunks": 3, "maxObservedPerAgent": 256 },

@@ -18,9 +18,13 @@ public sealed class WorldV2FingerprintTests
     // galettes, REV-76). L'empreinte de monde dépend du `contentHash` du pack : elle est
     // re-mesurée ici, deux runs identiques. Anciennes valeurs (REV-43) :
     // 4 944 269 235 643 745 336 / 610 198 352 612 439 893 / 4 159 988 830 176 041 141.
-    private const ulong Seed12345Hash = 13_022_077_028_325_251_179UL;
-    private const ulong Seed424242Hash = 16_024_789_307_129_025_158UL;
-    private const ulong Seed999Hash = 49_827_160_773_889_158UL;
+    // 12 décembre 2026 (REV-79) : `world.ponds` pose une mare d'eau douce tous les 32 blocs
+    // dans les zones habitables ; 611, 585 et 676 cellules d'eau pour les trois graines. Le
+    // pack change donc l'empreinte par construction. Anciennes valeurs (REV-77) :
+    // 13 022 077 028 325 251 179 / 16 024 789 307 129 025 158 / 49 827 160 773 889 158.
+    private const ulong Seed12345Hash = 9_821_255_460_518_593_637UL;
+    private const ulong Seed424242Hash = 12_513_332_674_605_027_051UL;
+    private const ulong Seed999Hash = 6_452_583_147_341_294_330UL;
 
     [Fact]
     public void MinimalPackGeneratesWorldGenVersion2()

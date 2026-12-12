@@ -9,6 +9,32 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Added — **eau par région et cycle de vie d'acquisition (REV-79, 12 décembre 2026)** — engineVersion 0.24.0
+
+- **La recherche d'eau vise une région crue.** PRISM publie la correspondance tag → bit du masque de
+  région (`Prism.Core.Perception.RegionTagMask` : bit = identifiant de registre = index du nom trié
+  par ordinal ; `drinkable` = bit 2 pour le pack minimal). SYNE lit `tags.json` et
+  `world.regionSize`, et `TryKnownWaterRegion` rend la destination : le chunk cru le plus proche qui
+  porte le bit, à la place d'une direction tirée au hasard. Le chunk où l'agent se tient est écarté
+  (s'il le porte, il balaie la région sur place). Journal : `tag buvable = masque 0x4, région de 16
+  blocs`.
+- **Le monde met l'eau à portée** : `world.ponds` (`spacingRegions: 2`, `radius: 2`) dans le pack
+  minimal — une mare tous les 32 blocs, bassin de deux blocs rempli d'eau en surcharge comme la mer,
+  en zone `Shore`. Distance du site d'apparition à l'eau, graine 7 : 17-120 → **10,6 blocs** ; 201 →
+  **262** gisements buvables. `WorldGenerationResult.PondBlocksPlaced` compte les blocs posés.
+- **Le débit d'acquisition est un cycle de vie** : une macro est finie sur `action_failed` ou sur
+  `action_completed` avec `result.completed` (pas sur l'accusé de réception `result.started`) ; son
+  empreinte de dédoublonnage est alors effacée, donc la reprise sur la même pile est immédiate.
+  `SecureFood` demande la capacité de portage (12), `SeekFood` un objet.
+- **Run couplé, graine 7, 2 000 ticks, deux runs identiques** : empreinte `14d25e8931002ac4`,
+  765 commandes, `action_already_active` 20 → 2, `path_interrupted` 3, 0 `Trade`.
+- **Ce qui ne passe pas, écrit sans lissage** : **30 consommations** (76 en REV-78) et **zéro
+  décision `Drink`** sur 2 000 ticks malgré 262 sources buvables et le masque décodé ; faim et soif
+  à 100 pour les douze agents après t≈1 000. Causes mesurées : la destination de région vise le
+  centre du chunk (une mare de rayon 2 ne se voit pas forcément de là), `SeekFood` écrase
+  `SeekWater` (17 292 contre 2 279 décisions), et `source_not_found` monte à 76 (pile vidée non
+  dédiscréditée hors case d'approche). Rapport : `docs/reviews/REV-79-EAU-ACCES-ET-DEBIT-2026-12-12.md`.
+
 ### Added — **recherche motivée et survie (REV-78, 12 décembre 2026)** — engineVersion 0.23.0
 
 - **Un besoin sans source connue produit une recherche.** La poursuite reste candidate et le

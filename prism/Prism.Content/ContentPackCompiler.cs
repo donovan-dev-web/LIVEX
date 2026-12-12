@@ -46,6 +46,9 @@ public sealed class ContentPackCompiler
             // REV-43 : affleurement de pierre par zone d'apparition.
             ["world.stoneOutcrops.radius"] = (2, 32),
             ["world.stoneOutcrops.minimumDistance"] = (2, 32),
+            // REV-79 : mares intérieures, une par grille de régions.
+            ["world.ponds.spacingRegions"] = (1, 16),
+            ["world.ponds.radius"] = (1, 8),
             ["updates.enabled"] = (0, 1),
             ["updates.randomTicksPerRegionPerTick"] = (0, int.MaxValue),
             ["updates.grassSpreadChancePermille"] = (0, 1000),
@@ -54,7 +57,7 @@ public sealed class ContentPackCompiler
 
     private static readonly HashSet<string> ParameterObjects = new(StringComparer.Ordinal)
     {
-        "world", "world.stoneOutcrops", "perception", "communication", "agent", "time", "growth", "growth.wheat",
+        "world", "world.stoneOutcrops", "world.ponds", "perception", "communication", "agent", "time", "growth", "growth.wheat",
         "movement", "tools", "tools.stonePickaxe", "tools.ironPickaxe", "mining", "food",
         "food.rawWheat", "food.flatbread", "granary", "mastery", "updates", "wear",
         "wear.structure",

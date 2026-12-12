@@ -51,7 +51,10 @@ public sealed class R1CampaignTests
         // les agents de la campagne croisent les piles, l'empreinte octets bouge. Re-mesurée
         // sur deux passes identiques. Ancienne valeur du 12 décembre (PRISM-145) :
         // 2c53464d30df3a77.
-        Assert.Equal("fb3a7f3b4c9d5de2", first.Run.FingerprintHex);
+        // 12 décembre 2026 (REV-79) : `world.ponds` — les agents de la campagne croisent les
+        // mares, l'empreinte octets bouge par construction. Re-mesurée une fois, l'audit de
+        // matière reste vert. Ancienne valeur du 12 décembre (REV-76/77) : fb3a7f3b4c9d5de2.
+        Assert.Equal("666dc12481831f5d", first.Run.FingerprintHex);
         Assert.Equal(R1Campaign.Chains.Count, first.Agents.Count);
         Assert.Contains(first.Agents, agent => agent.Chain == "tools");
         Assert.Contains(first.Agents, agent => agent.Chain == "agriculture");

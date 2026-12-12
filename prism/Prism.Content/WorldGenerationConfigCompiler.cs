@@ -48,6 +48,7 @@ public static class WorldGenerationConfigCompiler
         var spawnConfig = spawnResources is null ? null : new SpawnSiteConfig();
         var initialResources = ReadInitialResources(pack, width, height);
         var stoneOutcrops = ReadStoneOutcrops(pack.Parameters);
+        var ponds = ReadPonds(pack.Parameters);
         return new WorldGenerationConfig(
             width,
             height,
@@ -70,7 +71,8 @@ public static class WorldGenerationConfigCompiler
             SpawnConfig: spawnConfig,
             ContentHash: pack.ContentHash,
             InitialResources: initialResources,
-            StoneOutcrops: stoneOutcrops);
+            StoneOutcrops: stoneOutcrops,
+            Ponds: ponds);
     }
 
     /// <summary>
@@ -112,6 +114,43 @@ public static class WorldGenerationConfigCompiler
         }
 
         var config = new StoneOutcropConfig(radius, minimumDistance);
+        config.Validate();
+        return config;
+    }
+
+    /// <summary>
+    /// Lit <c>world.ponds</c> : les mares intérieures (REV-79). La section absente laisse
+    /// le monde sans mares, donc les packs existants inchangés.
+    /// </summary>
+    private static PondConfig? ReadPonds(JsonElement? parameters)
+    {
+        if (parameters is not { ValueKind: JsonValueKind.Object } root ||
+            !root.TryGetProperty("world", out var world) ||
+            world.ValueKind != JsonValueKind.Object ||
+            !world.TryGetProperty("ponds", out var section))
+        {
+            return null;
+        }
+
+        if (section.ValueKind != JsonValueKind.Object)
+        {
+            throw new InvalidDataException("World parameter 'ponds' must be an object.");
+        }
+
+        var config = new PondConfig();
+        foreach (var property in section.EnumerateObject())
+        {
+            config = property.Name switch
+            {
+                "spacingRegions" when property.Value.TryGetInt32(out var spacing) =>
+                    config with { SpacingRegions = spacing },
+                "radius" when property.Value.TryGetInt32(out var radius) =>
+                    config with { Radius = radius },
+                _ => throw new InvalidDataException(
+                    $"Pond parameter '{property.Name}' is unknown or not an integer."),
+            };
+        }
+
         config.Validate();
         return config;
     }

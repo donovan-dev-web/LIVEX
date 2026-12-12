@@ -13,7 +13,7 @@ public static class PerceptionRuleRuntimeCompiler
         ArgumentNullException.ThrowIfNull(pack);
         ArgumentException.ThrowIfNullOrWhiteSpace(airMaterialId);
         ArgumentException.ThrowIfNullOrWhiteSpace(waterMaterialId);
-        if (pack.Registries.Tags.Count > sizeof(uint) * 8)
+        if (pack.Registries.Tags.Count > RegionTagMask.MaximumTags)
         {
             throw new InvalidOperationException(
                 "Perception region summaries support at most 32 registered tags.");
@@ -52,7 +52,10 @@ public static class PerceptionRuleRuntimeCompiler
                             $"The compiled tag hierarchy contains a cycle at tag '{tag}'.");
                     }
 
-                    tagMask |= 1u << tagId;
+                    // Contrat du masque de région (REV-79) : le bit d'un tag est son
+                    // identifiant de registre. Une seule définition, utilisée par le
+                    // compilateur et lisible par un client (RegionTagMask).
+                    tagMask |= RegionTagMask.BitFor(tagId);
                     if (!parentsByTagId.TryGetValue(tagId, out var parentId) || parentId is null)
                     {
                         break;

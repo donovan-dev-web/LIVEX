@@ -564,6 +564,23 @@ public static class Program
             options.Simulation.WorldWidth = worldGrid.Width;
             options.Simulation.WorldHeight = worldGrid.Height;
 
+            // Contrat de région du pack (REV-79) : le bit du tag buvable, la taille de
+            // région qui ramène un indice de chunk à une position, et la capacité de
+            // portage qu'une acquisition cherche à remplir. Lus dans le même pack que
+            // les matériaux ; une absence laisse le comportement d'avant (recherche
+            // aveugle, acquisition d'un objet).
+            options.Agents.Beliefs.SpatialMemory.WaterTagMask =
+                PrismContentMaterials.LoadDrinkableTagMask(cli.PrismContentDir);
+            options.Agents.Beliefs.SpatialMemory.RegionSizeCells =
+                PrismContentMaterials.LoadWorldRegionSize(cli.PrismContentDir);
+            if (options.Agents.Beliefs.SpatialMemory.WaterTagMask != 0)
+            {
+                System.Console.WriteLine(
+                    $"SYNE — région : tag buvable = masque 0x{options.Agents.Beliefs.SpatialMemory.WaterTagMask:x}, " +
+                    $"région de {options.Agents.Beliefs.SpatialMemory.RegionSizeCells} blocs, " +
+                    $"acquisition de {PrismContentMaterials.LoadCarrySlots(cli.PrismContentDir)} objet(s).");
+            }
+
             // Production (SYNE-223) : le graphe de recettes est une propriété du
             // pack de contenu. Sans recette lisible, le désir serait un vœu pieux :
             // on le désactive avant de construire la cognition plutôt que de
@@ -964,6 +981,23 @@ public static class Program
         // `prospect-*` écraser l'`Aller` mémorisé, qui repartait alors chaque tick
         // (constat REV-77 : deux `action_started` pour la même commande à 520 et 521).
         var lastCommands = new Dictionary<(ulong AgentId, string Kind), (string Payload, long Tick)>();
+
+        // Une macro est finie sur `action_failed` ou sur `action_completed` dont le résultat
+        // porte `completed: true` — pas sur l'accusé de réception (`started: true`).
+        static bool IsMacroFinished(Prism.Contracts.EventEnvelope envelope)
+        {
+            if (string.Equals(envelope.Kind, "action_failed", StringComparison.Ordinal))
+            {
+                return true;
+            }
+
+            return string.Equals(envelope.Kind, "action_completed", StringComparison.Ordinal) &&
+                   envelope.Payload.ValueKind == JsonValueKind.Object &&
+                   envelope.Payload.TryGetProperty("result", out JsonElement result) &&
+                   result.ValueKind == JsonValueKind.Object &&
+                   result.TryGetProperty("completed", out JsonElement completed) &&
+                   completed.ValueKind == JsonValueKind.True;
+        }
         // Macro-action en vol par agent (REV-77) : une acquisition dure des dizaines de
         // ticks ; la réémettre pendant ce temps ne fait que la faire refuser
         // (`action_already_active`). On la réémet quand PRISM a publié son issue.
@@ -981,6 +1015,9 @@ public static class Program
         int decisionsWithTarget = 0;
         int commandsSent = 0;
         int commandsSuppressed = 0;
+        // Capacité de portage du pack : la quantité qu'une acquisition cherche à ramener
+        // (REV-79). Sans pack lisible, un objet, comme avant.
+        int carrySlots = PrismContentMaterials.LoadCarrySlots(cli.PrismContentDir);
         var commandOutcomes = new Dictionary<string, int>(StringComparer.Ordinal);
 
         // Mémoire des refus durables : une cible que PRISM vient de déclarer
@@ -1255,7 +1292,8 @@ public static class Program
                         decision,
                         MapApproachCell,
                         MapDrinkSource,
-                        decisionVocabulary);
+                        decisionVocabulary,
+                        carrySlots);
                     if (command is null)
                     {
                         continue;
@@ -1429,8 +1467,13 @@ public static class Program
                     // `source_not_found` dit « je ne perçois rien à cet endroit » : la
                     // croyance sur ce gisement est retirée, sinon l'agent le redemande
                     // toutes les 300 ticks (mesuré : 5 refus sur le même nœud).
+                    //
+                    // `action_completed` seul ne dit pas que la macro est finie : une macro
+                    // acceptée est publiée `action_completed` avec `result.started` et elle
+                    // marche encore. Prendre cet accusé de réception pour une fin relançait
+                    // l'acquisition dans la même foulée (REV-79 : 465 `action_already_active`).
                     if (pendingMacro.Count > 0 &&
-                        envelope.Kind is "action_completed" or "action_failed" &&
+                        IsMacroFinished(envelope) &&
                         envelope.Payload.ValueKind == JsonValueKind.Object &&
                         envelope.Payload.TryGetProperty("commandId", out JsonElement macroIdElement) &&
                         macroIdElement.ValueKind == JsonValueKind.String &&
@@ -1457,6 +1500,13 @@ public static class Program
                                 loop?.Cognition.DiscardNodeBelief(done, label);
                             }
 
+                            // Cycle de vie d'une acquisition (REV-79) : la commande est
+                            // **dépensée** quand l'hôte publie son issue. Garder son
+                            // empreinte dans `lastCommands` bloquait la reprise sur la
+                            // même pile pendant 30 ticks — un seuil qui tenait lieu de
+                            // cycle de vie. La répétition est désormais bornée par la
+                            // fin de la macro et par la mémoire de refus, pas par le temps.
+                            lastCommands.Remove((done, "ObtenirObjet"));
                             pendingMacro.Remove(done);
                         }
                     }

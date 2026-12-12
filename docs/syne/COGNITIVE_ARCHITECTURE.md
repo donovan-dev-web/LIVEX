@@ -57,14 +57,20 @@ En couplé, la perception est celle de PRISM, pas le rayon SYNE de 50 unités :
   (`resource-<kind>-<n>`) sur sa **case d'approche**.
 - **Résumés de région** : une région par 16 × 16 blocs, publiée pour les régions à ±3 de
   celle de l'agent (`midRadiusChunks`), avec un **masque de tags** des ressources exposées
-  (bois, pierre, minerai, eau). SYNE le range dans sa mémoire spatiale (`SpatialMemory`),
-  sans le décoder : aucun code ne lit encore ce masque.
+  (bois, pierre, minerai, eau). SYNE le range dans sa mémoire spatiale (`SpatialMemory`) et
+  **le décode** : le bit d'un tag est son identifiant de registre (index du nom après tri
+  ordinal), publié par PRISM (`RegionTagMask`). Le pack donne `drinkable` = bit 2 ; SYNE lit
+  `tags.json` pour connaître ce bit et `world.regionSize` pour ramener un indice de région à
+  une position. Le masque est **cumulatif** : il dit « cette région contenait au moins ce tag »,
+  pas « l'eau y est encore ».
 - **Messages** : un fait de gisement reçu d'un pair crée une croyance de provenance dégradée.
 
 Conséquence à connaître : **une mer à 50 blocs n'existe pas pour l'agent**. Il ne peut croire
-à l'eau que s'il s'en approche à moins de 16 blocs, ou si un pair lui en parle. La génération
-de monde garantit seulement qu'une source est à **120 blocs au plus** d'un site d'apparition
-(`SpawnSiteSelector.MaximumResourceDistance`) — bien au-delà de la perception.
+à l'eau que s'il s'en approche à moins de 16 blocs, ou si un pair lui en parle, ou s'il a vu
+le masque de sa région. C'est pourquoi le monde par défaut pose des mares intérieures
+(`world.ponds`, une par 32 blocs, en surcharge comme la mer) : la génération met l'eau à
+portée, la perception de contact en fait une croyance, et le masque de région la fait
+**chercher** avant de la voir.
 
 ## 4. Mémoire et Croyances
 
@@ -72,8 +78,10 @@ de monde garantit seulement qu'une source est à **120 blocs au plus** d'un site
 - **Croyance de source** : elle naît d'une **observation directe** (bloc ou objet perçu) ou d'un
   **message** reçu, jamais d'une déduction de distance. Une observation négative (`source_not_found`
   alors que l'agent est sur la case d'approche) **retire** la croyance (`DiscardNodeBelief`).
-- **Mémoire spatiale** : un masque de tags par région, avec confiance et oubli. Elle est
-  aujourd'hui stockée et persistée, pas encore consultée par la décision.
+- **Mémoire spatiale** : un masque de tags par région, avec confiance et oubli. La recherche
+  d'eau la consulte : le chunk cru le plus proche qui porte le bit `drinkable` devient la
+  destination (son centre), à la place du pas aveugle. Le chunk où l'agent se tient est écarté
+  — il y est déjà et n'y voit pas d'eau.
 - **Croyances** : interprétation du monde. Révision continue (décision n°12, SYNE-014) :
   - conflictuel (sujet+prédicat, valeur différente) : concurrentes −0.1 (min 0.1) + création au signal ;
   - aligné (même fait, même source) : +0.2 (max 1.0) ;
@@ -110,6 +118,24 @@ de monde garantit seulement qu'une source est à **120 blocs au plus** d'un site
 **Anti-oscillation (hystérésis, implémenté)** : passage à une nouvelle action seulement si elle dépasse l'action courante de `actionSwitchMargin` (défaut 0.05, `deliberation.actionSwitchMargin`).
 
 **Interruptions (implémenté)** : déclencheur **centralisé** `InterruptionTrigger` (SYNE-043) — unique point « l'action en cours est-elle interrompue ? » évalué à tout tick, y compris hors délibération : besoin critique (faim > 85 → **Eat** si réserve disponible, sinon SeekFood ; énergie < 10 → Rest) et utilité supérieure de > 10 (`interruption.utilityExcessMargin`) vs utilité de l'action courante (même formule que la délibération). Aucune consommation de PRNG (déterminisme, DETERMINISM.md §3).
+
+**Acquisition en mode couplé (REV-79)** : une acquisition est une **macro-action de l'hôte**
+(`ObtenirObjet`) et son cycle de vie est celui de la commande, pas celui d'une fenêtre de temps :
+
+1. une seule acquisition en vol par agent ; la réémettre pendant ce temps ne fait que la faire
+   refuser (`action_already_active`) ;
+2. la quantité demandée est la **capacité de portage** du pack (`agent.inventorySlots`) : une
+   acquisition remplit une réserve, elle ne prélève pas un objet ; l'hôte s'arrête de lui-même
+   quand les sources sont épuisées ;
+3. quand l'hôte publie l'issue (`action_completed` ou `action_failed`), la commande est
+   **dépensée** : l'empreinte de dédoublonnage `(agent, kind)` est effacée, donc la reprise sur
+   la même pile est immédiate. La répétition est bornée par la fin de la macro et par la mémoire
+   de refus, jamais par une durée choisie ;
+4. un refus `source_not_found` sur la case d'approche retire la croyance du gisement (§4).
+
+Sans la règle 3, la reprise attendait 30 ticks après chaque macro (10 043 commandes
+« non réémises » sur 2 000 ticks, mesuré REV-78) ; sans la règle 2, une macro rendait un seul
+objet et 76 repas couvraient 2 000 ticks pour douze agents.
 
 **Mode couplé (REV-76, 12 décembre 2026)** : SYNE ne passe pas par `ActionExecutor`. PRISM
 exécute `Consommer` et publie `item_consumed` / `action_completed` ; SYNE applique alors la

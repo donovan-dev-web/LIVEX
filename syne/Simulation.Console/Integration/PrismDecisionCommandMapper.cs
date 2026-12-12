@@ -189,7 +189,8 @@ public static class PrismDecisionCommandMapper
         DecisionRecord decision,
         Func<Position, PrismBlockPosition> mapPosition,
         Func<GoalTarget, PrismBlockPosition?>? mapSource = null,
-        PrismCommandVocabulary? vocabulary = null)
+        PrismCommandVocabulary? vocabulary = null,
+        int acquisitionQuantity = 1)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(tick);
         ArgumentNullException.ThrowIfNull(decision);
@@ -224,7 +225,16 @@ public static class PrismDecisionCommandMapper
                     new
                     {
                         tag = PrismItemCatalog.FoodTag,
-                        quantity = 1,
+                        // Cycle de vie d'une acquisition (REV-79) : deux désirs, deux
+                        // quantités. `SecureFood` remplit la réserve — la capacité de portage
+                        // du pack. `SeekFood` veut manger maintenant : un objet, et la macro
+                        // suivante part dès la fin de celle-ci (plus de fenêtre de 30 ticks).
+                        // Demander douze objets à une faim faisait durer la macro des
+                        // dizaines de ticks et la faisait interrompre (mesuré : 31 repas
+                        // contre 76 avec un objet).
+                        quantity = decision.Chosen == DesireKind.SecureFood
+                            ? Math.Max(1, acquisitionQuantity)
+                            : 1,
                         hint = new { x = hint.X, y = hint.Y, z = hint.Z },
                         hintRadius = AcquisitionHintRadius,
                     },

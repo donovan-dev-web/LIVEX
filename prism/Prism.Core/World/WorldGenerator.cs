@@ -19,7 +19,8 @@ public sealed record WorldGenerationConfig(
     SpawnSiteConfig? SpawnConfig = null,
     string ContentHash = "",
     IReadOnlyList<InitialGroundResourceDefinition>? InitialResources = null,
-    StoneOutcropConfig? StoneOutcrops = null);
+    StoneOutcropConfig? StoneOutcrops = null,
+    PondConfig? Ponds = null);
 
 public sealed record InitialGroundResourceDefinition(
     string Id,
@@ -49,7 +50,8 @@ public sealed record WorldGenerationResult(
     string ContentHash,
     ulong WorldHash,
     IReadOnlyList<InitialGroundItemSpawn> InitialGroundItems,
-    int StoneBlocksPlaced = 0);
+    int StoneBlocksPlaced = 0,
+    int PondBlocksPlaced = 0);
 
 public sealed class WorldGenerationException(
     string code,
@@ -96,6 +98,12 @@ public static class WorldGenerator
             var oreBlocksPlaced = OreDepositGenerator.Generate(surface.Grid, attemptSeed, config.OreVeins);
             var waterBlocksPlaced = WaterBodyGenerator.FillBelowSeaLevel(
                 surface.Grid, config.WaterMaterialId, config.Zones.SeaLevelZ);
+
+            // REV-79 : les mares intérieures sont posées avant les arbres et les sites
+            // d'apparition, pour que les uns et les autres les évitent (zone Shore).
+            var pondBlocksPlaced = config.Ponds is null
+                ? 0
+                : PondGenerator.Place(surface.Grid, surface.Zones, config.WaterMaterialId, config.Ponds);
             IReadOnlyList<PlacedTree> trees = config.TreeTemplates.Count == 0
                 ? Array.Empty<PlacedTree>()
                 : TreePlacementGenerator.Place(
@@ -155,7 +163,8 @@ public static class WorldGenerator
                 config.ContentHash,
                 metadataHash,
                 initialGroundItems,
-                stoneBlocksPlaced);
+                stoneBlocksPlaced,
+                pondBlocksPlaced);
         }
 
         throw new WorldGenerationException(

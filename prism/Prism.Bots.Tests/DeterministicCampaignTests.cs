@@ -48,18 +48,26 @@ public sealed class DeterministicCampaignTests
     // des empreintes octets. Re-mesurées sur deux passes identiques. Anciennes valeurs du
     // 11 décembre : random db708f16a8c13c00 / 17e061c5957c4bb6 / 1549928f8796ca93 ;
     // greedy seed 1 e6eb632196ef91ef.
-    [InlineData(1UL, "random", "50797c86939602a5")]
+    // 12 décembre 2026 (REV-79) : le pack minimal déclare `world.ponds` — une mare d'eau douce
+    // tous les 32 blocs dans les zones habitables, en surcharge comme la mer. Le `contentHash`
+    // change, le monde change (2 675 cellules d'eau pour la graine 7 au lieu de 201 au bord),
+    // et les neuf empreintes octets bougent : les bots voient et traversent de l'eau.
+    // Re-mesurées une fois, puis vérifiées sur deux passes identiques. Anciennes valeurs (REV-77) :
+    // seed 1 random 50797c86939602a5 / greedy e399c3454576381b / planner f71b66e622462bb1 ;
+    // seed 2 random 14a3f2d28db142d3 / greedy cc3a278e67606488 / planner 39d633039e9cae42 ;
+    // seed 3 random 2449bd0903d2c23b / greedy b25bd87818c50ddd / planner b16d7e3fc378aa2f.
+    [InlineData(1UL, "random", "600a02e79c377f1f")]
     // 9 novembre 2026 : le graphe de déplacement accepte la cellule d'un trou miné (PRISM-102),
     // une station se pose sur le sol de la colonne voisine et le bot outils ne perd plus la
     // chaîne sur `path_not_found`. Greedy et planner bougent, donc leurs empreintes bougent.
-    [InlineData(1UL, "greedy", "e399c3454576381b")]
-    [InlineData(1UL, "planner", "f71b66e622462bb1")]
-    [InlineData(2UL, "random", "14a3f2d28db142d3")]
-    [InlineData(2UL, "greedy", "cc3a278e67606488")]
-    [InlineData(2UL, "planner", "39d633039e9cae42")]
-    [InlineData(3UL, "random", "2449bd0903d2c23b")]
-    [InlineData(3UL, "greedy", "b25bd87818c50ddd")]
-    [InlineData(3UL, "planner", "b16d7e3fc378aa2f")]
+    [InlineData(1UL, "greedy", "8df7fbe1f0e054f6")]
+    [InlineData(1UL, "planner", "8b39f4469b551d70")]
+    [InlineData(2UL, "random", "57472af970ca3a4d")]
+    [InlineData(2UL, "greedy", "f8abe6011e040876")]
+    [InlineData(2UL, "planner", "b4c6663e87844203")]
+    [InlineData(3UL, "random", "ee5a45043613a2e0")]
+    [InlineData(3UL, "greedy", "4e9800191f558466")]
+    [InlineData(3UL, "planner", "490ff3a2a25dc6d8")]
     public void ReducedGoldenCampaignKeepsItsFingerprint(ulong seed, string bot, string expected)
     {
         var root = Path.Combine(BotRunnerTests.FindPrismRoot(), "content", "minimal");

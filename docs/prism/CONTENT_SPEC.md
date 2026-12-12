@@ -224,6 +224,27 @@ redescendre (REV-74).
 rive, ses pieds étant **un niveau au-dessus** du bloc d'eau — la colonne d'herbe au niveau marin
 partage sa face avec l'eau (`WORLD_GENERATION.md` §3.2). Le volume d'eau n'est pas consommé.
 
+**Mares intérieures (`world.ponds`, REV-79).** Le pack minimal déclare :
+
+```json
+"ponds": { "spacingRegions": 2, "radius": 2 }
+```
+
+Une mare est posée au centre de chaque région dont les deux indices sont multiples du pas
+(2 régions = 32 blocs, donc une mare au plus à ~23 blocs de tout point). Elle n'est creusée que
+si le disque entier est en plaine ou forêt et sec : un bassin de deux blocs, rempli d'eau **en
+surcharge** jusqu'au niveau du sol, et chaque cellule prend la zone `Shore` — les sites
+d'apparition et les arbres l'évitent. L'eau en surcharge est visible dans l'instantané de monde
+et dans le masque de région, comme celle de la mer : une colonne de surface en eau, essayée
+d'abord, ne produisait aucun gisement visible (mesuré : 201 buvables, ceux de la mer).
+
+Pourquoi cette loi de génération : la soif monte de 0,7 point/tick et un `Drink` rend 30 points
+(lois de SYNE, `config/simulation.json` et `agents.actions.catalog.drink.thirstRecovery`), soit
+une boisson toutes les 43 ticks. À une cellule par tick, le trajet utile est borné à une
+vingtaine de cellules : une carte où l'eau n'existe qu'au bord rend la survie impossible, quel
+que soit l'algorithme de décision. Les valeurs sont **réversibles** (section absente = pas de
+mare, packs existants inchangés).
+
 **Changer.** Éditer `initialResources` pour la nourriture, `effects/food.json` pour les valeurs,
 ou la génération pour l'eau. La densité des ressources et la durée de run de référence sont des
 décisions de Donovan : les valeurs ci-dessus sont les plus simples qui rendent le run jouable,

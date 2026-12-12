@@ -115,6 +115,17 @@ public sealed partial class CognitionPipeline
             return previous;
         }
 
+        // Région crue qui contient de l'eau (REV-79) : le masque de tags des résumés de
+        // région est une information **reçue** (perception), pas une supposition. Quand
+        // le pack publie le bit du tag buvable et qu'un chunk cru le porte, la recherche
+        // d'eau vise ce chunk au lieu de tirer une direction : elle va là où elle croit
+        // qu'il y a de l'eau. Aucune constante : la région est un souvenir.
+        if (kind == DesireKind.SeekWater &&
+            TryKnownWaterRegion(mind, self, entityId, currentTick) is { } region)
+        {
+            return region;
+        }
+
         // Portée d'un pas de recherche : le rayon dans lequel l'hôte cherche une
         // source autour de l'indice (`AcquisitionHintRadius`, 8 blocs). Un pas plus
         // long demandait un A* que le budget de nœuds refuse sur un relief accidenté
@@ -143,6 +154,89 @@ public sealed partial class CognitionPipeline
             destination,
             currentTick,
             1.0);
+    }
+
+    /// <summary>
+    /// Chunk cru qui porte le tag buvable (REV-79) : le plus proche de l'agent, à
+    /// confiance égale le plus sûr puis l'ordre canonique des coordonnées. Le chunk où
+    /// l'agent se tient déjà est écarté — il y est, il n'y voit pas d'eau, y retourner
+    /// ne l'apprendrait rien. Rend <see langword="null"/> quand le pack ne publie pas
+    /// le bit (recherche aveugle) ou qu'aucun chunk cru ne le porte.
+    /// </summary>
+    private GoalTarget? TryKnownWaterRegion(
+        MindState mind,
+        World.Position self,
+        ulong entityId,
+        ulong currentTick)
+    {
+        SpatialMemorySettings spatial = _options.Agents.Beliefs.SpatialMemory;
+        uint tagMask = spatial.WaterTagMask;
+        int regionSize = spatial.RegionSizeCells;
+        if (tagMask == 0 || regionSize <= 0)
+        {
+            return null;
+        }
+
+        // Le chunk où l'agent se tient déjà est le seul à ne pas être une destination :
+        // s'il porte le bit buvable, l'agent est **dans** la région d'eau et doit la
+        // balayer sur place (le pas de recherche locale s'en charge). L'envoyer vers un
+        // autre chunk d'eau le faisait sortir de la région qu'il venait d'atteindre.
+        int ownX = (int)Math.Floor(self.X / regionSize);
+        int ownY = (int)Math.Floor(self.Y / regionSize);
+        if (mind.Spatial.TryGet(ownX, ownY, out SpatialChunkMemory own) &&
+            (own.TagMask & tagMask) != 0)
+        {
+            return null;
+        }
+
+        SpatialChunkMemory? best = null;
+        double bestDistance = double.MaxValue;
+        foreach (SpatialChunkMemory chunk in mind.Spatial.Chunks)
+        {
+            if ((chunk.TagMask & tagMask) == 0)
+            {
+                continue;
+            }
+
+            var center = new World.Position(
+                (chunk.ChunkX + 0.5) * regionSize,
+                (chunk.ChunkY + 0.5) * regionSize);
+            double distance = self.DistanceTo(center);
+
+            bool better = best is null ||
+                          distance < bestDistance ||
+                          (distance == bestDistance && chunk.Confidence > best.Confidence) ||
+                          (distance == bestDistance && chunk.Confidence == best.Confidence &&
+                           (chunk.ChunkX < best.ChunkX ||
+                            (chunk.ChunkX == best.ChunkX && chunk.ChunkY < best.ChunkY)));
+            if (!better)
+            {
+                continue;
+            }
+
+            best = chunk;
+            bestDistance = distance;
+        }
+
+        if (best is null)
+        {
+            return null;
+        }
+
+        ulong targetId = SplitMix64.Avalanche(
+            ((ulong)(uint)best.ChunkX << 32) | (uint)best.ChunkY);
+        var destination = World.Position.Clamp(
+            new World.Position(
+                (best.ChunkX + 0.5) * regionSize,
+                (best.ChunkY + 0.5) * regionSize),
+            _world.Size);
+        return new GoalTarget(
+            "point",
+            targetId,
+            string.Concat("search-", DesireKind.SeekWater),
+            destination,
+            currentTick,
+            best.Confidence);
     }
 
     /// <summary>

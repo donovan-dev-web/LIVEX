@@ -171,6 +171,15 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// accès à l'eau et débit → 0.24.0 (REV-79, 12 décembre 2026) : **altération
+    /// volontaire de trajectoire**. (1) La recherche d'eau vise la **région crue** qui porte le
+    /// bit `drinkable` du masque de région (information reçue, publiée par PRISM) au lieu d'une
+    /// direction aveugle. (2) Une acquisition est une macro **dépensée** : sa quantité demandée
+    /// est la capacité de portage du pack, et l'empreinte de dédoublonnage est effacée quand
+    /// l'hôte publie `result.completed` — pas à l'accusé de réception. (3) Le monde par défaut
+    /// pose des mares (`world.ponds`), donc l'eau est à portée de marche. `stateChecksum` et
+    /// `--disable salience` restent inchangés (le modèle global ne lit aucun de ces points).
+    ///
     /// survie, eau et recherche → 0.23.0 (REV-78, 12 décembre 2026) : **altération
     /// volontaire de trajectoire**. (1) Un besoin déclenché sans source connue produit
     /// une **recherche** : la poursuite reste candidate et le pipeline l'ancre sur un

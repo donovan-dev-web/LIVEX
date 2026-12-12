@@ -132,6 +132,39 @@ Seul (b) dit que le gisement n'est plus là : SYNE retire alors la croyance
 vraie — c'est le déplacement qui a échoué — et la retirer supprimait des piles
 réelles (mesuré REV-77 : 34 → 23 consommations).
 
+### 5.3 Masque de tags de région : la correspondance tag → bit
+
+Un **résumé de région** (`PerceptionEntityKind.RegionSummary`) ne transporte pas de noms de
+tags : il porte `x`, `y` (indices de région) et un `tagMask` de 32 bits. Le bit d'un tag est
+son **identifiant de registre**, c'est-à-dire l'**index de son nom après tri ordinal** (règle
+de `StableIdRegistry`, contrat de contenu). Un client qui lit les mêmes fichiers de contenu
+peut donc décoder le masque ; la règle est publiée par `Prism.Core.Perception.RegionTagMask`
+(`BitFor`, `RegistryIdOf`, `MaskOf`) et utilisée par le compilateur de perception, donc elle
+ne peut pas diverger.
+
+Exemple, pack minimal : les tags triés sont `container` (0), `crop` (1), `drinkable` (2)… ;
+le bit de `drinkable` vaut donc `0b100`. Un masque qui contient ce bit contient de l'eau
+**exposée** dans cette région. Trente-deux tags au plus.
+
+Ce que le masque **dit** : « cette région contient au moins une ressource exposée de ce tag ».
+Ce qu'il ne dit pas : où exactement, en quelle quantité, ni si la ressource est encore là. Un
+agent qui le relit vise la **région** (son centre), pas un bloc : la perception de contact
+reste la seule source d'une croyance de gisement.
+
+### 5.4 Eau douce intérieure
+
+Le monde par défaut pose des **mares** (`world.ponds` : une par grille de
+`spacingRegions` régions, rayon `radius`), sur les disques entièrement plaine ou forêt. Chaque
+mare est un bassin de deux blocs, rempli d'eau **en surcharge** jusqu'au niveau du sol — comme
+la mer —, et chaque cellule prend la zone `Shore`, donc ni site d'apparition ni arbre dedans.
+
+Pourquoi une loi de génération et non un réglage de comportement : la soif monte de 0,7 point
+par tick et un `Drink` rend 30 points (lois de SYNE), soit une boisson toutes les 43 ticks ; à
+une cellule par tick cela borne le trajet utile à une vingtaine de cellules. Une carte où
+l'eau n'existe qu'au bord rend la survie impossible quel que soit l'algorithme de décision.
+Les mares sont l'endroit où le monde met l'eau à portée ; elles ne sont pas un secours
+accordé à un agent en particulier.
+
 ## 6. Communication et groupes
 
 - Communication par pulsations : inchangée dans SYNE ; le rayon V2 est **50 blocs** (distance horizontale, non occultée en V2) calculé sur les positions du tick précédent.
