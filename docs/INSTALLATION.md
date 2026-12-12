@@ -43,6 +43,23 @@ npm --version
 curl --version
 ```
 
+## Pile 2.0
+
+La pile 2.0 s'installe et se pilote depuis le Launcher : il démarre l'hôte
+PRISM, attend la disponibilité de SYNE, ouvre le viewer et relaie les commandes
+de session. Le mode d'emploi complet est dans [`DEMARRER-V2.md`](DEMARRER-V2.md).
+
+```console
+livex-launcher --check   # diagnostic de l'environnement, sans interface
+livex-launcher           # ouverture de l'espace de travail
+```
+
+Le Launcher s'installe sans ses composants : il détecte ceux qui sont présents
+par leur manifeste. Une installation incomplète se voit dans `--check` et dans
+la liste des composants, pas au moment du lancement. Les exigences du système
+graphique et les recettes sans Launcher sont décrites dans
+[`../prism/MANUAL_RUN.md`](../prism/MANUAL_RUN.md).
+
 ## Développer l'intégration V1 avec `syne-mock`
 
 Pour avancer sur l'intégration Unreal sans démarrer le moteur .NET complet,
@@ -82,12 +99,14 @@ dotnet build Prism.sln --no-restore --configuration Release --warnaserror
 dotnet test Prism.sln --no-build --configuration Release
 ```
 
-Le mode viewer ouvre un aperçu autonome ; il n'affiche pas encore une session
-PRISM live par défaut. Pour son lancement et les exigences du système
-graphique, consulter [`../prism/README.md`](../prism/README.md). Le couplage
-SYNE utilise le paramètre `--prism-url` dans le CLI SYNE ; son transport a été
-exercé sur 1 000 ticks, puis R2 (5 000 ticks) est reproductible et R3
-(100 agents × 5 000 ticks) est produit.
+Le viewer se lance depuis le Launcher et suit la session pilotée : il ouvre sa
+propre fenêtre et relaie Play, Pause, Stop et Quitter à l'hôte, qui reste
+l'autorité du monde. Il peut aussi s'ouvrir seul, branché sur un hôte, pour une
+démonstration. Pour les recettes manuelles et les exigences du système
+graphique, voir [`../prism/MANUAL_RUN.md`](../prism/MANUAL_RUN.md) et
+[`DEMARRER-V2.md`](DEMARRER-V2.md). Le couplage SYNE utilise le paramètre
+`--prism-url` dans le CLI SYNE ; sa reproductibilité se lit dans le
+[statut transversal](governance/LIVEX-CURRENT-STATUS.md).
 
 ## PRISM V1 et son plugin PRISM-LDK (historique)
 
