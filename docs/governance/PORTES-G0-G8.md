@@ -15,10 +15,24 @@ Le mot « porte » ne désigne pas la même chose partout. Toujours écrire l'é
 | Échelle | Lettres | Où elle vit | Ce qu'elle décide |
 | :-- | :-- | :-- | :-- |
 | **PRISM V2** | G0…G8 | [`../prism/ROADMAP.md`](../prism/ROADMAP.md) §4 | Le passage d'une phase de la refonte à la suivante |
-| **Launcher** | G0…G7, puis P1…P5 | [`../launcher/ROADMAP.md`](../launcher/ROADMAP.md) | Le travail propre du Launcher, puis ses dépendances externes |
+| **Launcher** | L0…L7, puis P1…P5 | [`../launcher/ROADMAP.md`](../launcher/ROADMAP.md) | Le travail propre du Launcher, puis ses dépendances externes |
 | **ECHOS** | jalons U1…U7, ph4…ph7 | [`../echos/ROADMAP.md`](../echos/ROADMAP.md) | La livraison des briques d'analyse |
 
-Les lettres G0…G7 sont donc **ambigües** : « G5 » seul ne veut rien dire. « Porte PRISM G5 » et « porte Launcher G5 » désignent deux décisions différentes, avec deux critères différents. Ce registre ne couvre que l'échelle PRISM.
+Décision du propriétaire : **G0 à G8 sont les portes du projet PRISM**, celles de `docs/prism/ROADMAP.md`. L'échelle du Launcher s'écrit désormais **L0 à L7**. Correspondance, même numéro, deux décisions :
+
+| PRISM | Launcher | Sujet commun |
+| :-- | :-- | :-- |
+| G0 | L0 | socle de conception |
+| G1 | L1 | paquet et transport |
+| G2 | L2 | orchestration, monde reproductible |
+| G3 | L3 | campagnes et contrat |
+| G4 | L4 | interface et chaînes réelles |
+| G5 | L5 | session complète, SYNE allégé |
+| G6 | L6 | livraison et diagnostic |
+| G7 | L7 | expérience et mode Immersion |
+| G8 | — | livraison de la V2 |
+
+Écrire « G5 » seul reste interdit : toujours « porte PRISM G5 » ou « porte Launcher L5 ». Ce registre ne couvre que l'échelle PRISM.
 
 ---
 
@@ -26,15 +40,15 @@ Les lettres G0…G7 sont donc **ambigües** : « G5 » seul ne veut rien dire. �
 
 | Porte | Décide | Critère écrit ? | Preuve | Statut lisible où |
 | :-- | :-- | :-- | :-- | :-- |
-| **G0** | Ouvrir le chantier V2 | Oui | Dossier `adr/`, solution, CI, analyseur | `ROADMAP.md` §4, tableau des portes |
+| **G0** | Ouvrir le chantier V2 | Oui | **Rapport de porte disparu** — à reconstituer | `ROADMAP.md` §4 ; porte **à reconduire** |
 | **G1** | Tenue du modèle et du transport | Oui, avec réserve | `benchmarks/`, `PERF-P9-PROFILE.md`, `L6-REPORT.md` | `ROADMAP.md` §1 et §4, `PERFORMANCE.md` §2 |
 | **G2** | Monde reproductible et jouable | Oui | `G2-REPORT.md`, tests de génération, matrice CI | `ROADMAP.md` §4 |
 | **G3** | Contrat tenu par une vraie cognition | Oui | `G3-CONTRACT-REPORT.md` | `ROADMAP.md` §4 |
 | **G4** | Chaînes de production réelles | Oui | `G4-R1-REPORT.md` | `ROADMAP.md` §4 |
 | **G5** | SYNE allégé et capable | Oui | `G5-R3-REPORT.md`, `G5-R3-PROCEDURE.md` | `ROADMAP.md` §4 |
-| **G6** | Pile orchestrée et observable | Oui | Session réelle et distribution : **à produire** | `ROADMAP.md` §4 |
-| **G7** | Le monde sert l'hypothèse | Oui, via `TESTING.md` §5 | Rapport expérimental : **inexistant** | `ROADMAP.md` §4 |
-| **G8** | Livraison possible | Oui | Recette de livraison : **inexistante** | `ROADMAP.md` §4, statut transversal |
+| **G6** | Pile orchestrée et observable | Oui | Session réelle et recette sur machine propre : **à produire** | `ROADMAP.md` §4 ; **bloquante** |
+| **G7** | Le monde sert l'hypothèse | Oui, via `TESTING.md` §5 | Rapport expérimental : **inexistant** | **non exécutable** : protocoles non exécutables |
+| **G8** | Livraison possible | Oui | Recette de livraison : **inexistante** | **non exécutable** : dépend de G6 et G7 |
 
 ---
 
@@ -47,6 +61,7 @@ Les lettres G0…G7 sont donc **ambigües** : « G5 » seul ne veut rien dire. �
 - **Preuve** : [`../prism/adr/`](../prism/adr/) (ADR de la refonte), la solution .NET, le travail `prism-dotnet` de la CI, l'analyseur d'architecture.
 - **Statut** : `ROADMAP.md` §4, tableau « État des portes ».
 - **Ouvert** : la revue croisée n'est archivée nulle part comme rapport de porte. On sait qu'elle a eu lieu, pas ce qu'elle a relevé.
+- **Décision du propriétaire** : ne pas fabriquer de preuve. La porte est **à reconduire** ; le registre dit que sa preuve a disparu.
 
 ### G1 — Le modèle 2.5D et le transport tiennent-ils les budgets ?
 
@@ -54,7 +69,8 @@ Les lettres G0…G7 sont donc **ambigües** : « G5 » seul ne veut rien dire. �
 - **Critère écrit** : benchmarks de la phase mesurés, budget de [`../prism/PERFORMANCE.md`](../prism/PERFORMANCE.md) §1 atteint à la charge de référence, tick complet tenu à la charge haute, mesures de transport sur des messages réalistes, spike de rendu sur les deux systèmes (`ROADMAP.md` §4).
 - **Preuve** : [`../prism/benchmarks/`](../prism/benchmarks/) (relevés versionnés), [`../prism/PERF-P9-PROFILE.md`](../prism/PERF-P9-PROFILE.md) (profil du tick), [`../prism/L6-REPORT.md`](../prism/L6-REPORT.md) (levier mesuré puis retiré).
 - **Statut** : `ROADMAP.md` §1 et ligne de suivi P1 ; `PERFORMANCE.md` §2. La porte est ouverte et **déclarée non bloquante** pour l'implémentation fonctionnelle.
-- **Ouvert** : le critère de budget n'est pas atteint au dernier relevé. Le levier de navigation a été mesuré puis écarté, et le prochain profil doit viser la perception et les macros (`L6-REPORT.md`). Aucun critère de clôture n'est écrit pour le cas « budget révisé ».
+- **Ouvert** : le critère de budget n'est pas atteint au dernier relevé. Le levier de navigation a été mesuré puis écarté, et le prochain profil doit viser la perception et les macros (`L6-REPORT.md`).
+- **Trou assumé** : il n'existe **aucun critère de clôture** si le budget est révisé par décision. Le registre l'écrit tel quel ; un critère se révise par décision, il ne s'invente pas. Aucun critère de clôture n'est écrit pour le cas « budget révisé ».
 
 ### G2 — Le monde généré est-il reproductible et jouable ?
 

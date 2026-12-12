@@ -87,6 +87,14 @@ Voir [`syne/COMMUNICATION_PROTOCOL.md`](syne/COMMUNICATION_PROTOCOL.md).
   ([`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md)).
 - Les réglages de performance propres à une machine : ils appartiennent aux fichiers de mesure.
 
+## Registre des dettes
+
+| Dette | État | Décision |
+| :-- | :-- | :-- |
+| `communication.trustDecay` | Déclaré dans la configuration, **non lu** par le pipeline, qui utilise `agents.trust.decayFactorPerTick` | **Ne pas retirer** : des profils peuvent porter la clé. La dette se tranchera avec l'expérience qui l'utilisera. |
+
+Une dette s'ajoute avec sa date et sa décision. Elle ne se supprime pas en silence.
+
 ## Voir aussi
 
 - [`presentation/GLOSSARY.md`](presentation/GLOSSARY.md) — `Relais`, `Campagne`, `Profil`.

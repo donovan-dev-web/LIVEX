@@ -308,7 +308,7 @@ Elles ne sont pas le contrat de distribution du host PRISM V2.
 | **Déclarer sa cadence de rendu** | Images par seconde et temps par image. |
 | **Rester découplé** | Son indisponibilité n'interrompt pas la simulation. |
 
-### 11.1 Vérification au manifeste (jalon G7)
+### 11.1 Vérification au manifeste (jalon L7)
 
 Le verrou du mode Immersion (`adr/ADR-006`) est une condition **évaluée**, jamais
 codée en dur. Le Launcher vérifie les exigences ci-dessus là où elles sont
