@@ -3,6 +3,7 @@
 **Statut** : [PILOTAGE — À EXÉCUTER PAR LOTS]
 **Branche** : `docs/maj` (worktree `../LIVEX-docs`)
 **Base** : commit `d961015`, branche de revue `review/projet-v2` non touchée
+**Avancement** : L1 exécuté et coché (26/26) le 12 décembre 2026. L2, L3 et L4 ouverts.
 **Portée** : documentation du dépôt (`docs/`, README racine, README de composant). Le site Astro et la monographie de fond sont hors de cette passe ; les lignes qui les concernent sont marquées `SITE (passe 3)` ou `MONOGRAPHIE (édition 2)`.
 
 Ce fichier est la mémoire durable de la passe. Il remplace tout raisonnement gardé en mémoire. Une ligne = une action vérifiable. Une ligne sans case cochée est une action non faite.

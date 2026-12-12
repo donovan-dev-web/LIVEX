@@ -1,6 +1,6 @@
 # PLAN DE REFONTE DE LA DOCUMENTATION LIVEX
 
-> **Archive.** Plan du 8 octobre 2026, partiellement exécuté. Il décrit une arborescence qui n'a pas été retenue et ne fait pas foi. La structure actuelle est décrite dans [`../README.md`](../README.md) et le suivi courant dans [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md).
+> **Archive.** Plan du 8 octobre 2026, partiellement exécuté. Il décrit une arborescence qui n'a pas été retenue et ne fait pas foi. La structure actuelle est décrite dans [`../../README.md`](../../README.md) et le suivi courant dans [`../LIVEX-CURRENT-STATUS.md`](../LIVEX-CURRENT-STATUS.md).
 
 > **État du plan initial.** Ce document date du 8 octobre 2026 et décrit la
 > réorganisation V1 de la documentation, exécutée en grande partie les 12
