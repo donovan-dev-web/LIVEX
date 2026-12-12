@@ -22,6 +22,8 @@ Backlog complet du composant PRISM V2, **source unique de création des cartes K
 
 | ID | État | Référence |
 | :-- | :-- | :-- |
+| PRISM-144 | Ouverte | **Aligner la version du fil sur le contrat `1.1.0`** : `ProtocolVersion.Current` vaut encore `1.0.0` (`prism/Prism.Contracts/ProtocolVersion.cs:7`) alors que le host émet `macro_step_completed` et `macro_stalled`. Critère : `ProtocolVersion.Current` et les tests de compatibilité passent à `1.1.0` dans le même changement. |
+| PRISM-145 | Ouverte | **État de soi de l'observation : capacités manquantes** : `onPath`, `night`, outil en main et maîtrises ne sont pas émis (`SelfObservation`, `prism/Prism.Core/Perception/PerceptionSystem.cs:97-102`). Critère : chaque clé entre au contrat après émission prouvée par un test de contrat. |
 | PRISM-004 | Implémentée | Stratégie de branches V2 documentée dans `../governance/GITFLOW.md` §8 : branche d'intégration `feature/prism-v2`, branches courtes, `release/2.0.0`, aucune fusion V2 dans `develop` avant `2.0.0`. |
 | PRISM-005 | Implémentée | Glossaire complété dans `../presentation/GLOSSARY.md` : bloc, chunk/région, chantier, macro-action, pack, tag, et définition du tick de verrouillage V2. |
 | PRISM-001 | Terminée | Documentation V2 lue ; travaux et décisions ouvertes conservés dans cette roadmap. |

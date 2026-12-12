@@ -1,9 +1,9 @@
 # API_CONTRACTS — Contrat d'interface SYNE↔PRISM
 
 **Composant** : PRISM
-**Statut** : [CONTRAT GELÉ EN 1.0.0 (4 NOVEMBRE 2026) — DTO ET TRANSPORT HOST VALIDÉS]
-**Version de contrat** : `1.0.0` (gelée le 4 novembre 2026) — remplace la consommation PRISM de `../syne/API_CONTRACTS.md` `0.5.0`
-**Dernière mise à jour** : 4 novembre 2026
+**Statut** : [CONTRAT 1.1.0 (12 DÉCEMBRE 2026) — ADDITIONS SEULES SUR LE GEL 1.0.0]
+**Version de contrat** : `1.1.0` (12 décembre 2026) — ajoute l'événement `macro_step_completed` et le motif d'échec `macro_stalled` au gel `1.0.0` du 4 novembre, sans retirer ni renommer un champ
+**Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : [`adr/ADR-008-contrat-syne-prism-macro-actions.md`](adr/ADR-008-contrat-syne-prism-macro-actions.md), [`SIMULATION_LOOP.md`](SIMULATION_LOOP.md), `../launcher/INTEGRATION_CONTRACT.md`
 **Source Monographie** : §2.4
 
@@ -102,6 +102,8 @@ Chaque tick de cycle de vie applique la décroissance de fraîcheur des inventai
 
 **Macro-actions** (même enveloppe) : `ObtenirObjet{ type|tag, qty, hint }`, `Fabriquer{ recipeId }`, `FabriquerMacro{ recipeId }`, `Cultiver{ parcel }`, `Contribuer{ siteId }`. `ObtenirObjet`, `FabriquerMacro`, `Cultiver` et `Annuler` sont dispatchées par le host comme séquences multi-ticks pilotées par la phase `AdvanceMacroActions` ; `Fabriquer` reste l'action à effet différé décrite ci-dessus. La construction passe par `DemarrerChantier{ templateId, position }` puis `Contribuer{ siteId }` : il n'existe pas de kind `Construire` dispatché. `Demander`/`Offrir` demeurent des accords **SYNE-only**; après acceptation, SYNE peut demander un `Transferer` ou un règlement bilatéral `Echanger` à PRISM.
 
+**Fin de macro-étape.** Un pas franchi émet `macro_step_completed` avec `{step, quantityAcquired}` (`prism/Prism.Host/Ticking/MacroActionTickPhase.cs:363` et `:708`). Une macro qui n'aboutit pas est retirée et l'échec porte `macro_stalled` (`MacroActionTickPhase.cs:129`).
+
 **Transfert entre agents.** `Transferer` et `Echanger` ne transportent ni politique de prix ni valeur d'objet. `Echanger` est le point de règlement d'une offre bilatérale acceptée côté SYNE : les deux identifiants/quantités sont explicites, les deux agents doivent être proches et le destinataire doit avoir été perçu. Le noyau échange les deux inventaires en transaction tout-ou-rien; un manque, une capacité insuffisante ou une validation refusée ne laisse aucun transfert partiel. `offerId` est renvoyé dans le résultat pour relier le règlement à la négociation archivée côté SYNE. Le protocole d'offre/acceptation et sa politique BDI ne sont pas encore raccordés.
 
 **Chantiers (socle host).** Avec un pack compilé, `DemarrerChantier`, `Contribuer` et `DefinirAcces` sont dispatchées de façon idempotente dans le tick. Chaque contribution apporte une unité de travail et débite atomiquement de l'inventaire les matériaux dus au prorata du travail ; une contribution refusée ne consomme rien. Le propriétaire et les droits `build` sont contrôlés, et matériaux consommés/manquants, progression, gabarits compilés et blocs posés survivent au checkpoint. La perception des chantiers est raccordée au flux d'observations et un consommateur applique les effets d'abri sous ACL `use` (agents seulement ; une ACL de groupe est inerte) ; les autres types d'effets restent à raccorder.
@@ -121,6 +123,7 @@ Chaque événement porte `{ eventId, tick, kind, agentId?, payload }`.
 | `action_started` | `commandId`, début d'une action à effet différé |
 | `action_completed` | `commandId`, résultat (objets obtenus, bloc modifié) |
 | `action_failed` | `commandId`, `reason` (code stable §3), `detail` |
+| `macro_step_completed` | `step` (nom du pas), `quantityAcquired` — un pas de macro-action franchi |
 | `item_consumed` | `source` (`item` ou `source`), objet ou matériau, **effets** (valeurs de besoins à appliquer par SYNE) |
 | `item_spoiled` | `itemTypeId`, `quantity` |
 | `crop_ripe` | Parcelle, position |
@@ -143,7 +146,7 @@ Chaque événement porte `{ eventId, tick, kind, agentId?, payload }`.
 | **Moyen** | **Résumé par région** : masque de tags présents (blocs exposés seulement), présence de structures, sans détail | 3 régions |
 | **Lointain** | **Rien** : l'agent s'appuie sur sa mémoire spatiale | — |
 
-Les observations sont envoyées sous forme de **différences** par rapport au tick précédent (apparu / modifié / disparu), pas d'instantanés complets, avec un plafond `maxObservedPerAgent`. L'observation contient aussi l'**état de soi** : position, inventaire, outil en main, maîtrises, `status{ sheltered, onPath, night }`. Le noyau expose les blocs, objets au sol, agents, chantiers et masques de tags régionaux ; une entrée `ConstructionSite` porte `siteId`, état (`planned`/`in_progress`/`completed`), travail requis et achevé, et suit le même diff apparu/modifié/disparu. Le statut `sheltered` et le bonus de récupération sont calculés à partir des effets actifs, sous réserve du droit `use` de la structure ; l'outil en main, les maîtrises, `onPath` et `night` restent à raccorder.
+Les observations sont envoyées sous forme de **différences** par rapport au tick précédent (apparu / modifié / disparu), pas d'instantanés complets, avec un plafond `maxObservedPerAgent`. L'observation contient aussi l'**état de soi** : `position`, `inventory`, `sheltered`, `shelterSiteId` et `fatigueRecoveryBonusPermille` (`prism/Prism.Core/Perception/PerceptionSystem.cs:97-102`). Le noyau expose les blocs, objets au sol, agents, chantiers et masques de tags régionaux ; une entrée `ConstructionSite` porte `siteId`, état (`planned`/`in_progress`/`completed`), travail requis et achevé, et suit le même diff apparu/modifié/disparu. Le statut `sheltered` et le bonus de récupération sont calculés à partir des effets actifs, sous réserve du droit `use` de la structure.
 
 ### 5.2 Positions
 
@@ -165,7 +168,7 @@ Le flux de lecture est **non intrusif** : ECHOS et le visualiseur ne modifient j
 
 Le host émet `checksum` et `metrics` tous les 100 ticks par défaut (intervalle configurable dans `PrismHostRuntime`) ; l'empreinte porte sur l'état courant de la grille et ses métadonnées de génération. La route HTTP `/metrics` expose les mêmes agrégats au format Prometheus (stocks, matière créée/détruite, échecs par raison, réservations et effets actifs).
 Chaque enveloppe porte `protocolVersion`, `sequence`, `tick`, `kind` et `payload`. La séquence est strictement croissante pour le host, mais un lecteur peut observer un saut lorsque le host remplace une file saturée par un nouveau `world_snapshot` complet. ECHOS accepte un démarrage sur un tel snapshot et un saut uniquement lorsqu'il est suivi d'un snapshot complet ; les messages différentiels après ce point doivent reprendre sans autre saut. ECHOS v8 conserve les enveloppes reçues et leur `contentHash` sans les projeter en métriques SYNE non présentes dans le contrat.
-L'adaptateur SYNE consomme également ces enveloppes via `PrismReadStreamClient` et les mappe en croyances avec `PrismObservationMapper` et `CognitionPipeline.ApplyExternalObservations` ; le couplage `--prism-url` est reproductible sur 5 000 ticks (R2) et à 100 agents (R3). Le lecteur accepte les resynchronisations par snapshot et refuse une version majeure ou un message incohérent. Le visualiseur dispose du même socle (`ViewerReadStreamClient`/`ViewerLiveSession`, resynchronisation comprise) ; l'option `--connect` n'est pas encore exposée par son CLI.
+L'adaptateur SYNE consomme également ces enveloppes via `PrismReadStreamClient` et les mappe en croyances avec `PrismObservationMapper` et `CognitionPipeline.ApplyExternalObservations` ; le couplage `--prism-url` est reproductible sur 5 000 ticks (R2) et à 100 agents (R3). Le lecteur accepte les resynchronisations par snapshot et refuse une version majeure ou un message incohérent. Le visualiseur dispose du même socle (`ViewerReadStreamClient`/`ViewerLiveSession`, resynchronisation comprise) et son CLI expose `--connect <url>` avec `--record <fichier>` (`prism/Prism.Viewer/Program.cs:25`, `:311`).
 
 ## 7. Plan de contrôle (HTTP)
 
@@ -173,7 +176,9 @@ Le host expose la readiness et le cycle de contrôle HTTP authentifié ; le lock
 
 ## 8. Versionnement et compatibilité
 
-> **Contrat gelé en `1.0.0` le 4 novembre 2026** (PRISM-081) : `ProtocolVersion.Current` vaut `1.0.0` ; la matrice contractuelle `CommandMatrixContractTests` couvre les 22 kinds de commande sur les trois liaisons (23/23 verts) et la campagne dorée réduite de `Prism.Bots.Tests` a produit des empreintes identiques avant et après l'optimisation du tick. Tout changement ultérieur du vocabulaire, des payloads ou de la sémantique est une **version MAJOR en pré-release** ; un ajout de champ facultatif reste MINOR.
+> **Contrat `1.1.0` (12 décembre 2026)** : additions seulement — `macro_step_completed` et `macro_stalled`. Le fil annonce encore `1.0.0` (`prism/Prism.Contracts/ProtocolVersion.cs:7`) ; l'alignement de la version du protocole est suivi par PRISM-144.
+>
+> **Contrat gelé en `1.0.0` le 4 novembre 2026** (PRISM-081) : `ProtocolVersion.Current` valait `1.0.0` ; la matrice contractuelle `CommandMatrixContractTests` couvre les 22 kinds de commande sur les trois liaisons (23/23 verts) et la campagne dorée réduite de `Prism.Bots.Tests` a produit des empreintes identiques avant et après l'optimisation du tick. Tout changement ultérieur du vocabulaire, des payloads ou de la sémantique est une **version MAJOR en pré-release** ; un ajout de champ facultatif reste MINOR.
 >
 > **Corrections de texte du 10 décembre 2026.** Le gel porte sur le vocabulaire, les payloads et la sémantique observés par un client. Quatre corrections alignent le texte sur ce que le host fait déjà, sans changer un octet du fil : comptage des kinds (22, `Annuler` inclus), phase 12 nommée « sortie du host, hors phases », ordre des écritures (file d'insertion), séquence `Start` puis `Incarner`. Les six événements jamais émis passent en « réservés, non promis », et les quatre événements réellement émis qui manquaient sont listés. Aucune empreinte ne bouge ; le contrat [`2.0.0`](API_CONTRACTS-2.0.0.md) reprend ces corrections et fixe la cible.
 
@@ -192,9 +197,9 @@ Le contrat est distribué sous forme de **schémas JSON** dans [`schemas/`](sche
 | :-- | :-- |
 | Commandes par tick | ≈ 10 / ≈ 100 (les macro-actions réduisent le volume) |
 | Positions d'agents par tick | 100 × ~16 o / 1 000 × ~16 o |
-| Observations différentielles | À mesurer (B2) ; plafond `maxObservedPerAgent` |
+| Observations différentielles | Plafond `maxObservedPerAgent` ; mesures dans `PERFORMANCE.md` |
 
-Ces ordres de grandeur sont **à confirmer** par les benchmarks B2/B4.
+Les mesures de référence sont datées dans [`PERFORMANCE.md`](PERFORMANCE.md) et dans `PERF-P9-PROFILE.md`.
 
 ## Points restés ouverts dans ce document
 
@@ -204,6 +209,7 @@ Q-02 (accès). Le transport de référence est tranché par ADR-012 ; les schém
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 12 décembre 2026 | Contrat `1.1.0` : `macro_step_completed` (événement) et `macro_stalled` (motif d'échec) entrent ; l'état de soi est réduit aux clés réellement émises ; `--connect` est documenté comme livré ; les tailles renvoient aux mesures | Audit documentation-code du 12 décembre |
 | 11 novembre 2026 | Plafond de 8 Mio par réponse de tick et pagination à curseur (`TickPageEnvelope`, `GET /data/tick/result`), dépassement non paginable refusé en `413 payload_too_large` ; le `TickResult` d'un tick qui tient sous le plafond reste inchangé | PRISM-142, ADR-014 |
 | 4 novembre 2026 | Péremption des conteneurs à chaque tick, ralentie dans le volume d'une structure `storage` ; `item_spoiled` est aussi publié pour les conteneurs (même payload) | PRISM-098 |
 | 4 novembre 2026 | `Consommer` accepte en plus le volume `water_access` d'une structure achevée : même payload, même événement `item_consumed` (canal `source`, matériau d'eau du pack) — ajout compatible MINOR, aucun champ nouveau | PRISM-096 |
