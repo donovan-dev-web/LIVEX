@@ -1,5 +1,7 @@
 # Avant-propos. Pourquoi ce livre, comment le lire, ce qu'il ne promet pas
 
+> **Livre daté.** Partie de l'édition arrêtée au 4 novembre 2026. Ne fait pas foi pour les versions ni les chiffres : voir `README.md` et le statut courant.
+
 ## 1. Pourquoi ce livre existe
 
 Ce livre a été entrepris parce qu'une question l'exigeait. Il ne cherche pas à célébrer un système, mais à rendre testable une curiosité née entre le code et l'image : celle des mondes de science-fiction et de LitRPG où les habitants semblent vivre, parce qu'ils ont des besoins, des perceptions et des raisonnements plutôt que des répliques écrites à l'avance.

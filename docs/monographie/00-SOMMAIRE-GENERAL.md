@@ -1,5 +1,7 @@
 # LIVEX : Monographie générale
 
+> **Livre daté.** Édition arrêtée au 4 novembre 2026. Ce livre ne fait pas foi pour les versions ni les chiffres : voir `README.md` et [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md). Les corrections passent par une nouvelle édition, consignée dans [`REGISTRE-EDITION-2.md`](REGISTRE-EDITION-2.md).
+
 **Question directrice : peut-on construire un environnement virtuel régi par des lois fondamentales, au sein duquel des entités autonomes peuvent produire des comportements et des structures qui n'ont pas été explicitement programmés ?**
 
 Cette monographie est le livre exhaustif du projet LIVEX. Elle décrit ce que le projet est réellement, comment il est construit, ce qu'il permet d'observer et ce qu'il ne permet pas encore d'affirmer. Elle s'appuie sur le code réellement implémenté, sur les contrats versionnés et sur les preuves exécutables (tests, campagnes rejouables, rapports). Nous distinguons systématiquement ce qui est disponible, expérimental, en développement, envisagé ou hors périmètre.

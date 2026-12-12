@@ -1,5 +1,7 @@
 # Chapitre 5. SYNE : le monde qui doit pouvoir se passer de nous
 
+> **Livre daté.** Partie de l'édition arrêtée au 4 novembre 2026. Ne fait pas foi pour les versions ni les chiffres : voir `README.md` et le statut courant.
+
 **Mise à jour au 4 novembre 2026.** Les chapitres de cette partie décrivent
 SYNE 0.17.0 et ses mécanismes, dont le monde autonome historique. Dans le
 couplage V2, PRISM est l'autorité du monde physique et SYNE reçoit des

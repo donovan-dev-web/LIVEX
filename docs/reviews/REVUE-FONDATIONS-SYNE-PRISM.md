@@ -21,7 +21,7 @@ LIVEX possède de bonnes fondations d’ingénierie : séparation cognition/mond
 - **Cadence** : débit maximal en headless, sans seuil fixe de 20 ticks/s; viewer accéléré, avec comme idéal une journée simulée en une heure réelle.
 - **Persistance du mode ouvert** : sauvegarde/chargement/reprise manuels; pas d’autosave requis par le cadrage actuel.
 - **Plateformes** : Windows prioritaire, Linux supporté.
-- **Portefeuille scientifique** : les sept expériences de [`Expériences scientifiques LIVEX.txt`](../../Expériences%20scientifiques%20LIVEX.txt) sont dans la cible; traditions/transmission intergénérationnelle sont reportées à une phase ultérieure. Le propriétaire vise un résultat positif dans au moins une des cinq seeds par expérience prioritaire. Cette première découverte ne suffit pas à elle seule à soutenir une généralisation scientifique.
+- **Portefeuille scientifique** : les sept expériences de [`Expériences scientifiques LIVEX.txt`](../../docs/experiments/archive/experiences-scientifiques-livex.txt) sont dans la cible; traditions/transmission intergénérationnelle sont reportées à une phase ultérieure. Le propriétaire vise un résultat positif dans au moins une des cinq seeds par expérience prioritaire. Cette première découverte ne suffit pas à elle seule à soutenir une généralisation scientifique.
 
 ## Alignement avec l’objectif
 

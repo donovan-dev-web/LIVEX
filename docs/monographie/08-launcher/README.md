@@ -1,5 +1,7 @@
 # Chapitre 8. Le Launcher : archiver pour rejouer
 
+> **Livre daté.** Partie de l'édition arrêtée au 4 novembre 2026. Ne fait pas foi pour les versions ni les chiffres : voir `README.md` et le statut courant.
+
 **État au 4 novembre 2026.** Le Launcher décrit ici est celui de la release
 V1, disponible pour l'orchestration et l'archivage des composants publiés.
 Son manifeste générique peut reconnaître le host PRISM V2, mais le cycle

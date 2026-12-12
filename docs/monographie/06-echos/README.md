@@ -1,5 +1,7 @@
 # Chapitre 6. ECHOS : observer sans toucher
 
+> **Livre daté.** Partie de l'édition arrêtée au 4 novembre 2026. Ne fait pas foi pour les versions ni les chiffres : voir `README.md` et le statut courant.
+
 **État mis à jour au 15 novembre 2026.** ECHOS conserve son ingestion et son
 analyse SYNE historiques. Un chemin distinct valide et persiste les enveloppes
 de lecture PRISM V2, avec séquence et `contentHash`. Cette ingestion brute

@@ -118,7 +118,16 @@ reste la photographie de la release V1 au 31 octobre.
 
 ## Archives
 
-La monographie est en cours de réalignement sur PRISM V2. Les chapitres V1
-conservés doivent être identifiés explicitement comme historiques ; ils ne
-décrivent pas l'architecture actuelle. Les ADR d'origine restent consultables
-comme historique.
+La monographie courante est un **livre daté** : l'édition arrêtée au 4 novembre
+2026 ne fait pas foi pour les versions ni les chiffres. Consulter le
+[statut transversal](governance/LIVEX-CURRENT-STATUS.md). Les corrections
+passent par une nouvelle édition, jamais par une retouche chapitre par chapitre.
+
+Les documents conservés comme archives portent un bandeau en tête :
+
+- `monographie/archive/` — copie Markdown de la photographie V0.1 (le PDF reste la référence) ;
+- `governance/archive/` — plan de refonte d'octobre 2026 ;
+- `website/archive/` — revue du site du 21 octobre 2026 ;
+- `experiments/archive/` — notes d'expériences d'origine.
+
+Les ADR d'origine restent consultables comme historique.

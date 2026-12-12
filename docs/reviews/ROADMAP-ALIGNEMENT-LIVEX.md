@@ -2,7 +2,7 @@
 
 **Périmètre** : SYNE, PRISM, ECHOS, Launcher et installateur.
 **Principe** : portes de sortie mesurables, sans dates. Cette roadmap complète les roadmaps composants; elle ne les remplace pas.
-**Cadrage propriétaire** : complété le 5 décembre 2026 à partir des réponses de cadrage et de [`Expériences scientifiques LIVEX.txt`](../../Expériences%20scientifiques%20LIVEX.txt).
+**Cadrage propriétaire** : complété le 5 décembre 2026 à partir des réponses de cadrage et de [`Expériences scientifiques LIVEX.txt`](../../docs/experiments/archive/experiences-scientifiques-livex.txt).
 
 ## Orientation
 
