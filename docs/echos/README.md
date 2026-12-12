@@ -21,6 +21,8 @@ couverture au **15 novembre 2026**.
 
 ## Rôle
 
+> **Périmètre V2.** ECHOS ingère et stocke. Toute la partie analyse — métriques nouvelles, inférence, corrélations, écrans d'analyse — est reportée à la V3 (`ROADMAP.md` § 2 bis). Un flux non ingéré en V2 est perdu pour la V3.
+
 Observatoire de LIVEX : ECHOS ingère les flux, calcule des métriques, conserve des données d'analyse et publie une API ; il n'écrit pas dans l'état simulé. Il demeure un moteur sans interface (ADR-007), présenté par le Launcher. Pour PRISM V2, un chemin dédié valide, persiste et reprend les enveloppes du flux de lecture PRISM (avec `contentHash`, séquence et reprise après coupure), les rejoue en métriques de stocks/production/usure et en quatre indicateurs, et compare deux runs par `contentHash` et premier tick de divergence.
 
 ## Lancement seul

@@ -1,5 +1,7 @@
 # Captures et animations de présentation
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](../governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](../prism/CONTRAT-VERSIONS.md) · [statut des portes](../governance/PORTES-G0-G8.md) · [empreintes et leur historique](../prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
 **Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026

@@ -1,5 +1,7 @@
 # Documentation LIVEX
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./prism/CONTRAT-VERSIONS.md) · [statut des portes](./governance/PORTES-G0-G8.md) · [empreintes et leur historique](./prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
 **Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
@@ -20,6 +22,7 @@ historiques conservées pour leur valeur d'archive.
 | Contribuer | [`../CONTRIBUTING.md`](../CONTRIBUTING.md), [`NAMING_CONVENTIONS.md`](NAMING_CONVENTIONS.md) |
 | **Modifier le code** | **[`MODIFIER-LE-CODE.md`](MODIFIER-LE-CODE.md)** — six recettes : clé SYNE, clé PRISM, observation, monde, capacité, mesure |
 | Connaître les versions d'un contrat | [`prism/CONTRAT-VERSIONS.md`](prism/CONTRAT-VERSIONS.md) — les trois numéros, ce qu'ils couvrent, lequel est en vigueur |
+| Vérifier la doc avant d'envoyer | [`RECETTE-LECTURE-A-FROID.md`](RECETTE-LECTURE-A-FROID.md) — protocole de lecture à froid, grille des sept points ; `python scripts/check_docs.py` vérifie les sept règles de source unique |
 | Voir les capacités livrées mais éteintes | [`ETAT-DES-MODULES.md`](ETAT-DES-MODULES.md) — **`[DRAFT]`**, liste incomplète par construction, avec la méthode de vérification |
 
 ## Structure
@@ -102,7 +105,7 @@ inspecteur et sept calques, interventions journalisées désactivées par défau
 Il porte le **plan de contrôle** de la session (Play/Pause/Stop/Quit relayés à
 l'hôte, qui reste l'autorité) et le Launcher propose les modes **Hôte** et
 **Viewer** ; aucun tick n'est exécuté avant **Play**. Relevé du 15 novembre :
-PRISM **525/525** tests, SYNE **813/813**. La clôture de P11 attend le relevé B8
+Compteurs de tests : `governance/CHIFFRES-CANONIQUES.md` § 3. La clôture de P11 attend le relevé B8
 et la validation graphique Linux.
 
 Les documents de [`prism/`](prism/README.md) décrivent les fonctions V2

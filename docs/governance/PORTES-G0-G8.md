@@ -40,17 +40,17 @@ Décision du propriétaire : **G0 à G8 sont les portes du projet PRISM**, celle
 
 ## 2. Synthèse
 
-| Porte | Décide | Critère écrit ? | Preuve | Statut lisible où |
-| :-- | :-- | :-- | :-- | :-- |
-| **G0** | Ouvrir le chantier V2 | Oui | **Rapport de porte disparu** — à reconstituer | `ROADMAP.md` §4 ; porte **à reconduire** |
-| **G1** | Tenue du modèle et du transport | Oui, avec réserve | `benchmarks/`, `PERF-P9-PROFILE.md`, `L6-REPORT.md` | `ROADMAP.md` §1 et §4, `PERFORMANCE.md` §2 |
-| **G2** | Monde reproductible et jouable | Oui | `G2-REPORT.md`, tests de génération, matrice CI | `ROADMAP.md` §4 |
-| **G3** | Contrat tenu par une vraie cognition | Oui | `G3-CONTRACT-REPORT.md` | `ROADMAP.md` §4 |
-| **G4** | Chaînes de production réelles | Oui | `G4-R1-REPORT.md` | `ROADMAP.md` §4 |
-| **G5** | SYNE allégé et capable | Oui | `G5-R3-REPORT.md`, `G5-R3-PROCEDURE.md` | `ROADMAP.md` §4 |
-| **G6** | Pile orchestrée et observable | Oui | Session réelle et recette sur machine propre : **à produire** | `ROADMAP.md` §4 ; **bloquante** |
-| **G7** | Le monde sert l'hypothèse | Oui, via `TESTING.md` §5 | Rapport expérimental : **inexistant** | **non exécutable** : protocoles non exécutables |
-| **G8** | Livraison possible | Oui | Recette de livraison : **inexistante** | **non exécutable** : dépend de G6 et G7 |
+| Porte | Décide | Critère écrit ? | Preuve | Statut lisible où | Propriétaire | Critère relu le |
+| :-- | :-- | :-- | :-- | :-- | :-- | :-- |
+| **G0** | Ouvrir le chantier V2 | Oui | **Rapport de porte disparu** — à reconstituer | `ROADMAP.md` §4 ; porte **à reconduire** | propriétaire du projet | 12 décembre 2026 |
+| **G1** | Tenue du modèle et du transport | Oui, avec réserve | `benchmarks/`, `PERF-P9-PROFILE.md`, `L6-REPORT.md` | `ROADMAP.md` §1 et §4, `PERFORMANCE.md` §2 | propriétaire du projet | 12 décembre 2026 |
+| **G2** | Monde reproductible et jouable | Oui | `G2-REPORT.md`, tests de génération, matrice CI | `ROADMAP.md` §4 | propriétaire du projet | 12 décembre 2026 |
+| **G3** | Contrat tenu par une vraie cognition | Oui | `G3-CONTRACT-REPORT.md` | `ROADMAP.md` §4 | propriétaire du projet | 12 décembre 2026 |
+| **G4** | Chaînes de production réelles | Oui | `G4-R1-REPORT.md` | `ROADMAP.md` §4 | propriétaire du projet | 12 décembre 2026 |
+| **G5** | SYNE allégé et capable | Oui | `G5-R3-REPORT.md`, `G5-R3-PROCEDURE.md` | `ROADMAP.md` §4 | propriétaire du projet | 12 décembre 2026 |
+| **G6** | Pile orchestrée et observable | Oui | Session réelle et recette sur machine propre : **à produire** | `ROADMAP.md` §4 ; **bloquante** | propriétaire du projet | 12 décembre 2026 |
+| **G7** | Le monde sert l'hypothèse | Oui, via `TESTING.md` §5 | Rapport expérimental : **inexistant** | **non exécutable** : protocoles non exécutables | propriétaire du projet | 12 décembre 2026 |
+| **G8** | Livraison possible | Oui | Recette de livraison : **inexistante** | **non exécutable** : dépend de G6 et G7 | propriétaire du projet | 12 décembre 2026 |
 
 ---
 
@@ -170,4 +170,4 @@ Ce qui ne se fait jamais : modifier un chiffre dans un rapport daté, recopier u
 - **Aucun critère de clôture pour G1 si le budget est révisé** : le ROADMAP prévoit une révision par décision, sans dire ce qui clôt la porte ensuite.
 - **Aucune preuve datée de session pour G6** : le socle est décrit comme livré, la démonstration n'est pas archivée.
 - **Aucune preuve pour G7 et G8** : les portes sont reportées, et leurs protocoles ne sont pas exécutables.
-- **Aucun propriétaire ni date de révision par porte** : on ne sait pas qui prononce le franchissement, ni quand le critère a été relu pour la dernière fois.
+- ~~Aucun propriétaire ni date de révision par porte~~ : **traité le 12 décembre 2026**. Le propriétaire est le propriétaire du projet, qui prononce le franchissement. La colonne « Critère relu le » du § 2 porte la date de la dernière relecture du critère.

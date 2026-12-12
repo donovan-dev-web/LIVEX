@@ -1,5 +1,7 @@
 # COMMUNICATION.md
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./prism/CONTRAT-VERSIONS.md) · [statut des portes](./governance/PORTES-G0-G8.md) · [empreintes et leur historique](./prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
 **Statut** : [TRANSPORT V1 HISTORIQUE — CONTRAT PRISM V2 IMPLÉMENTÉ ; INTÉGRATION LIVRÉE]
 **Dernière mise à jour** : 12 décembre 2026

@@ -1,5 +1,7 @@
 # ARCHITECTURE.md
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./prism/CONTRAT-VERSIONS.md) · [statut des portes](./governance/PORTES-G0-G8.md) · [empreintes et leur historique](./prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
 **Statut** : [V1 LIVRÉE — PRISM V2 P2–P11 LIVRÉES ; RECETTE G6 ET PREUVES P11 RESTANTES]
 **Dernière mise à jour** : 15 novembre 2026

@@ -55,7 +55,7 @@ Régler un nouveau paramètre du moteur SYNE dans un fichier JSON, avec une born
 | Ordre | Fichier | Ce qu'on y fait |
 | :-- | :-- | :-- |
 | 1 | `syne/Simulation.Core/Configuration/SimulationOptions.cs` | Si la section n'existe pas : ajouter la propriété de section. Les sections existantes sont `Simulation`, `Agents`, `Resources`, `Communication`, `World`, `Random`, `Performance`, `Groups`, `Reproduction` (lignes 16 à 24) |
-| 2 | `syne/Simulation.Core/Configuration/<Section>Settings.cs` | Ajouter la propriété et **sa valeur par défaut**. Exemple de référence : `CommunicationSettings.cs:41` (`TransmissionRange = 50`) |
+| 2 | `syne/Simulation.Core/Configuration/<Section>Settings.cs` | Ajouter la propriété et **sa valeur par défaut**. Exemple de référence : `syne/Simulation.Core/Configuration/CommunicationSettings.cs:41` (`TransmissionRange = 50`) |
 | 3 | `syne/Simulation.Core/Configuration/SimulationOptionsValidator.cs` | Ajouter la règle dans `Validate` (`:18`) ou dans une méthode `Validate…` dédiée (`:604`, `:624`, `:678`) ; écrire le message en français avec la valeur reçue, comme `:146` |
 | 4 | `configs/simulation/full.json` | Ajouter la clé dans l'**exemple complet**. Ce fichier n'est pas la référence du run par défaut : il montre toutes les clés. La référence est `configs/simulation/reference.json`, lue par `SimulationProfiles.Reference()` (`syne/Simulation.Core/Configuration/SimulationProfiles.cs:71`) et verrouillée par `syne/Simulation.Core.Tests/Configuration/ReferenceProfileParityTests.cs` |
 | 5 | `docs/syne/CONFIGURATION.md` | Ajouter la ligne au tableau de la section, avec le fichier qui la lit et l'effet |
@@ -64,11 +64,11 @@ Régler un nouveau paramètre du moteur SYNE dans un fichier JSON, avec une born
 
 ### 3. Points de vigilance
 
-- **Une clé inconnue fait échouer le chargement.** `ConfigLoader` active `UnmappedMemberHandling.Disallow` (`syne/Simulation.Core/Configuration/ConfigLoader.cs:30`). Une faute de frappe dans le JSON est une erreur, pas un silence : c'est un garde-fou, pas une gêne.
-- **Les noms sont en camelCase strict** (`ConfigLoader.cs:29`). `TransmissionRange` en C# s'écrit `transmissionRange` en JSON.
+- **Une clé inconnue fait échouer le chargement.** `ConfigLoader` active `UnmappedMemberHandling.Disallow` (`syne/Simulation.Core/Configuration/ConfigLoader.cs:24`). Une faute de frappe dans le JSON est une erreur, pas un silence : c'est un garde-fou, pas une gêne.
+- **Les noms sont en camelCase strict** (`syne/Simulation.Core/Configuration/ConfigLoader.cs:23`). `TransmissionRange` en C# s'écrit `transmissionRange` en JSON.
 - **Le défaut vit dans la classe de settings, pas dans le validateur.** La valeur par défaut change le comportement de tous les runs qui ne déclarent pas la clé.
 - **Deux noms pour un même objet existent déjà.** `agents.traits` porte `aggressiveness`, `agents.traitRanges` porte `aggression` : voir `docs/syne/CONFIGURATION.md` § 3. Vérifie le nom attendu avant d'en inventer un troisième.
-- **Le validateur contrôle la valeur, pas l'orthographe de la clé** (`SimulationOptionsValidator.cs:77`). Un nom de trait faux passe la validation de valeur et échoue plus tard.
+- **Le validateur contrôle la valeur, pas l'orthographe de la clé** (`syne/Simulation.Core/Configuration/SimulationOptionsValidator.cs:77`). Un nom de trait faux passe la validation de valeur et échoue plus tard.
 
 ### 3bis. Ce qui rend la clé active
 
@@ -77,7 +77,7 @@ Une clé n'existe que si elle est dans la classe de settings. Le fichier JSON ne
 | Situation | Effet réel |
 | :-- | :-- |
 | Clé dans `<Section>Settings.cs`, absente de `configs/simulation/full.json` | La clé est active avec son défaut. Aucun utilisateur ne la voit, aucun exemple ne la montre |
-| Clé dans `configs/simulation/full.json`, absente de la classe | **Le chargement échoue** : `UnmappedMemberHandling.Disallow` (`syne/Simulation.Core/Configuration/ConfigLoader.cs:30`) |
+| Clé dans `configs/simulation/full.json`, absente de la classe | **Le chargement échoue** : `UnmappedMemberHandling.Disallow` (`syne/Simulation.Core/Configuration/ConfigLoader.cs:24`) |
 | Clé dans la classe, dans `configs/simulation/full.json`, sans règle de validation | La clé est active et accepte n'importe quelle valeur |
 
 Donc l'ordre est : la classe d'abord, `configs/simulation/full.json` ensuite, le validateur avec. Une clé ajoutée au modèle et laissée hors de `configs/simulation/full.json` ne change pas le comportement du produit, mais elle reste invisible : c'est le piège à éviter, pas une sécurité.
@@ -178,16 +178,16 @@ Publier une information de plus dans le flux d'observation, pour qu'un consommat
 | 1 | `prism/Prism.Contracts/ContractMessages.cs` | Déclarer l'événement ou le champ |
 | 2 | `prism/Prism.Contracts/CommandKinds.cs`, puis `docs/prism/schemas/command-envelope.schema.json` | Si c'est une commande : l'ajouter à `All` et au schéma. La liste est partagée par le dispatch, le schéma JSON et la matrice de tests |
 | 3 | `prism/Prism.Contracts/ObservationEnvelopeConverter.cs` | Écrire et relire le champ dans l'enveloppe |
-| 4 | L'émetteur, dans `prism/Prism.Host/Ticking/` (dossier de `prism/Prism.Host/Ticking/MacroActionTickPhase.cs`) | Le motif existant est `MacroActionTickPhase.cs:363` pour `macro_step_completed`, `:129` pour `macro_stalled` |
+| 4 | L'émetteur, dans `prism/Prism.Host/Ticking/` (dossier de `prism/Prism.Host/Ticking/MacroActionTickPhase.cs`) | Le motif existant est `prism/Prism.Host/Ticking/MacroActionTickPhase.cs:363` pour `macro_step_completed`, `:129` pour `macro_stalled` |
 | 5 | `prism/Prism.Host/Hosting/PrismHostRuntime.cs:722` | Le dispatch refuse une commande absente de `CommandKinds.All` : la liste et le dispatch doivent rester d'accord |
 | 6 | `prism/Prism.Core/Perception/PerceptionSystem.cs` | Si le champ entre dans l'observation de soi : c'est le système qui produit l'état perçu par l'agent (position, inventaire, abri, site d'abri, bonus de récupération). Un champ ajouté ici change ce que l'agent croit de lui-même |
 | 7 | Le consommateur côté SYNE | `syne/Simulation.Core/Cognition/CognitionPipeline.Observation.cs` mappe l'observation vers les croyances. C'est ici que le champ entre dans la cognition |
 | 8 | Le consommateur côté viewer | `prism/Prism.Viewer/ViewerEntityStore.cs:176` pour un événement affiché |
 | 9 | `prism/Prism.Contracts/ProtocolVersion.cs:7` | **Ne pas bumper ici.** La version du contrat a une seule autorité : `docs/prism/CONTRAT-VERSIONS.md`. Un ajout de champ facultatif est un changement MINOR du document ; l'alignement du fil (`ProtocolVersion.Current`) se fait **dans le même changement que PRISM-144**, jamais champ par champ |
 | 10 | `docs/prism/API_CONTRACTS.md` | La section concernée, la version, la date, la ligne du journal des changements du contrat |
-| 11 | `echos/echos/api/app.py` | Ingestion : la route `POST /ingest/prism` doit accepter et stocker le champ. Sans cette étape, le champ circule et meurt |
-| 12 | `docs/echos/METRICS_DICTIONARY.md` | Décrire la métrique : libellé, unité, plage, fenêtre, provenance. Une métrique non décrite n'est pas exposée par le catalogue |
-| 13 | `docs/echos/API_REST.md` | Si le champ ouvre une route ou un écran d'analyse, la documenter |
+| 11 | `echos/echos/api/routes.py:600` | Ingestion : `@app.post("/ingest/prism")` (fonction `ingest_prism`, `:601`) doit accepter et stocker le champ. Sans cette étape, le champ circule et meurt |
+| 12 | `docs/echos/METRICS_DICTIONARY.md` | Décrire la métrique conservée : libellé, unité, plage, fenêtre, provenance. **V2 : l'analyse est hors périmètre** ; on décrit ce qui est stocké pour que la V3 puisse l'analyser |
+| 13 | `docs/echos/API_REST.md` | Si le champ ouvre une route de lecture, la documenter. Une route d'analyse n'ouvre qu'en V3 |
 
 ### 4. Points de vigilance
 
@@ -195,7 +195,8 @@ Publier une information de plus dans le flux d'observation, pour qu'un consommat
 - **Une commande sans schéma casse la matrice.** `prism/Prism.Contracts/CommandKinds.cs` porte le commentaire : la liste est partagée par le dispatch, le schéma publié et les tests. Ajouter un kind sans son cas de matrice fait échouer `CommandMatrixContractTests`.
 - **L'observation de soi est déjà incomplète.** Le contrat décrit un état de soi à neuf clés ; le host en émet cinq (`position`, `inventory`, `sheltered`, `shelterSiteId`, `fatigueRecoveryBonusPermille`). Les autres sont suivies par PRISM-145. Ajouter un champ ici, c'est toucher au même endroit que cette dette : vérifie si ton champ est l'un des quatre manquants avant d'en créer un.
 - **Le viewer n'est pas la source.** Il affiche ce que le host publie ; ne pas y calculer une valeur absente du flux.
-- **Un champ non ingéré casse la chaîne en silence.** Publier, consommer et afficher ne suffit pas : si ECHOS n'ingère pas le champ et ne le décrit pas dans son dictionnaire, aucune analyse ne le verra. Le run aura l'air complet, et la mesure manquera. C'est l'oubli le plus coûteux de cette recette.
+- **Un champ non ingéré casse la chaîne en silence.** Publier, consommer et afficher ne suffit pas : si ECHOS n'ingère pas le champ, il est perdu à la fin du run. Le run aura l'air complet, et la donnée manquera. C'est l'oubli le plus coûteux de cette recette.
+- **L'analyse est hors périmètre V2.** Toute la partie analyse d'ECHOS est mise de côté : la refonte est décidée pour la V3 (`docs/echos/ROADMAP.md` § 2 bis). Concrètement, un champ ajouté aujourd'hui s'arrête à l'ingestion et au stockage. Il ne produit ni métrique, ni corrélation, ni écran. La V2 doit donc **émettre et conserver** ce que la V3 analysera — sinon la V3 sera aveugle sur la question, sans moyen de revenir en arrière.
 - **Un champ dérivé côté consommateur est un calcul caché.** Si SYNE doit déduire la valeur, ce n'est plus une observation : c'est une règle de cognition, à documenter comme telle.
 
 ### 5. Les tests à relancer
@@ -313,7 +314,7 @@ Donner aux agents un moyen d'agir de plus : une action, une macro, un objet fabr
 
 ### 4. Points de vigilance
 
-- **Un kind non déclaré est refusé au dispatch.** La liste et le dispatch doivent rester d'accord (`PrismHostRuntime.cs:722`).
+- **Un kind non déclaré est refusé au dispatch.** La liste et le dispatch doivent rester d'accord (`prism/Prism.Host/Hosting/PrismHostRuntime.cs:722`).
 - **Le contenu fait partie de la capacité.** Une recette sans objet, un objet sans matériau : le compilateur refuse les références inconnues (`prism/Prism.Content/ContentPackCompiler.cs`).
 - **La conservation est auditée.** Une action qui crée ou détruit un objet doit passer l'audit de conservation, sinon les runs seront rejetés.
 - **Ne pas confondre capacité et comportement.** Un test qui vérifie « l'agent utilise la nouvelle action » est un test de comportement, pas de capacité. Le test de capacité vérifie que l'action est acceptée, exécutée et conserve les quantités.

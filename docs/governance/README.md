@@ -1,5 +1,7 @@
 # Dossier de gouvernance — LIVEX
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](../prism/CONTRAT-VERSIONS.md) · [statut des portes](./PORTES-G0-G8.md) · [empreintes et leur historique](../prism/DETERMINISM.md).
+
 **État courant** : [statut transversal](LIVEX-CURRENT-STATUS.md) — PRISM V2 avec P2–P11 livrées, porte G2 franchie le 29 novembre 2026, porte G6 ouverte. Le relevé de la release V1 au 31 octobre est archivé : voir [`../ARCHIVES.md`](../ARCHIVES.md).
 
 Ce dossier regroupe les décisions, l’état du projet et les rapports de validation pérennes. Les documents de référence par composant restent dans leurs dossiers respectifs.

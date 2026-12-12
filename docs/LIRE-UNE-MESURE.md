@@ -1,5 +1,7 @@
 # Lire une mesure LIVEX
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./prism/CONTRAT-VERSIONS.md) · [statut des portes](./governance/PORTES-G0-G8.md) · [empreintes et leur historique](./prism/DETERMINISM.md).
+
 **Objet** : mode d'emploi de lecture d'une mesure de performance ou de comptage.
 **Statut** : [MÉTHODE]
 **Dépend de** : [`README.md`](../README.md), [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md), [`echos/METRICS_DICTIONARY.md`](echos/METRICS_DICTIONARY.md)

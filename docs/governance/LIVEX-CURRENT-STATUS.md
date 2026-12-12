@@ -1,5 +1,7 @@
 # LIVEX — état transversal actuel
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](../prism/CONTRAT-VERSIONS.md) · [statut des portes](./PORTES-G0-G8.md) · [empreintes et leur historique](../prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
 **Statut** : [V1 LIVRÉE ; PRISM V2 P2–P11 LIVRÉES, G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 ET RECETTE D'INSTALLATION OUVERTES — RELEVÉ DU 15 NOVEMBRE 2026, COMPLÉTÉ LE 29 NOVEMBRE 2026 POUR PRISM]
 **Date du relevé** : 15 novembre 2026 (PRISM : 29 novembre 2026)
@@ -7,11 +9,11 @@
 
 > Cette page décrit l'état du travail V2 au 15 novembre 2026. Elle ne remplace
 > pas le relevé détaillé de la release V1 du 31 octobre, conservé dans
-> [`LIVEX-STATUS.md`](LIVEX-STATUS.md). Les chiffres ci-dessous sont ceux des
+> [`docs/governance/archive/LIVEX-STATUS.md`](archive/LIVEX-STATUS.md). Les chiffres ci-dessous sont ceux des
 > suites exécutées le 15 novembre 2026 et **additionnés en un total projet**.
 
 > **Relevé de release V1.** Le détail de la release 1.0.0 (compteurs, couverture,
-> inventaire du code) reste dans [`LIVEX-STATUS.md`](LIVEX-STATUS.md), figé au
+> inventaire du code) reste dans [`docs/governance/archive/LIVEX-STATUS.md`](archive/LIVEX-STATUS.md), figé au
 > 31 octobre 2026. Ce document-ci est le point d'entrée de l'état courant ; le
 > relevé V1 ne doit pas être additionné aux chiffres ci-dessous.
 
@@ -93,7 +95,7 @@ Un total écrit ici serait faux dès le lendemain d'un lot. Il se lit dans la so
   à SYNE **30,5 ms/tick** sous le budget de 50 ms. Le coût de l'hôte (G1) reste
   hors du périmètre de G5. Détail :
   [`../prism/G5-R3-REPORT.md`](../prism/G5-R3-REPORT.md) et relevé
-  `benchmarks/G5-R3-2026-11-14-v1.json`. **P9 est clôturée le 15 novembre 2026** ; les deux résidus (`SYNE-225` reprise couplée complète, `SYNE-223` plans de recettes riches) sont transférés en P10 et P12.
+  `docs/prism/G5-R3-REPORT.md`. **P9 est clôturée le 15 novembre 2026** ; les deux résidus (`SYNE-225` reprise couplée complète, `SYNE-223` plans de recettes riches) sont transférés en P10 et P12.
 - **G6** : côté ECHOS et côté manifeste, le socle est **livré**. L'ingestion a
   désormais un appelant de production (`POST /ingest/prism`, reprise après
   coupure idempotente), le rejeu analytique écrit stocks/production/usure et les

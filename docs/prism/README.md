@@ -1,5 +1,7 @@
 # PRISM — Perceptual Rendering & Interactive Simulation Module (V2)
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](../governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./CONTRAT-VERSIONS.md) · [statut des portes](../governance/PORTES-G0-G8.md) · [empreintes et leur historique](./DETERMINISM.md).
+
 **Composant** : PRISM
 **Statut** : [IMPLÉMENTATION EN COURS — P0–P9 CLÔTRÉES, P10 EN COURS, P11 (VIEWER) LIVRÉE ; PORTES : G0 À RECONDUIRE, G2 À G5 FRANCHIES, G1 OUVERTE NON BLOQUANTE, G6 BLOQUANTE, G7 ET G8 NON EXÉCUTABLES ; P12/P13 REPORTÉES ; registre : [`../governance/PORTES-G0-G8.md`](../governance/PORTES-G0-G8.md)]
 **Version cible** : PRISM `2.0.0` — consomme et produit le contrat SYNE↔PRISM `1.0.0` (voir [`API_CONTRACTS.md`](API_CONTRACTS.md))

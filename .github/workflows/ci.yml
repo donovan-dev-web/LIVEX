@@ -62,6 +62,8 @@ jobs:
           test -f .editorconfig || { echo "::error::.editorconfig manquant"; exit 1; }
           test -f .gitignore   || { echo "::error::.gitignore manquant";   exit 1; }
           test -f LICENSE      || { echo "::error::LICENSE manquante";     exit 1; }
+      - name: Documentation — règles de source unique
+        run: python3 scripts/check_docs.py
       - name: Pas de secrets commités (heuristique)
         run: |
           if grep -rE --exclude='ci.yml' --include='*.json' --include='*.yml' --include='*.yaml' --include='*.cs' --include='*.py' -nE '(ghp_[0-9A-Za-z]{36}|gho_[0-9A-Za-z]{36}|github_pat_[0-9A-Za-z_]{22,}|AKIA[0-9A-Z]{16})' . 2>/dev/null | grep -v '\.github/workflows/'; then

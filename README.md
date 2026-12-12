@@ -163,7 +163,7 @@ L’architecture et les contrats sont détaillés dans la [documentation techniq
 | **Causalité et explicabilité** | Le pipeline BDI utilise les informations connues par l’agent ; les décisions peuvent porter cibles, preuves et candidats rejetés. Les effets différés ferment la fenêtre causale d’un tick. |
 | **Mesures non intrusives** | ECHOS observe le flux et rend explicites les états mesurés, absents ou manquants ; l’analyse ne devient pas la source de vérité de la simulation. |
 | **Validation documentée** | Les rapports versionnés de [gouvernance](docs/governance/realignment/README.md) conservent décisions, protocoles, résultats et limites du réalignement SYNE 0.15.0 → 0.17.0. Les portes G3, G4 et G5 ont leurs rapports datés ; le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md) distingue les validations V1 et V2 par composant et par date. |
-| **Limites assumées** | L’émergence d’une société, d’une intelligence ou d’une conscience n’est pas garantie. Les campagnes sont bornées par leurs graines, horizons, scénarios et critères préenregistrés. Le viewer est livré, mais son relevé B8 et sa validation graphique Linux restent à produire ; G1, G2 et la recette G6 restent ouvertes, et les campagnes V2 ne valent pas encore validation expérimentale (G7 reportée). |
+| **Limites assumées** | L’émergence d’une société, d’une intelligence ou d’une conscience n’est pas garantie. Les campagnes sont bornées par leurs graines, horizons, scénarios et critères préenregistrés. Le viewer est livré, mais son relevé B8 et sa validation graphique Linux restent à produire ; G1 et la recette G6 restent ouvertes, G2 est franchie depuis le 29 novembre 2026 (registre : `docs/governance/PORTES-G0-G8.md`), et les campagnes V2 ne valent pas encore validation expérimentale (G7 reportée). |
 
 ### Aperçu des interfaces
 
@@ -210,8 +210,8 @@ Les chiffres ci-dessous sont des **observations datées**, pas des engagements d
 | Mesure | Coût observé | Lecture |
 |:--|--:|:--|
 | SYNE couplé, coût propre à 100 agents | **30,5 ms/tick** | R3 : 100 agents × 5 000 ticks, 25 chaînes, budget 50 ms → **G5 franchie** |
-| PRISM V2, tick couplé à 100 agents | **431,5 ms/tick** | B9 du 15/11 (2 passes) : ApplyWrites 404,7 ms (94 %), perception 15,2 ms, macros 14,4 ms ; budget 50 ms → **G1 ouverte** |
-| PRISM V2, tick couplé à 1 000 agents | 850 ms/tick | Dernière mesure valide ; perception 317 ms ; budget 250 ms |
+| PRISM V2, tick couplé à 100 agents | voir `benchmarks/` | Mesure datée : B9 du 15/11 (2 passes). Budget de référence : voir `docs/prism/PERFORMANCE.md` ; statut de G1 : registre des portes |
+| PRISM V2, tick couplé à 1 000 agents | voir `benchmarks/` | Mesure datée : rapport de performance du 15/11. Le chiffre cité ailleurs n'a pas de protocole rejouable, il n'est pas repris ici |
 | PRISM V2, 1 agent inactif | ~13,6 ms/tick | Mesure locale du 4/11 après optimisation ; ne préjuge pas du tick couplé |
 
 | Configuration | Poste de travail | Charge type |
@@ -243,6 +243,8 @@ Le guide et ces captures décrivent la distribution V1. La chaîne de publicatio
 
 ```bash
 # PRISM V2 : aperçu statique du viewer, sans hôte
+
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](docs/governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](docs/prism/CONTRAT-VERSIONS.md) · [statut des portes](docs/governance/PORTES-G0-G8.md) · [empreintes et leur historique](docs/prism/DETERMINISM.md).
 cd prism
 dotnet run --project Prism.Viewer/Prism.Viewer.csproj -- --seed 12345 --size 96
 
