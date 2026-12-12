@@ -482,3 +482,198 @@ Quatre constats de fond :
 2. **Le Launcher se décrit en brouillon.** Seize documents sur dix-huit portent `[DRAFT]`, y compris `ARCHITECTURE` et `VISION`, alors que la version est livrée. Le statut ne dit plus l'état du travail.
 3. **L'installateur se croit testé.** `TESTING.md` décrit une matrice CI qui n'existe pas, et c'est le seul composant sans job. La documentation d'un composant non vérifié est celle qui ment le plus longtemps.
 4. **Une spécification morte vit encore dans le dossier.** `Spécification fonctionnelle et technique de l’installateur.md` retient Qt Installer Framework, que le code n'utilise pas et que `SPECIFICATION.md` déclare remplacé. Aucun lien ne mène à elle, et elle n'est pas archivée.
+---
+
+# Dossiers `docs/governance/`, `docs/adr/`, `docs/experiments/` — 12 décembre 2026
+
+Dernier dossier de l'audit. Mêmes quatre questions, même verdict de fichier.
+
+## 36. `docs/governance/` — seize documents
+
+| Document | Q1 | Q2 | Q3 | Q4 | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `README.md` (20 l.) | **Oui** : nomme le statut courant et l'archive | Non | Non | Non | **garder** — c'est l'entrée du dossier |
+| `LIVEX-CURRENT-STATUS.md` (128 l.) | Oui : relevé du 15 novembre, complété le 29 pour PRISM | Non | Oui : par composant | Non | **garder** — statut canonique |
+| `LIVEX-STATUS.md` (196 l.) | Oui : archive figée de la V1 au 31/10, bandeau explicite | Non | Oui | Non | **garder** — archive déjà déclarée |
+| `ROADMAP.md` (250 l.) | Oui, mais statut « intégration PRISM V2 en cours » qui vieillit | Oui | Non | Non | **garder** |
+| `PORTES-G0-G8.md` (149 l.) | Oui : huit portes, G6 bloquante | Non | Oui : critères par porte | Oui : où vérifier chaque porte | **garder** |
+| `CHIFFRES-CANONIQUES.md` (55 l.) | Oui : `[PARTIEL]`, sources et commandes datées | Non | Non | Oui : commande par valeur | **garder** — marquer les valeurs manquantes |
+| `IMPLEMENTATION-PLAN-2026-11-15.md` (143 l.) | Oui : plan actif, daté | Non | Non | Oui : ordre d'implémentation | **garder** |
+| `PRISM-CHECKUP-2026-11-15.md` (321 l.) | Oui : photographie datée | Non | Oui | Non | **garder** — rapport daté |
+| `LIVEX-PERFORMANCE-2026-10.md` (254 l.) | Oui : relevé d'octobre | Non | Oui | Non | **garder** — rapport daté |
+| `GITFLOW.md` (96 l.) | Oui | Non | Oui : branches et règles | Oui : commandes | **garder** |
+| `ISSUES.md` (74 l.) | Oui | Non | Oui : taxonomie | Non | **garder** |
+| `KANBAN.md` (50 l.) | Oui | Non | Oui : colonnes | Non | **garder** |
+| `PULL_REQUESTS.md` (57 l.) | Oui | Non | Oui : règles de PR | Non | **garder** |
+| `PLAN-MAJ-DOCUMENTATION-2026-12-12.md` (231 l.) | Oui : plan de la passe en cours | Non | Non | Oui : cases par lot | **garder** — fichier de pilotage |
+| `LIVEX_Strategie_de_communication_v1.md` (640 l.) | Non : stratégie externe, sans lien avec l'état | Oui | Non | Non | **garder** — hors documentation technique, à déplacer vers un dossier « communication » |
+| `realignment/` (index et rapports) | Oui : rapports datés | Non | Oui | Non | **garder** |
+
+**Statut canonique** : `LIVEX-CURRENT-STATUS.md`, désigné par `governance/README.md:3` et par `LIVEX-STATUS.md:6`. C'est clair. Le défaut est ailleurs : ce statut dit encore « PRISM V2 en cours d'intégration » alors que `docs/prism/README.md` et `docs/prism/G2-REPORT.md` disent P2–P11 livrées et G2 franchie. Deux documents de gouvernance (`ROADMAP.md:4`, `LIVEX-CURRENT-STATUS.md:4`) portent la formule « en cours », trois documents PRISM portent « livré ». C'est la contradiction signalée.
+
+## 37. `docs/adr/` — neuf documents transverses
+
+| ADR | Statut actuel | Ce que dit le code | Verdict |
+| :-- | :-- | :-- | :-- |
+| ADR-003 API HTTP REST | `[Accepted]`, routes historiques remplacées | Le contrôle HTTP existe toujours (SYNE 5181, PRISM `/control/*`) : le transport n'a pas disparu | **garder** — préciser quelles routes sont remplacées |
+| ADR-004 WebSocket temps réel | `[Accepted]`, détails mis à jour ailleurs | Le WebSocket existe toujours (SYNE 5180, PRISM `/data/read`) | **garder** — même remarque |
+| ADR-005 primitives d'actions | Accepté, implémenté 30/09 (0.14.0) | `DesireKind`, primitives d'action dans `syne/Simulation.Core` | **garder** |
+| ADR-006 inventaire | Accepté, implémenté 30/09 (0.14.0) | `Inventory`, `TryTake`/`TryGive`, snapshot `agents[].inventory` | **garder** |
+| ADR-007 means-end reasoning | Accepté, deux temps | Planificateur SYNE (`CognitionPipeline.Planning.cs`) | **garder** |
+| ADR-008 politique de reconsidération | Accepté | Contrôle de saillance, étape 3bis | **garder** |
+| ADR-009 engagements communicationnels | Accepté | `Commitment`, `TrustLevel` | **garder** |
+| `0000-template.md` | — | — | **garder** |
+| `README.md` | Index à jour | — | **garder** |
+
+**Aucun ADR transverse n'est en « Proposed ».** R2 ne change rien ici. **Aucun ADR transverse ne porte sur un transport disparu** : les deux ADR de transport décrivent des liaisons encore en service. Il n'y a donc rien à archiver dans ce dossier.
+
+## 38. `docs/experiments/` — huit documents
+
+| Document | Q1 | Q3 : la grandeur est-elle mesurable ? | Q4 | Verdict |
+| :-- | :-- | :-- | :-- | :-- |
+| `README.md` (81 l.) | Oui : préparation, aucun run | Oui | Oui | **garder** |
+| `E1-COLONIES.md` (213 l.) | Oui : « monde PRISM manquant » | Non : le pack `livex_e1_colonies` n'existe pas, et le bloc `groups.coPresenceTrust` est absent | Oui | **garder** — honnête et bloqué, il le dit |
+| `E2-COMMERCE.md` (150 l.) | Oui : « campagne et mesures à faire » | **Non** : `offers_made` n'a pas de source. `ExchangeNegotiation` existe dans SYNE, mais ECHOS n'ingère aucun événement d'offre (`grep -rli "offer" echos/echos` : rien) | Oui | **garder** — signaler la grandeur sans source |
+| `E3-HIERARCHIES.md` (174 l.) | Oui | **Non** : `influence_share` et `influence_gini` n'existent pas dans ECHOS. L'influence est différée en V3 (REV-53) | Oui | **garder** — protocole mort jusqu'à la V3 |
+| `E5-RESILIENCE.md` (143 l.) | Oui | Oui : `perturbation_applied` est émis | Oui | **garder** |
+| `E6-ECONOMIE.md` (142 l.) | Oui | Oui : inventaire, production, ledger | Oui | **garder** |
+| `E7-COOPERATION-CONFLIT.md` (158 l.) | Oui | Oui : messages, groupes, décisions | Oui | **garder** |
+| `EXECUTER-UN-PROTOCOLE.md` (76 l.) | Oui | Oui : dit pour chaque protocole ce qui manque | Oui : commandes | **garder** |
+
+**E4 n'a pas de protocole, et c'est écrit** (`README.md:19`, `EXECUTER-UN-PROTOCOLE.md:51`). Ce n'est pas une lacune de documentation, c'est une décision.
+
+**Deux protocoles morts par la mesure, pas par la rédaction** : E3 demande une influence qu'ECHOS ne calcule pas, et E2 demande des offres qu'ECHOS ne reçoit pas. Les deux sont honnêtes sur « aucun run », aucun ne dit que la grandeur n'a pas de source.
+
+## 39. Écarts de ce dernier dossier
+
+| # | Document | Ligne | Constat | Preuve | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| G1 | `governance/LIVEX-CURRENT-STATUS.md` | 4 | « PRISM V2 EN COURS D'INTÉGRATION » | `docs/prism/README.md` : P2–P11 livrées ; `G2-REPORT.md` : G2 franchie le 29 novembre | `périmé` |
+| G2 | `governance/ROADMAP.md` | 4 | Même formule « intégration PRISM V2 en cours » | idem | `périmé` |
+| G3 | `experiments/E3-HIERARCHIES.md` | 66-67 | `influence_share`, `influence_gini` | Aucune occurrence de « influence » dans `echos/echos` hors profilage | `faux` — grandeur sans source |
+| G4 | `experiments/E2-COMMERCE.md` | 62 | `offers_made` | `grep -rli "offer" echos/echos` : rien ; négociation seulement côté SYNE (`ExchangeNegotiation.cs`) | `faux` — grandeur sans source |
+| G5 | `governance/LIVEX_Strategie_de_communication_v1.md` | 4 | Document de stratégie externe dans le dossier de gouvernance technique | Aucun lien technique entrant | `ambigu` |
+
+## 40. Bilan de l'audit complet
+
+**33 documents audités dans ce dernier dossier** : gouvernance 16, ADR transverses 9, expériences 8.
+
+| Dossier | Documents | Écarts |
+| :-- | --: | --: |
+| Transverses (premier lot) | 6 | 24 |
+| PRISM (20 racine + 13 ADR) | 33 | 19 + 6 |
+| SYNE (20 racine + 17 ADR) | 37 | 4 |
+| ECHOS | 20 | 2 |
+| Launcher | 18 | 3 |
+| Installer | 10 | 3 |
+| Gouvernance, ADR transverses, expériences | 33 | 5 |
+| **Total** | **157** | **87** |
+
+L'audit est terminé. Tous les dossiers demandés ont leur section.
+
+## 41. Plan de correction par lots
+
+Sept lots, exécutables dans cet ordre. Chaque lot est un commit, avec sa vérification. Aucune modification de CI, aucune page du site.
+
+### Lot 0 — préparation (aucun contenu)
+
+1. Créer la branche de correction depuis `docs/maj` : `docs/corrections`.
+2. Ouvrir `docs/governance/PLAN-MAJ-DOCUMENTATION-2026-12-12.md` et cocher le lot en cours.
+
+### Lot 1 — erreurs recopiées et affirmations fausses (1 commit)
+
+| Fichier | Ligne | Action |
+| :-- | :-- | :-- |
+| `docs/ARCHITECTURE.md` | 13 | Remplacer « validations de release … restent ouvertes » par l'état réel : viewer livré, intégration livrée, G2 franchie |
+| `docs/ARCHITECTURE.md` | 139 | Supprimer « + Moq » |
+| `docs/ARCHITECTURE.md` | 140 | Supprimer la mention Vitest (l'interface ECHOS n'existe plus) |
+| `docs/ARCHITECTURE.md` | 161 | Remplacer « Spécification seule, aucun code » par `Setup.App`, `Setup.Core`, `Setup.Tests.*` |
+| `docs/CI_CD.md` | 13 | « ECHOS (Python + React/TypeScript) » → « ECHOS (Python) » ; « PRISM (projet Unreal) » → PRISM V2 .NET + PRISM V1 externe |
+| `docs/CI_CD.md` | 18 | Chemins `../syne/` → `syne/` |
+| `docs/CI_CD.md` | 55 | Supprimer « + Moq » |
+| `docs/CI_CD.md` | 58 | Supprimer la ligne « Front (interface) » |
+| `docs/CI_CD.md` | 4-5 | Statut et date à jour |
+| `docs/syne/TESTING.md` | 7, 18 | Supprimer Moq, garder xUnit |
+| `docs/COMMUNICATION.md` | 4-5 | Statut à jour |
+| `docs/COMMUNICATION.md` | 37 | « viewer live encore à raccorder » → livré |
+| `docs/COMMUNICATION.md` | 38 | « intégration en cours » → livrée |
+| `docs/COMMUNICATION.md` | 113 | Supprimer « ECHOS peut piloter depuis son interface » |
+| `docs/INSTALLATION.md` | 61, 106 | Libellé `../prism/MANUAL_RUN.md` → `docs/prism/MANUAL_RUN.md` |
+| `docs/INSTALLATION.md` | 118 | `../prism/LDK/LDK.uproject` : dire que PRISM V1 est un composant externe, pas un fichier du dépôt |
+| `docs/NAMING_CONVENTIONS.md` | 50 | `prism/TRANSPORT_API.md` → `docs/prism/API_CONTRACTS.md` |
+| `docs/NAMING_CONVENTIONS.md` | 99 | `echos/analysis/` → `echos/echos/analysis/` |
+| `docs/NAMING_CONVENTIONS.md` | 263 | Supprimer `../prism/LDK` |
+| `VERSIONING.md` | 13, 18 | « trois composants » → périmètre réel (SYNE, ECHOS, PRISM, Launcher, installateur) |
+
+Vérification : `grep -rn "Moq\|Vitest" docs --include=*.md` ne doit plus renvoyer que l'archive de la monographie.
+
+### Lot 2 — contrats
+
+**`docs/prism/API_CONTRACTS.md`**
+1. §4 : ajouter la ligne `macro_step_completed` avec `{step, quantityAcquired}`.
+2. §3 : ajouter le motif `macro_stalled` à la liste des codes d'échec.
+3. §5.1 : trancher l'état de soi. **Décision requise du propriétaire** : émettre `onPath`, `night`, `heldTool`, `masteries`, ou les retirer. Tant que la décision n'est pas prise, retirer la phrase qui les annonce et garder « restent à raccorder ».
+4. §6 : remplacer « l'option `--connect` n'est pas encore exposée » par la réalité (`Program.cs:311`).
+5. §9 : remplacer « à confirmer par B2/B4 » par les mesures de `PERFORMANCE.md`.
+6. En-tête : date de mise à jour.
+
+**`docs/syne/API_CONTRACTS.md`**
+1. En-tête : date et version `0.9.0`.
+2. §2 : dire que trois types de message existent (`snapshot`, `event`, `world.events`).
+3. §2.2 : documenter `world.events` (une trame par tick, faits du tick, rien de dupliqué).
+4. §2.2 : retirer `conflict` de la liste des types.
+5. §2.1 : ajouter une note de retrait pour `readCount` et `memberCount` (0.7.0).
+6. §2.1 : corriger l'exemple (`version` courante, `runId` = `run-<seed>`, `engineVersion` courant).
+
+Vérification : relire les deux contrats avec `grep -n "macro_step_completed\|world.events\|conflict\|--connect"`.
+
+### Lot 3 — statuts de documents et ADR
+
+1. Launcher : passer de `[DRAFT]` à l'état réel les documents dont le sujet est livré. **Liste à valider par le propriétaire** : `ARCHITECTURE`, `NETWORK`, `PACKAGE_FORMAT`, `PACKAGING`, `INTEGRATION_CONTRACT`, `COMPONENTS`, `DATA_FLOW`, `OBSERVABILITY`, `TESTING`, `EXPERIMENTS`, `ISSUES`, `ROADMAP`, `VISION`, `GUI`, `USER_INTERFACE`, `CHANGELOG`.
+2. `docs/echos/README.md` : ajouter la phrase « analyse mise de côté pour la V2, refonte en V3 » avec renvoi à `ROADMAP.md`.
+3. `docs/echos/DYNAMIC_VIABILITY_INDEX.md` : statut à trancher par le propriétaire (`[DRAFT]` conservé ou `[PROPOSITION]`).
+4. ADR-010 : reste `[Proposed]`. Aucun changement.
+5. ADR-003 et ADR-004 : garder `[Accepted]`, ajouter une phrase qui nomme les routes remplacées et les contrats courants.
+
+### Lot 4 — réécritures avec chemins (R3)
+
+| Fichier | Ce qui change |
+| :-- | :-- |
+| `docs/prism/CONFIGURATION.md` | Retirer `genMaxAttempts`, `borderWidth`, `structureWear`, `transferMaxDistance` et les ports 5182/5183/5184 s'ils ne sont pas lus. Garder `seaLevelZ`, `maxObservedPerAgent`. Donner le fichier de lecture pour chaque clé survivante |
+| `docs/prism/PERFORMANCE.md` | Mettre en tête les mesures datées (431,5 ms à 100 agents, 850 ms à 1 000, 1 116 ms au 29/11) et le verdict L6 |
+| `docs/prism/ASSETS.md` | Supprimer §3 et §6, écrire l'inventaire du livré (`prism/assets/textures`, `config`, `fonts`), ajouter une entrée au `CHANGELOG.md` |
+| `docs/syne/PERFORMANCE.md` | Même traitement : mesures datées en tête |
+| `docs/installer/COMPONENTS.md` | Retirer la ligne « Contrats » ; aligner les dix composants sur `installer/build/components.json` |
+| `docs/installer/TESTING.md` | Décrire la réalité : aucun job CI pour l'installateur ; tests lancés à la main |
+| `docs/syne/API_CONTRACTS.md` | Voir lot 2 |
+
+Chaque classe, fichier ou clé citée porte son chemin complet. Vérification : lecture ciblée, aucune référence morte.
+
+### Lot 5 — fusions
+
+1. `docs/syne/SYNTHESIS_SPECS.md` → contenu utile vers `docs/syne/ARCHITECTURE.md`, puis suppression.
+2. `docs/echos/ECHOS_SYNTHESIS.md` → `docs/echos/ARCHITECTURE.md`.
+3. `docs/launcher/LAUNCHER_SYNTHESIS.md` → `docs/launcher/ARCHITECTURE.md`.
+4. `docs/launcher/GUI.md` + `USER_INTERFACE.md` → un seul document.
+5. Chaque suppression prend son entrée au `CHANGELOG.md` du composant.
+
+### Lot 6 — archives
+
+1. Créer `docs/ARCHIVES.md` : index des documents archivés, avec date, raison et remplaçant.
+2. Déplacer `docs/installer/Spécification fonctionnelle et technique de l’installateur.md` vers `docs/archive/installer-spec-0.2.md`.
+3. Inscrire le fichier dans l'index, avec `SPECIFICATION.md` comme remplaçant.
+
+### Lot 7 — expériences
+
+1. `docs/experiments/E3-HIERARCHIES.md` : ajouter en tête « grandeur sans source : l'influence est différée en V3 (REV-53) ; ce protocole n'est pas exécutable avant ».
+2. `docs/experiments/E2-COMMERCE.md` : ajouter la même mention pour `offers_made` (ECHOS n'ingère pas les offres).
+3. `docs/experiments/EXECUTER-UN-PROTOCOLE.md` : ajouter une colonne « grandeur disponible ? » au tableau des protocoles.
+
+### Ce qui reste au propriétaire
+
+1. **Installateur sans CI** : appliquer le job proposé au §17, ou décider de ne pas le faire.
+2. **Contract §5.1** : émettre l'état de soi ou le retirer du contrat.
+3. **ADR-010** : ajouter la propriété `infinite` au contenu, ou retirer cette promesse de la décision.
+4. **Statuts Launcher** : valider la liste du lot 3.
+5. **`DYNAMIC_VIABILITY_INDEX`** : trancher le statut.
+6. **Suppression de `readCount`/`memberCount`** : confirmer qu'aucun consommateur externe ne les lit encore.
