@@ -9,6 +9,34 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Removed — **trois sections sans fonction retirées (REV-75, 12 décembre 2026)** — contrat d'observabilité 0.10.0
+
+- **`world.events` retiré.** Aucun consommateur, aucun type d'événement de monde. Le **message**
+  d'observabilité `world.events` (journal du monde, REV-47) reste : c'est un type de trame, pas
+  cette clé.
+- **`world.obstacles` et `world.obstacleLayout[]` retirés.** La géométrie appartient à PRISM
+  (SYNE-220 étape 3c). Partent avec eux : `StaticObstacleSettings`, `Obstacle`,
+  `EnvironmentChange`, `AddObstacle`/`ReplaceObstacles`/`PlaceConstruction`/`RemoveConstruction`,
+  la boucle de validation du layout, les trames `world.construction_placed`/`world.construction_removed`
+  et `world_delta`, les clés de snapshot `obstacles[]` et `worldChanges[]`. Le descripteur
+  `world_initialized.obstacles[]` (contrat SYNE↔PRISM 1.1) reste, toujours vide : PRISM est la
+  seule autorité.
+- **`world.books` retiré, écriture et lecture.** Aucun run n'écrivait ni ne lisait : l'API
+  `WriteBook`/`ReadBook` n'avait aucun appelant hors tests. Partent avec elle : `Book`,
+  `BookChange`, `BookSettings`, `BookRecipeParser`, `agents.knowledge.learnFromBooks`, la
+  persistance des livres, le champ snapshot `books[]` et les événements `world.book_written`/
+  `world.book_read`. La connaissance par recettes reste dans `agents.knowledge`. Écrire un livre
+  redeviendra une **action choisie** (désir + action + contrepartie de lecture) : conception à
+  part, hors de ce lot.
+- **Aucune trajectoire ne change** : ces capacités n'étaient jamais actives. Empreinte de
+  perception `0x1154163047aa036c` et `stateChecksum` CLI 100 agents × 200 ticks
+  `0x9b1846106418c88b` restent valides (deux runs identiques), avec `--disable salience`
+  `0x76d81287deaade07`. Contrat d'observabilité `0.9.0 → 0.10.0` (retraits) ; engineVersion
+  reste `0.20.0`. Le schéma de persistance reste `5` : un fichier antérieur qui porte `books`
+  ou `obstacles` se lit encore, une liste absente vaut une liste vide.
+- Suites SYNE **877/877** (631 Core, 246 Console ; 19 tests retirés avec leur code). Rapport :
+  `docs/reviews/REV-75-RETRAIT-TROIS-SECTIONS-2026-12-12.md`.
+
 ### Changed — **la pile complète par défaut (REV-73, 12 décembre 2026)** — engineVersion 0.20.0
 
 - **Onze sections allumées** : `agents.knowledge` (deux recettes de référence), `agents.planner`,

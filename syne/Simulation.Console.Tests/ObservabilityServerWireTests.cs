@@ -83,9 +83,7 @@ public class ObservabilityServerWireTests
             {
                 Assert.Equal(2, frame!["agents"]!.AsArray().Count);
                 Assert.Equal(2, frame!["actions"]!.AsArray().Count);
-                Assert.NotNull(frame!["worldChanges"]);
                 Assert.NotNull(frame!["resources"]);
-                Assert.NotNull(frame!["obstacles"]);
                 snapshotTicks.Add((uint?)frame!["tick"] ?? 0);
             }
         }

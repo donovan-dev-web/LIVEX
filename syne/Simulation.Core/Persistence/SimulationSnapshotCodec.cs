@@ -71,13 +71,8 @@ public static class SimulationSnapshotCodec
                 entity.BornAt));
         }
 
-        var obstacles = new List<ObstacleSnapshotDto>(); // SYNE-220 étape 3c : plus d'obstacle local.
-
         IReadOnlyList<MindSnapshotDto> minds = CaptureMinds(loop);
         IReadOnlyList<GroupSnapshotDto> groups = CaptureGroups(loop);
-
-        var books = loop.World.Books.Select(book => new BookSnapshotDto(
-            book.Id, book.AuthorId, book.Title, book.Content, book.WrittenTick, book.Readers.ToArray())).ToArray();
 
         // Ordre de pose des zones (déterministe) ; membres en id croissant.
         var territories = loop.World.Territories
@@ -98,12 +93,10 @@ public static class SimulationSnapshotCodec
             loop.World.Size.Height,
             loop.Options.Agents.Perception.SpatialCellSize,
             entities,
-            obstacles,
             stocks[World.ResourceKind.Food],
             stocks[World.ResourceKind.Water],
             stocks[World.ResourceKind.Wood],
             stocks[World.ResourceKind.Mineral],
-            books,
             territories,
             nodes);
 

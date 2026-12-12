@@ -73,18 +73,24 @@ public sealed record WorldReferenceDto(
 /// <summary>État d'un PRNG xoshiro256** (4 × ulong).</summary>
 public sealed record RngStateDto(ulong S0, ulong S1, ulong S2, ulong S3);
 
-/// <summary>État du monde au tick T : dimensions, obstacles, entités, réserves.</summary>
+/// <summary>
+/// État du monde au tick T : dimensions, entités, réserves.
+/// </summary>
+/// <remarks>
+/// REV-75 (12 décembre 2026) : les listes <c>obstacles</c> et <c>books</c>
+/// sont retirées. Elles étaient toujours vides (la géométrie appartient à PRISM ;
+/// aucun run n'écrivait de livre) et un fichier antérieur qui les porte encore
+/// se lit sans erreur : une liste absente vaut une liste vide.
+/// </remarks>
 public sealed record WorldSnapshotDto(
     double Width,
     double Height,
     double CellSize,
     IReadOnlyList<EntitySnapshotDto> Entities,
-    IReadOnlyList<ObstacleSnapshotDto> Obstacles,
     double FoodStock,
     double WaterStock,
     double WoodStock,
     double MineralStock,
-    IReadOnlyList<BookSnapshotDto>? Books = null,
     IReadOnlyList<TerritorySnapshotDto>? Territories = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyList<ResourceNodeSnapshotDto>? ResourceNodes = null);
@@ -125,9 +131,6 @@ public sealed record EntitySnapshotDto(
     double Y,
     IReadOnlyList<KeyValuePair<string, double>> Traits,
     ulong BornAt);
-
-public sealed record ObstacleSnapshotDto(string Id, double X, double Y, double Radius);
-public sealed record BookSnapshotDto(string Id, ulong AuthorId, string Title, string Content, ulong WrittenTick, IReadOnlyList<ulong> Readers);
 
 /// <summary>État cognitif complet d'une entité au tick T (table 4).
 /// Les champs inventory/commitments/salience sont additifs (SchemaVersion 4 conservé,

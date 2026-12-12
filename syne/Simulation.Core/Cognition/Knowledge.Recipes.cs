@@ -56,23 +56,6 @@ public static partial class KnowledgeBuilder
         return AddRecipeKnowledge(beliefs, settings.Recipes, source: InnateSource, tick: 0);
     }
 
-    /// <summary>
-    /// Apprend les recettes déclarées dans un livre (SYNE-224) : même forme
-    /// canonique que la connaissance initiale, mais source <c>book:&lt;id&gt;</c> et
-    /// horodatée au tick de lecture — on peut dire <b>quand</b> l'agent l'a appris.
-    /// </summary>
-    /// <returns>Nombre de recettes apprises.</returns>
-    public static int LearnRecipeKnowledge(BeliefSet beliefs, string source, string content, ulong tick)
-    {
-        ArgumentNullException.ThrowIfNull(beliefs);
-        ArgumentException.ThrowIfNullOrWhiteSpace(source);
-
-        IReadOnlyList<RecipeKnowledgeSettings> recipes = BookRecipeParser.Parse(content);
-        return recipes.Count == 0
-            ? 0
-            : AddRecipeKnowledge(beliefs, recipes, source, tick);
-    }
-
     private static int AddRecipeKnowledge(
         BeliefSet beliefs,
         IEnumerable<RecipeKnowledgeSettings> recipes,

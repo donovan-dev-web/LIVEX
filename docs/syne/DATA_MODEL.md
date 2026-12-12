@@ -15,13 +15,9 @@ Ce document décrit les **structures de données** centrales de SYNE. Elles form
 ## 2. Le Monde
 
 - **Espace** : plan 2D logique, dimensions configurables (défaut 500×500 unités), positions `{x, y}`. Non-toroidal : positions clampées à `[0, width]×[0, height]` (Monographie §3.5.3).
-- **Obstacles** : statiques, **cercle** `{id, x, y, radius}` (V0.1 — le rectangle est reporté). Bloquent le **mouvement** (collision simple : pas annulé si la cible est dans le disque) et, depuis le **jalon SYNE ph1**, la **ligne de vue** (perception masquée, ADR-013) — synchronisation des docs avec §3.5.2 et V2 (murs/passabilité). Depuis **SYNE-071 (engineVersion 0.8.0)** : portés par le monde comme **constructions/obstacles statiques** — layout `world.obstacleLayout[]` (CONFIGURATION §6.8), mutation dynamique validée (révision), grille A\* re-rasterisable, snapshot `obstacles[]`.
+- **Obstacles** : la géométrie appartient à PRISM (SYNE-220 étape 3c). SYNE ne garde aucune structure d'obstacle, aucun layout et aucune mutation d'environnement : il reçoit les entités et leurs positions observées. Le blocage du mouvement et la ligne de vue sont appliqués par PRISM.
 - **Saisons** : dérivées du **cycle environnemental** (SYNE-072, engineVersion 0.9.0) — `Season` (spring/summer/autumn/winter), saison courante = fonction pure du tick `(initialIndex + tick / seasonLengthTicks) mod 4` (0 tirage PRNG, DETERMINISM.md §3) ; facteurs de régénération par ressource (`SeasonFactors`) modulant le cycle de vie SYNE-070 en fin de tick ; champ snapshot `season`/`seasonIndex` (API_CONTRACTS §2.1), événement `world.season_changed` (§2.2).
 - **Zones de territoire** : `Territory {Id, Center, Radius}` (SYNE-073, engineVersion 0.10.0) — disques « points de survie » configurés par layout `world.territories.zones[]` (CONFIGURATION §6.10) ; le **territoire effectif** = présence des entités dans le disque (`distance ≤ radius`), revue en fin de tick (pure des positions, 0 tirage PRNG — DETERMINISM.md §3) ; appartenance tracée `TerritoryMembershipChange {Entered|Left}` (par zone/identifiant croissant, sorties avant entrées) + `MembersOf(zoneId)` ; champ snapshot `territories[]` `{id, x, y, radius, members[]}` (additif, présent seulement si suivi actif), événement `world.territory_membership_changed` (API_CONTRACTS §2.2). Purement observationnel V0.1 — les **sources spatiales de ressources** restent V1 (sources par zone).
-### 2.1 Livres (SYNE-121, engineVersion 0.11.0)
-
-`Book {Id, AuthorId, Title, Content, WrittenTick, Readers[]}` matérialise un savoir figé au tick de rédaction. L’écriture est explicite, débite `world.books.writeCostEnergy` à l’auteur et produit `world.book_written`; la lecture ajoute un lecteur distinct (ordre de première lecture) et produit `world.book_read` avec le bénéfice configuré. Le bénéfice reste observationnel en V0.1 : son application aux croyances/mémoires dépend du futur moteur mémoire (hors U8). Les livres font partie du snapshot de reprise bit-à-bit et du snapshot d’observabilité quand activés. Accès spatial et durée de rédaction restent ouverts.
-
 - **Ressources** (V1) :
 
 | Propriété | FoodSource | WaterSource |
@@ -97,7 +93,7 @@ classDiagram
 Confiance : `1.0 - (distance/sensor_radius) × 0.3`, clampée [0.7, 1.0] (Monographie §3.9.4).
 Rayon de perception **défaut 50 unités** (décision n°6, plage 20–70) — J.V0.1 ; perception **étagée** en 4 groupes de rotation (`id % rotationInterval`, perçoit au tick `t ≡ groupe`).
 
-Attributs perçus par type : Entités (AgentId, Énergie, Statut, Heading) ; Ressources (ResourceType, Quantité, Régénération) ; Obstacles (Position, Taille, Passable) — §3.9.5. En V0.1 le moteur émet : `species`, `x`, `y` pour les entités ; `radius` pour les obstacles (identification FNV-1a déterministe).
+Attributs perçus par type : Entités (AgentId, Énergie, Statut, Heading) ; Ressources (ResourceType, Quantité, Régénération) — §3.9.5. En V0.1 le moteur émet `species`, `x`, `y` pour les entités. Les obstacles ne sont plus une donnée SYNE : leur géométrie et leur perception appartiennent à PRISM.
 
 ## 5. Mémoire
 
@@ -141,7 +137,7 @@ dans ses résumés de région).
 - Cycle de vie : création (confiance initiale) → confirmation (alignement +0.2, max 1.0) → conflit (conflicting −0.1, plancher 0.1) → décroissance temporelle → expiration (expiry_tick, confiance plafonnée à 0.4) — Monographie §3.11.
 - **Conflit (J.V0.1, SYNE-014)** : un signal portant sur un **sujet + prédicat** déjà croyu mais avec une **valeur différente** pénalise les croyances concurrentes (−0.1, plancher 0.1) puis crée la nouvelle croyance au signal.
 - Étant donnée la clé `(subject, predicate, value)`, `position` est canoniquement sérialisée « X,Y » invariant à la culture.
-- **Croyance durable** (`Belief.IsDurable`, SYNE-222/224) : une **connaissance acquise** (recette configurée ou lue dans un livre) ne décroît pas et n'expire jamais — c'est la distinction entre un *fait observé* (périssable) et un *savoir*. Sérialisée par un drapeau additif (`durable`, absent quand faux), donc les empreintes des runs sans savoir sont inchangées. Les faits de savoir utilisent des sujets réservés : `recipe-<id>` (`inputs`, `outputs`, `station`), `book:<id>` (source d'apprentissage), `site-<id>` (`state`, `progress`), `structure-<id>` (`shelter`).
+- **Croyance durable** (`Belief.IsDurable`, SYNE-222) : une **connaissance acquise** (recette configurée) ne décroît pas et n'expire jamais — c'est la distinction entre un *fait observé* (périssable) et un *savoir*. Sérialisée par un drapeau additif (`durable`, absent quand faux), donc les empreintes des runs sans savoir sont inchangées. Les faits de savoir utilisent des sujets réservés : `recipe-<id>` (`inputs`, `outputs`, `station`), `site-<id>` (`state`, `progress`), `structure-<id>` (`shelter`).
 
 ## 7. Besoins
 
@@ -185,11 +181,9 @@ snapshot d'observabilité (`resources`, API_CONTRACTS.md §2.1). Les **sources s
 au jalon ph7 (SYNE-070). Depuis **SYNE-070 (engineVersion 0.7.0)** : cycle de vie appliqué en fin
 de tick — régénération (`+ regenerationRate` par tick) puis dégradation périodique (à chaque
 `degradationTick`, perte de `regenerationRate × degradationTick`, clamp ≥ 0 ; inerte sans taux).
-Depuis **SYNE-071 (engineVersion 0.8.0)** : les **constructions/obstacles statiques** (§6.4.4)
-sont des disques portés par le monde (`Obstacle {Id, Position, Radius}`), configurés par layout
-`world.obstacleLayout[]`, mutables dynamiquement (révision `ObstacleRevision`) et exposés dans le
-snapshot (`obstacles`, API_CONTRACTS.md §2.1) ; leur consommation de ressources relève de la
-mécanique agentique **ouverte** (décision n°20).
+Les **constructions/obstacles statiques** (§6.4.4) appartiennent à PRISM depuis SYNE-220 étape 3c :
+SYNE ne porte ni layout, ni structure d'obstacle, ni mutation d'environnement ; leur
+consommation de ressources relève de la mécanique agentique **ouverte** (décision n°20).
 
 | Ressource | Initial | Régénération/tick | Consommée par |
 | :-- | :-- | :-- | :-- |
@@ -203,5 +197,3 @@ mécanique agentique **ouverte** (décision n°20).
 ## Points restés ouverts dans ce document
 - Dimensionnement exact des seuils de besoins : défauts actés **50/50/70** (décision n°4, configurables `needs.*TriggerThreshold`) — calibration générale à faire.
 - Plage décroissance mémoire en V0.1 : valeurs de prototype conservées ([HÉRITÉ]) ; confirmer lors de la calibration générale.
-- Forme **rectangle** des obstacles : reportée (V0.1 cercle seul, `LineOfSight` intersection segment-disque) — à rouvrir avec la navigation V2.
-- Attribut `Passable` des obstacles : à trancher avec la passerelle/Passable — la ligne de vue est déjà bloquelle en V1 (ADR-013).

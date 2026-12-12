@@ -127,7 +127,6 @@ public sealed class ObservabilityTickEmitter
     {
         _loop.ClearSeasonChanges();
         _loop.ClearTerritoryChanges();
-        _loop.ClearBookChanges();
     }
 
     /// <summary>Diffuse le snapshot puis les événements du tick courant.</summary>
@@ -141,10 +140,8 @@ public sealed class ObservabilityTickEmitter
             return;
         }
 
-        IReadOnlyList<EnvironmentChange> environmentChanges = Array.Empty<EnvironmentChange>();
         IReadOnlyList<Simulation.Core.Configuration.SeasonChange> seasonChanges = _loop.LastSeasonChanges;
         IReadOnlyList<Simulation.Core.World.TerritoryMembershipChange> territoryChanges = _loop.LastTerritoryChanges;
-        IReadOnlyList<Simulation.Core.World.BookChange> bookChanges = _loop.LastBookChanges;
 
         WorldSnapshot snapshot = WorldSnapshot.Capture(_loop, _seed, _runId);
         await SafeBroadcastAsync(
@@ -158,14 +155,6 @@ public sealed class ObservabilityTickEmitter
         await SafeBroadcastAsync(
             ObservabilitySerializer.ToJsonText(
                 ObservabilitySerializer.EventMessage(EventSensor.TickSummary(_loop.CurrentTick, snapshot.AliveCount))));
-
-        if (environmentChanges.Count > 0)
-        {
-            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(
-                ObservabilitySerializer.WorldDeltaMessage(
-                    _loop.CurrentTick, _runId, environmentChanges)));
-            journal.Add(ObservabilitySerializer.WorldDeltaEntry(_loop.CurrentTick, environmentChanges));
-        }
 
         foreach (Simulation.Core.Entities.Entity entity in _loop.World.Entities.OrderBy(e => e.Id.Value))
         {
@@ -286,8 +275,6 @@ public sealed class ObservabilityTickEmitter
             journal.Add(diedJson);
         }
 
-        // SYNE-220 étape 3c : plus de modification d'environnement locale.
-
         foreach (Simulation.Core.Configuration.SeasonChange change in seasonChanges)
         {
             JsonObject seasonJson = ObservabilitySerializer.EventMessage(
@@ -302,16 +289,6 @@ public sealed class ObservabilityTickEmitter
                 EventSensor.TerritoryMembershipChanged(_loop.CurrentTick, change));
             await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(membershipJson));
             journal.Add(membershipJson);
-        }
-
-        foreach (Simulation.Core.World.BookChange change in bookChanges)
-        {
-            ExternalEvent bookEvent = change.Kind == Simulation.Core.World.BookChangeKind.Written
-                ? EventSensor.BookWritten(_loop.CurrentTick, change)
-                : EventSensor.BookRead(_loop.CurrentTick, change);
-            JsonObject bookJson = ObservabilitySerializer.EventMessage(bookEvent);
-            await SafeBroadcastAsync(ObservabilitySerializer.ToJsonText(bookJson));
-            journal.Add(bookJson);
         }
 
         // REV-47 : la trame de journal clôt le tick — elle ne sort que si le tick a

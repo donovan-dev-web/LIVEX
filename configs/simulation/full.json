@@ -8,19 +8,13 @@
     "coPresenceTrust": { "enabled": true }
   },
   "world": {
-    "events": true,
-    "obstacles": true,
-    "obstacleLayout": [
-      { "id": "full-rock", "x": 250, "y": 250, "radius": 10 }
-    ],
     "seasons": { "enabled": true },
     "territories": {
       "enabled": true,
       "zones": [
         { "id": "full-centre", "centerX": 250, "centerY": 250, "radius": 40 }
       ]
-    },
-    "books": { "enabled": true }
+    }
   },
   "agents": {
     "knowledge": {

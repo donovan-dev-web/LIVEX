@@ -59,9 +59,6 @@ public sealed class CapabilityAblationTests
             Assert.False(IsDisabled(options, section), $"« {section} » doit être actif sans drapeau.");
         }
 
-        // Les deux clés inertes restent éteintes : aucune fonction à allumer.
-        Assert.False(options.World.Events);
-        Assert.False(options.World.Books.Enabled);
     }
 
     [Fact]

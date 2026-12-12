@@ -38,16 +38,6 @@ public sealed partial class SimulationLoop
     public bool TerritoriesEnabled => _options.World.Territories.Enabled;
 
     /// <summary>
-    /// Livres activés (SYNE-121) —
-    /// <c>world.books.enabled</c> : écriture payée en énergie par l'auteur
-    /// (coût <c>world.books.writeCostEnergy</c>), lecture à bénéfice posé en
-    /// principe (n°19, <c>world.books.read_benefit</c>). Désactivés par défaut
-    /// ⇒ trajectoire du scénario de référence inchangée, checksums dorés
-    /// ré-épinglés inchangés (pin contractuel).
-    /// </summary>
-    public bool BooksEnabled => _options.World.Books.Enabled;
-
-    /// <summary>
     /// Changements d'appartenance aux zones de territoire survenus depuis la
     /// dernière collecte (SYNE-073) : vidés (<see cref="ClearTerritoryChanges"/>)
     /// par la couche d'observabilité après réémission — même protocole que les

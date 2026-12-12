@@ -59,8 +59,20 @@ public static class ObservabilityContract
     /// des faits du monde, et les y dupliquer doublerait le volume. REV-46 :
     /// <c>failures</c> retiré de <c>production_engagement</c> (compteur recalculable,
     /// décision du propriétaire du 11 décembre 2026).
+    ///
+    /// 0.9.0 → 0.10.0 (REV-75, 12 décembre 2026) : **retraits** des champs et
+    /// messages dont la capacité n'existait pas — `obstacles[]` et
+    /// `worldChanges[]` du snapshot, la trame `world_delta`, les événements
+    /// `world.construction_placed`/`world.construction_removed` (la géométrie
+    /// appartient à PRISM, aucune n'était émise), `books[]` du snapshot et les
+    /// événements `world.book_written`/`world.book_read` (aucun écrivain).
+    /// Les clés `world.events`, `world.obstacles`, `world.obstacleLayout` et
+    /// `world.books` disparaissent de la configuration. Le message de journal
+    /// `world.events` reste : c'est un type de trame d'observabilité, pas la clé
+    /// de configuration homonyme. Aucun run ne change : ces champs étaient
+    /// toujours vides ou ne sortaient jamais.
     /// </remarks>
-    public const string Version = "0.9.0";
+    public const string Version = "0.10.0";
 
     /// <summary>
     /// Version du moteur : identifie les
@@ -259,12 +271,6 @@ public static class ObservabilityContract
     /// <summary>Mort par épuisement — SYNE-074,.</summary>
     public const string AgentDied = "agent_died";
 
-    /// <summary>Construction posée (obstacle statique, modification d'environnement) — SYNE-071,.</summary>
-    public const string ConstructionPlaced = "world.construction_placed";
-
-    /// <summary>Construction retirée (modification d'environnement) — SYNE-071,.</summary>
-    public const string ConstructionRemoved = "world.construction_removed";
-
     /// <summary>
     /// Changement de saison du cycle environnemental (SYNE-072) :
     /// émis au tick exact du basculement quand <c>world.seasons.enabled</c> (0 tirage
@@ -281,30 +287,12 @@ public static class ObservabilityContract
     public const string TerritoryMembershipChanged = "world.territory_membership_changed";
 
     /// <summary>
-    /// Livre écrit (SYNE-121) : une
-    /// connaissance matérialisée à l'instant T — l'auteur en paie le coût
-    /// (énergie <c>world.books.writeCostEnergy</c> ; la durée n'est pas modélisée en V0.1 ; aucun tirage
-    /// PRNG — l'écriture est une API de la boucle). Charge utile {id, authorId,
-    /// title, writtenTick, cost}.
-    /// </summary>
-    public const string BookWritten = "world.book_written";
-
-    /// <summary>
-    /// Livre lu (SYNE-121) : le bénéfice de
-    /// lecture est **posé en principe** (cognition, confiance, savoir) — le
-    /// chiffrage appliqué au moteur de mémoire relève de SYNE-131.
-    /// V0.1 : trace le lecteur dans agentId, 0 tirage PRNG. Charge utile
-    /// {id, readBenefit}.
-    /// </summary>
-    public const string BookRead = "world.book_read";
-    public const string WorldDelta = "world_delta";
-
-    /// <summary>
     /// Journal du monde (REV-47) : <b>message</b> récapitulatif, une trame par tick,
     /// qui réunit les faits du monde du tick. Ce n'est pas un type de fait : les
-    /// entrées gardent leur type d'origine (<c>world_delta</c>,
-    /// <c>world.season_changed</c>, <c>agent_spawned</c>, …). Émis seulement si le
-    /// tick a produit au moins un fait.
+    /// entrées gardent leur type d'origine (<c>world.season_changed</c>,
+    /// <c>agent_spawned</c>, …). Émis seulement si le tick a produit au moins un
+    /// fait. À ne pas confondre avec l'ancienne clé de configuration
+    /// <c>world.events</c>, retirée par REV-75.
     /// </summary>
     public const string WorldEvents = "world.events";
 

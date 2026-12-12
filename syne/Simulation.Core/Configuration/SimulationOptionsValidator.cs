@@ -461,31 +461,6 @@ public static partial class SimulationOptionsValidator
             }
         }
 
-        foreach (StaticObstacleSettings obstacle in options.World.ObstacleLayout)
-        {
-            if (string.IsNullOrWhiteSpace(obstacle.Id))
-            {
-                errors.Add("world.obstacleLayout[].id ne doit pas être vide.");
-            }
-
-            if (obstacle.Radius <= 0)
-            {
-                errors.Add($"world.obstacleLayout[{obstacle.Id}].radius doit être &gt; 0 (reçu : {obstacle.Radius}).");
-            }
-
-            if (options.Simulation.WorldWidth > 0 &&
-                (obstacle.X < 0 || obstacle.X > options.Simulation.WorldWidth))
-            {
-                errors.Add($"world.obstacleLayout[{obstacle.Id}].x doit être dans [0, worldWidth] (reçu : {obstacle.X}).");
-            }
-
-            if (options.Simulation.WorldHeight > 0 &&
-                (obstacle.Y < 0 || obstacle.Y > options.Simulation.WorldHeight))
-            {
-                errors.Add($"world.obstacleLayout[{obstacle.Id}].y doit être dans [0, worldHeight] (reçu : {obstacle.Y}).");
-            }
-        }
-
         if (options.World.Seasons.SeasonLengthTicks <= 0)
         {
             errors.Add($"world.seasons.seasonLengthTicks doit être &gt; 0 (reçu : {options.World.Seasons.SeasonLengthTicks}).");
@@ -556,16 +531,6 @@ public static partial class SimulationOptionsValidator
             }
         }
 
-        if (!double.IsFinite(options.World.Books.WriteCostEnergy) || options.World.Books.WriteCostEnergy < 0.0)
-        {
-            errors.Add($"world.books.writeCostEnergy doit être fini et >= 0 (reçu : {options.World.Books.WriteCostEnergy}).");
-        }
-
-        if (!double.IsFinite(options.World.Books.ReadBenefit) || options.World.Books.ReadBenefit < 0.0)
-        {
-            errors.Add($"world.books.readBenefit doit être fini et >= 0 (reçu : {options.World.Books.ReadBenefit}).");
-        }
-
         if (!double.IsFinite(options.Simulation.WorldCellSize) || options.Simulation.WorldCellSize <= 0.0)
         {
             errors.Add($"simulation.worldCellSize doit être fini et > 0 (reçu : {options.Simulation.WorldCellSize}).");
@@ -582,10 +547,9 @@ public static partial class SimulationOptionsValidator
     }
 
     /// <summary>
-    /// Recettes déclarées (SYNE-222) : une recette désactivée dont la liste n'est
-    /// pas vide est une coquille (même doctrine que <c>world.obstacleLayout</c>),
-    /// un identifiant vide ou dupliqué rendrait la connaissance ambiguë, et une
-    /// quantité non positive produirait une croyance inutilisable.
+    /// Recettes déclarées (SYNE-222) : un identifiant vide ou dupliqué rendrait
+    /// la connaissance ambiguë, et une quantité non positive produirait une
+    /// croyance inutilisable.
     /// </summary>
     /// <summary>
     /// Planificateur (SYNE-223) : un plan doit pouvoir porter au moins une étape,
@@ -670,9 +634,8 @@ public static partial class SimulationOptionsValidator
         // Un contenu déclaré sur une section éteinte n'est plus une erreur : la
         // doctrine du projet est que le drapeau RETIRE une capacité de la pile
         // complète pour mesurer son ablation. Refuser ce cas interdirait
-        // `--disable knowledge`, `--disable territories` et `--disable obstacles`
-        // sur les profils qui déclarent leur contenu. Une section éteinte ignore
-        // simplement son contenu.
+        // `--disable knowledge` et `--disable territories` sur les profils qui
+        // déclarent leur contenu. Une section éteinte ignore simplement son contenu.
         KnowledgeSettings knowledge = options.Agents.Knowledge;
 
         var seen = new HashSet<string>(StringComparer.Ordinal);

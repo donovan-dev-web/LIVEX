@@ -45,8 +45,6 @@ public class ObservabilityChainedLoopTests
     private static SimulationLoop BuildScenario(ulong seed, ulong entityCount)
     {
         var world = new WorldType(new WorldSize(500, 500), spatialCellSize: 50);
-        world.AddObstacle(new Obstacle("rocher-1", new Position(250, 150), radius: 15));
-        world.AddObstacle(new Obstacle("rocher-2", new Position(420, 380), radius: 25));
 
         Xoshiro256StarStar rng = Xoshiro256StarStar.Create(seed);
         for (ulong i = 1; i <= entityCount; i++)

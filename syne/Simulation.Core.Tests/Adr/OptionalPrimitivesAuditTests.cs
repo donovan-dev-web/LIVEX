@@ -66,10 +66,9 @@ public class OptionalPrimitivesAuditTests
     }
 
     /// <summary>
-    /// Sections actives par défaut après REV-73 (pile complète). <c>world.books</c>
-    /// et <c>world.events</c> restent hors de cette liste : le premier est une API
-    /// sans appelant en run, le second n'a aucun consommateur — ils ne s'allument
-    /// pas tant qu'une fonction n'existe pas.
+    /// Sections actives par défaut après REV-73 (pile complète). Depuis REV-75,
+    /// <c>world.books</c>, <c>world.events</c> et <c>world.obstacles</c> n'existent
+    /// plus dans la configuration : aucune n'avait de fonction.
     /// </summary>
     private static void AssertCapabilityDefaultsOn(SimulationOptions options)
     {
@@ -79,8 +78,6 @@ public class OptionalPrimitivesAuditTests
         Assert.True(options.Agents.Actions.Commitments.Enabled, "commitments est actif par défaut");
         Assert.True(options.World.Seasons.Enabled, "seasons est actif par défaut");
         Assert.True(options.World.Territories.Enabled, "territories est actif par défaut");
-        Assert.False(options.World.Books.Enabled, "books reste éteint : aucune action ne l'appelle");
-        Assert.False(options.World.Events, "world.events reste éteint : aucun consommateur");
     }
 
     [Fact]
@@ -164,9 +161,9 @@ public class OptionalPrimitivesAuditTests
     [Fact]
     public void ObservationOnlyPrimitives_ChangeNoAgentDecision()
     {
-        // Territoires (SYNE-073) et livres (SYNE-121) sont des primitives
-        // d'observation/API : activées, elles n'ajoutent aucun candidat, aucun
-        // score, aucune cible. Le journal de décisions doit rester identique.
+        // Les territoires (SYNE-073) sont une primitive d'observation : activés,
+        // ils n'ajoutent aucun candidat, aucun score, aucune cible. Le journal de
+        // décisions doit rester identique.
         SimulationOptions on = ConfigLoader.LoadDefaults();
         on.World.Territories.Enabled = true;
         on.World.Territories.Zones.Add(new TerritoryZoneDefinition
@@ -176,7 +173,6 @@ public class OptionalPrimitivesAuditTests
             CenterY = 250,
             Radius = 60,
         });
-        on.World.Books.Enabled = true;
 
         string withObservation = DecisionLog(BuildScenario(seed: 7, on), ticks: 150);
         string baseline = DecisionLog(BuildScenario(seed: 7), ticks: 150);

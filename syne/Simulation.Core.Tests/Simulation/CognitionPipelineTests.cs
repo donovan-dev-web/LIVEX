@@ -125,34 +125,6 @@ public class CognitionPipelineTests
         }
     }
 
-    [Fact]
-    public void Movement_NeverEntersObstacleInterior()
-    {
-        var world = new WorldType(new WorldSize(500, 500));
-        var obstacle = new Obstacle("îlot", new Position(250, 250), radius: 20);
-        world.AddObstacle(obstacle);
-
-        Xoshiro256StarStar rng = Xoshiro256StarStar.Create(99);
-        for (ulong i = 1; i <= 30; i++)
-        {
-            (Entity entity, rng) = EntityFactory.CreateNext(EntityTemplate.DefaultA, world, rng, i, bornAt: 0);
-            if (entity.Position.DistanceTo(obstacle.Position) <= obstacle.Radius)
-            {
-                continue;
-            }
-
-            world.AddEntity(entity);
-        }
-
-        var loop = new SimulationLoop(world, rng, Options());
-        loop.Run(300);
-
-        foreach (Entity entity in world.Entities)
-        {
-            Assert.True(entity.Position.DistanceTo(obstacle.Position) >= obstacle.Radius);
-        }
-    }
-
     private static (WorldType World, SimulationLoop Loop) BuildSingleLoop(SimulationOptions options)
     {
         var world = new WorldType(new WorldSize(500, 500));

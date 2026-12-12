@@ -41,29 +41,6 @@ public sealed record WorldResource(string Id, string Kind, int X, int Y, double 
 
 public sealed record WorldRegion(string Id, int X, int Y, int Width, int Height);
 
-/// <summary>
-/// Géométrie des obstacles : règle <b>unique</b> de découpage des cases, partagée
-/// par la description du monde (ce que le client lit) et par le placement initial
-/// (ce que le monde fait). Elle a déjà été dupliquée : le corps de la règle vivait
-/// inline dans <see cref="WorldDescriptionBuilder.Build"/> et le placement
-/// l'ignorait, si bien que des agents démarraient dans un obstacle que la
-/// description publiait pourtant comme bloqué.
-/// </summary>
-public static class ObstacleGeometry
-{
-    /// <summary>
-    /// Vrai si <paramref name="obstacle"/> couvre la case dont le centre est
-    /// <paramref name="cellCenterX"/>/<paramref name="cellCenterY"/> : distance de
-    /// centre à centre inférieure ou égale à <c>rayon + taille de case / 2</c>.
-    /// </summary>
-    public static bool CoversCell(Obstacle obstacle, double cellCenterX, double cellCenterY, double cellSize)
-    {
-        ArgumentNullException.ThrowIfNull(obstacle);
-        return Math.Sqrt(Math.Pow(obstacle.Position.X - cellCenterX, 2) + Math.Pow(obstacle.Position.Y - cellCenterY, 2))
-            <= obstacle.Radius + (cellSize / 2);
-    }
-}
-
 public static class WorldDescriptionBuilder
 {
     /// <summary>1.0 → 1.1 : champs additifs <c>simulatedSecondsPerTick</c> et <c>metersPerUnit</c>.</summary>

@@ -40,8 +40,8 @@ public class ConfigLoaderTests
         Assert.Equal(10.0, options.Resources.Water.RegenerationRate);
         Assert.Equal(0, options.Resources.Mineral.Initial);
         Assert.Equal(0.0, options.Resources.Mineral.RegenerationRate);
-        Assert.False(options.World.Obstacles);
-        Assert.Empty(options.World.ObstacleLayout);
+        Assert.True(options.World.Seasons.Enabled);
+        Assert.True(options.World.Territories.Enabled);
     }
 
     [Fact]
@@ -81,35 +81,36 @@ public class ConfigLoaderTests
     }
 
     [Fact]
-    public void PartialWorldSection_ParsesObstacleLayout()
+    public void PartialWorldSection_ParsesTerritoriesAndKeepsSeasons()
     {
         string path = WriteTempConfig("""
             {
               "world": {
-                "obstacles": true,
-                "obstacleLayout": [
-                  { "id": "maison-1", "x": 100, "y": 100, "radius": 10 },
-                  { "id": "rocher", "x": 480, "y": 490, "radius": 20 }
-                ]
+                "territories": {
+                  "enabled": true,
+                  "zones": [
+                    { "id": "maison-1", "centerX": 100, "centerY": 100, "radius": 10 },
+                    { "id": "rocher", "centerX": 480, "centerY": 490, "radius": 20 }
+                  ]
+                }
               }
             }
             """);
 
         var options = ConfigLoader.LoadFile(path);
 
-        Assert.True(options.World.Obstacles);
-        Assert.Equal(2, options.World.ObstacleLayout.Count);
-        Assert.Equal("maison-1", options.World.ObstacleLayout[0].Id);
-        Assert.Equal(100.0, options.World.ObstacleLayout[0].X);
-        Assert.Equal(10.0, options.World.ObstacleLayout[0].Radius);
-        Assert.Equal(20.0, options.World.ObstacleLayout[1].Radius);
+        Assert.True(options.World.Territories.Enabled);
+        Assert.Equal(2, options.World.Territories.Zones.Count);
+        Assert.Equal("maison-1", options.World.Territories.Zones[0].Id);
+        Assert.Equal(100.0, options.World.Territories.Zones[0].CenterX);
+        Assert.Equal(10.0, options.World.Territories.Zones[0].Radius);
+        Assert.Equal(20.0, options.World.Territories.Zones[1].Radius);
         // Le cycle des saisons est actif par défaut (pile complète, REV-73) ;
         // le fichier partiel ne le mentionne pas et n'a donc rien à en dire.
         Assert.True(options.World.Seasons.Enabled);
         Assert.Equal("spring", options.World.Seasons.InitialSeason);
         Assert.Equal(360, options.World.Seasons.SeasonLengthTicks);
         Assert.Equal(4, options.World.Seasons.Cycle.Count);
-        Assert.False(options.World.Events);
     }
 
     [Fact]

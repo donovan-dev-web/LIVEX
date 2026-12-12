@@ -29,7 +29,6 @@ public sealed class PrismWorldAdapter : IWorld
     private readonly List<Simulation.Core.Entities.Entity> _entities = [];
     private readonly Dictionary<ulong, Simulation.Core.Entities.Entity> _entitiesById = [];
     private readonly List<Territory> _territories = [];
-    private readonly List<Book> _books = [];
     private readonly double _spatialCellSize;
 
     public PrismWorldAdapter(WorldSize size)
@@ -61,12 +60,6 @@ public sealed class PrismWorldAdapter : IWorld
 
     private SpatialGrid? _grid;
     public SpatialGrid Grid => _grid ??= new SpatialGrid(Size, _spatialCellSize);
-    public IReadOnlyList<Obstacle> Obstacles => Array.Empty<Obstacle>();
-    public ulong ObstacleRevision => 0;
-    public IReadOnlyList<EnvironmentChange> LastEnvironmentChanges => Array.Empty<EnvironmentChange>();
-    public void ClearEnvironmentChanges() { }
-    public void ReplaceObstacles(IEnumerable<Obstacle> obstacles) { }
-    public void AddObstacle(Obstacle obstacle) { }
     public ResourceNode? NearestResourceNode(Position position, ResourceKind kind, double maxDistance) => null;
     public void ReplaceResourceNodes(IEnumerable<ResourceNode> nodes) { }
 
@@ -75,12 +68,6 @@ public sealed class PrismWorldAdapter : IWorld
     /// observés, exposés par l'adaptateur). Le membre reste pour la parallèle des shims.
     /// </summary>
     public void AddResourceNode(ResourceNode node) { }
-
-    /// <summary>Les constructions sont des obstacles PRISM : SYNE n'en trace plus aucune.</summary>
-    public void PlaceConstruction(Obstacle obstacle) { }
-
-    /// <summary>Symétrique de <see cref="PlaceConstruction"/> : rien à retirer côté SYNE.</summary>
-    public bool RemoveConstruction(string id) => false;
     public void ApplyResourceLayout(Simulation.Core.Configuration.ResourceSettings settings, ulong seed, double cellSize) { }
     public (Position Position, Simulation.Core.Prng.Xoshiro256StarStar Next) SamplePosition(Simulation.Core.Prng.Xoshiro256StarStar rng)
     {
@@ -92,8 +79,6 @@ public sealed class PrismWorldAdapter : IWorld
     public IReadOnlyList<Simulation.Core.Entities.Entity> Entities => _entities;
 
     public IReadOnlyList<Territory> Territories => _territories;
-
-    public IReadOnlyList<Book> Books => _books;
 
     /// <summary>
     /// Ajoute une zone de territoire (analyse sociale sur positions observées).
@@ -215,12 +200,6 @@ public sealed class PrismWorldAdapter : IWorld
         }
 
         return moved;
-    }
-
-    public void AddBook(Book book)
-    {
-        ArgumentNullException.ThrowIfNull(book);
-        _books.Add(book);
     }
 
     public void ReplaceTerritories(IEnumerable<Territory> territories)

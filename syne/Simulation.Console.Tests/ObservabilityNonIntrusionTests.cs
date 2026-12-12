@@ -98,8 +98,6 @@ public class ObservabilityNonIntrusionTests
         Action<SimulationOptions>? configure = null)
     {
         var world = new WorldType(new WorldSize(500, 500), spatialCellSize: 50);
-        world.AddObstacle(new Obstacle("rocher-1", new Position(250, 150), radius: 15));
-        world.AddObstacle(new Obstacle("rocher-2", new Position(420, 380), radius: 25));
 
         Xoshiro256StarStar rng = Xoshiro256StarStar.Create(seed);
         for (ulong i = 1; i <= entityCount; i++)
@@ -324,18 +322,19 @@ public class ObservabilityNonIntrusionTests
     {
         var world = new WorldType(new WorldSize(500, 500));
         var options = new SimulationOptions();
-        options.World.Books.Enabled = true;
+        // Une saison par tick : le tick 1 produit un changement de saison, donc
+        // une entrée dans le tampon d'observabilité à drainer.
+        options.World.Seasons.SeasonLengthTicks = 1;
         world.AddEntity(new Entity(
             new EntityId(1), "Entité", null, new Position(10, 10), TraitSet.NeutralAll, bornAt: 0));
         var loop = new SimulationLoop(world, Xoshiro256StarStar.Create(11), options);
         loop.AdvanceOneTick();
-        loop.WriteBook(new Book("b1", 1, "Notes", "Savoir"));
 
-        Assert.Single(loop.LastBookChanges);
+        Assert.NotEmpty(loop.LastSeasonChanges);
 
         var emitter = new ObservabilityTickEmitter(loop, seed: 11, new MuteSink());
         await emitter.EmitCurrentTickAsync();
 
-        Assert.Empty(loop.LastBookChanges);
+        Assert.Empty(loop.LastSeasonChanges);
     }
 }

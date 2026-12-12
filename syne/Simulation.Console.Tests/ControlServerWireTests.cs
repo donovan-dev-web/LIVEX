@@ -125,15 +125,7 @@ public class ControlServerWireTests : IAsyncLifetime
             Content = JsonBody("""
                 {
                   "seed": 123,
-                  "ticksPerSecond": 24,
-                  "config": {
-                    "world": {
-                      "obstacles": true,
-                      "obstacleLayout": [
-                        { "id": "initial-rock", "x": 15, "y": 25, "radius": 4 }
-                      ]
-                    }
-                  }
+                  "ticksPerSecond": 24
                 }
                 """),
         };

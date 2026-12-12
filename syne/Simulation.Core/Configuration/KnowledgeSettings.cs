@@ -14,8 +14,7 @@ namespace Simulation.Core.Configuration;
 /// <remarks>
 /// <b>Active par défaut</b> (règle du projet : la pile complète est la
 /// configuration de référence). Le drapeau sert à <b>retirer</b> la capacité :
-/// <c>--disable knowledge</c>. Le savoir des recettes appris par les livres
-/// relève de SYNE-224.
+/// <c>--disable knowledge</c>.
 /// </remarks>
 public sealed class KnowledgeSettings
 {
@@ -42,13 +41,6 @@ public sealed class KnowledgeSettings
             Outputs = [new() { Item = "stone_pickaxe", Quantity = 1 }],
         },
     ];
-
-    /// <summary>
-    /// Un livre lu transmet les recettes qu'il déclare (SYNE-224) : les lignes
-    /// <c>recipe:…</c> de son contenu deviennent un savoir durable, de source
-    /// <c>book:&lt;id&gt;</c>. Sans effet tant que <c>world.books.enabled</c> est faux.
-    /// </summary>
-    public bool LearnFromBooks { get; set; } = true;
 }
 
 /// <summary>

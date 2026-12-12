@@ -97,19 +97,6 @@ public sealed class SimulationOptionsValidatorNonFiniteTests
     }
 
     [Fact]
-    public void NaN_InObstacleLayout_IsRejected()
-    {
-        SimulationOptions options = SimulationProfiles.Reference();
-        options.World.Obstacles = true;
-        options.World.ObstacleLayout =
-        [
-            new StaticObstacleSettings { Id = "rocher", X = double.NaN, Y = 10, Radius = 5 },
-        ];
-
-        AssertRejected(options, "world.obstacleLayout[0].x");
-    }
-
-    [Fact]
     public void NaN_InSpatialCellSize_IsRejected()
     {
         SimulationOptions options = SimulationProfiles.Reference();

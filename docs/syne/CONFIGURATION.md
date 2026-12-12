@@ -40,7 +40,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
                  "spatialMemory": { "maxChunksPerAgent": 512, "decayPerTick": 0.999,
                                     "forgetThreshold": 0.05 } },
     "planner": { "enabled": false, "maxPlanSteps": 6, "cacheCapacity": 64, "replanOnFailure": true },
-    "knowledge": { "enabled": false, "learnFromBooks": true,
+    "knowledge": { "enabled": true,
                    "recipes": [ { "id": "stone_pickaxe", "station": "atelier",
                                   "inputs": [ { "item": "stone", "quantity": 3 },
                                               { "item": "wood", "quantity": 2 } ],
@@ -82,7 +82,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
     "receiveEnergyCost": 0,
     "receiveEnergyPayloadFactor": 0
   },
-  "world": { "metersPerUnit": 1.0, "seasons": { "enabled": true }, "territories": { "enabled": true }, "books": { "enabled": false, "writeCostEnergy": 20.0, "readBenefit": 1.0 }, "events": false, "obstacles": false },
+  "world": { "metersPerUnit": 1.0, "seasons": { "enabled": true }, "territories": { "enabled": true } },
   "groups": {
     "enabled": true,
     "reviewIntervalTicks": 10,
@@ -115,7 +115,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
 ## 2bis. Deux fichiers, deux rôles
 
 - **`configs/simulation/reference.json` est la référence.** Le profil par défaut du moteur lui correspond : `SimulationProfiles.Reference()` (`syne/Simulation.Core/Configuration/SimulationProfiles.cs:71`) et `ReferenceJson()` (`:109`). Le test `syne/Simulation.Core.Tests/Configuration/ReferenceProfileParityTests.cs` verrouille l'égalité entre les défauts, le profil et ce fichier.
-- **`configs/simulation/full.json` est un exemple complet.** Aucun code ne le lit par défaut : il montre toutes les clés et leurs valeurs. Une clé qui n'y figure pas reste active par son défaut. Depuis REV-73, `reference.json` et `full.json` ne diffèrent plus par les drapeaux de capacité : la référence **est** la pile complète. `full.json` garde un contenu de monde en plus (zones, obstacles, recettes).
+- **`configs/simulation/full.json` est un exemple complet.** Aucun code ne le lit par défaut : il montre toutes les clés et leurs valeurs. Une clé qui n'y figure pas reste active par son défaut. Depuis REV-73, `reference.json` et `full.json` ne diffèrent plus par les drapeaux de capacité : la référence **est** la pile complète. `full.json` garde un contenu de monde en plus (zones et recettes).
 
 Les deux ne portent pas le même contrat : modifier `reference.json` change le run par défaut ; modifier `full.json` change un exemple.
 
@@ -379,34 +379,9 @@ Les deux dérives ont été recalibrées une seconde fois après 0.15.0 : elles 
 
 Validation §6 : `initial` ≥ 0 ; `regenerationRate` ≥ 0 ; `degradationTick` > 0 ou absent.
 
-### 6.8 Clés d'environnement — constructions = obstacles statiques (SYNE-071)
+### 6.8 Obstacles et constructions — retirés de la configuration
 
-| Clé | Défaut | Décision | Rôle |
-| :-- | :-- | :-- | :-- |
-| `world.obstacles` | `false` | n°20 | Active le monde avec obstacles (flag vivant ; appelle `ApplyConfiguredLayout` au build CLI/serveur) |
-| `world.obstacleLayout[]` | `[]` | n°20 | Layout **initial** des obstacles/constructions — liste de disques |
-| `world.obstacleLayout[].id` | — (requis) | n°20 | Identifiant unique de l'obstacle (`targetId` des événements, clé de retrait) |
-| `world.obstacleLayout[].x` | — (requis) | n°20 | Abscisse du centre (dans `[0, worldWidth]`) |
-| `world.obstacleLayout[].y` | — (requis) | n°20 | Ordonnée du centre (dans `[0, worldHeight]`) |
-| `world.obstacleLayout[].radius` | 10 | n°20 | Rayon de la zone bloquante (perception/ligne de vue/mouvement, ADR-013) |
-
-Exemple (extrait) :
-
-```json
-{
-  "world": {
-    "obstacles": true,
-    "obstacleLayout": [
-      { "id": "maison-1", "x": 100, "y": 100, "radius": 10 },
-      { "id": "rocher-bas", "x": 480, "y": 490, "radius": 20 }
-    ]
-  }
-}
-```
-
-Validation §6 : par entrée `id` non vide, `radius` > 0, `x`/`y` dans le monde ; une section éteinte ignore son layout au lieu de le refuser (REV-73, ablation). Le layout est **déclaré, pas généré** : la pose ne consomme aucun tirage de PRNG (SYNE-071), donc `random.seed` ne change pas le relief — deux seeds partagent la même carte d'obstacles. Faire varier les obstacles par seed demanderait une clé de configuration dédiée et un générateur, qui n'existent pas en V0.1. Mutations dynamiques (`AddObstacle`, `PlaceConstruction`/`RemoveConstruction`) validées à l'exécution (bornes + id unique) — la **mécanique agentique** d'une construction (qui, coût en bois/minéraux, durée) reste **ouverte** (décision n°20, §2.20).
-
-**Inertie en monde externe (décision du propriétaire du 12 décembre 2026, REV-45).** Depuis SYNE-220 étape 3c, la géométrie du monde appartient à PRISM. En mode couplé, `world.obstacles` et `world.obstacleLayout` sont **lus et validés mais ne posent aucun obstacle dans SYNE** : `PrismWorldAdapter.Obstacles` rend une liste vide, `snapshot.obstacles[]` reste `[]`, et le launcher lit les obstacles de la description de monde de PRISM. PRISM reste la seule autorité en V2 : **aucun flux PRISM → SYNE n'existe**, et il n'en existera pas sans expérience qui le justifie. Un avertissement au chargement quand `world.obstacles` est vrai en monde externe est **reporté à la phase de nettoyage** (`SimulationOptionsValidator` ne rend que des erreurs, un canal d'avertissement serait un ajout d'API). Détail : [`../reviews/REV-45-OBSTACLES-2026-12-11.md`](../reviews/REV-45-OBSTACLES-2026-12-11.md) §6.
+**Il n'y a plus de clé.** `world.obstacles` et `world.obstacleLayout[]` ont été retirés le 12 décembre 2026 (REV-75) : la géométrie du monde appartient à PRISM depuis SYNE-220 étape 3c, et l'adaptateur SYNE n'en portait qu'une liste vide. Le descripteur `world_initialized.world.obstacles[]` reste publié (contrat SYNE↔PRISM 1.1) et reste vide : PRISM est la seule autorité. Aucun flux PRISM → SYNE n'existe. Décision antérieure : [`../reviews/REV-45-OBSTACLES-2026-12-11.md`](../reviews/REV-45-OBSTACLES-2026-12-11.md) §6 ; retrait : [`../reviews/REV-75-RETRAIT-TROIS-SECTIONS-2026-12-12.md`](../reviews/REV-75-RETRAIT-TROIS-SECTIONS-2026-12-12.md).
 
 ### 6.9 Clés d'environnement — cycle de saisons (SYNE-072)
 
@@ -485,17 +460,9 @@ Exemple (extrait) :
 Validation §6 : par zone : `id` non vide et unique, `radius` &gt; 0, `centerX`/`centerY` dans le monde ; une section éteinte ignore ses zones au lieu de les refuser (REV-73, ablation). Le suivi est **purement observationnel** (aucun comportement agentique, aucune revendication) — les **sources spatiales de ressources** du territoire restent **hors V0.1** (§6.7).
 
 
-### 6.11 Clés d’environnement — livres (SYNE-121)
+### 6.11 Livres — retirés de la configuration
 
-| Clé | Défaut | Décision | Rôle |
-| :-- | :-- | :-- | :-- |
-| `world.books` | `{enabled: false}` | n°18/19 | Active les livres et leurs événements/snapshot additifs |
-| `world.books.enabled` | `false` | n°18/19 | Désactivé par défaut ; ne change pas le run de référence |
-| `world.books.writeCostEnergy` | `20.0` | n°18 | Énergie débitée à l’auteur à l’écriture ; valeur provisoire, SYNE-120 |
-| `world.books.readBenefit` | `1.0` | n°19 | Bénéfice de principe tracé à la lecture ; son effet cognitif attend le moteur mémoire |
-
-Exemple : `{"world":{"books":{"enabled":true,"writeCostEnergy":20,"readBenefit":1}}}`.
-Les coûts doivent être positifs ou nuls. En V0.1, l’écriture et la lecture sont des appels explicites de l’API du moteur ; l’accès spatial, le temps de rédaction et l’effet cognitif détaillé restent hors de ce sous-jalon — **sauf** la transmission du savoir qu'un livre **déclare** (§6.13, SYNE-224) : une lecture apprend les recettes écrites dans le contenu.
+**Il n'y a plus de clé.** `world.books` (enabled, writeCostEnergy, readBenefit) et l'API `WriteBook`/`ReadBook` ont été retirés le 12 décembre 2026 (REV-75). Un livre n'était ni écrit ni lu par un run : aucune action, aucun désir ne l'appelait. La connaissance par recettes reste portée par `agents.knowledge` (§6.13). Le livre comme **action choisie par un agent** est une conception à part, consignée en pièce hors lot dans [`../reviews/REV-75-RETRAIT-TROIS-SECTIONS-2026-12-12.md`](../reviews/REV-75-RETRAIT-TROIS-SECTIONS-2026-12-12.md).
 
 ### 6.12 Clés d’échelle temporelle (ADR-017)
 
@@ -532,20 +499,10 @@ Scénario batch : `--simulation reference` (ou aucun scénario : c'est le défau
 | `agents.knowledge` | `{enabled: true}` | SYNE-222 | Connaissance initiale déclarée ; **active par défaut** (pile complète, REV-73) ; `--disable knowledge` la retire |
 | `agents.knowledge.enabled` | `true` | SYNE-222 | Active l'injection des recettes déclarées dans les croyances durables |
 | `agents.knowledge.recipes[]` | 2 recettes de référence (`make_stone_head`, `craft_stone_pickaxe`) | SYNE-222 | Recettes connues au départ : `{id, station?, inputs[], outputs[]}` — mêmes identifiants que le pack de contenu PRISM |
-| `agents.knowledge.learnFromBooks` | `true` | SYNE-224 | Une lecture transmet les recettes déclarées dans le livre |
 
 Une croyance de recette est **durable** (`Belief.IsDurable`) : elle ne décroît pas et n'expire pas — c'est la différence entre un **fait observé** (périssable) et une **connaissance** ; le drapeau est persisté de façon additive (`durable`, absent quand faux).
 
 Chaque recette produit jusqu'à trois croyances `recipe-<id>` : `inputs` et `outputs` au format canonique trié (`stone:3;wood:2`), et `station` quand elle est déclarée. La connaissance déclarée est injectée à la **création de chaque esprit** (nouveau-nés compris), source `config`.
-
-Apprentissage par les livres (SYNE-224, nécessite `world.books.enabled`, §6.11) : une ligne du contenu qui commence exactement par `recipe:` déclare une recette, format `recipe:<id>|<station ou ->|<entrées>|<sorties>` —
-
-```text
-recipe:stone_pickaxe|atelier|stone:3;wood:2|pickaxe_stone:1
-recipe:sharp_stone|-|stone:1|sharp_stone:1
-```
-
-Les autres lignes sont de la prose ignorée ; une ligne mal formée est ignorée sans erreur (une faute dans un livre ne doit pas faire échouer un tick). Une recette répétée garde sa dernière déclaration dans le texte. La croyance apprise porte la source `book:<id>` et le tick de lecture (on peut dire **quand** l'agent l'a apprise) ; elle est persistée comme toute croyance durable. Un livre lu peut donc **remplacer** une recette configurée de même identifiant.
 
 ### 6.14 Clés du planificateur — plans, cache, replanification (SYNE-223)
 
@@ -633,13 +590,10 @@ acceptées. Chaque ablation est vérifiée : `CapabilityAblationTests` éteint l
 mesure le mécanisme ; la trajectoire de la saillance retirée diffère de la pile complète, et deux
 exécutions de la même graine et de la même ablation rendent la même empreinte.
 
-**Sections volontairement éteintes** (aucune capacité à allumer) :
-
-| Clé | Défaut | Motif |
-| :-- | :-- | :-- |
-| `world.events` | `false` | **Aucun consommateur** dans le moteur : aucun type d'événement de monde n'est défini (REV-41 §4). La clé est inerte, pas une capacité |
-| `world.books.enabled` | `false` | Les livres sont une **API de la boucle** : aucune action, aucun désir n'appelle `WriteBook`/`ReadBook`, donc aucun run n'écrit ni ne lit (REV-41 §1, décision V0.1). L'apprentissage par les livres (§6.13) fonctionne dès que cette API est appelée |
-| `world.obstacles` | `false` | La géométrie appartient à PRISM depuis SYNE-220 étape 3c : `PrismWorldAdapter` rend une liste vide (REV-45). Inerte par architecture, pas par choix de profil |
+**Sections retirées le 12 décembre 2026 (REV-75)** : `world.events`, `world.obstacles` (et son
+layout) et `world.books` **n'existent plus**. Elles n'avaient aucune fonction : aucune capacité à
+allumer, aucun contenu à configurer. Le détail et les raisons sont dans
+[`../reviews/REV-75-RETRAIT-TROIS-SECTIONS-2026-12-12.md`](../reviews/REV-75-RETRAIT-TROIS-SECTIONS-2026-12-12.md).
 
 ---
 
@@ -653,8 +607,8 @@ arrondi supérieur; elle est incluse dans `world_initialized`.
 positions 2D initiales créés par le même processus déterministe que le moteur
 réutilise au démarrage. SYNE n'expose pas de types de terrain configurables :
 les cellules exportées utilisent pour l'instant `terrainType: "plains"`.
-L'aménagement environnemental configurable se limite aux obstacles
-(`world.obstacles` / `world.obstacleLayout`) et aux territoires.
+L'aménagement environnemental configurable se limite aux territoires
+(`world.territories`) ; les obstacles appartiennent à PRISM.
 `POST /api/control/prepare` peut surcharger la cadence de cette préparation
 avec `ticksPerSecond` (entier strictement positif). La valeur est incluse dans
 `world_initialized.world.ticksPerSecond` et réutilisée par `start`.

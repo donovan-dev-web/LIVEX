@@ -30,9 +30,6 @@ public sealed record GroupSnapshot(
     double? MaxBondDistance,
     double? MeanBondDistance);
 
-/// <summary>Obstacle statique (construction, SYNE-071).</summary>
-public sealed record ObstacleSnapshot(string Id, double X, double Y, double Radius);
-
 /// <summary>
 /// Zone de territoire au snapshot (SYNE-073) :
 /// disque « point de survie » + members courants (identifiants croissants).
@@ -45,29 +42,6 @@ public sealed record TerritorySnapshot(
     double Y,
     double Radius,
     IReadOnlyList<ulong> Members);
-
-/// <summary>
-/// Livre au snapshot (SYNE-121) :
-/// identifiant, auteur, titre, tick d'écriture (poinçonné par la boucle,
-/// <c>writtenTick</c>) et liste des lecteurs distincts (ordre de première
-/// consultation). Le compte de lecteurs n'est plus porté : il valait
-/// <c>readers.Count</c> et était réémis à chaque tick (retiré le 11 décembre 2026,
-/// REV-50). Émise quand <c>world.books.enabled</c> est actif (désactivé par défaut).
-/// </summary>
-public sealed record BookSnapshot(
-    string Id,
-    ulong AuthorId,
-    string Title,
-    string Content,
-    ulong WrittenTick,
-    IReadOnlyList<ulong> Readers);
-
-public sealed record WorldChangeSnapshot(
-    string Kind,
-    string Id,
-    double X,
-    double Y,
-    double Radius);
 
 public sealed record ActionSnapshot(
     string AgentId,
@@ -101,12 +75,9 @@ public sealed record WorldSnapshot(
     IReadOnlyList<AgentSnapshot> Agents,
     IReadOnlyList<ResourceSnapshot> Resources,
     IReadOnlyList<GroupSnapshot> Groups,
-    IReadOnlyList<ObstacleSnapshot> Obstacles,
     string Season,
     int SeasonIndex,
     IReadOnlyList<TerritorySnapshot> Territories,
-    IReadOnlyList<BookSnapshot> Books,
-    IReadOnlyList<WorldChangeSnapshot> WorldChanges,
     IReadOnlyList<ActionSnapshot> Actions)
 {
     /// <summary>Capte l'état du monde + cognition + réserves après un tick (pipeline BDI exécuté).</summary>
@@ -162,8 +133,6 @@ public sealed record WorldSnapshot(
                 group.MeanBondDistance is { } meanDistance ? Math.Round(meanDistance, 4) : null));
         }
 
-        var obstacles = new List<ObstacleSnapshot>(); // SYNE-220 étape 3c : plus d'obstacle local.
-
         var territories = new List<TerritorySnapshot>();
         if (loop.TerritoriesEnabled)
         {
@@ -190,16 +159,9 @@ public sealed record WorldSnapshot(
             agents,
             resources,
             groups,
-            obstacles,
             World.Seasons.Name(loop.CurrentSeason),
             (int)loop.CurrentSeason,
             territories,
-            loop.BooksEnabled
-                ? loop.World.Books.Select(book => new BookSnapshot(
-                    book.Id, book.AuthorId, book.Title, book.Content, book.WrittenTick,
-                    book.Readers.ToArray())).ToArray()
-                : [],
-            Array.Empty<WorldChangeSnapshot>(),
             actions);
     }
 }

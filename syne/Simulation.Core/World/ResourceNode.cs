@@ -166,35 +166,6 @@ public static class ResourceNodePlacement
     }
 
     /// <summary>
-    /// Couverture des cases par les obstacles — même règle
-    /// (<see cref="ObstacleGeometry.CoversCell"/>) que <c>cells[]</c> et que le
-    /// placement des agents.
-    /// </summary>
-    public static bool[] BlockedCells(int countX, int countY, double cellSize, IReadOnlyList<Obstacle> obstacles)
-    {
-        ArgumentNullException.ThrowIfNull(obstacles);
-        var blocked = new bool[countX * countY];
-        for (int y = 0; y < countY; y++)
-        {
-            for (int x = 0; x < countX; x++)
-            {
-                double centerX = (x + 0.5) * cellSize;
-                double centerY = (y + 0.5) * cellSize;
-                foreach (Obstacle obstacle in obstacles)
-                {
-                    if (ObstacleGeometry.CoversCell(obstacle, centerX, centerY, cellSize))
-                    {
-                        blocked[(y * countX) + x] = true;
-                        break;
-                    }
-                }
-            }
-        }
-
-        return blocked;
-    }
-
-    /// <summary>
     /// Emplacements des gisements : tirages du LCG local sur les <b>seules cases
     /// marchables</b>, un tirage tombant dans un obstacle avançant jusqu'à la
     /// première case libre (jamais de gisement dans un rocher qui le masquerait).
@@ -265,16 +236,14 @@ public static class ResourceNodePlacement
     public static IReadOnlyList<ResourceNode> CreateNodes(
         WorldSize size,
         double cellSize,
-        IReadOnlyList<Obstacle> obstacles,
         ulong seed,
         int maxPerType,
         double amount,
         double capacity,
         double regenerationRate)
     {
-        ArgumentNullException.ThrowIfNull(obstacles);
         (int countX, int countY) = CellCounts(size, cellSize);
-        bool[] blocked = BlockedCells(countX, countY, cellSize, obstacles);
+        var blocked = new bool[countX * countY];
         IReadOnlyList<ResourceLocation> locations = Locations(countX, countY, blocked, seed, maxPerType);
 
         var nodes = new List<ResourceNode>(locations.Count);

@@ -33,14 +33,16 @@ Avant tout `snapshot`, SYNE émet `world_initialized` avec `version`, `seed` et
 `world`. La description versionnée contient `width`, `height`, `cellSize`,
 `ticksPerSecond`, `simulatedSecondsPerTick`, `metersPerUnit`, `cellCountX`,
 `cellCountY`, `agents[]`, `cells[]`,
-`obstacles[]`, `resources[]` et `regions[]`.
+`obstacles[]` (toujours vide, voir ci-dessous), `resources[]` et `regions[]`.
 **Version de description 1.1 (ADR-017, contrat 0.4.0)** : `simulatedSecondsPerTick`
 (entier, 60 par défaut — 1 tick = 1 minute simulée ; toute valeur de `[1, 3600]` peut être déclarée par configuration)
 et `metersPerUnit` (double informatif, défaut 1,0) sont **additifs** ; les champs
 antérieurs sont inchangés et une référence à `"1.0"` reste acceptée par les
-consommateurs qui comparent les versions. Chaque obstacle initial contient
-`id`, `x`, `y` et `radius`; `cells[].obstacles[]` référence aussi les ID qui
-recouvrent la cellule.
+consommateurs qui comparent les versions. Le tableau `obstacles[]` et les listes `cells[].obstacles[]` restent dans le
+contrat mais sont **toujours vides** : depuis SYNE-220 étape 3c, la géométrie
+appartient à PRISM, qui est la seule autorité (REV-45). La configuration SYNE
+`world.obstacles`/`world.obstacleLayout` a été retirée le 12 décembre 2026
+(REV-75).
 Chaque agent initial expose `id`, `species` et `position{x,y}` ; ces agents et
 positions sont ceux du monde préparé et sont réutilisés pour le premier tick.
 `world.resources[]` décrit les emplacements initiaux à instancier : trois
@@ -53,19 +55,13 @@ descend sous trois, jusqu'à zéro quand aucune case n'est libre. Ces points de 
 dynamiques : les ressources simulées restent les réserves globales par type
 exposées dans les snapshots.
 Chaque cellule expose `x`, `y`, `terrainType`, `walkable`, `height`, `movementCost` et
-`obstacles[]`. Le layout est **indépendant de la seed** : il vient de la seule
-configuration (`world.obstacleLayout[]`), sans un tirage de PRNG (SYNE-071). Deux
-seeds sur la même configuration donnent donc le **même relief** — la seed ne fait
-varier que les positions initiales des agents, les marqueurs de ressources et la
-dynamique ; tout consommateur (PRISM) ne doit pas s'attendre à une carte
-différente par seed, ni à ce qu'un changement de seed régénère les obstacles.
-Les changements
-d'obstacles/saisons/territoires existants restent les deltas applicables par un
-consommateur (`world.construction_placed` et `world.construction_removed`
-compris).
+`obstacles[]` (vide). Toutes les cellules sont marchables : SYNE ne publie plus
+le relief, qui vient de PRISM. La seed ne fait varier que les positions initiales
+des agents, les marqueurs de ressources et la dynamique.
+Les changements de saisons et de territoires restent les deltas applicables par un
+consommateur.
 SYNE n'a actuellement pas de configuration de biomes ou types de terrain :
-`terrainType` vaut `plains` pour toutes les cellules. L'obstacle initial est
-configurable via `world.obstacles` et `world.obstacleLayout`.
+`terrainType` vaut `plains` pour toutes les cellules.
 `POST /api/control/prepare` accepte `seed` et le champ optionnel
 `ticksPerSecond` (entier strictement positif). La seed et la cadence sont
 conservées avec le monde préparé ; la cadence est renvoyée dans
@@ -76,15 +72,12 @@ requête est refusée (409).
 
 Le moteur émet exactement un message global `snapshot` par tick. Ce snapshot
 est l'état dynamique autoritaire complet du tick : tous les agents, les stocks,
-les obstacles, les groupes, les territoires et les livres actifs, plus
-`worldChanges[]` et `actions[]` pour les mutations et actions exécutées pendant
-ce tick. La topologie statique (`cells[]`, terrain et dimensions) est envoyée
-une fois dans `world_initialized` ; les cellules modifiées doivent être
-reconstruites à partir de `worldChanges[]` et des obstacles complets du snapshot.
-Les événements `decision_made`, `action_completed` et `world_delta` restent
-émis séparément pour compatibilité/diagnostic, mais les consommateurs qui
-mettent à jour le monde doivent traiter le snapshot comme source de vérité et
-éviter d'appliquer deux fois ses mutations.
+les groupes, les territoires actifs et `actions[]` pour les actions exécutées
+pendant ce tick. La topologie statique (`cells[]`, terrain et dimensions) est
+envoyée une fois dans `world_initialized`.
+Les événements `decision_made` et `action_completed` restent émis séparément
+pour le diagnostic, mais les consommateurs qui mettent à jour le monde doivent
+traiter le snapshot comme source de vérité.
 
 Transport : WebSocket local, **trames texte UTF-8 contenant du JSON** (`camelCase`).
 SYNE envoie `WebSocketMessageType.Text`, jamais une trame binaire. Deux types de
@@ -134,29 +127,25 @@ client de corréler le pilotage et le flux.
 | `aliveCount` | uint | Entités vivantes |
 | `agents[]` | array | État complet exposé de chaque entité (position, besoins, intention, action exécutée, traits, croyances, objectifs, confiance, mémoire) — **0.3.0 (additif, sous drapeaux)** : `agents[].inventory` (quantités par type de ressource, D8) et `agents[].commitments` (engagements actifs/résolus, D5) sont émis **seulement** quand `agents.actions.inventory.enabled` / `agents.actions.commitments.enabled` sont actifs ; sortie bit-à-bit identique sinon (rétro-compatible à la lecture) |
 | `resources[]` | array | Stocks globaux `{type, quantity}` — 4 types depuis **SYNE ph7c** (food, water, wood, **mineral**) (DATA_MODEL §8.1), pas des stocks localisés par nœud |
-| `obstacles[]` | array | Constructions/obstacles statiques `{id, x, y, radius}` — depuis **SYNE ph11d** (SYNE-071), ordre d'insertion (déterminisme) (DATA_MODEL §2) |
-| `groups[]`, `territories[]`, `books[]` | arrays | État complet courant des systèmes activés. `groups[]` : `{groupId, members[], size, leaderId?, bornTick, cohesion, consensus, decision?, maxBondDistance, meanBondDistance}` ; `maxBondDistance`/`meanBondDistance` (0.5.0, additif) sont `null` quand la distance des paires liées n'a pas été mesurée — **jamais 0.0**, et `leaderId` est absent pour un groupe sans leader |
-| `worldChanges[]` | array | Mutations d'obstacle de ce tick `{kind, id, x, y, radius}` ; vide si aucune |
+| `groups[]`, `territories[]` | arrays | État complet courant des systèmes activés. `groups[]` : `{groupId, members[], size, leaderId?, bornTick, cohesion, consensus, decision?, maxBondDistance, meanBondDistance}` ; `maxBondDistance`/`meanBondDistance` (0.5.0, additif) sont `null` quand la distance des paires liées n'a pas été mesurée — **jamais 0.0**, et `leaderId` est absent pour un groupe sans leader |
 | `actions[]` | array | Résultat d'action du tick par agent : `{agentId, action, outcome, cause, energyDelta, hungerDelta, thirstDelta, fatigueDelta, reserve?, reserveConsumed?}` ; vide seulement si aucun agent |
 
 Exemple (format condensé) :
 
 ```json
-{ "type": "snapshot", "version": "0.9.0", "engineVersion": "0.19.0", "runId": "run-12345",
+{ "type": "snapshot", "version": "0.10.0", "engineVersion": "0.20.0", "runId": "run-12345",
   "tick": 5010, "simulatedTimeMinutes": 5010, "simulatedTimeSeconds": 300600, "aliveCount": 98, "season": "spring", "seasonIndex": 0,
   "agents": [ { "id": "1", "species": "Entité A", "position": {"x": 53.0, "y": 76.5},
                 "energy": 60, "hunger": 30, "thirst": 40,
                 "currentIntention": "Explore", "currentAction": "Explore" } ],
   "resources": [ { "type": "food", "quantity": 90 }, { "type": "water", "quantity": 912 },
                   { "type": "wood", "quantity": 50 }, { "type": "mineral", "quantity": 0 } ],
-  "obstacles": [ { "id": "maison-1", "x": 100.0, "y": 100.0, "radius": 10.0 } ],
   "territories": [ { "id": "camp", "x": 250.0, "y": 250.0, "radius": 40.0, 
                      "members": [1, 2, 3, 4, 5] } ],
   "groups": [ { "groupId": 1, "members": [1, 2, 3], "size": 3,
                 "leaderId": 1, "bornTick": 5000, "cohesion": 0.42,
                 "decision": "SeekFood", "consensus": 0.80,
                 "maxBondDistance": 12.5, "meanBondDistance": 8.25 } ],
-  "worldChanges": [ { "kind": "added", "id": "maison-1", "x": 100, "y": 100, "radius": 10 } ],
   "actions": [ { "agentId": "1", "action": "Explore", "outcome": "executed",
                  "energyDelta": -0.5, "hungerDelta": 0, "thirstDelta": 0,
                  "fatigueDelta": 0 } ] }
@@ -165,24 +154,23 @@ Exemple (format condensé) :
 > Le contrat `0.4.0` (ADR-017) ajoute `simulatedTimeSeconds` au snapshot (additif) :
 > le temps simulé exact voyage à côté du plancher `simulatedTimeMinutes`, que les
 > consommateurs historiques continuent de valider et stocker tel quel.
-> Le contrat `0.2.0` ajoute les champs agrégés `worldChanges[]` et `actions[]` au snapshot (additif).
+> Le contrat `0.2.0` ajoutait les champs agrégés `worldChanges[]` et `actions[]` au snapshot ; `worldChanges[]` est retiré en 0.10.0.
 > `agents[].id` est sérialisé comme chaîne décimale par SYNE ; `currentIntention` est l'objectif
 > courant et `currentAction` l'action atomique exécutée au tick. Les deux peuvent être `Idle`.
 > `runId` = `run-<seed>` ;
-> `engineVersion` = `0.11.0` (jalon U8 — livres, SYNE-121 : `world.book_written` / `world.book_read` +
-> champ `books[]` du snapshot, **additifs** MINOR ; les ajouts précédents de saisons/territoires restent actifs). Les champs `season`/`seasonIndex`
+> `engineVersion` = `0.20.0` (pile complète par défaut, REV-73). Les champs `season`/`seasonIndex`
 > (SYNE-072) donnent la saison courante (nom camelCase + index 0..3, déterministe depuis le tick).
 > Le champ `territories[]` (SYNE-073, présent seulement si `world.territories.enabled`) liste les
 > zones « points de survie » suivies `{id, x, y, radius, members[]}` : la **présence**
 > des entités délimite le territoire effectif (décision n°21) — `members[]` par identifiant
 > croissant, suivi déterministe 0 PRNG (DETERMINISM.md §3).
-> Les champs `obstacles[]`
-> (SYNE-071, ajout **additif**, MINOR) listent les constructions/obstacles du monde au tick :
-> `{id, x, y, radius}`, ordre d'insertion stable. Le champ `groups[]`
+> Le champ `groups[]`
 > (syne-060/061, ajout **additif**, MINOR) liste les groupes actifs au tick : `groupId`,
 > `members[]`, `size`, `leaderId`, `bornTick`, `cohesion` (cohésion moyenne au dernier LOD),
 > `decision`/`consensus` (dernière décision collective, `SYSTEMS_SPEC` §5).
 **Retraits 0.7.0 (11 décembre 2026).** `readCount` (dans `books[]`) et `memberCount` (dans `territories[]`) ont été retirés : ils valaient `readers.Count` et `members.Count`, recalculables par le lecteur. Aucun autre champ n'a été retiré.
+
+**Retraits 0.10.0 (REV-75, 12 décembre 2026).** Quatre éléments dont la capacité n'existait pas sont retirés : `obstacles[]` et `worldChanges[]` du snapshot, la trame `world_delta`, les événements `world.construction_placed`/`world.construction_removed` (la géométrie appartient à PRISM, aucun n'était émis), puis `books[]` du snapshot et les événements `world.book_written`/`world.book_read` (aucun écrivain). Les clés de configuration `world.events`, `world.obstacles`, `world.obstacleLayout` et `world.books` disparaissent. Aucun run ne change : ces champs étaient toujours vides ou ne sortaient jamais ; les empreintes de référence sont inchangées.
 
 > **Contrat 0.5.0 (arbitrage A0-3, additif)** : `maxBondDistance` et
 > `meanBondDistance` (distance maximale / moyenne des paires liées, arrondies à
@@ -194,7 +182,7 @@ Exemple (format condensé) :
 
 | Champ | Type | Description |
 | :-- | :-- | :-- |
-| `type` | string | Type d'événement (`decision_made`, `action_completed`, `tick_summary`, `agent_spawned`, `agent_died`, `message_sent`, `message_received`, `group_formed`, `group_dissolved`, `group_decision`, `world.construction_placed`, `world.construction_removed`, `world.season_changed`, `world.territory_membership_changed`, `world.book_written`, `world.book_read`...) |
+| `type` | string | Type d'événement (`decision_made`, `action_completed`, `tick_summary`, `agent_spawned`, `agent_died`, `message_sent`, `message_received`, `group_formed`, `group_dissolved`, `group_decision`, `world.season_changed`, `world.territory_membership_changed`...) |
 | `tick` | uint | Tick |
 | `agentId?` | string | Entité concernée |
 | `targetId?` | string | Cible |
@@ -243,12 +231,6 @@ Exemple :
 > le seuil fatal (énergie nulle, épuisement) — `agentId` = défunt, `cause = "exhaustion"`,
 > `value = {cause, species}` (Monographie §6.2.10). L'appelant purge ensuite l'esprit de la
 > cognition et des groupes (les groupes vides sont dissous).
-> **`world.construction_placed`/`world.construction_removed` (jalon SYNE ph11d, SYNE-071)** :
-> modification d'environnement **sans agentId** (événement du monde) — une construction posée
-> (`PlaceConstruction`) ou retirée (`RemoveConstruction`) d'un obstacle statique. `targetId` =
-> id de l'obstacle, `value = {id, x, y, radius}` (positions/rayon arrondis à 4 décimales).
-> Drainés par `ObservabilityTickEmitter` au tick suivant la modification, avant l'émission du
-> snapshot correspondant (chaque modification est émise **exactement une fois**).
 > **`world.season_changed` (jalon U8, SYNE-072)** : basculement du cycle de saisons (cycle actif
 > `world.seasons.enabled`) — événement du monde **sans agentId**, émis **au tick exact** du
 > basculement, uniquement quand la saison change. `targetId` = saison courante, `value =
@@ -277,17 +259,16 @@ Exemple :
 > porte `resolvedTick` (0 tant que l'engagement est en attente). Donnée brute seulement : aucun
 > compteur, aucune moyenne.
 
-> **`world.book_written` / `world.book_read` (SYNE-121)** : mutations émises après le snapshot correspondant. Écriture : `agentId` auteur, `targetId` livre, `value = {id, title, writtenTick, cost}`. Lecture : `agentId` lecteur, `targetId` livre, `value = {id, readBenefit}`. Le snapshot `books[]` (seulement si `world.books.enabled`) contient `{id, authorId, title, content, writtenTick, readers[]}`. Les lecteurs distincts conservent l’ordre de première lecture. Aucun effet cognitif n’est appliqué avant le futur moteur mémoire.
-
-### 2.3 `world.events` — journal du monde (contrat 0.9.0)
+### 2.3 `world.events` — journal du monde (contrat 0.10.0)
 
 Émis une fois par tick, et seulement si le tick a produit au moins un fait du monde. Charge utile :
 `{ "type": "world.events", "runId", "tick", "events": [ ... ] }` (`syne/Simulation.Core/Observability/ObservabilitySerializer.cs:317`).
 
-Chaque entrée du tableau est l'objet d'origine, avec son type et ses clés : `world_delta`, `world.season_changed`,
-`world.territory_membership_changed`, `world.book_written`, `world.book_read`, `world.construction_placed`,
-`world.construction_removed`, `agent_spawned`, `agent_died`, `group_formed`, `group_dissolved`, `group_decision`,
+Chaque entrée du tableau est l'objet d'origine, avec son type et ses clés : `world.season_changed`,
+`world.territory_membership_changed`, `agent_spawned`, `agent_died`, `group_formed`, `group_dissolved`, `group_decision`,
 `message_sent`, `message_received`. Aucun compteur, aucun total : une entrée ne porte que ce que la trame d'origine portait.
+Les entrées `world_delta`, `world.book_written`, `world.book_read`, `world.construction_placed` et
+`world.construction_removed` ont disparu avec le contrat 0.10.0 (REV-75) : leur capacité n'existait pas.
 
 Les traces par agent et par tick (`decision_made`, `action_completed`, `plan_changed`, `production_engagement`,
 `tick_summary`) restent **hors du journal**.
@@ -369,6 +350,6 @@ Le schéma SQLite (Annexe G) sert de **contrat de persistance** — voir `PERSIS
 ---
 
 ## Points restés ouverts dans ce document
-- Extension du `WorldSnapshot` : **clos de fait (constaté le 30/09/2026)** — le snapshot V0.1 expose agents, stocks, obstacles, groupes, territoires et livres actifs plus `worldChanges[]`/`actions[]` (cf. §2) ; les croyances/goals/relations ne sont **pas** exposées dans le snapshot (conformité à l'observabilité partielle §6.11) et transitent par les traces de décision et le contexte ECHOS. Toute extension future suit la règle MINOR/BREAKING ci-dessus.
-- Nomenclature des types d'`ExternalEvent` : **clos de fait (constaté le 30/09/2026)** — la nomenclature est fixée par le code (`ExternalEvent.cs`) et verrouillée par `ObservabilitySensorTests` (capteurs `message_sent`/`received`, `agent_died`, `agent_spawned`, `action_completed`) ; les événements `world.season_changed`, `world.territory_membership_changed` et `world.construction_placed/removed` sont documentés en §2. Toute extension suit la règle MINOR/BREAKING ci-dessus.
+- Extension du `WorldSnapshot` : **clos de fait (constaté le 30/09/2026)** — le snapshot expose agents, stocks, groupes, territoires actifs et `actions[]` (cf. §2) ; les croyances/goals/relations ne sont **pas** exposées dans le snapshot (conformité à l'observabilité partielle §6.11) et transitent par les traces de décision et le contexte ECHOS. Toute extension future suit la règle MINOR/BREAKING ci-dessus.
+- Nomenclature des types d'`ExternalEvent` : **clos de fait (constaté le 30/09/2026)** — la nomenclature est fixée par le code (`ExternalEvent.cs`) et verrouillée par `ObservabilitySensorTests` (capteurs `message_sent`/`received`, `agent_died`, `agent_spawned`, `action_completed`) ; les événements `world.season_changed` et `world.territory_membership_changed` sont documentés en §2. Toute extension suit la règle MINOR/BREAKING ci-dessus.
 - Multi-consommateur : **tranché en V0.1** — diffusion à tous les clients connectés (pas de règle single-consumer).

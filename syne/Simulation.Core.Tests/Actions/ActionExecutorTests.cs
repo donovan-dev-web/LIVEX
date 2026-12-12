@@ -104,45 +104,6 @@ public class ActionExecutorTests
     }
 
     [Fact]
-    public void Movement_DoesNotEnterObstacle()
-    {
-        // SYNE-041 : une entité évoluant près d'un obstacle n'entre jamais dans
-        // son intérieur (pas bloqué sur un obstacle).
-        var obstacle = new Obstacle("îlot", new Position(50, 50), radius: 20);
-        _world.AddObstacle(obstacle);
-        var rover = new Entity(new EntityId(9), "Entité B", name: null, new Position(100, 250), TraitSet.NeutralAll, bornAt: 0);
-        _world.AddEntity(rover);
-        MindState roverMind = new(_options);
-
-        for (ulong tick = 1; tick <= 200; tick++)
-        {
-            _executor.Execute(rover, roverMind, DesireKind.Explore, tick);
-        }
-
-        Assert.True(rover.Position.DistanceTo(obstacle.Position) >= obstacle.Radius);
-    }
-
-    [Fact]
-    public void Movement_BlockedOnAllSides_FallsBackInPlace()
-    {
-        // SYNE-077 : quand chaque pas direct est bloqué (entité encerclée par un
-        // obstacle englobant), le chemin A* est vide → repli « sur place » : la
-        // position reste invariante et le déplacement reste déterministe.
-        var rover = new Entity(new EntityId(11), "Encerclée", name: null, new Position(150, 150), TraitSet.NeutralAll, bornAt: 0);
-        _world.AddEntity(rover);
-        MindState roverMind = new(_options);
-        _world.AddObstacle(new Obstacle("filet", new Position(150, 150), radius: 13));
-
-        Position before = rover.Position;
-        for (ulong tick = 1; tick <= 200; tick++)
-        {
-            _executor.Execute(rover, roverMind, DesireKind.Explore, tick);
-        }
-
-        Assert.Equal(before, rover.Position);
-    }
-
-    [Fact]
     public void Rest_RecoversFatigueAndEnergyWithoutMoving()
     {
         Position before = _entity.Position;

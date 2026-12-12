@@ -10,7 +10,7 @@
 
 ## 1. Objectif
 
-Spécifications fonctionnelles des **sous-systèmes** du moteur SYNE. Chaque section référence la partie de la Monographie à implémenter. Les entités logiques, ressources, groupes, conflits, héritage/fusion, livres sont traités ici à niveau système.
+Spécifications fonctionnelles des **sous-systèmes** du moteur SYNE. Chaque section référence la partie de la Monographie à implémenter. Les entités logiques, ressources, groupes, conflits, héritage/fusion sont traités ici à niveau système.
 
 ## 2. Sous-systèmes techniques
 
@@ -29,9 +29,9 @@ Spécifications fonctionnelles des **sous-systèmes** du moteur SYNE. Chaque sec
 - **Autorité du monde** (P9, ADR-013 côté PRISM) : SYNE décrit son monde en **blocs** — 1 bloc = 1 m = 1 unité SYNE — et ne possède plus de géométrie propre en mode couplé : `PrismWorldAdapter` fournit entités, gisements, constructions, description du monde et A*, et les dimensions sont **lues** dans l'instantané PRISM. L'extraction est achevée (étape 3 de SYNE-220 livrée) : `Simulation.Core` ne contient plus de classes de monde.
 - Espace 2D logique, dimensions configurables (défaut 500×500).
 - Clamping des positions ; monde non-toroidal.
-- Obstacles statiques (cercle en V0.1, rectangle reporté) : blocage mouvement **et** ligne de vue (perception masquée, ADR-013) — depuis le jalon SYNE ph1.
+- Obstacles : la géométrie appartient à PRISM (SYNE-220 étape 3c). SYNE ne porte plus de structure d'obstacle ni de ligne de vue locale ; le déplacement et la ligne de vue sont observés côté PRISM (ADR-013).
 - Ressources : FoodSource / WaterSource (V1 : taux de régénération nul, eau infinie ; V2 : régénération + dégradation).
-- Saisons, territoires, événements du monde, obstacles : clés de configuration — `world.seasons` (bloc actif depuis **SYNE-072**, jalon U8 : `{enabled, seasonLengthTicks, initialSeason, cycle[]}` ; l'ancien drapeau booléen homonyme, mort, est remplacé par ce bloc — `enabled` remplit son rôle), `world.territories` (bloc actif depuis **SYNE-073**, jalon U8 — §3.10), `world.events`, `world.obstacles` (défauts Annexe H).
+- Saisons et territoires : clés de configuration — `world.seasons` (bloc actif depuis **SYNE-072**, jalon U8 : `{enabled, seasonLengthTicks, initialSeason, cycle[]}` ; l'ancien drapeau booléen homonyme, mort, est remplacé par ce bloc — `enabled` remplit son rôle), `world.territories` (bloc actif depuis **SYNE-073**, jalon U8 — §3.10).
 
 ### 3.10 Territoires (Monographie §6.5, décision n°21)
 
@@ -51,13 +51,10 @@ Spécifications fonctionnelles des **sous-systèmes** du moteur SYNE. Chaque sec
   dans le snapshot (`resources`, DATA_MODEL §8.1) ; **cycle de vie (SYNE-070)** : régénération
   `+ regenerationRate` par tick et dégradation périodique (`− regenerationRate × degradationTick`
   à chaque période, clamp ≥ 0) appliquées en fin de tick, 0 tirage PRNG ; les **sources spatiales**
-  → **V0.1 (SYNE-071, jalon U8)** : les constructions sont implémentées côté **monde** —
-  disques statiques `Obstacle {Id, Position, Radius}` (layout `world.obstacleLayout[]`,
-  CONFIGURATION §6.8), mutation dynamique validée (`AddObstacle` bornes/id unique + révision
-  `ObstacleRevision`), constructions tracées `PlaceConstruction`/`RemoveConstruction`
-  (modification d'environnement), grille A\* re-rasterisable (`Refresh()`, no-op déterministe,
-  SYNE-071) ; la **mécanique agentique** (qui construit, coût en bois/minéraux, durée) reste
-  ouverte (décision n°20). **Cycle de Saisons (SYNE-072, jalon U8)** : `world.seasons` (bloc
+  → **Constructions (SYNE-071)** : la capacité appartient à PRISM depuis SYNE-220 étape 3c.
+  SYNE ne pose ni ne retire aucune construction ; la **mécanique agentique** (qui construit,
+  coût en bois/minéraux, durée) reste ouverte (décision n°20).
+  **Cycle de Saisons (SYNE-072, jalon U8)** : `world.seasons` (bloc
   actif) module la **régénération/dégradation** en fin de tick par des facteurs par ressource
   (cycle déterministe de 4 saisons, saison = fonction pure du tick, CONFIGURATION §6.9) et émet
   `world.season_changed` au basculement (API_CONTRACTS §2.2). Les **sources spatiales** de
@@ -100,9 +97,10 @@ Spécifications fonctionnelles des **sous-systèmes** du moteur SYNE. Chaque sec
 
 ## 9. Livres / Persistance de connaissance (Monographie §3.18 (livres))
 
-- **Auteur** : écrit explicitement un livre matérialisant titre/contenu à un instant T. En V0.1 (SYNE-121), `SimulationLoop.WriteBook` débite le coût énergétique `world.books.writeCostEnergy`, poinçonne le tick, stocke le livre et émet `world.book_written` ; valeur par défaut provisoire, calibrage SYNE-120.
-- **Lecteur consultant** : `SimulationLoop.ReadBook` enregistre le lecteur distinct et émet `world.book_read` avec `world.books.readBenefit`. Le principe de bénéfice est livré ; l’effet sur cognition/confiance/savoir est différé au futur moteur mémoire (hors U8).
-- En V0.1 les opérations sont explicites et observationnelles : durée de rédaction, accès spatial et diffusion agentique restent ouverts.
+- **Capacité retirée (12 décembre 2026, REV-75).** Un livre n'a ni écrivain ni lecteur en run :
+  aucune action ne l'appelle. La connaissance des recettes vit dans `agents.knowledge` (§11.1).
+  Une écriture de livre redeviendra possible seulement comme **action qu'un agent choisit**
+  (désir + action + contrepartie de lecture), et cette conception est une pièce à part.
 
 ## 10. Observabilité interne (Monographie §3.15)
 
@@ -118,10 +116,9 @@ identique), qui préparent le gate G5 (« agents planifiant à partir de recette
 ### 11.1 Savoir des recettes (SYNE-222/224)
 
 - Recettes déclarées (`agents.knowledge`) injectées en **croyances durables** `recipe-<id>`
-  (`inputs`, `outputs`, `station`), de source `config` ; un livre peut les transmettre
-  (`recipe:` dans le texte, source `book:<id>`, `agents.knowledge.learnFromBooks`).
+  (`inputs`, `outputs`, `station`), de source `config`.
 - Une croyance durable ne décroît pas et n'expire jamais : c'est la distinction **fait observé /
-  savoir** (DATA_MODEL §6). Les livres ne font pas apprendre autre chose que des recettes.
+  savoir** (DATA_MODEL §6).
 
 ### 11.2 Mémoire spatiale par chunk (SYNE-221)
 
@@ -158,5 +155,4 @@ identique), qui préparent le gate G5 (« agents planifiant à partir de recette
 - **P9, planificateur** : enrichissement des règles de décomposition (plans de recettes, préconditions de station) et couverture de bout en bout du chemin `Blocked` — décision et conditions de réouverture dans ADR-019.
 - **Calibrage** : poids relatif du désir instrumental et de `socialize` (SYNE-227, phase P12) ; les mécanismes sont livrés, les valeurs ne sont pas calibrées.
 - Modèle d'héritage (fusion consentie) : logique cognitive exacte à détailler.
-- Coûts des livres (décisions n°18/19) : modèles économiques — **[tranchés] au niveau hérité/prototype** (coûts héritables, budgets par fusion §6.6.3).
 - Cycle des saisons : **livré** (SYNE-072, jalon U8, engineVersion 0.9.0 — fonction pure du tick, `world.seasons`, événement `world.season_changed`) et **actif par défaut** depuis REV-73 (`world.seasons.enabled: true`, pile complète) ; `--disable seasons` le retire. Les événements globaux du monde (type sécheresse/épidémie) restent une mécanique V2. *(réaligné le 30/09/2026 — ce point indiquait auparavant « non activée en V0.1 » ; réaligné le 12/12/2026 sur la pile complète)*

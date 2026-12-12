@@ -37,8 +37,6 @@ public class CausalOrderInvarianceTests
     private static SimulationLoop BuildScenario(ulong seed, ulong entityCount, bool reverseInsertion)
     {
         var world = new WorldType(new WorldSize(500, 500), spatialCellSize: 50);
-        world.AddObstacle(new Obstacle("rocher-1", new Position(250, 150), radius: 15));
-        world.AddObstacle(new Obstacle("rocher-2", new Position(420, 380), radius: 25));
 
         // Mêmes entités des deux côtés : la génération consomme le PRNG dans le
         // même ordre ; seule l'ordre d'INSERTION dans le monde diffère.

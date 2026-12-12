@@ -7,6 +7,13 @@
 
 namespace Simulation.Core.Configuration;
 
+/// <summary>
+/// Section <c>world</c> de la configuration. Elle ne porte que des propriétés du
+/// monde <b>observé</b> : la géométrie (grille, obstacles, gisements) appartient
+/// à PRISM (SYNE-220 étape 3c, REV-45). Les clés <c>world.events</c>,
+/// <c>world.obstacles</c>, <c>world.obstacleLayout</c> et <c>world.books</c> ont
+/// été retirées le 12 décembre 2026 (REV-75) : aucune n'avait de fonction.
+/// </summary>
 public sealed class WorldSettings
 {
     /// <summary>
@@ -23,41 +30,14 @@ public sealed class WorldSettings
     /// Voir <see cref="SeasonSettings"/>.
     /// </summary>
     public SeasonSettings Seasons { get; set; } = new();
-    public bool Events { get; set; }
-
-    /// <summary>
-    /// Active le placement des obstacles statiques configurés (SYNE-071).
-    /// Les constructions sont des obstacles statiques de la grille :
-    /// disposés par <see cref="ObstacleLayout"/> à l'init, poés/retirés en cours de run
-    /// par <c>World.PlaceConstruction</c>/<c>RemoveConstruction</c> (modification
-    /// d'environnement tracée, événement <c>world.construction_placed</c>).
-    /// </summary>
-    public bool Obstacles { get; set; }
-
-    /// <summary>
-    /// Layout initial des obstacles statiques (disques) posés à l'init quand
-    /// <see cref="Obstacles"/> est vrai (SYNE-071).
-    /// </summary>
-    public List<StaticObstacleSettings> ObstacleLayout { get; set; } = [];
 
     /// <summary>
     /// Zones de territoire (SYNE-073) :
     /// bloc <c>world.territories</c>. V0.1 : concept d'**observation** — la
     /// présence des entités dans une zone délimite le territoire effectif,
     /// suivi par la boucle et émis sans aucun comportement agentique.
-    /// Désactivé par défaut ⇒ trajectoire du scénario de référence inchangée.
     /// </summary>
     public TerritorySettings Territories { get; set; } = new();
-
-    /// <summary>
-    /// Livres (SYNE-121) : bloc
-    /// <c>world.books</c>. V0.1 : écriture/consultation via l'API de la boucle
-    /// (coût en énergie payé par l'auteur ; bénéfice de lecture
-    /// posé en principe —), activités seulement si
-    /// <c>enabled</c>. Désactivé par défaut ⇒ trajectoire du scénario de référence
-    /// inchangée (re-pin contractuel).
-    /// </summary>
-    public BookSettings Books { get; set; } = new();
 
     /// <summary>
     /// SYNE-220 étape 2 (bascule par profil) : quand vrai, SYNE ne génère

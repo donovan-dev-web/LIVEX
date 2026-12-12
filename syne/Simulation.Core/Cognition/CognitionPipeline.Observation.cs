@@ -174,27 +174,6 @@ public sealed partial class CognitionPipeline
     }
 
     /// <summary>
-    /// Apprend les recettes déclarées dans un livre lu (SYNE-224) : le savoir
-    /// enseigné devient durable et daté, exactement comme la connaissance
-    /// initiale — mais sa source dit <b>de quel livre</b> il vient.
-    /// </summary>
-    /// <returns>Nombre de recettes apprises (0 si le livre n'en déclare aucune).</returns>
-    public int LearnFromBook(Simulation.Core.World.Book book, ulong readerId, ulong currentTick)
-    {
-        ArgumentNullException.ThrowIfNull(book);
-        if (!_options.Agents.Knowledge.LearnFromBooks || !HasMind(readerId))
-        {
-            return 0;
-        }
-
-        return KnowledgeBuilder.LearnRecipeKnowledge(
-            MindOf(readerId).Beliefs,
-            string.Concat("book:", book.Id),
-            book.Content,
-            currentTick);
-    }
-
-    /// <summary>
     /// Stockage d'une observation : <b>mémoire</b> (récit canonique, source) puis
     /// <b>croyance</b> révisée par la formule du chapitre XI
     /// (<see cref="BeliefSet.ApplyObservation"/>) — croyance de <b>gisement</b>

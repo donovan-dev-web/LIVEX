@@ -65,9 +65,9 @@ erDiagram
 - L'**état complet du PRNG (4 × ulong)** est sauvegardé dans `tick_states.rng_state`.
 - Reprise au tick N : charger `rng_state`, l'état du monde à N, poursuivre. Pas de re-détermination par re-jouage.
 - Règle : `System.Random` est interdit (non stable entre runtimes, état non sérialisable) — §3.6.3.
-- **Snapshot bit-à-bit (`SimulationSnapshot`)** : qui — monde (taille + cellule, obstacles, entités au trait près, réserves **en place** `ResourceStocks.RestoreState`), cognition par entité (besoins, mémoire+séquence, croyances, confiance, files de messages non éphémères + relais, taux de succès, intention, objectif collectif, **holdover `LastDecision`**), groupes actifs + `NextGroupId`, et le PRNG 4×64. Les états dérivés (grille spatiale, cache A*, buffers par-tick) sont reconstruits déterministiquement à la restauration. Validé par `PersistenceTests.ReloadFromSnapshot_ContinuesBitForBitIdenticalToUninterruptedRun` (hash bit-à-bit du run relancé == run ininterrompu).
+- **Snapshot bit-à-bit (`SimulationSnapshot`)** : qui — monde (taille + cellule, entités au trait près, réserves **en place** `ResourceStocks.RestoreState`), cognition par entité (besoins, mémoire+séquence, croyances, confiance, files de messages non éphémères + relais, taux de succès, intention, objectif collectif, **holdover `LastDecision`**), groupes actifs + `NextGroupId`, et le PRNG 4×64. Les états dérivés (grille spatiale, cache A*, buffers par-tick) sont reconstruits déterministiquement à la restauration. Validé par `PersistenceTests.ReloadFromSnapshot_ContinuesBitForBitIdenticalToUninterruptedRun` (hash bit-à-bit du run relancé == run ininterrompu).
 
-Les livres (SYNE-121) sont inclus dans le `WorldSnapshotDto` (contenu, auteur, tick d’écriture et lecteurs) afin que la reprise conserve les consultations déjà enregistrées. Le codec JSON évolue au schéma 3 ; le schéma relationnel SQLite reste à la version 2.
+Le codec JSON est au schéma 5 ; le schéma relationnel SQLite reste à la version 2. Les listes `obstacles` et `books` ne sont plus écrites (REV-75, 12 décembre 2026) : la première était toujours vide (géométrie PRISM), la seconde n'avait aucun écrivain. Une liste absente vaut une liste vide à la lecture, donc un fichier antérieur reste lisible.
 
 ### 4.1 Ajouts P9 au snapshot (tous additifs)
 
@@ -85,7 +85,7 @@ Le snapshot ne suppose plus que SYNE possède le monde. `SimulationSnapshot.Worl
 
 | Capture | Monde | Usage |
 | :-- | :-- | :-- |
-| `Capture(loop)` | complet (`world` : taille, obstacles, entités, gisements, réserves, livres, territoires) | run **local**, reprise autosuffisante — format et hash **inchangés** (le champ `worldReference` n'est écrit que pour une capture cognitive) |
+| `Capture(loop)` | complet (`world` : taille, entités, gisements, réserves, territoires) | run **local**, reprise autosuffisante — format et hash **inchangés** (le champ `worldReference` n'est écrit que pour une capture cognitive) |
 | `CaptureCognition(loop, contentHash?)` | **absent** | run **couplé** : le monde appartient à PRISM, seul l'état que l'hôte ne peut pas reconstruire est persisté |
 
 - Un snapshot cognitif porte à la place une **référence de monde** `worldReference { width, height, cellSize, contentHash? }` :
@@ -124,7 +124,7 @@ En mode couplé, deux sauvegardes doivent rester **alignées** : le checkpoint P
 
 ## 6. Compatibilité et migration
 
-- `schemaVersion` propre à la persistance, versionnée (`SchemaVersion = 3` pour le snapshot JSON (livres SYNE-121), `PRAGMA user_version = 2` pour le schéma SQLite).
+- `schemaVersion` propre à la persistance, versionnée (`SchemaVersion = 5` pour le snapshot JSON, `PRAGMA user_version = 2` pour le schéma SQLite). Les listes `obstacles` et `books` ne sont plus écrites (REV-75) : une liste absente vaut une liste vide à la lecture, donc un fichier antérieur reste lisible.
 - Changements de schéma = script de migration + évolution MINOR/MAJOR selon `VERSIONING.md` (format de persistance = contrat).
 
 ---

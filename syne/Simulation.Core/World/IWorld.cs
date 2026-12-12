@@ -6,9 +6,10 @@ namespace Simulation.Core.World;
 /// <summary>
 /// Monde <b>observé</b> (SYNE-220 étape 3c) : SYNE ne possède plus de géométrie
 /// locale. Il ne connaît que les entités (et leurs positions observées), les
-/// territoires (analyse sociale) et les livres (savoir), plus la référence de
-/// contenu du monde (dimensions, cellule, empreinte). Toute géométrie
-/// (grille, obstacles, gisements, roue temporelle locale) a migré vers PRISM.
+/// territoires (analyse sociale), plus la référence de contenu du monde
+/// (dimensions, cellule, empreinte). Toute géométrie (grille, obstacles,
+/// gisements, roue temporelle locale) a migré vers PRISM ; les livres et les
+/// mutations d'environnement ont été retirés le 12 décembre 2026 (REV-75).
 /// </summary>
 public interface IWorld
 {
@@ -21,16 +22,8 @@ public interface IWorld
 
     IReadOnlyList<Territory> Territories { get; }
 
-    IReadOnlyList<Book> Books { get; }
-
-    // --- Shims de compatibilité (géométrie retirée du moteur) ---
+    /// <summary>Grille spatiale des entités observées (index, pas géométrie de monde).</summary>
     SpatialGrid Grid { get; }
-    IReadOnlyList<Obstacle> Obstacles { get; }
-    ulong ObstacleRevision { get; }
-    IReadOnlyList<EnvironmentChange> LastEnvironmentChanges { get; }
-    void ClearEnvironmentChanges();
-
-    void AddBook(Book book);
 
     /// <summary>Ajoute une entité au monde (naissance, peuplement initial).</summary>
     void AddEntity(Simulation.Core.Entities.Entity entity);

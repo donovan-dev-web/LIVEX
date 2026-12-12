@@ -20,11 +20,10 @@ Les valeurs effectives ci-dessous constituent les baselines V0.1 héritées, pro
 | Déclencheurs faim / soif / fatigue | 50 / 50 / 70 | `needs.*TriggerThreshold` |
 | Réserves initiales nourriture / eau / bois / minéraux | 100 / 1000 / 50 / 0 | `SimulationOptions` |
 | Régénération initiale nourriture / eau / bois / minéraux | 0 / 5 / 0,1 / 0 par tick | `SimulationOptions` |
-| Écriture d'un livre / bénéfice de lecture | 20 énergie / 1 unité | `world.books.*`, livres désactivés par défaut |
 
 Le rapport ECHOS post-run (`GET /api/runs/{id}/calibration`) agrège de façon déterministe les résumés de ticks, événements et métriques par moteur. Il est en lecture seule, horodatage exclu, et ne modifie ni configuration ni run. La revue humaine compare les rapports entre seeds/configurations avant toute décision de calibration.
 
-Les coûts, matériaux et durées d'une construction agentique restent non implémentés et ouverts selon la décision 20 ; aucune baseline n'est inventée ici. L'effet cognitif des livres dépend du futur moteur mémoire et reste hors de ce jalon.
+Les coûts, matériaux et durées d'une construction agentique restent non implémentés et ouverts selon la décision 20 ; aucune baseline n'est inventée ici. Les livres (SYNE-121) et leur coût d'écriture sont retirés depuis le 12 décembre 2026 (REV-75) : aucune baseline ne les porte.
 
 ## Conséquences
 

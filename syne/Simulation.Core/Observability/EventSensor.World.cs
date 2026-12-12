@@ -24,53 +24,6 @@ public static partial class EventSensor
 {
 
     /// <summary>
-    /// Événement <c>world.construction_placed</c> (SYNE-071) : pose d'une construction
-    /// (= obstacle statique) — modification d'environnement tracée.
-    /// Événement d'environnement (pas d'agent porteur) : identifiant, position et
-    /// rayon de l'obstacle posé.
-    /// </summary>
-    public static ExternalEvent ConstructionPlaced(ulong tick, Simulation.Core.World.Obstacle obstacle)
-    {
-        ArgumentNullException.ThrowIfNull(obstacle);
-        var value = new System.Text.Json.Nodes.JsonObject
-        {
-            ["id"] = obstacle.Id,
-            ["x"] = Math.Round(obstacle.Position.X, 4),
-            ["y"] = Math.Round(obstacle.Position.Y, 4),
-            ["radius"] = Math.Round(obstacle.Radius, 4),
-        };
-        return new ExternalEvent(
-            ObservabilityContract.ConstructionPlaced,
-            tick,
-            TargetId: obstacle.Id,
-            Value: value);
-    }
-
-
-    /// <summary>
-    /// Événement <c>world.construction_removed</c> (SYNE-071) : retrait d'une
-    /// construction — modification d'environnement tracée, même charge utile que
-    /// la pose (identifiant, position, rayon de l'obstacle retiré).
-    /// </summary>
-    public static ExternalEvent ConstructionRemoved(ulong tick, Simulation.Core.World.Obstacle obstacle)
-    {
-        ArgumentNullException.ThrowIfNull(obstacle);
-        var value = new System.Text.Json.Nodes.JsonObject
-        {
-            ["id"] = obstacle.Id,
-            ["x"] = Math.Round(obstacle.Position.X, 4),
-            ["y"] = Math.Round(obstacle.Position.Y, 4),
-            ["radius"] = Math.Round(obstacle.Radius, 4),
-        };
-        return new ExternalEvent(
-            ObservabilityContract.ConstructionRemoved,
-            tick,
-            TargetId: obstacle.Id,
-            Value: value);
-    }
-
-
-    /// <summary>
     /// Événement <c>world.season_changed</c> (SYNE-072) : basculement d'une saison à
     /// l'autre au tick du changement (cycle actif <c>world.seasons.enabled</c>) —
     /// déterminisme total (fonction pure du tick, 0 tirage PRNG).
@@ -115,35 +68,5 @@ public static partial class EventSensor
             Value: value);
     }
 
-    /// <summary>Écriture d'un livre (SYNE-121) : coût énergétique payé par l'auteur.</summary>
-    public static ExternalEvent BookWritten(ulong tick, Simulation.Core.World.BookChange change)
-    {
-        ArgumentNullException.ThrowIfNull(change);
-        var value = new System.Text.Json.Nodes.JsonObject
-        {
-            ["id"] = change.Book.Id,
-            ["title"] = change.Book.Title,
-            ["writtenTick"] = change.Book.WrittenTick,
-            ["cost"] = Math.Abs(change.Value),
-        };
-        return new ExternalEvent(ObservabilityContract.BookWritten, tick,
-            AgentId: change.Book.AuthorId.ToString(CultureInfo.InvariantCulture),
-            TargetId: change.Book.Id, Value: value);
-    }
-
-
-    /// <summary>Consultation d'un livre (SYNE-121) : bénéfice de principe configuré.</summary>
-    public static ExternalEvent BookRead(ulong tick, Simulation.Core.World.BookChange change)
-    {
-        ArgumentNullException.ThrowIfNull(change);
-        var value = new System.Text.Json.Nodes.JsonObject
-        {
-            ["id"] = change.Book.Id,
-            ["readBenefit"] = change.Value,
-        };
-        return new ExternalEvent(ObservabilityContract.BookRead, tick,
-            AgentId: change.ReaderId?.ToString(CultureInfo.InvariantCulture),
-            TargetId: change.Book.Id, Value: value);
-    }
 
 }

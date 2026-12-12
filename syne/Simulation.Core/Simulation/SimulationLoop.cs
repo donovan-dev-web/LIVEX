@@ -36,7 +36,6 @@ public sealed partial class SimulationLoop
     private readonly Simulation.Core.Configuration.SeasonSettings _effectiveSeasons;
     private readonly List<Simulation.Core.Configuration.SeasonChange> _seasonChanges = new();
     private readonly List<Simulation.Core.World.TerritoryMembershipChange> _territoryChanges = new();
-    private readonly List<Simulation.Core.World.BookChange> _bookChanges = new();
     private System.Collections.Generic.Dictionary<string, System.Collections.Generic.HashSet<ulong>> _territoryMembership =
         new(System.StringComparer.Ordinal);
     private Xoshiro256StarStar _rng;
@@ -104,5 +103,40 @@ public sealed partial class SimulationLoop
         InitializeResourceModel(world, options, dt);
         _autoSaveEveryNTicks = Math.Max(1, autoSaveEveryNTicks);
         _autosaveHandler = autosaveHandler;
+    }
+
+    /// <summary>
+    /// Avance d'un tick (1 minute simulée) puis exécute le
+    /// pipeline cognitif BDI (U1, SYNE-010) dans l'ordre causal strict. Le PRNG
+    /// n'avance que d'un tirage par tick (contrat).
+    /// </summary>
+    public void AdvanceOneTick()
+    {
+        CurrentTick += 1;
+        _rng = _rng.NextUInt64(out _);
+        if (_budget is null)
+        {
+            _cognition.Step(CurrentTick);
+            AdvanceResources();
+        }
+        else
+        {
+            long start = Stopwatch.GetTimestamp();
+            _cognition.Step(CurrentTick);
+            using (TickPhaseScope resourcesScope = _budget.Begin(TickPhase.EventsGroupsPopulation))
+            {
+                AdvanceResources();
+            }
+
+            double elapsedMs = (Stopwatch.GetTimestamp() - start) * (1000.0 / Stopwatch.Frequency);
+            _budget.RecordPipelineTick(elapsedMs);
+        }
+
+        if (_autosaveHandler is not null && CurrentTick % (ulong)_autoSaveEveryNTicks == 0)
+        {
+            _autosaveHandler(this);
+        }
+
+        TrackTerritoryMembership();
     }
 }

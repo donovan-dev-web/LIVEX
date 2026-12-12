@@ -47,33 +47,13 @@ public static class ObservabilitySerializer
             ["aliveCount"] = snapshot.AliveCount,
             ["agents"] = agents,
             ["resources"] = ResourcesJson(snapshot.Resources),
-            ["obstacles"] = ObstaclesJson(snapshot.Obstacles),
             ["groups"] = GroupsJson(snapshot.Groups),
             ["season"] = snapshot.Season,
             ["seasonIndex"] = snapshot.SeasonIndex,
             ["territories"] = TerritoriesJson(snapshot.Territories),
-            ["books"] = BooksJson(snapshot.Books),
-            ["worldChanges"] = WorldChangesJson(snapshot.WorldChanges),
             ["actions"] = ActionsJson(snapshot.Actions),
         };
         return message;
-    }
-
-    private static JsonArray WorldChangesJson(IReadOnlyList<WorldChangeSnapshot> changes)
-    {
-        var array = new JsonArray();
-        foreach (WorldChangeSnapshot change in changes)
-        {
-            array.Add(new JsonObject
-            {
-                ["kind"] = change.Kind,
-                ["id"] = change.Id,
-                ["x"] = change.X,
-                ["y"] = change.Y,
-                ["radius"] = change.Radius,
-            });
-        }
-        return array;
     }
 
     private static JsonArray ActionsJson(IReadOnlyList<ActionSnapshot> actions)
@@ -123,61 +103,6 @@ public static class ObservabilitySerializer
                 // `members` (même tableau, même message) : un agrégat recalculable, émis
                 // à chaque tick pour chaque zone.
                 ["members"] = members,
-            });
-        }
-
-        return array;
-    }
-
-    /// <summary>
-    /// Livres au serializer (SYNE-121) :
-    /// chaque livre est émis en <c>{id, authorId, title, writtenTick, readers[]}</c>
-    /// (lecteurs distincts dans l'ordre de première consultation) ; `readCount` a été
-    /// retiré le 11 décembre 2026 (REV-50) comme agrégat recalculable
-    /// — champ books[] additif, émis seulement quand world.books.enabled est actif
-    /// (désactivé par défaut ⇒ trajectoire du scénario de référence inchangée,
-    /// checksums dorés ré-épinglés inchangés, pin contractuel).
-    /// </summary>
-    private static JsonArray BooksJson(IReadOnlyList<BookSnapshot> books)
-    {
-        var array = new JsonArray();
-        foreach (BookSnapshot book in books)
-        {
-            var readers = new JsonArray();
-            foreach (ulong reader in book.Readers)
-            {
-                readers.Add(reader);
-            }
-
-            array.Add(new System.Text.Json.Nodes.JsonObject
-            {
-                ["id"] = book.Id,
-                ["authorId"] = book.AuthorId,
-                ["title"] = book.Title,
-                ["content"] = book.Content,
-                ["writtenTick"] = book.WrittenTick,
-                // REV-50 (11 décembre 2026) : `readCount` retiré. C'était le compte de
-                // `readers` (même tableau, même message) : un agrégat recalculable, émis
-                // à chaque tick pour chaque livre. Voir
-                // docs/reviews/REV-50-ALLEGEMENT-EMISSIONS-2026-12-11.md.
-                ["readers"] = readers,
-            });
-        }
-
-        return array;
-    }
-
-    private static JsonArray ObstaclesJson(IReadOnlyList<ObstacleSnapshot> obstacles)
-    {
-        var array = new JsonArray();
-        foreach (ObstacleSnapshot obstacle in obstacles)
-        {
-            array.Add(new System.Text.Json.Nodes.JsonObject
-            {
-                ["id"] = obstacle.Id,
-                ["x"] = obstacle.X,
-                ["y"] = obstacle.Y,
-                ["radius"] = obstacle.Radius,
             });
         }
 
@@ -282,31 +207,6 @@ public static class ObservabilitySerializer
         return message;
     }
 
-    public static JsonObject WorldDeltaMessage(
-        ulong tick, string runId, IReadOnlyList<EnvironmentChange> changes)
-    {
-        var array = new JsonArray();
-        foreach (EnvironmentChange change in changes)
-        {
-            array.Add(new JsonObject
-            {
-                ["kind"] = change.Kind == EnvironmentChangeKind.Added ? "added" : "removed",
-                ["id"] = change.Obstacle.Id,
-                ["x"] = change.Obstacle.Position.X,
-                ["y"] = change.Obstacle.Position.Y,
-                ["radius"] = change.Obstacle.Radius,
-            });
-        }
-
-        return new JsonObject
-        {
-            ["type"] = ObservabilityContract.WorldDelta,
-            ["runId"] = runId,
-            ["tick"] = tick,
-            ["changes"] = array,
-        };
-    }
-
     /// <summary>
     /// Journal du monde (REV-47) : une trame par tick qui réunit les faits du monde
     /// déjà émis ce tick-là, dans l'ordre d'émission. Chaque entrée est <b>le même
@@ -333,19 +233,6 @@ public static class ObservabilitySerializer
             ["tick"] = tick,
             ["events"] = events,
         };
-    }
-
-    /// <summary>
-    /// Entrée de journal pour une modification d'environnement (REV-47) : même
-    /// charge utile que la trame <c>world_delta</c>, sans <c>runId</c> (il est porté
-    /// une fois par le journal).
-    /// </summary>
-    public static JsonObject WorldDeltaEntry(ulong tick, IReadOnlyList<EnvironmentChange> changes)
-    {
-        ArgumentNullException.ThrowIfNull(changes);
-        JsonObject message = WorldDeltaMessage(tick, ObservabilityContract.RunIdFor(0), changes);
-        message.Remove("runId");
-        return message;
     }
 
     public static string ToJsonText(JsonObject message) => message.ToJsonString(Options);

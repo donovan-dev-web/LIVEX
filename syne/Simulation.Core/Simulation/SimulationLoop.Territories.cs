@@ -17,14 +17,6 @@ public sealed partial class SimulationLoop
     /// <summary>Vide la file des changements d'appartenance (drain d'observabilité).</summary>
     public void ClearTerritoryChanges() => _territoryChanges.Clear();
 
-    /// <summary>
-    /// Mutations de livres survenues depuis la dernière collecte (SYNE-121) :
-    /// vidées (<see cref="ClearBookChanges"/>) par la couche d'observabilité
-    /// après réémission — même protocole que les changements de saison, de
-    /// territoire et de constructions (drain).
-    /// </summary>
-    public IReadOnlyList<Simulation.Core.World.BookChange> LastBookChanges => _bookChanges;
-
 
     /// <summary>
     /// Identifiants des entités présentes dans la zone <paramref name="zoneId"/>
