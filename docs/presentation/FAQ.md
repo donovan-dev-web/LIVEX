@@ -20,7 +20,7 @@ LIVEX ne cherche pas à étudier l'apprentissage ou l'amélioration individuelle
 
 ## 2. LIVEX prouve-t-il que les sociétés émergent « comme ça » ?
 
-**Non.** Un score d'émergence est une **mesure particulière**, pas une preuve. ECHOS documente explicitement ses limites (`../echos/LIMITATIONS.md`) : les catégories de mesure reflètent les choix du développeur, et un phénomène rare peut passer inaperçu.
+**Non.** Un indice d'émergence est une **mesure particulière**, pas une preuve. ECHOS documente explicitement ses limites (`../echos/LIMITATIONS.md`) : les catégories de mesure reflètent les choix du développeur, et un phénomène rare peut passer inaperçu.
 
 ## 3. Pourquoi tant d'importance au déterminisme ?
 

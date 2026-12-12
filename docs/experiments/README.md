@@ -35,7 +35,7 @@ Chaque protocole fixe :
   est une procédure : les seuils sont figés dans le protocole, puis recopiés tels quels dans le
   fichier de préenregistrement du paquet, **avant** le premier run. Tant qu'un seuil porte la
   mention *à faire*, l'expérience n'est pas exécutable comme preuve.
-- **Un score composite ECHOS n'est jamais une preuve à lui seul.** Les métriques citées sont
+- **Un indice composite ECHOS n'est jamais une preuve à lui seul.** Les métriques citées sont
   indépendantes du score, ou explicitement marquées exploratoires.
 - **Un résultat nul est publiable.** Le résultat positif visé (au moins une seed sur cinq) est un
   objectif de découverte, jamais une condition d'acceptation du code.

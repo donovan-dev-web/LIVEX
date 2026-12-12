@@ -60,7 +60,7 @@ Voir `syne/ARCHITECTURE.md`.
 
 Source : Monographie Partie 4.
 
-- **Rôle** : observe, analyse et pilote la simulation ; expose des métriques, un score d'émergence, une analyse causale et la comparaison d'expériences.
+- **Rôle** : observe, analyse et pilote la simulation ; expose des métriques, un indice d'émergence, une analyse causale et la comparaison d'expériences.
 - **Implémentation V0.1** : backend d'analyse **Python (FastAPI, API locale)** sur la base des moteurs de métriques ; stockage SQLite / fichiers Parquet. **Moteur sans interface** : aucune page web, aucun shell de bureau (ADR-007) ; les séries et le rapport sont présentés par le Launcher, dans ses fenêtres natives.
 - **Contrats d'entrée** : ingestion SYNE historique par WebSocket 5180 ; un adaptateur distinct valide et persiste aussi les enveloppes du flux de lecture PRISM, avec `contentHash` et séquence. L'ingestion PRISM est branchée : le cycle de production d'un run l'appelle (`POST /ingest/prism`). Son état daté se lit dans le statut transversal.
 - **Contrats de sortie** : API REST (liste des runs, métriques, comparaison, export). Aucune interface n'est exposée par ECHOS.

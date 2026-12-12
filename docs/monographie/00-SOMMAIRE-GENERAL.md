@@ -1,6 +1,9 @@
 # LIVEX : Monographie générale
 
-> **Livre daté.** Édition arrêtée au 4 novembre 2026. Ce livre ne fait pas foi pour les versions ni les chiffres : voir `README.md` et [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md). Les corrections passent par une nouvelle édition, consignée dans [`REGISTRE-EDITION-2.md`](REGISTRE-EDITION-2.md).
+> **Édition datée du 4 novembre 2026.** Ce livre est figé par édition : il décrit le projet
+> à cette date. La documentation du dépôt fait foi pour l'état courant. La prochaine édition
+> est prévue à la livraison de la V2. Les corrections de l'édition en cours passent par
+> [`REGISTRE-EDITION-2.md`](REGISTRE-EDITION-2.md).
 
 **Question directrice : peut-on construire un environnement virtuel régi par des lois fondamentales, au sein duquel des entités autonomes peuvent produire des comportements et des structures qui n'ont pas été explicitement programmés ?**
 

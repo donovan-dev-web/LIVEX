@@ -70,7 +70,7 @@ qu'il portait.
 | :-- | :-- |
 | J1 | Ingestion de 2 runs de démo → séries complètes en SQLite (déterministes et alignées sur SYNE) |
 | J2 | 7 moteurs calculés sur fixtures = golden files (18+ tests du prototype porte-unitaire reconduits) |
-| J3 | Score d'émergence dans [0,1] et stable entre runs identiques — **LIVRÉ (preuve `test_j3_determinism.py`, moteur `EmergenceIndicators`)** |
+| J3 | Indice d'émergence dans [0,1] et stable entre runs identiques — **LIVRÉ (preuve `test_j3_determinism.py`, moteur `EmergenceIndicators`)** |
 | J4 | Comparaison seed=12345, sociabilité 0.2 vs 0.8 → divergence mesurable et reproductible |
 | J5 | API REST couverte par tests, ≥ 80 % — **LIVRÉ (preuve `test_api_routes.py` + `test_sqlite_store.py`/`test_pipeline.py` étendus, couverture totale 98,2 %)** ; étendue U5 : traces de décision exposées et profilage couvert (preuve `test_instrumentation.py`, 181 tests) |
 

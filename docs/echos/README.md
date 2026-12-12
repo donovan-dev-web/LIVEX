@@ -54,7 +54,7 @@ uvicorn echos.api.app:app --host 127.0.0.1 --port 5000
 | `METRICS_SPEC.md` | Les 7 moteurs de métriques |
 | `ANALYSIS_FOUNDATIONS.md` | Fondements scientifiques et mathématiques : équations, justifications, interprétations (tout le cœur analytique) |
 | `DYNAMIC_VIABILITY_INDEX.md` | **[DRAFT]** Indice de viabilité dynamique (DVI) : spécification mathématique du régime dynamique viable (composantes, noyau géométrique, régimes, post-run) — successeur conceptuel d'`EmergenceScore`, non implémenté |
-| `EMERGENCE_INDICATORS.md` | Score d'émergence, auto-détection |
+| `EMERGENCE_INDICATORS.md` | Indice d'émergence, auto-détection |
 | `CAUSAL_ANALYSIS.md` | Reconstruction causale et limites |
 | `EXPERIMENT_COMPARISON.md` | Comparaison de runs, reproductibilité |
 | `API_REST.md` | Endpoints |

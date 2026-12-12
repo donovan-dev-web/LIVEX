@@ -1,6 +1,9 @@
 # Chapitre 7. PRISM : simuler le monde, puis le représenter
 
-> **Livre daté.** Partie de l'édition arrêtée au 4 novembre 2026. Ne fait pas foi pour les versions ni les chiffres : voir `README.md` et le statut courant.
+> **Édition datée du 4 novembre 2026.** Ce livre est figé par édition : il décrit le projet
+> à cette date. La documentation du dépôt fait foi pour l'état courant. La prochaine édition
+> est prévue à la livraison de la V2. Les corrections de l'édition en cours passent par
+> [`../REGISTRE-EDITION-2.md`](../REGISTRE-EDITION-2.md).
 
 PRISM a changé de fonction entre les deux versions de LIVEX. En V1, PRISM est
 un projet Unreal et son plugin PRISM-LDK reçoit les données du moteur SYNE pour

@@ -1,6 +1,9 @@
 # Avant-propos. Pourquoi ce livre, comment le lire, ce qu'il ne promet pas
 
-> **Livre daté.** Partie de l'édition arrêtée au 4 novembre 2026. Ne fait pas foi pour les versions ni les chiffres : voir `README.md` et le statut courant.
+> **Édition datée du 4 novembre 2026.** Ce livre est figé par édition : il décrit le projet
+> à cette date. La documentation du dépôt fait foi pour l'état courant. La prochaine édition
+> est prévue à la livraison de la V2. Les corrections de l'édition en cours passent par
+> [`REGISTRE-EDITION-2.md`](REGISTRE-EDITION-2.md).
 
 ## 1. Pourquoi ce livre existe
 

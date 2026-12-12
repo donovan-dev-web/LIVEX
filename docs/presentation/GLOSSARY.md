@@ -21,7 +21,7 @@ Architecture Decision Record — document structuré qui consigne une décision 
 ### Agent (entité)
 L'**agent** est l'être simulé de LIVEX : un état, des besoins, une perception, une mémoire, des croyances, des capacités, une décision et des actions. Le moteur fournit les structures, jamais les conduites. (Monographie §3.7)
 
-`Entité` est un terme générique, réservé aux définitions abstraites (BDI, ontologie) ; dans la documentation de LIVEX, écrire `agent`. `Habitant` désigne les personnages des jeux scriptés que le projet critique, jamais un agent de LIVEX.
+`Entité` est un terme générique : admis **uniquement** dans les définitions abstraites (BDI, ontologie), **interdit ailleurs**. Dans la documentation de LIVEX, écrire `agent`. `Habitant` désigne les personnages des jeux scriptés que le projet critique, jamais un agent de LIVEX.
 
 ## B
 
@@ -49,7 +49,7 @@ Séquence d'opérations causales exécutée à chaque tick. Cible V0.1 : 15 éta
 Modification volontaire de paramètres pour rendre un monde viable. Elle change la trajectoire : elle impose donc un changement de version et le recalcul des empreintes.
 
 ### Campagne
-Ensemble paramétré de runs reproductibles, unité de partage et d'archivage. Le run reste l'unité d'échec et de reprise.
+Ensemble de runs reproductibles avec leurs graines, leurs paramètres et leur cadre d'expérience : l'unité de partage et d'archivage. Une campagne **peut vivre sur plusieurs sessions**. Le run reste l'unité d'échec et de reprise.
 
 ### Chantier
 Structure en cours de construction dans PRISM V2 : un **gabarit** (template) posé sur un site, avec un volume, un travail requis en ticks et des matériaux dus. Un chantier est réservé par son initiateur, progresse par contributions horodatées (plusieurs agents, sans message dirigé), publie son avancement par la **perception différentielle** et peut être abandonné. Ses droits (`build`, `use`) séparent propriétaire, agents et groupes. (PRISM-090/091/093)
@@ -62,6 +62,9 @@ Classement des quantités face à un changement d'échelle temporelle : classes 
 
 ### Cohésion
 Force d'un lien social, `min(confiance réciproque) × affinité`. Un lien exige une confiance réciproque suffisante et une affinité supérieure à un.
+
+### Communauté
+Ensemble de **groupes persistants**, mesuré dans une campagne : les groupes qui durent au-delà du renouvellement de leurs membres et se recomposent (protocole E1 Colonies). Si la mesure ne soutient pas le mot, le mot reste un horizon.
 
 ### Croyance (Belief)
 Représentation structurée d'un fait avec une **confiance** (0-1) et une source (perception, mémoire, communication, inférence). Une croyance est « vraie » pour l'entité si confiance ≥ 0.5. (Monographie §3.11)
@@ -115,6 +118,9 @@ Structure de données (cellules uniformes) accélérant les requêtes de percept
 ### Hystérésis
 Marge qu'une action concurrente doit dépasser avant de remplacer l'action courante, pour éviter l'oscillation.
 
+### Indice d'émergence
+Indicateur composite exploratoire d'ECHOS, avec ses contributions publiées. On dit **indice**, pas score : un indice se lit et s'interprète, un score suggère un classement et une note. Même famille que l'**indice de viabilité dynamique**. Jamais une preuve, jamais un verdict à lui seul.
+
 ### Instantané (snapshot)
 État complet du monde à un tick donné. Source de vérité pour mettre à jour un consommateur ; les événements ne le remplacent pas.
 
@@ -134,6 +140,9 @@ Valeur calculée par ECHOS à partir du flux observé, avec son unité, sa sourc
 Unité de communication inter-entités (pulsation lumineuse). 7 types : Information, Request, Response, Announcement, Warning, Trading, Acknowledgement. (Monographie §3.16)
 
 ## O
+
+### Monde
+Espace voxel borné tenu par PRISM : blocs, matière, espace, temps physique. Le monde est un **objet** ; il ne se confond pas avec la simulation qui l'exécute.
 
 ### Objectif (Goal)
 État recherché généré à partir des besoins non satisfaits, doté d'une priorité. (Monographie §3.13)
@@ -195,9 +204,6 @@ Exécution complète et reproductible d'une expérience, définie par seed + con
 
 ## S
 
-### Score d'émergence
-Indicateur composite exploratoire d'ECHOS, avec ses contributions publiées. Jamais une preuve, jamais un verdict à lui seul.
-
 ### Seed
 Entier 64 bits initialisant le PRNG ; elle rend deux runs comparables et reproductibles. (Monographie §3.6.2)
 
@@ -205,7 +211,10 @@ Entier 64 bits initialisant le PRNG ; elle rend deux runs comparables et reprodu
 Composant qui exécute les sous-systèmes à des fréquences différentes (élevée, moyenne, adaptative, faible) selon leur coût et leur besoin. (Monographie §3.4)
 
 ### Session
-Pile démarrée sous le Launcher, avec les runs qu'elle produit et ses journaux. Une session ne démarre aucun tick avant l'action Play.
+Exécution lancée et observée, du point de vue du Launcher et du viewer : une pile démarrée, les runs qu'elle produit et ses journaux. Une même campagne peut couvrir plusieurs sessions. Une session ne démarre aucun tick avant l'action Play.
+
+### Simulation
+Exécution complète : le monde, les agents, le tick et les observations produites. Une simulation se lance, se met en pause, se rejoue et se compare ; le monde en est l'état.
 
 ### Société
 Forme collective durable : institutions, rôles reconnus, règles partagées. **Non mesuré à ce jour** : le projet mesure des groupes et des communautés, pas une société.

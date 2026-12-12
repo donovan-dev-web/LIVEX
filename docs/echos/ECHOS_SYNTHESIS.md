@@ -36,7 +36,7 @@ ECHOS est le composant d'analyse et de pilotage du projet LIVEX, responsable de 
 | T03 | Outillage CI/tests | Validé | Pipeline vert, couverture instrumentée |
 | T04 | Contrats d'ingestion | Validé | WebSocket 5180 / HTTP 5181 opérationnels |
 | T05 | Moteurs de métriques (7) | En cours | Implémentation en cours |
-| T06 | Indicateurs d'émergence | En cours | Score d'émergence, auto-détection |
+| T06 | Indicateurs d'émergence | En cours | Indice d'émergence, auto-détection |
 | T07 | API REST | En cours | Endpoints base, métriques, export |
 | T08 | Logging & instrumentation | En cours | Logging structuré JSON |
 | T09 | Analyse causale | En cours | Détermination hors ligne |
@@ -51,7 +51,7 @@ Les valeurs suivantes sont **calibrées** pour V0.1 et documentées dans les gol
 
 | Domaine | Valeur calibrée | Source |
 | :-- | :-- | :-- |
-| Score d'émergence | 0.7585336 (référence) | ECHOS-030 |
+| Indice d'émergence | 0.7585336 (référence) | ECHOS-030 |
 | UnpredictabilityIndex formule | `(LoopStrength × DecisionDiversity)` | ECHOS-032 |
 | Reproductibilité comparaison | `1.0 − (CognitiveDiff + SocialDiff)/2` | ECHOS-071 |
 | Couverture API | 98,2 % | ECHOS-045 |

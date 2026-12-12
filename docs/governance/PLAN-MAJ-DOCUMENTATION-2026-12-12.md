@@ -208,12 +208,18 @@ Ces cinq termes restent dans les documents figés et dans les journaux (monograp
 
 Portée limitée pour `jalon` : ECHOS l'emploie pour ses phases de développement (« jalon ph6 »). Ce sens reste admis ; seul l'emploi de « jalon » pour une **porte de décision** est banni.
 
-## 7. Questions de vocabulaire ouvertes
+## 7. Réponses du propriétaire sur le vocabulaire (12 décembre 2026)
 
-Pour le propriétaire. Elles ne sont pas tranchées ici.
+Les cinq questions du lot L2 sont tranchées. Elles sont appliquées dans `docs/presentation/GLOSSARY.md`.
 
-1. **« Entité »** — le glossaire le garde comme terme générique. Faut-il l'interdire partout hors des définitions BDI, ou le laisser comme synonyme acceptable ?
-2. **« Monde » et « simulation »** — le README dit « monde » pour l'objet et « simulation » pour le processus, mais plusieurs documents emploient les deux pour la même chose. Faut-il deux entrées au glossaire, ou une seule ?
-3. **« Campagne » et « session »** — le Launcher emploie les deux. Une campagne peut-elle vivre sur plusieurs sessions ? La définition actuelle ne le dit pas.
-4. **« Score d'émergence »** — le mot « score » suggère une note globale. Garder, ou parler d'« indice d'émergence » ?
-5. **« Communauté »** — sert de mesure et de mot courant, mais n'a pas d'entrée au glossaire. À définir par le propriétaire, pas par la passe éditoriale.
+1. **Entité** — terme générique, admis seulement dans les définitions abstraites (BDI, ontologie) et interdit ailleurs. Il reste au vocabulaire, avec cet usage restreint.
+2. **Monde et simulation** — deux entrées distinctes. Le monde est l'espace voxel tenu par PRISM ; la simulation est l'exécution complète, avec ses agents et son tick.
+3. **Campagne et session** — une campagne peut vivre sur plusieurs sessions. La campagne est l'ensemble des runs avec graines, paramètres et cadre d'expérience ; la session est l'exécution lancée et observée, côté Launcher et viewer.
+4. **Score d'émergence** — devient **indice d'émergence**, aligné sur l'indice de viabilité dynamique. Le renommage est appliqué aux documents courants ; les noms de code (`EmergenceScore`, champs d'API) ne changent pas.
+5. **Communauté** — définie comme un ensemble de **groupes persistants**, ce que E1 Colonies mesure ; si la mesure ne soutient pas le mot, le mot reste un horizon.
+
+## 8. Voix et règle d'édition (12 décembre 2026)
+
+- `docs/presentation/VISION.md` est le **document de cadrage** du propriétaire : il présente l'idée, les objectifs et la direction. Il peut affirmer un cap et parler au futur. Il ne peut pas présenter un souhait comme un résultat.
+- La monographie est un **livre figé et daté, réécrit par éditions**. Son bandeau dit l'édition, la primauté de la documentation du dépôt pour l'état courant, et la prochaine édition à la livraison de la V2. Ce n'est pas un avertissement de péremption.
+- « Société » et « culture » restent un **horizon de recherche** issu de l'émergence comportementale, jamais un fait mesurable aujourd'hui.

@@ -31,13 +31,13 @@ Ces dimensions sont des directions d'observation, pas un inventaire de mesures d
 
 ## Ce qu'ECHOS ne doit PAS faire
 
-- **Ne pas transformer un indicateur en vérité scientifique.** Un score d'émergence, une centralité ou une entropie sont des *mesures particulières* d'un phénomène, et ne suffisent pas, isolément, à démontrer l'existence d'une intelligence ou d'une société.
+- **Ne pas transformer un indicateur en vérité scientifique.** Un indice d'émergence, une centralité ou une entropie sont des *mesures particulières* d'un phénomène, et ne suffisent pas, isolément, à démontrer l'existence d'une intelligence ou d'une société.
 - **Ne pas introduire de biais d'observation** : les catégories de mesure doivent être explicitement documentées.
 - **Ne pas remplacer l'analyse humaine** : ECHOS produit des données et des outils, le chercheur interprète.
 
 ## Règle d'or
 
-> **ECHOS ne doit jamais transformer une métrique en vérité scientifique.** Un score d'émergence ou une valeur de centralité reste une mesure particulière d'un phénomène, jamais une preuve de l'existence d'une intelligence ou d'une société. (Monographie §4.10.3)
+> **ECHOS ne doit jamais transformer une métrique en vérité scientifique.** Un indice d'émergence ou une valeur de centralité reste une mesure particulière d'un phénomène, jamais une preuve de l'existence d'une intelligence ou d'une société. (Monographie §4.10.3)
 
 ---
 

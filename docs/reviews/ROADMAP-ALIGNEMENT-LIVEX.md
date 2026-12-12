@@ -40,7 +40,7 @@ Cette phase sera conduite ultérieurement par un autre agent IA. Elle exécutera
 - **Phénomènes visés** : colonies, commerce, hiérarchies, traditions, résilience, économie et coopération/conflit. Traditions et transmission intergénérationnelle sont une phase ultérieure.
 - **Résultat positif** : visé dans au moins une des cinq seeds par expérience prioritaire. Cette première occurrence est une porte de découverte, pas une preuve suffisante pour une généralisation scientifique.
 
-**Sortie** : le cadrage est accepté; les métriques et seuils spécifiques restent à préenregistrer pour chaque expérience. Un score composite ECHOS ne constitue jamais, à lui seul, une preuve.
+**Sortie** : le cadrage est accepté; les métriques et seuils spécifiques restent à préenregistrer pour chaque expérience. Un indice composite ECHOS ne constitue jamais, à lui seul, une preuve.
 
 ### R1 — Compléter et spécifier la boucle couplée
 
