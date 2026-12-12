@@ -107,12 +107,30 @@ public readonly record struct PerceptionChange(
     PerceptionChangeKind Change,
     PerceptionEntry Entry);
 
+/// <summary>
+/// One mastery category of the observed agent, in permille of speedup. A pair of strings and an
+/// int is what the contract describes, so the wire carries the same shape and nothing else
+/// (PRISM-145).
+/// </summary>
+public sealed record AgentMasteryEntry(string Category, int Permille);
+
+/// <summary>
+/// The agent's own state as the host knows it (PRISM-145). Every field the contract lists is
+/// filled from a live source: <see cref="OnPath"/> from the agent's move order, <see cref="Night"/>
+/// from the calendar, <see cref="Masteries"/> from the mastery system. <see cref="Masteries"/> is
+/// omitted from the JSON only when the host has no mastery system at all, so that "no mastery"
+/// (`[]`) stays different from "not published".
+/// </summary>
 public sealed record SelfObservation(
     AgentPosition Position,
     IReadOnlyList<AgentItemStack> Inventory,
     bool Sheltered = false,
     string? ShelterSiteId = null,
-    int FatigueRecoveryBonusPermille = 0);
+    int FatigueRecoveryBonusPermille = 0,
+    bool OnPath = false,
+    bool Night = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    IReadOnlyList<AgentMasteryEntry>? Masteries = null);
 
 public sealed record PerceptionFrame(
     IReadOnlyList<PerceptionChange> Changes,
@@ -276,7 +294,10 @@ public sealed class PerceptionSystem
         StructureUsage? shelter = null,
         long tick = -1,
         PerceptionSpatialIndex? spatialIndex = null,
-        Func<ulong, AgentEngagement?>? engagements = null)
+        Func<ulong, AgentEngagement?>? engagements = null,
+        bool onPath = false,
+        bool night = false,
+        IReadOnlyList<AgentMasteryEntry>? masteries = null)
     {
         _diagnosticTick = tick;
         _engagements = engagements;
@@ -540,7 +561,10 @@ public sealed class PerceptionSystem
                 Array.AsReadOnly(observer.Inventory.Snapshot().ToArray()),
                 shelter is not null,
                 shelter?.SiteId,
-                shelter?.FatigueRecoveryBonusPermille ?? 0));
+                shelter?.FatigueRecoveryBonusPermille ?? 0,
+                onPath,
+                night,
+                masteries));
         if (AllocProbe)
         {
             ProbeTailBytes += GC.GetAllocatedBytesForCurrentThread() - probeMark;

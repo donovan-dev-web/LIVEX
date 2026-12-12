@@ -285,10 +285,13 @@ n'est pas une garantie d'ordre.
 Chaque observation porte `{protocolVersion, tick, agentId, changes, self}` :
 
 - `changes` : diff apparu / modifié / disparu, plafonné par `maxObservedPerAgent` ;
-- `self` : position en **milli-blocs** (`x`, `y`, `z`), inventaire observé, statut d'abri.
+- `self` : position en **milli-blocs** (`x`, `y`, `z`), inventaire observé, statut d'abri (`sheltered`, `shelterSiteId`,
+  `fatigueRecoveryBonusPermille`), `onPath`, `night`, et `masteries` en `[{category, permille}]` — ces trois dernières closes
+  depuis la `1.1.0` (PRISM-145).
 
-Ne sont pas publiés : l'outil en main, les maîtrises, `onPath`, `night` et l'appartenance de
-groupe. Un client ne doit pas les attendre.
+Ne sont pas publiés : l'outil en main et l'appartenance de groupe. Un client ne doit pas les attendre. L'outil en main reste
+non publié en `2.0.0` : le noyau n'a pas d'état « outil tenu », il choisit le meilleur outil porté au moment de l'action ;
+publier cette clé demande une règle de choix, donc une décision de contrat et non un raccordement.
 
 ---
 

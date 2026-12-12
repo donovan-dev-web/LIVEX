@@ -1057,7 +1057,9 @@ public sealed class AgentLifecycleSystem
         IReadOnlyList<StructureConstructionSite>? constructionSites = null,
         StructureEffectConsumer? structureEffects = null,
         GroupMembership? groupMembership = null,
-        long tick = -1)
+        long tick = -1,
+        bool night = false,
+        IReadOnlyList<MasteryLevelSnapshot>? masteries = null)
     {
         _movement.Tick = tick;
         if (_perceptionRules is null)
@@ -1095,6 +1097,25 @@ public sealed class AgentLifecycleSystem
         // paie un regard sur l'engagement que s'il y a un engagement à publier (REV-58).
         Func<ulong, AgentEngagement?>? engagements =
             DeferredEngagement is null && _moveOrders.Count == 0 ? null : EngagementFor;
+        // Une seule passe sur les maîtrises par tick : chaque agent qui en possède reçoit sa petite
+        // liste, les autres le tableau vide partagé. Aucune copie par observation, et le JSON dit
+        // `[]` (aucune maîtrise) au lieu d'omettre la clé quand l'hôte a un système de maîtrise
+        // (PRISM-145).
+        Dictionary<ulong, List<AgentMasteryEntry>>? masteriesByAgent = null;
+        if (masteries is not null)
+        {
+            masteriesByAgent = new Dictionary<ulong, List<AgentMasteryEntry>>();
+            foreach (var entry in masteries)
+            {
+                if (!masteriesByAgent.TryGetValue(entry.AgentId, out var list))
+                {
+                    list = new List<AgentMasteryEntry>(2);
+                    masteriesByAgent.Add(entry.AgentId, list);
+                }
+
+                list.Add(new AgentMasteryEntry(entry.Category, entry.Permille));
+            }
+        }
         if (PerceptionSystem.AllocProbe)
         {
             PerceptionSystem.ProbeSetupTicks += System.Diagnostics.Stopwatch.GetTimestamp() - setupStamp;
@@ -1143,7 +1164,14 @@ public sealed class AgentLifecycleSystem
                 shelter,
                 tick,
                 FullPerceptionScan ? null : _perceptionIndex,
-                engagements);
+                engagements,
+                _moveOrders.ContainsKey(agent.AgentId),
+                night,
+                masteriesByAgent is null
+                    ? null
+                    : masteriesByAgent.TryGetValue(agent.AgentId, out var agentMasteries)
+                        ? agentMasteries
+                        : Array.Empty<AgentMasteryEntry>());
 
             if (PerceptionSystem.AllocProbe)
             {

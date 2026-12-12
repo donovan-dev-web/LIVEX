@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Prism.Core.Actions;
 using Prism.Core.Perception;
 using Prism.Core.World;
 
@@ -212,6 +214,102 @@ public sealed class PerceptionSystemTests
         Assert.True(frame.Self.Sheltered);
         Assert.Equal("shelter-1", frame.Self.ShelterSiteId);
         Assert.Equal(500, frame.Self.FatigueRecoveryBonusPermille);
+    }
+
+    [Fact]
+    public void SelfObservationPublishesOnPathNightAndMasteries()
+    {
+        var world = CreateFlatWorld(3, 3);
+        var registry = new AgentRegistry();
+        var observer = Incarnate(registry, world, 0, 0, 1);
+
+        var frame = new PerceptionSystem().Observe(
+            observer,
+            world,
+            registry,
+            new GroundItemStore(),
+            CreateRules(),
+            new PerceptionSettings(NearRadius: 0, MidRadiusRegions: 0, MaximumObservedPerAgent: 8),
+            onPath: true,
+            night: true,
+            masteries: [new AgentMasteryEntry(MasteryCategories.Mining, 25)]);
+
+        Assert.True(frame.Self.OnPath);
+        Assert.True(frame.Self.Night);
+        var mastery = Assert.Single(frame.Self.Masteries!);
+        Assert.Equal(MasteryCategories.Mining, mastery.Category);
+        Assert.Equal(25, mastery.Permille);
+
+        var json = JsonSerializer.Serialize(
+            frame.Self, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+        Assert.Contains("\"onPath\":true", json, StringComparison.Ordinal);
+        Assert.Contains("\"night\":true", json, StringComparison.Ordinal);
+        Assert.Contains(
+            "\"masteries\":[{\"category\":\"mine\",\"permille\":25}]",
+            json,
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void SelfObservationOmitsMasteriesOnlyWithoutAMasterySystem()
+    {
+        var world = CreateFlatWorld(3, 3);
+        var registry = new AgentRegistry();
+        var observer = Incarnate(registry, world, 0, 0, 1);
+        var settings = new PerceptionSettings(
+            NearRadius: 0, MidRadiusRegions: 0, MaximumObservedPerAgent: 8);
+        var system = new PerceptionSystem();
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+        var unpublished = system.Observe(
+            observer, world, registry, new GroundItemStore(), CreateRules(), settings);
+        Assert.DoesNotContain(
+            "\"masteries\"",
+            JsonSerializer.Serialize(unpublished.Self, options),
+            StringComparison.Ordinal);
+
+        var published = system.Observe(
+            observer,
+            world,
+            registry,
+            new GroundItemStore(),
+            CreateRules(),
+            settings,
+            masteries: []);
+        Assert.Contains(
+            "\"masteries\":[]",
+            JsonSerializer.Serialize(published.Self, options),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void ObserveAgentsReadsOnPathFromTheMoveOrderAndMasteriesFromTheSnapshot()
+    {
+        var world = CreateFlatWorld(4, 1);
+        var lifecycle = new AgentLifecycleSystem(
+            world,
+            new MovementRules(new HashSet<ushort> { 1 }, new HashSet<ushort>()),
+            CreateRules(),
+            new PerceptionSettings(NearRadius: 0, MidRadiusRegions: 0, MaximumObservedPerAgent: 8));
+        lifecycle.Incarnate(7, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
+        Assert.True(lifecycle.StartMoveOrder(
+            7, "move-1", new BlockCoordinate(2, 0, 5), out _, out _));
+
+        var walking = Assert.Single(lifecycle.ObserveAgents(
+            tick: 0,
+            night: true,
+            masteries: [new MasteryLevelSnapshot(7, MasteryCategories.Mining, 25)]));
+        Assert.True(walking.Frame.Self.OnPath);
+        Assert.True(walking.Frame.Self.Night);
+        Assert.Equal(
+            new AgentMasteryEntry(MasteryCategories.Mining, 25),
+            Assert.Single(walking.Frame.Self.Masteries!));
+
+        Assert.True(lifecycle.CancelMoveOrder(7));
+        var idle = Assert.Single(lifecycle.ObserveAgents(tick: 1));
+        Assert.False(idle.Frame.Self.OnPath);
+        Assert.False(idle.Frame.Self.Night);
+        Assert.Null(idle.Frame.Self.Masteries);
     }
 
     private static AgentBody Incarnate(AgentRegistry registry, WorldGrid world, int x, int y, ulong id)

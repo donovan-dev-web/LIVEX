@@ -1,13 +1,17 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Prism.Contracts;
+using Prism.Core.Actions;
+using Prism.Core.Time;
 using Prism.Core.World;
 
 namespace Prism.Host.Ticking;
 
 public sealed class AgentPerceptionTickPhase(
     AgentLifecycleSystem? lifecycle,
-    StructureConstructionSystem? construction = null) : IWorldTickPhaseHandler
+    StructureConstructionSystem? construction = null,
+    MasterySystem? mastery = null,
+    WorldCalendar? calendar = null) : IWorldTickPhaseHandler
 {
     private readonly StructureEffectConsumer? _structureEffects =
         construction is null ? null : new StructureEffectConsumer(construction);
@@ -30,8 +34,18 @@ public sealed class AgentPerceptionTickPhase(
         long observeStamp = AllocationProbe ? Stopwatch.GetTimestamp() : 0;
         // Le tick ne sert qu'aux diagnostics de vérification des caches (PRISM-108) : il permet
         // de nommer le tick où une fenêtre mémorisée a menti, sans entrer dans la trame observée.
+        // PRISM-145 : les deux clés d'état de soi qui viennent d'un autre système sont lues à la
+        // source, sans copie ni cache — le calendrier pour `night`, le système de maîtrise pour
+        // `masteries` (une passe par tick, aucune quand l'hôte n'a pas de maîtrise).
+        var night = calendar is not null &&
+                    calendar.GetSnapshot(context.Tick).IsNight(calendar.DayLengthTicks);
         var observations = lifecycle.ObserveAgents(
-            construction?.Sites, _structureEffects, groupMembership: null, context.Tick);
+            construction?.Sites,
+            _structureEffects,
+            groupMembership: null,
+            context.Tick,
+            night,
+            mastery?.Snapshot());
         long observeAllocated = AllocationProbe
             ? GC.GetAllocatedBytesForCurrentThread() - observeStart
             : 0;

@@ -42,7 +42,11 @@ public sealed class R1CampaignTests
         // la chaîne outils termine, 5/5 — voir §13 du rapport G4.
         // 10 décembre 2026 (REV-39) : budget de déplacement dépensé par pas, plusieurs pas par
         // tick possibles — la campagne bouge, l'empreinte est re-mesurée.
-        Assert.Equal("72c779a3ac97530e", first.Run.FingerprintHex);
+        // 12 décembre 2026 (PRISM-145) : `self` gagne `onPath`, `night` et `masteries`. L'empreinte est
+        // de niveau octets : elle hashe le flux publié, donc un ajout additif la déplace par construction.
+        // L'empreinte de trajectoire ne bouge pas (test dans `TwoLevelFingerprintTests`) : les bots ne
+        // lisent que position, abri et inventaire. Re-mesurée une fois, avec la campagne réduite.
+        Assert.Equal("2c53464d30df3a77", first.Run.FingerprintHex);
         Assert.Equal(R1Campaign.Chains.Count, first.Agents.Count);
         Assert.Contains(first.Agents, agent => agent.Chain == "tools");
         Assert.Contains(first.Agents, agent => agent.Chain == "agriculture");

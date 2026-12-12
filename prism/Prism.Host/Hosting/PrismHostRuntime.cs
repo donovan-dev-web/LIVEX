@@ -1524,7 +1524,8 @@ public sealed class PrismHostRuntime : IWorldHost
                     generatedWorld?.Grid,
                     perturbations),
                 WorldTickPhase.RandomUpdates => randomUpdates,
-                WorldTickPhase.Perception => new AgentPerceptionTickPhase(agentLifecycleSystem, constructionSystem),
+                WorldTickPhase.Perception => new AgentPerceptionTickPhase(
+                    agentLifecycleSystem, constructionSystem, mastery, calendar),
                 WorldTickPhase.WearExpiryAndConstruction => new StructureConstructionTickPhase(
                     constructionSystem,
                     containers,

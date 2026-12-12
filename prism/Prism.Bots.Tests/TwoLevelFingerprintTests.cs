@@ -82,6 +82,56 @@ public sealed class TwoLevelFingerprintTests
             RunTrajectory.Compute(shifted, SamplingInterval));
     }
 
+    /// <summary>
+    /// PRISM-145 re-pinned the byte-level fingerprints of the campaigns. This test is the proof that
+    /// the re-pin is a payload change and not a behaviour change: the same tick, once with the
+    /// three keys `onPath`, `night` and `masteries` added to `self` and once without, hashes to a
+    /// different published stream and to the same trajectory. The bots read the position, the
+    /// shelter status and the inventory only, so no decision can see the new keys.
+    /// </summary>
+    [Fact]
+    public void SelfStateKeysAddedInAMinorLeaveTheTrajectoryFingerprintUnchanged()
+    {
+        var bare = System.Text.Json.JsonSerializer.SerializeToElement(
+            new Prism.Core.Perception.SelfObservation(
+                Prism.Core.World.AgentPosition.AtCell(1, 2, 5),
+                Array.Empty<Prism.Core.World.AgentItemStack>()),
+            Prism.Contracts.ProtocolJson.Options);
+        var node = System.Text.Json.Nodes.JsonNode.Parse(bare.GetRawText())!.AsObject();
+        node["onPath"] = true;
+        node["night"] = true;
+        node["masteries"] = new System.Text.Json.Nodes.JsonArray(
+            new System.Text.Json.Nodes.JsonObject
+            {
+                ["category"] = Prism.Core.Actions.MasteryCategories.Mining,
+                ["permille"] = 25,
+            });
+        var rich = System.Text.Json.JsonSerializer.SerializeToElement(
+            node, Prism.Contracts.ProtocolJson.Options);
+
+        var withoutKeys = Tick(4, bare);
+        var withKeys = Tick(4, rich);
+
+        Assert.NotEqual(SerializedFingerprint([withoutKeys]), SerializedFingerprint([withKeys]));
+        Assert.Equal(
+            RunTrajectory.Compute([withoutKeys], intervalTicks: 1),
+            RunTrajectory.Compute([withKeys], intervalTicks: 1));
+    }
+
+    private static TickResult Tick(long tick, System.Text.Json.JsonElement self) => new(
+        ProtocolVersion.Current.ToString(),
+        tick,
+        [
+            new ObservationEnvelope(
+                ProtocolVersion.Current.ToString(),
+                tick,
+                1,
+                System.Text.Json.JsonSerializer.SerializeToElement(
+                    new { changes = Array.Empty<object>() }, ProtocolJson.Options),
+                self),
+        ],
+        []);
+
     private static (BotRunResult Run, TickResult[] Recorded) RunRecorded(int ticks, int agents)
     {
         var root = Path.Combine(BotRunnerTests.FindPrismRoot(), "content", "minimal");

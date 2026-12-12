@@ -12,7 +12,32 @@
     "tick": { "type": "integer", "minimum": 0 },
     "agentId": { "type": "integer", "minimum": 0 },
     "changes": { "type": "object" },
-    "self": { "type": "object" }
+    "self": {
+      "type": "object",
+      "required": ["position", "inventory", "sheltered", "onPath", "night"],
+      "properties": {
+        "position": { "type": "object" },
+        "inventory": { "type": "array" },
+        "sheltered": { "type": "boolean" },
+        "shelterSiteId": { "type": ["string", "null"] },
+        "fatigueRecoveryBonusPermille": { "type": "integer", "minimum": 0 },
+        "onPath": { "type": "boolean" },
+        "night": { "type": "boolean" },
+        "masteries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["category", "permille"],
+            "properties": {
+              "category": { "type": "string" },
+              "permille": { "type": "integer", "minimum": 0, "maximum": 1000 }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": true
+    }
   },
   "additionalProperties": true
 }

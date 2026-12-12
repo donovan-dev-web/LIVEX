@@ -33,6 +33,20 @@ public sealed class ProtocolContractTests
     }
 
     [Fact]
+    public void CurrentVersionMatchesTheContractAndAnOlderMinorStaysAccepted()
+    {
+        // PRISM-144 : la version du fil est celle que `API_CONTRACTS.md` déclare en vigueur.
+        // Si l'une bouge, l'autre bouge dans le même changement.
+        Assert.Equal("1.1.0", ProtocolVersion.Current.ToString());
+
+        // Un client 1.0.0 reste servi : la compatibilité se juge sur la MAJOR.
+        ProtocolJson.ValidateEnvelopeVersion("1.0.0");
+        ProtocolJson.ValidateEnvelopeVersion(ProtocolVersion.Current.ToString());
+        Assert.Throws<UnsupportedProtocolVersionException>(
+            () => ProtocolJson.ValidateEnvelopeVersion("0.9.0"));
+    }
+
+    [Fact]
     public void IgnoresUnknownFieldsButRejectsUnsupportedMajorProtocolVersion()
     {
         const string json = """
