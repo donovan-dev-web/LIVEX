@@ -360,3 +360,122 @@ Ces ADR « Historique » restent leur propre trace : un ADR est un enregistremen
 **4 écarts** : 1 `faux`, 1 `périmé` (déjà consigné), 2 `incomplet`.
 
 Le dossier SYNE est plus sain que PRISM : les chemins de fichiers sont souvent donnés, le validateur de configuration existe, et les ADR sont datés avec leurs motifs. Le défaut récurrent reste le même que dans PRISM : une même erreur de paquet (`Moq`) recopiée dans trois documents, et des mesures qui vivent dans le ROADMAP au lieu d'être en tête du document de performance.
+---
+
+# Dossiers `docs/echos/`, `docs/launcher/`, `docs/installer/` — 12 décembre 2026
+
+Mêmes quatre questions, même verdict de fichier. Légende : **Q1** état réel, **Q2** vision, **Q3** fonctionnement sans le code, **Q4** quoi modifier, où et comment.
+
+## 30. `docs/echos/` — vingt documents
+
+Constante de tout le dossier : ECHOS est **mis de côté pour la V2** et sera refondu en V3 (décision du 10 décembre 2026). Un seul document le dit.
+
+| Document | Q1 | Q2 | Q3 | Q4 | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `README.md` (68 l.) | Non : les badges annoncent « STABLE » et 419 tests, **sans dire que l'analyse est mise de côté** | Non | Oui : les sept moteurs, l'API | Partiel | **réécrire** — une phrase sur la mise de côté suffit |
+| `VISION.md` (44 l.) | Non : décrit l'ambition sans la décision V3 | Oui | Non | Non | **garder** — ajouter le renvoi au ROADMAP |
+| `ARCHITECTURE.md` (115 l.) | Partiel | Non | Oui : ingestion, analyse, API | Oui : modules Python nommés | **garder** |
+| `ROADMAP.md` (93 l.) | **Oui** : §2 bis porte la décision V3 et ce que la V2 doit continuer d'émettre | Oui | Non | Non | **garder** — c'est la source de vérité de la décision |
+| `API_REST.md` (637 l.) | Partiel | Non | Oui : chaque route et sa charge | Oui : `echos/echos/api/routes.py` | **garder** |
+| `ANALYSIS_FOUNDATIONS.md` (3 529 l.) | Non : aucun statut de livraison par section | Partiel | Oui : fondements des sept moteurs | Partiel | **garder** — relecture profonde non faite |
+| `METRICS_SPEC.md` (387 l.) | Oui | Non | Oui : formules et seuils | Oui | **garder** |
+| `METRICS_DICTIONARY.md` (111 l.) | Oui | Non | Oui : chaque métrique et son sens | Oui | **garder** |
+| `EMERGENCE_INDICATORS.md` (161 l.) | Oui | Non | Oui | Oui | **garder** |
+| `CAUSAL_ANALYSIS.md` (84 l.) | Oui | Non | Oui : chaînes causales | Oui | **garder** |
+| `LOGGING_INSTRUMENTATION.md` (155 l.) | Oui | Non | Oui : ce qui est journalisé | Oui | **garder** |
+| `REFERENCE_SCENARIOS.md` (231 l.) | Oui | Non | Oui : scénarios et attendus | Oui | **garder** |
+| `EXPERIMENT_COMPARISON.md` (55 l.) | Oui | Non | Oui | Non | **garder** |
+| `BENCHMARKS.md` (91 l.) | Oui | Non | Oui | Non | **garder** |
+| `LIMITATIONS.md` (31 l.) | Oui : ce qu'ECHOS ne fait pas | Non | Non | Non | **garder** — court et utile |
+| `ECHOS_SYNTHESIS.md` (125 l.) | Partiel | Oui | Partiel : recoupe `ARCHITECTURE` | Non | **fusionner** dans `ARCHITECTURE.md` |
+| `DYNAMIC_VIABILITY_INDEX.md` (1 349 l.) | Non : statut `[DRAFT]` dans un dossier `STABLE` | Oui | Oui : indice de viabilité | Partiel | **garder** — statut à clarifier par le propriétaire |
+| `ISSUES.md` (175 l.) | Oui | Non | Non | Non | **garder** — registre de tickets |
+| `TESTING.md` (390 l.) | Partiel : `[DRAFT]` alors que les tests tournent | Non | Oui : périmètre, comptes datés | Oui : fichiers de test | **garder** — statut à passer |
+| `CHANGELOG.md` (398 l.) | Oui | Non | Non | Non | **garder** — lieu de l'historique |
+
+## 31. `docs/launcher/` — dix-huit documents
+
+| Document | Q1 | Q2 | Q3 | Q4 | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `README.md` (108 l.) | Partiel : « release V1 disponible, session PRISM V2 opérationnelle » mais ne cite pas `--batch` | Non | Oui | Partiel | **garder** |
+| `ROADMAP.md` (290 l.) | Oui : échelle **L0 à L7**, relevé du 17-18/10, portes non fermées | Oui | Non | Non | **garder** |
+| `ARCHITECTURE.md` (386 l.) | Partiel : `[DRAFT]` | Non | Oui : couches, composition | Oui : projets `Launcher.*` | **garder** |
+| `INTEGRATION_CONTRACT.md` (454 l.) | Oui : §11, vérification au manifeste (L7) | Non | Oui : contrats par composant | Oui | **garder** |
+| `COMPONENTS.md` (452 l.) | Oui | Non | Oui : rôles et dépendances | Oui | **garder** |
+| `DATA_FLOW.md` (451 l.) | Oui | Non | Oui : flux de données | Oui | **garder** |
+| `NETWORK.md` (652 l.) | Oui | Non | Oui : ports, réservation | Oui : `EnvironmentChecker.cs` | **garder** |
+| `PACKAGE_FORMAT.md` (320 l.) | Oui | Non | Oui : format `.livexp` | Oui : `LivexPackageReader.cs` | **garder** |
+| `PACKAGING.md` (256 l.) | Oui | Non | Oui : production des paquets | Oui | **garder** |
+| `EXPERIMENTS.md` (393 l.) | Oui | Non | Oui : campagnes | Oui | **garder** |
+| `OBSERVABILITY.md` (324 l.) | Oui | Non | Oui | Oui | **garder** |
+| `USER_INTERFACE.md` (475 l.) | Oui : intentions, écarts connus | Oui | Oui : organisation générale | Partiel | **fusionner** avec `GUI.md` — deux documents pour une interface |
+| `GUI.md` (502 l.) | Partiel | Non | Oui : grille, jetons, maquette | Partiel | **fusionner** dans `USER_INTERFACE.md` |
+| `LAUNCHER_SYNTHESIS.md` (122 l.) | Oui | Oui | Partiel : recoupe `ARCHITECTURE` | Non | **fusionner** dans `ARCHITECTURE.md` |
+| `VISION.md` (209 l.) | Oui | Oui | Non | Non | **garder** |
+| `ISSUES.md` (291 l.) | Oui | Non | Non | Non | **garder** |
+| `TESTING.md` (267 l.) | Oui | Non | Oui | Oui | **garder** |
+| `CHANGELOG.md` (477 l.) | Oui | Non | Non | Non | **garder** |
+
+## 32. `docs/installer/` — neuf documents
+
+| Document | Q1 | Q2 | Q3 | Q4 | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `README.md` (235 l.) | Oui : installateur 1.0.0 livré | Partiel | Oui | Oui | **garder** |
+| `SPECIFICATION.md` (408 l.) | Oui : exigences de référence V1.0.0, `sudo` exclu, Linux glibc | Non | Oui | Oui : exigences numérotées | **garder** |
+| `ARCHITECTURE.md` (653 l.) | Oui | Non | Oui : modules, flux d'installation | Oui | **garder** |
+| `COMMANDES.md` (369 l.) | Oui : reflète l'implémentation vérifiée | Non | Oui : chaque commande | Oui | **garder** — modèle du dossier |
+| `COMPONENTS.md` (285 l.) | **Non** : liste « Contrats » comme composant installé, absent du manifeste | Non | Oui | Oui | **réécrire** |
+| `TESTING.md` (337 l.) | **Faux** : annonce des jobs CI Windows et Linux pour l'installateur | Non | Oui | Oui | **réécrire** |
+| `GUIDE-UTILISATEUR.md` (311 l.) | Oui | Non | Oui : parcours utilisateur | Oui | **garder** |
+| `RELEASE_AND_UPDATE.md` (323 l.) | Oui : V1.0.0 publiée | Non | Oui : procédure | Oui | **garder** |
+| `ROADMAP.md` (245 l.) | Oui : V1.0.0 livrée, évolutions | Oui | Non | Non | **garder** |
+
+## 33. Écarts trouvés
+
+| # | Document | Ligne | Constat | Preuve | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| Z1 | `docs/echos/README.md` | 8-10 | Statut `[STABLE]` et badges sans la décision « analyse mise de côté pour la V2 » | Seul `ROADMAP.md:37-40` la porte ; aucun des quatre documents d'entrée ne la reprend | `incomplet` |
+| Z2 | `docs/echos/DYNAMIC_VIABILITY_INDEX.md` | 4 | Statut `[DRAFT]` dans un dossier `[STABLE]` | Aucun autre document ne dit si l'indice est en service | `ambigu` |
+| Z3 | `docs/launcher/*.md` | 4 | **Seize documents sur dix-huit** portent `[DRAFT]` alors que la version 0.1.0 est livrée dans la release V1 | `README.md:4` (release V1 disponible) ; `installer/build/components.json` (launcher 0.1.0) | `incomplet` |
+| Z4 | `docs/launcher/README.md` | 6 | Le mode `--batch` existe dans le code et n'est décrit nulle part | `launcher/Launcher.App/Program.cs:6` (`--check`, `--batch`) | `incomplet` |
+| Z5 | `docs/launcher/ROADMAP.md` vs `README.md` | 42 / 4 | « L4–L7 non fermées » d'un côté, « session PRISM V2 opérationnelle (modes hôte/viewer) » de l'autre | Les deux phrases sont justes isolément ; leur juxtaposition laisse croire que L7 est ouverte | `ambigu` |
+| Z6 | `docs/installer/COMPONENTS.md` | 42 | « Contrats — schémas et protocoles » présenté comme composant | `installer/build/components.json` : dix entrées, aucune entrée `contrats` | `faux` |
+| Z7 | `docs/installer/TESTING.md` | 57-58 | Jobs `windows-latest` et `ubuntu-latest` décrits pour l'installateur | `.github/workflows/ci.yml` ne contient aucune occurrence de `installer` | `faux` |
+
+## 34. Affirmations recopiées fautives — tous les emplacements
+
+Une erreur recopiée se corrige à la source. Voici les trois cas du dépôt, avec chaque occurrence.
+
+**« xUnit + Moq » — le paquet Moq n'existe pas.** `grep -rn "Moq" docs` :
+
+| Emplacement | Contexte |
+| :-- | :-- |
+| `docs/ARCHITECTURE.md:139` | tableau « Tests C# » |
+| `docs/CI_CD.md:55` | tableau du pipeline |
+| `docs/syne/TESTING.md:7` | ligne « Source Monographie » |
+| `docs/syne/TESTING.md:18` | liste de la stack de tests |
+| `docs/monographie/archive/LIVEX-Monographie_SnapV0-1.md:3751` | monographie archivée, livre figé : hors correction |
+
+Quatre occurrences dans trois documents vivants. La correction se fait une fois, dans un lot unique, puis se propage.
+
+**« Front Vitest / `npm ci` » — l'interface ECHOS n'existe plus (ADR-007).**
+
+| Emplacement | Contexte |
+| :-- | :-- |
+| `docs/ARCHITECTURE.md:140` | tableau « Tests interface » |
+| `docs/CI_CD.md:58` | tableau du pipeline, ligne « Front (interface) » |
+
+**« le viewer live reste à raccorder » — il est livré.** `docs/COMMUNICATION.md:37`. Un seul emplacement vivant.
+
+## 35. Bilan des trois dossiers
+
+**47 documents audités.** ECHOS 20, Launcher 18, Installer 9.
+**Verdicts** : 40 `garder`, 3 `réécrire` (`echos/README`, `installer/COMPONENTS`, `installer/TESTING`), 4 `fusionner` (`ECHOS_SYNTHESIS`, `LAUNCHER_SYNTHESIS`, `GUI`, `USER_INTERFACE`), 0 `supprimer`.
+
+**7 écarts** : 2 `faux`, 3 `incomplet`, 2 `ambigu`.
+
+Trois constats de fond :
+
+1. **La décision V3 d'ECHOS vit dans un seul document.** Un lecteur qui ouvre `README.md`, comme tout le monde, lit « STABLE » et croit à un composant actif.
+2. **Le Launcher se décrit en brouillon.** Seize documents sur dix-huit portent `[DRAFT]`, y compris `ARCHITECTURE` et `VISION`, alors que la version est livrée. Le statut ne dit plus l'état du travail.
+3. **L'installateur se croit testé.** `TESTING.md` décrit une matrice CI qui n'existe pas, et c'est le seul composant sans job. La documentation d'un composant non vérifié est celle qui ment le plus longtemps.
