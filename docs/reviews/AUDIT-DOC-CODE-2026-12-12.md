@@ -416,7 +416,7 @@ Constante de tout le dossier : ECHOS est **mis de côté pour la V2** et sera re
 | `TESTING.md` (267 l.) | Oui | Non | Oui | Oui | **garder** |
 | `CHANGELOG.md` (477 l.) | Oui | Non | Non | Non | **garder** |
 
-## 32. `docs/installer/` — neuf documents
+## 32. `docs/installer/` — dix documents
 
 | Document | Q1 | Q2 | Q3 | Q4 | Verdict |
 | :-- | :-- | :-- | :-- | :-- | :-- |
@@ -429,6 +429,7 @@ Constante de tout le dossier : ECHOS est **mis de côté pour la V2** et sera re
 | `GUIDE-UTILISATEUR.md` (311 l.) | Oui | Non | Oui : parcours utilisateur | Oui | **garder** |
 | `RELEASE_AND_UPDATE.md` (323 l.) | Oui : V1.0.0 publiée | Non | Oui : procédure | Oui | **garder** |
 | `ROADMAP.md` (245 l.) | Oui : V1.0.0 livrée, évolutions | Oui | Non | Non | **garder** |
+| `Spécification fonctionnelle et technique de l’installateur.md` (733 l.) | Non : version 0.2, « technologie envisagée : Qt Installer Framework », remplacée | Partiel | Oui : parcours et composants de la v0.2 | Non : décrit une technologie abandonnée | **archiver** — remplacée par `SPECIFICATION.md`, aucun lien vers elle |
 
 ## 33. Écarts trouvés
 
@@ -441,6 +442,7 @@ Constante de tout le dossier : ECHOS est **mis de côté pour la V2** et sera re
 | Z5 | `docs/launcher/ROADMAP.md` vs `README.md` | 42 / 4 | « L4–L7 non fermées » d'un côté, « session PRISM V2 opérationnelle (modes hôte/viewer) » de l'autre | Les deux phrases sont justes isolément ; leur juxtaposition laisse croire que L7 est ouverte | `ambigu` |
 | Z6 | `docs/installer/COMPONENTS.md` | 42 | « Contrats — schémas et protocoles » présenté comme composant | `installer/build/components.json` : dix entrées, aucune entrée `contrats` | `faux` |
 | Z7 | `docs/installer/TESTING.md` | 57-58 | Jobs `windows-latest` et `ubuntu-latest` décrits pour l'installateur | `.github/workflows/ci.yml` ne contient aucune occurrence de `installer` | `faux` |
+| Z8 | `docs/installer/Spécification fonctionnelle et technique de l’installateur.md` | 6, 67 | Spécification 0.2 qui retient « Qt Installer Framework » comme technologie | L'installateur livré est .NET (`installer/Setup.App`, `Setup.Core`) ; `SPECIFICATION.md:351` acte le remplacement par ADR-001 ; aucun document ne lie l'ancienne | `périmé` |
 
 ## 34. Affirmations recopiées fautives — tous les emplacements
 
@@ -469,13 +471,14 @@ Quatre occurrences dans trois documents vivants. La correction se fait une fois,
 
 ## 35. Bilan des trois dossiers
 
-**47 documents audités.** ECHOS 20, Launcher 18, Installer 9.
-**Verdicts** : 40 `garder`, 3 `réécrire` (`echos/README`, `installer/COMPONENTS`, `installer/TESTING`), 4 `fusionner` (`ECHOS_SYNTHESIS`, `LAUNCHER_SYNTHESIS`, `GUI`, `USER_INTERFACE`), 0 `supprimer`.
+**48 documents audités.** ECHOS 20, Launcher 18, Installer 10.
+**Verdicts** : 40 `garder`, 3 `réécrire` (`echos/README`, `installer/COMPONENTS`, `installer/TESTING`), 4 `fusionner` (`ECHOS_SYNTHESIS`, `LAUNCHER_SYNTHESIS`, `GUI`, `USER_INTERFACE`), 1 `archiver` (spécification 0.2 de l'installateur).
 
-**7 écarts** : 2 `faux`, 3 `incomplet`, 2 `ambigu`.
+**8 écarts** : 2 `faux`, 3 `incomplet`, 2 `ambigu`, 1 `périmé`.
 
-Trois constats de fond :
+Quatre constats de fond :
 
 1. **La décision V3 d'ECHOS vit dans un seul document.** Un lecteur qui ouvre `README.md`, comme tout le monde, lit « STABLE » et croit à un composant actif.
 2. **Le Launcher se décrit en brouillon.** Seize documents sur dix-huit portent `[DRAFT]`, y compris `ARCHITECTURE` et `VISION`, alors que la version est livrée. Le statut ne dit plus l'état du travail.
 3. **L'installateur se croit testé.** `TESTING.md` décrit une matrice CI qui n'existe pas, et c'est le seul composant sans job. La documentation d'un composant non vérifié est celle qui ment le plus longtemps.
+4. **Une spécification morte vit encore dans le dossier.** `Spécification fonctionnelle et technique de l’installateur.md` retient Qt Installer Framework, que le code n'utilise pas et que `SPECIFICATION.md` déclare remplacé. Aucun lien ne mène à elle, et elle n'est pas archivée.
