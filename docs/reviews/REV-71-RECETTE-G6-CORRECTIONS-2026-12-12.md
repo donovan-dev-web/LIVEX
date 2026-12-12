@@ -167,9 +167,11 @@ Le lancement typé est vérifié par compilation et par la suite Launcher (182 c
 
 **Ce que cette correction ne prétend pas régler.** Les trajectoires (agent immobile, allers et
 retours) viennent d'en amont : incarnation du premier agent sur la première case canonique
-`(0,0)`, donc au coin du monde, et décisions SYNE non traçables dans le flux. Sans la liste
-`--production`, SYNE n'a par ailleurs **aucun désir de production** : les agents ne minent pas.
-C'est un sujet SYNE, décrit en §6, pas une correction du Launcher.
+`(0,0)`, donc au coin du monde, et décisions SYNE non traçables dans le flux. Le point 4 de §6
+disait que, sans la liste `--production`, SYNE n'avait **aucun désir de production** : c'était un
+**défaut**, corrigé le 12 décembre 2026 — la production est désormais active par défaut, retirée
+seulement par `--no-production`, et elle tourne en mode viewer sans aucun drapeau (voir
+[REV-72](REV-72-PRODUCTION-PAR-DEFAUT-2026-12-12.md)).
 
 ### 2.4 G6-02 — « Une fenêtre d'invite de commande reste visible » (majeur)
 
@@ -310,10 +312,11 @@ est décrit dans `COMPONENTS.md`.
 3. **Trace de décision SYNE.** Sans désir, cible, commande et résultat par agent et par tick, on
    ne peut pas distinguer une décision `Idle` d'une oscillation ou d'un blocage. Aucun mode ne
    le fournit aujourd'hui.
-4. **Désir de production absent en mode viewer.** Le mode viewer ne transmet aucune liste
-   `--production` : les agents n'ont alors aucun objectif de production, donc ne minent pas, et
-   le terrain ne peut pas changer. Choisir cette liste est une décision de produit, pas une
-   correction de recette.
+4. **Désir de production absent en mode viewer.** Le mode viewer ne transmettait aucune liste
+   `--production` : les agents n'avaient alors aucun objectif de production, donc ne minaient
+   pas, et le terrain ne pouvait pas changer. **Corrigé le 12 décembre 2026** : ce n'était pas
+   une décision de produit mais un défaut — la production est active par défaut, dans tous les
+   modes ([REV-72](REV-72-PRODUCTION-PAR-DEFAUT-2026-12-12.md)).
 5. **Affichage de l'activité des agents.** `action_started` publié n'est pas lu, les
    `observations` sont ignorées, il n'existe ni orientation ni couleur par identité. C'est un
    lot d'affichage complet (1,5 à 3 jours).

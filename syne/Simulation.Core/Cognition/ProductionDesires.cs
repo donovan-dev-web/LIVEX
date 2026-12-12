@@ -33,9 +33,10 @@ public readonly record struct ProductionDesire(string Goal, double Benefit);
 /// lui-même, sans qu'une étape « terminer » soit écrite quelque part.
 /// </para>
 /// <para>
-/// <b>Désactivé par défaut.</b> Aucun candidat n'est produit sans la section
-/// <c>agents.desires.production</c> : la trajectoire de référence reste
-/// bit-à-bit identique.
+/// <b>Active par défaut</b> (pile complète), retirée par
+/// <c>agents.desires.production.enabled = false</c> ou <c>--no-production</c>.
+/// Aucun candidat n'est produit sans graphe de recettes : le pack de contenu en
+/// mode couplé, les recettes d'<c>agents.knowledge</c> en local.
 /// </para>
 /// </remarks>
 public static class ProductionDesires

@@ -49,6 +49,7 @@ public sealed record CliOptions(
     string? PrismCheckpointDir = null,
     bool? ExternalWorld = null,
     string? Production = null,
+    bool NoProduction = false,
     bool PrismStandby = false,
     double? PrismTicksPerSecond = null)
 {
@@ -124,9 +125,12 @@ public sealed record CliOptions(
           --prism-ticks-per-second <n>     Cadence maximale du run couplé (0 = sans délai).
 
         Production (désir SYNE-223) :
-          --production <objets>            Active le désir de production ; liste d'objets
+          La production est active par défaut (pile complète). Les drapeaux servent
+          à la retirer ou à choisir ses objectifs.
+          --production <objets>            Objectifs de production : liste d'objets
                                            séparés par des virgules, répartis entre les
                                            agents par identifiant (ex. stone_pickaxe,chest).
+          --no-production                  Désactive le désir de production.
 
         Aides :
           --help, -h                      Affiche cette aide.
@@ -140,7 +144,7 @@ public sealed record CliOptions(
     private static readonly HashSet<string> ValuelessFlags = new(StringComparer.Ordinal)
     {
         "--headless", "--observe", "--benchmark", "--serve", "--autostart", "--export-stream", "--help", "-h",
-        "--external-world",
+        "--external-world", "--no-production",
     };
 
     /// <summary>
@@ -197,6 +201,7 @@ public sealed record CliOptions(
         double? prismTicksPerSecond = null;
         bool? externalWorld = null;
         string? production = null;
+        var noProduction = false;
         var prismStandby = false;
 
         for (int i = 0; i < args.Length; i++)
@@ -265,6 +270,9 @@ public sealed record CliOptions(
                     break;
                 case "--production":
                     production = RequireValue(args, ref i, "--production");
+                    break;
+                case "--no-production":
+                    noProduction = true;
                     break;
                 case "--prism-checkpoint-id":
                     prismCheckpointId = RequireValue(args, ref i, "--prism-checkpoint-id");
@@ -381,6 +389,11 @@ public sealed record CliOptions(
             throw new ArgumentException("--prism-checkpoint-every doit être positif ou nul.");
         }
 
+        if (noProduction && production is not null)
+        {
+            throw new ArgumentException("--production et --no-production s'excluent : la production est active par défaut, --no-production la retire.");
+        }
+
         if (exportStream && exportDirectory is null && !autoStart)
         {
             throw new ArgumentException("--export-stream exige --export-dir.");
@@ -415,7 +428,7 @@ public sealed record CliOptions(
             instanceId, controlPort, workDirectory, logDirectory, correlationId,
             prismUrl, prismTicks, prismSeed, prismContentHash, prismContentDir, prismAgents,
             prismCheckpointId, prismCheckpointEvery, prismRestoreCheckpoint, prismCheckpointDir, externalWorld,
-            production, prismStandby, prismTicksPerSecond);
+            production, noProduction, prismStandby, prismTicksPerSecond);
     }
 
     /// <summary>

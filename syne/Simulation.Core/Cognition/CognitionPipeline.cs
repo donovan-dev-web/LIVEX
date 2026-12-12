@@ -125,16 +125,48 @@ public sealed partial class CognitionPipeline
         _instrumental = _options.Agents.Desires.Instrumental.Enabled
             ? _options.Agents.Desires.Instrumental
             : null;
-        // Production (SYNE-223) : même doctrine — section conservée seulement
-        // quand elle est active, aucun candidat ni allocation sinon.
-        _production = _options.Agents.Desires.Production.Enabled
-            ? _options.Agents.Desires.Production
+        // Production (SYNE-223) : active par défaut (règle du projet : la pile
+        // complète est la référence). Elle n'est formée que si un graphe de
+        // recettes existe — le pack de contenu en mode couplé PRISM, les recettes
+        // déclarées d'`agents.knowledge` en local. Sans recette, le désir serait
+        // un vœu pieux : aucun candidat n'est produit.
+        ProductionSettings production = _options.Agents.Desires.Production;
+        _production = production.Enabled && HasRecipeSource(production)
+            ? production
             : null;
         _communication = new CommunicationSystem(world, _options.Communication);
         _groups = new GroupSystem(_options.Groups);
         _birth = new BirthSystem(_options.Reproduction);
         _death = new DeathSystem(_options.Agents.Life);
         _budget = budget;
+    }
+
+    /// <summary>
+    /// Vrai si le run possède un graphe de recettes pour au moins un objectif de
+    /// production : le pack de contenu en mode couplé PRISM, les recettes
+    /// déclarées d'<c>agents.knowledge</c> en local.
+    /// </summary>
+    private bool HasRecipeSource(ProductionSettings production)
+    {
+        if (_options.World.ExternalWorld)
+        {
+            // Mode couplé : l'exécutif de production lit le graphe du pack.
+            return true;
+        }
+
+        var producible = new HashSet<string>(StringComparer.Ordinal);
+        foreach (RecipeKnowledgeSettings recipe in _options.Agents.Knowledge.Recipes)
+        {
+            foreach (RecipeIngredientSettings output in recipe.Outputs)
+            {
+                if (!string.IsNullOrWhiteSpace(output.Item))
+                {
+                    producible.Add(output.Item);
+                }
+            }
+        }
+
+        return production.Goals.Exists(producible.Contains);
     }
 
     /// <summary>

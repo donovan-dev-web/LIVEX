@@ -14,10 +14,16 @@ namespace Simulation.Core.Configuration;
 /// </summary>
 /// <remarks>
 /// <para>
-/// La section est <b>désactivée par défaut</b> : la trajectoire du scénario de
-/// référence reste bit-à-bit identique (même doctrine que
-/// <c>agents.desires.instrumental</c>, <c>agents.planner</c> ou
-/// <c>agents.knowledge</c>).
+/// La section est <b>activée par défaut</b> (règle du projet : la pile complète
+/// est la configuration de référence, tous les modules allumés). Les drapeaux
+/// servent à <b>retirer</b> une capacité pour tester une procédure précise :
+/// <c>--no-production</c> désactive la production, <c>--production &lt;objets&gt;</c>
+/// choisit les objectifs.
+/// </para>
+/// <para>
+/// Tant qu'elle n'est pas câblée à un exécutif de production, la section est
+/// inerte : elle ne change aucune trajectoire locale. En mode couplé PRISM, elle
+/// allume l'exécutif de production du pack de contenu.
 /// </para>
 /// <para>
 /// Un objectif est un <b>identifiant d'objet</b> du pack de contenu (par exemple
@@ -33,14 +39,16 @@ namespace Simulation.Core.Configuration;
 /// </remarks>
 public sealed class ProductionSettings
 {
-    /// <summary>Active le désir de production (faux par défaut : pin de référence).</summary>
-    public bool Enabled { get; set; }
+    /// <summary>Active le désir de production (vrai par défaut : la pile complète est la référence).</summary>
+    public bool Enabled { get; set; } = true;
 
     /// <summary>
-    /// Objets visés, en identifiants de contenu. Vide tant que la section est
-    /// désactivée ; le validateur refuse une section active sans objectif.
+    /// Objets visés, en identifiants de contenu. Un objectif par défaut
+    /// (<c>stone_pickaxe</c>, l'objectif des campagnes R1) pour que la production
+    /// tourne sans configuration ; le validateur refuse une section active sans
+    /// objectif, et <c>--no-production</c> vide la liste en désactivant.
     /// </summary>
-    public List<string> Goals { get; set; } = [];
+    public List<string> Goals { get; set; } = ["stone_pickaxe"];
 
     /// <summary>
     /// Bénéfice d'utilité de l'objectif, du même ordre que les désirs

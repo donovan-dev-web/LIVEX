@@ -72,6 +72,29 @@ public sealed class CliArgsTests
     }
 
     [Fact]
+    public void NoProduction_IsARemovalFlag_WithoutValue()
+    {
+        CliOptions cli = CliOptions.Parse(["--no-production"]);
+
+        Assert.True(cli.NoProduction);
+        Assert.Null(cli.Production);
+    }
+
+    [Fact]
+    public void ProductionAndNoProduction_AreMutuallyExclusive()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            CliOptions.Parse(["--production", "chest", "--no-production"]));
+    }
+
+    [Fact]
+    public void HelpUsage_DocumentsProduction_AndItsRemovalFlag()
+    {
+        Assert.Contains("--production", CliOptions.Usage, StringComparison.Ordinal);
+        Assert.Contains("--no-production", CliOptions.Usage, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void CoupledViewerArgumentsSupportOpenHorizonAndConfiguredCadence()
     {
         CliOptions cli = CliOptions.Parse([

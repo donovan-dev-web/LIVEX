@@ -162,7 +162,14 @@ public static class Program
             options.Random.Seed = seed;
         }
 
-        if (!string.IsNullOrWhiteSpace(cli.Production))
+        // Production : active par défaut (pile complète). Les drapeaux retirent la
+        // capacité ou choisissent ses objectifs — jamais l'inverse.
+        if (cli.NoProduction)
+        {
+            options.Agents.Desires.Production.Enabled = false;
+            options.Agents.Desires.Production.Goals.Clear();
+        }
+        else if (!string.IsNullOrWhiteSpace(cli.Production))
         {
             options.Agents.Desires.Production.Enabled = true;
             options.Agents.Desires.Production.Goals = cli.Production
@@ -483,7 +490,9 @@ public static class Program
                 if (productionRecipes.Count == 0)
                 {
                     System.Console.Error.WriteLine(
-                        "SYNE — production activée mais aucune recette lisible dans le pack : production désactivée.");
+                        string.IsNullOrWhiteSpace(cli.PrismContentDir)
+                            ? "SYNE — production désactivée : aucun pack de contenu fourni (--prism-content-dir)."
+                            : "SYNE — production désactivée : aucune recette lisible dans le pack.");
                     options.Agents.Desires.Production.Enabled = false;
                 }
                 else

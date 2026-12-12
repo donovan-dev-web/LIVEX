@@ -573,6 +573,27 @@ Deux conséquences, toutes deux conditionnées par l'inventaire actif (donc abse
 
 Exemple : `{"agents":{"actions":{"inventory":{"enabled":true}},"desires":{"instrumental":{"enabled":true,"anticipateTicks":240,"reserveTarget":3}}}}`.
 
+### 6.16 Clés du désir de production (SYNE-223)
+
+| Clé | Défaut | Décision | Rôle |
+| :-- | :-- | :-- | :-- |
+| `agents.desires.production` | `{enabled: true, goals: ["stone_pickaxe"]}` | SYNE-223 | Désir de production ; **actif par défaut** (la pile complète est la référence) |
+| `agents.desires.production.enabled` | `true` | SYNE-223 | Active le désir ; `false` le retire sans toucher au reste |
+| `agents.desires.production.goals` | `["stone_pickaxe"]` | SYNE-223 | Objets visés, en identifiants de contenu ; le validateur refuse une section active sans objectif |
+| `agents.desires.production.benefit` | `45` | SYNE-223 | Bénéfice d'utilité de l'objectif, plafonné sous une faim installée |
+| `agents.desires.production.maxPlanNodes` | `128` | SYNE-223 | Borne du graphe de recettes déplié |
+| `agents.desires.production.retryTicks` | `30` | SYNE-223 | Délai minimal avant de redemander une étape refusée |
+
+**Règle du projet** : la configuration de référence est la **pile complète** — tous les modules
+activés, toutes les capacités en place, production comprise. Les drapeaux servent à **retirer**
+une capacité pour tester une procédure précise, jamais à l'allumer : la production se retire par
+`--no-production`, et `--production <objets>` ne fait que choisir ses objectifs.
+
+Le désir n'est formé que si un **graphe de recettes** existe pour l'objectif : le pack de contenu
+en mode couplé PRISM, les recettes déclarées d'`agents.knowledge` en local. Sans recette, le désir
+serait un vœu pieux : aucun candidat n'est produit, et la trajectoire locale par défaut reste
+inchangée.
+
 ---
 
 ## Points restés ouverts dans ce document
