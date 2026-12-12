@@ -1,12 +1,12 @@
 # Annexe D. Décisions d'architecture retenues
 
-**État de cette annexe** : arrêtée au 12 décembre 2026. Elle ne liste que les décisions qui tiennent encore et qui ont un effet visible dans le livre. Une décision remplacée n'y figure pas : elle vit dans son document, avec son statut.
+**État de cette annexe** : arrêtée au 12 décembre 2026. Elle ne liste que les décisions qui tiennent encore et qui ont un effet visible dans le livre. Une décision remplacée n'y figure pas : elle vit dans son document, avec son statut.
 
 **Règle de lecture.** Une décision d'architecture se juge à son effet. Cette annexe donne, pour chaque décision retenue, ce qu'elle change dans le monde ou dans le livre. Une décision sans effet visible est une note de réunion, pas une décision.
 
 ## D.1 Le monde appartient au monde
 
-**Décision.** Le monde physique est tenu par un composant unique, autoritaire, sans fenêtre. La cognition ne l'écrit pas : elle envoie des commandes, et le monde accepte ou refuse.
+**Décision.** Le monde physique est tenu par un composant unique, autoritaire, sans fenêtre. La cognition ne l'écrit pas : elle envoie des commandes, et le monde accepte ou refuse.
 
 **Effet dans le livre.** C'est la décision qui structure les chapitres 6, 13 et 22. Elle explique pourquoi deux représentations du monde ne peuvent pas coexister, et pourquoi le retrait de la première génération a rendu la question posable.
 
@@ -14,7 +14,7 @@
 
 ## D.2 Le monde est une grille de colonnes
 
-**Décision.** Le monde est borné, découpé en régions, et décrit par colonnes en deux dimensions et demie : une altitude par colonne, avec des blocs et des surcharges.
+**Décision.** Le monde est borné, découpé en régions, et décrit par colonnes en deux dimensions et demie : une altitude par colonne, avec des blocs et des surcharges.
 
 **Effet dans le livre.** Les chapitres 7 et 13 décrivent un espace où les positions ont des conséquences, sans cavernes ni surplombs. La navigation se fait en surface.
 
@@ -58,7 +58,7 @@
 
 **Effet dans le livre.** Le chapitre 8 décrit des plans alternatifs, et le chapitre 9 montre que deux agents aux mêmes règles peuvent suivre des plans différents.
 
-**Ce qu'elle interdit.** Une planification collective implicite : aucun plan n'est partagé entre agents par le moteur.
+**Ce qu'elle interdit.** Une planification collective implicite : aucun plan n'est partagé entre agents par le moteur.
 
 ## D.8 Les engagements pèsent sur la confiance
 
@@ -70,9 +70,9 @@
 
 ## D.9 Le transport de référence est HTTP et WebSocket
 
-**Décision.** Le transport est un protocole de messages textuels sur deux canaux : des requêtes pour la lecture, un flux pour le temps réel.
+**Décision.** Le transport est un protocole de messages textuels sur deux canaux : des requêtes pour la lecture, un flux pour le temps réel.
 
-**Effet dans le livre.** Cette décision explique pourquoi un snapshot peut être demandé à tout moment, et pourquoi un tick peut être paginé. L'annexe A en donne les versions.
+**Effet dans le livre.** Cette décision explique pourquoi un instantané peut être demandé à tout moment, et pourquoi un tick peut être paginé. L'annexe A en donne les versions.
 
 **Ce qu'elle interdit.** Un couplage par mémoire partagée, qui rendrait la reproductibilité dépendante d'un processus unique.
 
@@ -88,7 +88,7 @@
 
 **Décision retirée.** Une optimisation de recherche de chemin par champs de distance précalculés a été acceptée, puis retirée après mesure, le 29 novembre 2026.
 
-**Effet dans le livre.** Elle illustre la règle du chapitre 5 : une décision se juge à sa mesure, et une mesure peut la retirer. Une annexe qui ne listerait que les décisions gagnantes donnerait une fausse idée du travail.
+**Effet dans le livre.** Elle illustre la règle du chapitre 5 : une décision se juge à sa mesure, et une mesure peut la retirer. Une annexe qui ne listerait que les décisions gagnantes donnerait une fausse idée du travail.
 
 **Ce qu'elle apprend.** Le statut d'une décision n'est pas un jugement sur celui qui l'a prise. C'est un état, daté, révisable.
 
@@ -96,11 +96,11 @@
 
 Elle ne recopie ni les contextes complets, ni les alternatives examinées, ni les conséquences détaillées de chaque décision. Ces éléments vivent dans les documents de décision, à leur date.
 
-Elle ne dit pas non plus quelles décisions sont en cours de discussion. Une décision non prise n'est pas une décision : elle n'a pas d'effet, et une annexe qui l'affirmerait créerait une promesse.
+Elle ne dit pas non plus quelles décisions sont en cours de discussion. Une décision non prise n'est pas une décision : elle n'a pas d'effet, et une annexe qui l'affirmerait créerait une promesse.
 
 ## D.13 Ce que cette annexe ne permet pas de conclure
 
-- Elle n'établit pas que ces décisions soient bonnes : elle dit qu'elles tiennent et ce qu'elles changent.
-- Elle ne donne aucune date d'adoption pour les décisions antérieures au relevé : ces dates vivent dans les documents.
-- Elle ne garantit pas leur stabilité future : une décision retenue peut être retirée par une mesure.
+- Elle n'établit pas que ces décisions soient bonnes : elle dit qu'elles tiennent et ce qu'elles changent.
+- Elle ne donne aucune date d'adoption pour les décisions antérieures au relevé : ces dates vivent dans les documents.
+- Elle ne garantit pas leur stabilité future : une décision retenue peut être retirée par une mesure.
 - Elle ne remplace pas la lecture d'un document de décision avant de modifier un composant.

@@ -1,14 +1,14 @@
 # Annexe I. Provenance des sources
 
-**État de cette annexe** : arrêtée au 12 décembre 2026. Elle donne, par chapitre et par annexe, les documents du dépôt consultés, leur date et leur état de lecture. C'est ici que vivent les chemins ; le corps du livre n'en porte pas.
+**État de cette annexe** : arrêtée au 12 décembre 2026. Elle donne, par chapitre et par annexe, les documents du dépôt consultés, leur date et leur état de lecture. C'est ici que vivent les chemins ; le corps du livre n'en porte pas.
 
 **Deux états, et la différence compte.**
 
-**Relu** : le document a été ouvert pendant la préparation de cette édition, et le fait cité a été vérifié dans sa version du 12 décembre 2026.
+**Relu** : le document a été ouvert pendant la préparation de cette édition, et le fait cité a été vérifié dans sa version du 12 décembre 2026.
 
-**Cité** : le document est nommé dans le chapitre, avec sa date, mais il n'a pas été relu intégralement pendant la préparation. Le chapitre porte alors ce que le document disait à sa date, et le lecteur qui veut contester un point doit ouvrir le document, pas cette annexe.
+**Cité** : le document est nommé dans le chapitre, avec sa date, mais il n'a pas été relu intégralement pendant la préparation. Le chapitre porte alors ce que le document disait à sa date, et le lecteur qui veut contester un point doit ouvrir le document, pas cette annexe.
 
-**Règle.** Une ligne sans date n'entre pas dans cette table. Un document sans chemin n'y entre pas non plus : un titre seul ne se retrouve pas dans un dépôt.
+**Règle.** Une ligne sans date n'entre pas dans cette table. Un document sans chemin n'y entre pas non plus : un titre seul ne se retrouve pas dans un dépôt.
 
 ## I.1 Liminaires
 
@@ -17,6 +17,7 @@
 | Avant-propos | `docs/governance/LIVEX-CURRENT-STATUS.md` | 12 décembre 2026 | relu |
 | Avant-propos | `docs/prism/CONTRAT-VERSIONS.md` | 12 décembre 2026 | relu |
 | Avant-propos | `docs/reviews/REV-62-RETRAIT-SYNE-MOCK-2026-12-12.md` | 12 décembre 2026 | relu |
+| Avant-propos | `syne/component.json`, `prism/component.json`, `echos/component.json`, `syne/Simulation.Core/Observability/ObservabilityContract.cs` | 12 décembre 2026 | relu |
 | Conventions de lecture | `docs/LIRE-UNE-MESURE.md` | 12 décembre 2026 | relu |
 | Journal des éditions | `docs/prism/CONTRAT-VERSIONS.md` | 12 décembre 2026 | relu |
 
@@ -33,6 +34,7 @@
 | 5 | `docs/prism/CONTRAT-VERSIONS.md` | 12 décembre 2026 | relu |
 | 6 | `docs/prism/RESPONSIBILITIES.md`, `docs/ARCHITECTURE.md` | 12 décembre 2026 | relu |
 | 6 | `docs/governance/PORTES-G0-G8.md` | 12 décembre 2026 | relu |
+| 4b, 6 | `installer/build/components.json` | 12 décembre 2026 | relu |
 | 7 | `docs/prism/CONTENT_SPEC.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
 | 7 | `docs/monographie/05-syne/01-monde-et-moteur.md` | 12 décembre 2026 | cité |
 
@@ -42,8 +44,10 @@
 | :-- | :-- | :-- | :-- |
 | 8 | `docs/syne/COGNITIVE_ARCHITECTURE.md`, `docs/syne/DATA_MODEL.md`, `docs/prism/CONTENT_SPEC.md` | 12 décembre 2026 | relu |
 | 9 | `docs/syne/COGNITIVE_ARCHITECTURE.md`, `docs/syne/DATA_MODEL.md` | 12 décembre 2026 | relu |
+| 9 | `syne/Simulation.Core/Configuration/AgentSettings.cs`, `syne/Simulation.Core/Cognition/UtilityEvaluator.cs` | 12 décembre 2026 | relu |
 | 10 | `docs/syne/COGNITIVE_ARCHITECTURE.md` | 12 décembre 2026 | relu |
 | 11 | `docs/syne/SIMULATION_LOOP.md`, `docs/syne/PERSISTENCE.md`, `docs/prism/CONTENT_SPEC.md` | 12 décembre 2026 | relu |
+| 11 | `syne/Simulation.Core/Actions/TickCommitBuffer.cs` | 12 décembre 2026 | relu |
 | 12 | `docs/prism/CONTRAT-VERSIONS.md`, `docs/syne/API_CONTRACTS.md`, `docs/prism/API_CONTRACTS.md` | 12 décembre 2026 | relu |
 | 13 | `docs/prism/CONTENT_SPEC.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
 | 13 | `docs/prism/G2-REPORT.md`, `docs/governance/PORTES-G0-G8.md` | 12 décembre 2026 | relu |
@@ -55,6 +59,7 @@
 | :-- | :-- | :-- | :-- |
 | 15 | `docs/prism/CONTENT_SPEC.md`, `docs/prism/DETERMINISM.md`, `docs/prism/TESTING.md` | 12 décembre 2026 | relu |
 | 16 | `docs/echos/LIMITATIONS.md` | 12 décembre 2026 | relu |
+| 16 | `docs/monographie/07-prism/05-prism-v2.md` (note de mise à jour du 4 novembre 2026) | 4 novembre 2026 | cité |
 | 17 | `docs/echos/METRICS_SPEC.md`, `docs/echos/EMERGENCE_INDICATORS.md`, `docs/echos/DYNAMIC_VIABILITY_INDEX.md` | 12 décembre 2026 | relu |
 | 17 | `docs/echos/METRICS_DICTIONARY.md` | 12 décembre 2026 | relu |
 | 18 | `docs/launcher/INTEGRATION_CONTRACT.md` | 12 décembre 2026 | cité |
@@ -105,7 +110,7 @@ Quatre familles de documents ne figurent pas dans le livre parce qu'elles change
 
 ## I.8 Ce que cette annexe ne permet pas de conclure
 
-- Elle n'établit pas qu'un document cité soit juste : elle établit qu'il existait, à sa date, à son adresse.
-- Elle ne dit pas que la liste soit exhaustive : elle liste les documents qui portent un fait du livre.
-- Elle ne donne pas de date pour les documents sans date interne : la date indiquée est celle de la consultation.
-- Elle ne remplace pas la vérification d'un fait : un chemin n'est pas une preuve.
+- Elle n'établit pas qu'un document cité soit juste : elle établit qu'il existait, à sa date, à son adresse.
+- Elle ne dit pas que la liste soit exhaustive : elle liste les documents qui portent un fait du livre.
+- Elle ne donne pas de date pour les documents sans date interne : la date indiquée est celle de la consultation.
+- Elle ne remplace pas la vérification d'un fait : un chemin n'est pas une preuve.
