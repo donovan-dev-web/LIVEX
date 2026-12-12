@@ -85,6 +85,7 @@
       "license": "GPL-3.0-or-later",
       "requires": ["prism-host"],
       "installRoot": "components/prism-viewer",
+      "manifest": "prism/viewer.component.json",
       "executables": {
         "win-x64": "bin/Prism.Viewer.exe",
         "linux-x64": "bin/Prism.Viewer"

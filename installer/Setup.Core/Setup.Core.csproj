@@ -6,4 +6,9 @@
   <ItemGroup>
     <!-- Pas de dépendance UI ni Launcher. -->
   </ItemGroup>
+  <ItemGroup>
+    <!-- Le manifeste livré est embarqué : le préflight et le monde de démonstration
+         lisent la même source, et aucune version n'est recopiée à la main. -->
+    <EmbeddedResource Include="..\build\components.json" LogicalName="LIVEX.components.json" />
+  </ItemGroup>
 </Project>

@@ -23,16 +23,20 @@ public class DemoWorldTests
         var manifest = DemoWorld.CreateManifest();
         var mandatory = manifest.Components.Where(c => c.Mandatory).Select(c => c.Id).ToArray();
 
-        Assert.Equal(new[] { "launcher", "syne", "echos", "contracts", "resources" }, mandatory);
-        Assert.Contains(manifest.Components, c => c.Id == "docs");
+        Assert.Equal(new[] { "launcher", "syne", "echos", "resources" }, mandatory);
+        Assert.Equal(
+            new[] { "prism-host", "prism-viewer", "prism-content" },
+            manifest.Components.Where(c => !c.Mandatory).Select(c => c.Id));
     }
 
     [Fact]
-    public void Documentation_N_est_Pas_Selectionnee_Par_Defaut()
+    public void Les_Facultatifs_Ne_Sont_Pas_Selectionnes_Par_Defaut()
     {
         var selection = DemoWorld.DefaultSelection();
 
-        Assert.DoesNotContain("docs", selection);
+        Assert.DoesNotContain("prism-host", selection);
+        Assert.DoesNotContain("prism-viewer", selection);
+        Assert.DoesNotContain("prism-content", selection);
         Assert.Equal(DemoWorld.CreateComponents().Where(c => c.Mandatory).Select(c => c.Id), selection);
     }
 

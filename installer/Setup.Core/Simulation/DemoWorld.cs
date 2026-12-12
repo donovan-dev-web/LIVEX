@@ -68,82 +68,79 @@ public static class DemoWorld
         return files.DistinctBy(f => f.Path, StringComparer.OrdinalIgnoreCase).ToArray();
     }
 
-    /// <summary>Composants proposés à la sélection, dans l'ordre d'affichage.</summary>
+    /// <summary>
+    /// Composants proposés à la sélection, dans l'ordre d'affichage. Les identifiants,
+    /// les versions, les dépendances et les libellés viennent du manifeste livré
+    /// (`installer/build/components.json`, embarqué) : seule la charge utile est
+    /// fictive, parce que le monde de démonstration n'installe rien.
+    /// </summary>
     public static IReadOnlyList<ComponentDescriptor> CreateComponents(DemoScenario scenario = DemoScenario.FreshInstall)
     {
-        return new List<ComponentDescriptor>
-        {
-            new("launcher", Version, true,
-                "Lanceur LIVEX", "LIVEX launcher",
-                "Point d'entrée principal : détecte les composants installés et lance une expérience.",
-                "Main entry point: detects installed components and starts an experiment.",
-                "GPL-3.0-or-later", Array.Empty<string>(),
-                new[]
-                {
-                    File("livex-launcher.exe", 12_845_056),
-                    File("Launcher.Core.dll", 3_145_728),
-                    File("Launcher.Infrastructure.dll", 896_512)
-                },
-                Payload()),
-
-            new("syne", Version, true,
-                "SYNE", "SYNE",
-                "Moteur de simulation déterministe, exécutable en mode headless.",
-                "Deterministic simulation engine, runs headless.",
-                "GPL-3.0-or-later", Array.Empty<string>(),
-                new[]
-                {
-                    File("components/syne/syne.exe", 18_350_080),
-                    File("components/syne/syne.core.dll", 5_242_880),
-                    File("components/syne/component.json", 1_284)
-                },
-                Payload()),
-
-            new("echos", Version, true,
-                "ECHOS", "ECHOS",
-                "Observation, analyse et pilotage : consomme les événements de SYNE.",
-                "Observation, analysis and control: consumes SYNE events.",
-                "GPL-3.0-or-later", Array.Empty<string>(),
-                new[]
-                {
-                    File("components/echos/echos-launcher.cmd", 2_048),
-                    File("components/echos/component.json", 1_536),
-                    File("components/echos/runtime/python.exe", 8_912_896)
-                },
-                Payload()),
-
-            new("contracts", Version, true,
-                "Contrats de communication", "Communication contracts",
-                "Schémas JSON partagés par les composants.",
-                "JSON schemas shared by the components.",
-                "GPL-3.0-or-later", Array.Empty<string>(),
-                new[] { File("contracts/component-manifest-v1.schema.json", 6_144) },
-                Payload()),
-
-            new("resources", Version, true,
-                "Ressources", "Resources",
-                "Icônes, licences et mentions légales requises par la distribution.",
-                "Icons, licences and legal notices required by the distribution.",
-                "GPL-3.0-or-later", Array.Empty<string>(),
-                new[]
-                {
-                    File("assets/livex.ico", 428_614),
-                    File("assets/livex.svg", 11_875),
-                    File("assets/livexp.ico", 262_144),
-                    File("assets/livexp.svg", 12_554),
-                    File("LICENSE", 35_149),
-                    File("NOTICE", 1_024)
-                },
-                Payload()),
-
-            new("docs", Version, false,
-                "Documentation hors ligne", "Offline documentation",
-                "Documentation complète consultable sans connexion Internet.",
-                "Full documentation, readable without an Internet connection.",
-                "GPL-3.0-or-later", Array.Empty<string>(), Array.Empty<FileEntry>(),
-                ReleaseAsset("livex-docs-0.2.0.zip", 9_437_184))
-        };
+        _ = scenario;
+        return ShippedManifest.Load().Components
+            .Select(component => new ComponentDescriptor(
+                component.Id,
+                component.Version,
+                component.Mandatory,
+                component.NameFr,
+                component.NameEn,
+                component.DescriptionFr,
+                component.DescriptionEn,
+                component.License,
+                component.Requires,
+                DemoFiles(component.Id),
+                Payload(),
+                component.InstallRoot))
+            .ToArray();
     }
+
+    /// <summary>Charge utile fictive, par composant. Aucun fichier n'est lu.</summary>
+    private static IReadOnlyList<FileEntry> DemoFiles(string componentId) => componentId switch
+    {
+        "launcher" =>
+        [
+            File("livex-launcher.exe", 12_845_056),
+            File("Launcher.Core.dll", 3_145_728),
+            File("Launcher.Infrastructure.dll", 896_512),
+        ],
+        "syne" =>
+        [
+            File("components/syne/Simulation.Console.exe", 18_350_080),
+            File("components/syne/Simulation.Core.dll", 5_242_880),
+            File("components/syne/component.json", 1_284),
+        ],
+        "echos" =>
+        [
+            File("components/echos/echos-launcher.cmd", 2_048),
+            File("components/echos/component.json", 1_536),
+            File("components/echos/runtime/python.exe", 8_912_896),
+        ],
+        "prism-host" =>
+        [
+            File("components/prism-host/bin/prism-host.exe", 21_233_664),
+            File("components/prism-host/component.json", 1_536),
+        ],
+        "prism-viewer" =>
+        [
+            File("components/prism-viewer/bin/Prism.Viewer.exe", 18_874_368),
+            File("components/prism-viewer/component.json", 1_792),
+        ],
+        "prism-content" =>
+        [
+            File("components/prism-content/pack.json", 8_192),
+            File("components/prism-content/recipes.json", 24_576),
+        ],
+        "resources" =>
+        [
+            File("assets/livex.ico", 428_614),
+            File("assets/livex.svg", 11_875),
+            File("assets/livexp.ico", 262_144),
+            File("assets/livexp.svg", 12_554),
+            File("LICENSE", 35_149),
+            File("NOTICE", 1_024),
+        ],
+        _ => [],
+    };
 
     /// <summary>Identifiants sélectionnés par défaut : les composants obligatoires, comme le produit.</summary>
     public static IReadOnlyList<string> DefaultSelection(DemoScenario scenario = DemoScenario.FreshInstall)
@@ -156,9 +153,6 @@ public static class DemoWorld
     }
 
     private static AcquisitionDescriptor Payload() => new("payload", null, null, null, null, null, null, null);
-
-    private static AcquisitionDescriptor ReleaseAsset(string asset, long size) =>
-        new("release-asset", asset, $"https://demo.invalid/{asset}", size, Hash(asset), "zip", 0, null);
 
 
     private static FileEntry File(string path, long size) => new(path, size, Hash(path));

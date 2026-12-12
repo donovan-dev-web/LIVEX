@@ -1,5 +1,6 @@
 ﻿// SPDX-License-Identifier: GPL-3.0-or-later
 using System.Globalization;
+using System.Text.Json;
 using Avalonia;
 using Setup.App.CommandLine;
 using Setup.App.Localization;
@@ -8,6 +9,7 @@ using Setup.App.Services;
 using Avalonia.Logging;
 using Setup.App.ViewModels;
 using Setup.Core.CommandLine;
+using Setup.Core.Distribution;
 using Setup.Core.Execution;
 using Setup.Core.Lifecycle;
 using Setup.Core.Planning;
@@ -105,12 +107,19 @@ internal static class Program
 
     private static int RunCheck(InstallerSession session, AppOptions options)
     {
+        // Sans distribution réelle, le contrôle porte sur le manifeste livré du dépôt,
+        // jamais sur le monde fictif : un PREFLIGHT_OK sur une liste inventée ne prouve rien.
+        if (session.IsDemo)
+        {
+            return RunShippedManifestCheck();
+        }
+
         var request = new InstallRequest(
             session.Manifest,
             session.DefaultInstallDir,
             session.DefaultDataRoot,
             session.DefaultWorkspaceDir,
-            session.Manifest.Components.Where(c => c.Mandatory || c.Id == "prism").Select(c => c.Id).ToArray(),
+            session.Manifest.Components.Where(c => c.Mandatory).Select(c => c.Id).ToArray(),
             AcceptLicense: true,
             CreateDesktopShortcut: false,
             LaunchAfterInstall: false,
@@ -126,13 +135,65 @@ internal static class Program
             Console.WriteLine($"[{check.Status}] {check.Name}{(string.IsNullOrEmpty(check.Message) ? string.Empty : ": " + check.Message)}");
         }
 
-        if (session.IsDemo)
-        {
-            Console.WriteLine("(monde fictif : aucun contrôle réel n'a été effectué)");
-        }
-
         Console.WriteLine(result.Success ? "PREFLIGHT_OK" : "PREFLIGHT_FAIL");
         return result.Success ? 0 : 2;
+    }
+
+    /// <summary>
+    /// Contrôle du manifeste livré (`installer/build/components.json`, embarqué) : les
+    /// sept entrées, leurs versions, leurs dépendances, et le recoupement avec le
+    /// manifeste de chaque composant quand l'arbre du dépôt est présent.
+    /// </summary>
+    private static int RunShippedManifestCheck()
+    {
+        ShippedManifest shipped;
+        try
+        {
+            shipped = ShippedManifest.Load();
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or JsonException)
+        {
+            Console.WriteLine($"[Fail] manifest: {exception.Message}");
+            Console.WriteLine("PREFLIGHT_FAIL");
+            return 2;
+        }
+
+        var root = FindRepositoryRoot();
+        var issues = shipped.Validate(root);
+
+        Console.WriteLine(issues.Count == 0
+            ? $"[Pass] manifest: {shipped.Components.Count} composants (produit {shipped.ProductVersion})"
+            : $"[Fail] manifest: {string.Join("; ", issues)}");
+
+        var declared = shipped.Components.Count(c => !string.IsNullOrWhiteSpace(c.ManifestPath));
+        if (root is null)
+        {
+            Console.WriteLine($"[Info] component-manifests: {declared} déclaré(s), arbre du dépôt introuvable, recoupement non fait");
+        }
+        else if (issues.Count == 0)
+        {
+            Console.WriteLine($"[Pass] component-manifests: {declared} manifeste(s) recoupé(s) avec le dépôt");
+        }
+
+        Console.WriteLine(issues.Count == 0 ? "PREFLIGHT_OK" : "PREFLIGHT_FAIL");
+        return issues.Count == 0 ? 0 : 2;
+    }
+
+    /// <summary>Racine du dépôt, trouvée en remontant depuis l'exécutable.</summary>
+    private static string? FindRepositoryRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null)
+        {
+            if (File.Exists(Path.Combine(directory.FullName, "installer", "build", "components.json")))
+            {
+                return directory.FullName;
+            }
+
+            directory = directory.Parent;
+        }
+
+        return null;
     }
 
     private static async Task<int> RunUninstall(InstallerSession session, AppOptions options)
@@ -215,7 +276,7 @@ internal static class Program
         {
             Console.Error.WriteLine(
                 "[Error] Le monde fictif est interdit en mode non interactif : une installation simulée ne peut pas rapporter un succès. " +
-                "Placez distribution.json à côté de livex-setup, ou utilisez --check --demo pour un diagnostic simulé.");
+                "Placez distribution.json à côté de livex-setup, ou utilisez --check pour contrôler le manifeste livré.");
             return ExitCodes.PreflightFailed;
         }
 

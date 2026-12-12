@@ -121,13 +121,15 @@ public class MaintenancePlannerTests
             DateTimeOffset.UtcNow);
 
     [Fact]
-    public void Ajouter_La_Documentation_L_Extrait()
+    public void Ajouter_Un_Composant_Facultatif_Installe_Ses_Fichiers()
     {
         var plan = MaintenancePlanner.Plan(new MaintenanceRequest(
             Record(), MaintenanceOperation.ManageComponents,
-            Manifest: DemoWorld.CreateManifest(), AddComponents: new[] { "docs" }));
+            Manifest: DemoWorld.CreateManifest(), AddComponents: new[] { "prism-content" }));
 
-        Assert.Contains(plan.Actions, action => action is ExtractArchiveAction);
+        Assert.Contains(plan.Actions, action =>
+            action is WriteFileAction write &&
+            write.TargetPath.EndsWith("prism-content/pack.json", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
@@ -148,22 +150,22 @@ public class MaintenancePlannerTests
         // documentation hors ligne). Ce test décrit le cas général : un facultatif
         // livrable, retiré, dont les fichiers quittent l'inventaire.
         var baseManifest = DemoWorld.CreateManifest();
-        var optional = baseManifest.Components.Single(c => c.Id == "docs") with
+        var optional = baseManifest.Components.Single(c => c.Id == "prism-content") with
         {
-            Files = new[] { new FileEntry("components/docs/index.html", 1_024, "sha256-demo") },
+            Files = new[] { new FileEntry("components/prism-content/pack.json", 1_024, "sha256-demo") },
             Acquisition = new AcquisitionDescriptor("payload", null, null, null, null, null, null, null),
         };
         var manifest = baseManifest with
         {
             Components = baseManifest.Components
-                .Select(c => c.Id == "docs" ? optional : c)
+                .Select(c => c.Id == "prism-content" ? optional : c)
                 .ToArray(),
             Files = baseManifest.Files.Concat(optional.Files).ToArray(),
         };
 
         var plan = MaintenancePlanner.Plan(new MaintenanceRequest(
             Record(), MaintenanceOperation.ManageComponents,
-            Manifest: manifest, RemoveComponents: new[] { "docs" }));
+            Manifest: manifest, RemoveComponents: new[] { "prism-content" }));
 
         Assert.Single(plan.Actions.OfType<DeleteFileAction>());
         Assert.Contains(plan.Actions, action => action is UpdateInventoryAction);

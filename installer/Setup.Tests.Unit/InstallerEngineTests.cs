@@ -143,7 +143,7 @@ public class InstallerEngineTests
         var baseManifest = DemoWorld.CreateManifest();
         var unavailable = new[]
         {
-            baseManifest.Components.Single(c => c.Id == "docs") with
+            baseManifest.Components.Single(c => c.Id == "prism-content") with
             {
                 Acquisition = new AcquisitionDescriptor(
                     "unavailable", null, null, null, null, null, null,
@@ -153,10 +153,10 @@ public class InstallerEngineTests
         var manifest = baseManifest with
         {
             Components = baseManifest.Components
-                .Select(c => c.Id == "docs" ? unavailable[0] : c)
+                .Select(c => c.Id == "prism-content" ? unavailable[0] : c)
                 .ToArray(),
         };
-        var selection = DemoWorld.DefaultSelection().Append("docs").ToArray();
+        var selection = DemoWorld.DefaultSelection().Append("prism-content").ToArray();
         var request = TestEngine.DemoRequest(policy, manifest: manifest, selection: selection);
 
         var plan = await engine.PlanAsync(request);

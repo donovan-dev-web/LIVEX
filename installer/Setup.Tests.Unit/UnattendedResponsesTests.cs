@@ -41,7 +41,7 @@ public class UnattendedResponsesTests : IDisposable
             {
               "installDir": "C:\\Users\\demo\\AppData\\Local\\Programs\\LIVEX",
               "workspaceDir": "D:\\LIVEX\\workspace",
-              "components": ["launcher", "docs"],
+              "components": ["launcher", "prism-content"],
               "acceptLicense": true,
               "desktopShortcut": true,
               "launchAfterInstall": false
