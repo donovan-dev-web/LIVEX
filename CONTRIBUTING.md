@@ -14,8 +14,8 @@ Même en développement solo, ces conventions servent au « futur toi » et à d
 ## 2. Prérequis
 
 - Lire `README.md`, `docs/presentation/VISION.md` et `docs/ARCHITECTURE.md`.
-- Comprendre les composants LIVEX : SYNE (`syne/`), ECHOS (`echos/`) et PRISM (projet Unreal final). PRISM intègre le plugin PRISM-LDK (`PrismLdk`).
-- LDK (*LIVEX Development Kit*) désigne le plugin PRISM-LDK, pas un projet complet distinct. Le fichier `prism/LDK/LDK.uproject` est l'hôte technique utilisé pour compiler et tester le plugin. Voir `docs/prism/PRISM_UNREAL_IMPLEMENTATION.md`.
+- Comprendre les composants LIVEX : SYNE (`syne/`), ECHOS (`echos/`), PRISM V2 (`prism/`, hôte .NET headless et viewer facultatif) et le Launcher.
+- PRISM V1 (projet Unreal) et son plugin PRISM-LDK ont été retirés le 12 décembre 2026 : il n'existe plus ni `prism/LDK/`, ni `.uplugin`, ni plugin à compiler.
 - Ne jamais modifier un **contrat de transport** sans relire `docs/COMMUNICATION.md` et `docs/docs-*/API_CONTRACTS.md`/`API_REST.md`/`TRANSPORT_API.md`.
 
 ## 3. Workflow Git
@@ -33,7 +33,7 @@ Suivre `docs/governance/GITFLOW.md` :
 - [ ] Documentation mise à jour (doc des composants + `CHANGELOG.md` + docs). **Une PR qui modifie le comportement sans MAJ de doc est refusée.**
 - [ ] Style : respecter `docs/NAMING_CONVENTIONS.md` (identifiants en anglais, commentaires en français, règles par langage) et les outils du langage (C# .editorconfig / lint TS / format python black, etc. — cf. `docs/CI_CD.md`).
 - [ ] Pour les changements Launcher, exécuter `dotnet test launcher/Launcher.sln` et vérifier que les deux modes de démarrage, headless et viewer, restent couverts.
-- [ ] Pour PRISM-LDK, valider la compilation dans l'hôte Unreal de développement et son intégration dans le projet PRISM final.
+- [ ] Pour un changement PRISM, exécuter `dotnet test prism/Prism.sln`. Aucun plugin Unreal n'existe plus dans le projet.
 - [ ] Le contrat de transport n'est modifié que selon `VERSIONING.md` (evol adhesion `MINOR`, breaking `MAJOR`).
 
 ## 5. Revue
@@ -61,7 +61,7 @@ Suivre `docs/governance/GITFLOW.md` :
 
 ## 8. Licence des contributions
 
-En proposant une contribution (code, documentation, schéma), vous acceptez qu'elle soit distribuée sous la licence du dépôt, GNU GPL v3.0 ou ultérieure (`GPL-3.0-or-later`), sans condition supplémentaire. Cette clause couvre SYNE, ECHOS, le Launcher et le site vitrine ; les contributions au projet Unreal PRISM (`prism/`) ne sont pas couvertes par la GPL et restent soumises aux conditions d'Epic Games. Une contribution ne peut pas introduire de dépendance ou de fichier dont la licence serait incompatible avec la GPLv3 ; tout composant tiers ajouté doit être déclaré dans `THIRD-PARTY-NOTICES.md`.
+En proposant une contribution (code, documentation, schéma), vous acceptez qu'elle soit distribuée sous la licence du dépôt, GNU GPL v3.0 ou ultérieure (`GPL-3.0-or-later`), sans condition supplémentaire. Cette clause couvre SYNE, ECHOS, PRISM V2, le Launcher et le site vitrine. Le projet Unreal PRISM, retiré le 12 décembre 2026, ne reçoit plus de contribution. Une contribution ne peut pas introduire de dépendance ou de fichier dont la licence serait incompatible avec la GPLv3 ; tout composant tiers ajouté doit être déclaré dans `THIRD-PARTY-NOTICES.md`.
 
 ---
 

@@ -98,8 +98,6 @@ def test_les_trois_composants_v2_sont_mesures_et_distribues(tmp_path, monkeypatc
             str(staging),
             "--components",
             str(components),
-            "--dist-inputs",
-            str(tmp_path / "inputs"),
             "--setup-exe",
             str(staging / "setup" / "livex-setup"),
             "--output",

@@ -8,7 +8,7 @@
 
 ---
 
-> ⚠ Ce document traite de la **communication entre entités dans le monde simulé** (pulsations lumineuses). Pour le transport **entre composants** (SYNE↔ECHOS↔PRISM, projet Unreal utilisant le plugin PRISM-LDK / `PrismLdk`), voir `../COMMUNICATION.md` et `API_CONTRACTS.md`.
+> ⚠ Ce document traite de la **communication entre entités dans le monde simulé** (pulsations lumineuses). Pour le transport **entre composants** (SYNE↔ECHOS↔PRISM V2, l'hôte .NET), voir `../COMMUNICATION.md` et `API_CONTRACTS.md`. Le projet Unreal et PRISM-LDK de la V1 ont été retirés le 12 décembre 2026.
 
 ## 1. Le principe : pulsations lumineuses
 

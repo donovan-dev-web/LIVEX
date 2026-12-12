@@ -3,6 +3,7 @@ title: "Le monde logique et sa représentation procédurale"
 description: "Comment PRISM-LDK projette le monde logique de SYNE en une représentation procédurale déterministe, sans jamais réinjecter le rendu dans la simulation."
 date: 2026-10-29
 tags: ["prism-ldk", "prism", "procedural", "monde-logique", "rendu"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

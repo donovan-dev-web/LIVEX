@@ -54,34 +54,6 @@
       }
     },
     {
-      "id": "prism",
-      "version": "1.0.0",
-      "mandatory": false,
-      "optional": true,
-      "external": "prism",
-      "nameFr": "PRISM",
-      "nameEn": "PRISM",
-      "descriptionFr": "Représentation 3D",
-      "descriptionEn": "3D representation",
-      "license": "LicenseRef-EpicGames",
-      "requires": [],
-      "installRoot": "components/prism"
-    },
-    {
-      "id": "prism-ldk",
-      "version": "1.1.0",
-      "mandatory": false,
-      "optional": true,
-      "external": "prism-ldk",
-      "nameFr": "PRISM LDK",
-      "nameEn": "PRISM LDK",
-      "descriptionFr": "Kit de développement PRISM",
-      "descriptionEn": "PRISM development kit",
-      "license": "LicenseRef-EpicGames",
-      "requires": [],
-      "installRoot": "plugins/prism-ldk"
-    },
-    {
       "id": "prism-host",
       "version": "2.0.0-preview.1",
       "mandatory": false,

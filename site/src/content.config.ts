@@ -19,6 +19,8 @@ const actualites = defineCollection({
     date: z.coerce.date(),
     draft: z.boolean().default(false),
     tags: z.array(z.string()).default([]),
+    /** Bandeau affiché en tête de l'article : note datée sur l'état du projet. */
+    notice: z.string().optional(),
   }),
 });
 

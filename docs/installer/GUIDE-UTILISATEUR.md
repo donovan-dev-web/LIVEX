@@ -10,8 +10,8 @@
 
 À toute personne qui veut installer LIVEX sur son ordinateur sans manipuler
 les fichiers à la main : chercheur, utilisateur non technique, développeur qui
-veut une pile propre. Aucune connaissance de .NET, de Python ou d'Unreal
-Engine n'est nécessaire pour l'installation décrite ici.
+veut une pile propre. Aucune connaissance de .NET, de Python ni d'un moteur
+3D n'est nécessaire pour l'installation décrite ici.
 
 > **Disponibilité :** l'installateur LIVEX 1.0.0 est publié pour Windows x64
 > et Linux x64 dans la [release `livex-v1.0.0`](https://github.com/donovan-dev-web/LIVEX/releases/tag/livex-v1.0.0).
@@ -27,9 +27,9 @@ Engine n'est nécessaire pour l'installation décrite ici.
   `distribution.json`, signatures) ;
 - **aucun accès Internet pour le socle** : Launcher, SYNE, ECHOS et PRISM
   s'installent hors ligne ;
-- une connexion Internet **seulement si vous cochez un module facultatif**
-  (PRISM-LDK, documentation), sauf si vous utilisez la variante
-  complète `full`, qui embarque les actifs facultatifs. Le chargement depuis
+- une connexion Internet **seulement si vous cochez le module facultatif**
+  (documentation hors ligne), sauf si vous utilisez la variante
+  complète `full`, qui embarque l'actif facultatif. Le chargement depuis
   une archive locale et les options `--offline-assets` / `--no-network` ne
   sont pas encore reliés au moteur d'installation.
 
@@ -37,8 +37,7 @@ Engine n'est nécessaire pour l'installation décrite ici.
 
 - .NET ;
 - Python ;
-- Unreal Engine, sauf si vous voulez utiliser **PRISM-LDK** : il se copie alors
-  dans un projet Unreal que vous possédez déjà. PRISM seul n'en a pas besoin.
+- aucun moteur 3D : PRISM V2 est un hôte .NET headless, avec un viewer facultatif.
 
 ### Ce que l'installateur ne fera pas
 
@@ -47,8 +46,8 @@ Engine n'est nécessaire pour l'installation décrite ici.
   d'environnement ;
 - il ne télécharge jamais le socle, ne vérifie pas les mises à jour et ne
   télécharge rien en arrière-plan ;
-- il n'installe pas PRISM-LDK dans un projet Unreal : il dépose l'archive, vous
-  la copiez vous-même dans le projet de votre choix.
+- il ne dépose plus aucune archive Unreal : PRISM V1 et PRISM-LDK sont retirés
+  depuis le 12 décembre 2026.
 
 ## 3. Vérifier le paquet (recommandé)
 
@@ -81,17 +80,18 @@ La procédure est reprise dans `SECURITY.md`.
    poursuivre. Les mentions des composants tiers sont accessibles depuis cet
    écran.
 5. **Composants** : le Launcher, SYNE et ECHOS sont inclus et ne peuvent pas
-   être décochés. **PRISM** est un composant de base, **coché par défaut** ; les
-   deux modules facultatifs sont proposés **décochés par défaut** :
-   - **PRISM** — déjà présent dans la distribution :
-     l'application de rendu et d'interaction, packagée pour votre système ;
-     elle ne demande pas Unreal Engine ;
-   - **PRISM-LDK** — le plugin pour un projet Unreal Engine que vous possédez ;
-     il est déposé sous forme d'archive, prête à copier ;
+   être décochés. Les composants PRISM sont embarqués et proposés ; la
+   documentation hors ligne est proposée **décochée par défaut** :
+   - **PRISM host** — l'autorité du monde V2, en ligne de commande headless ;
+     aucun moteur 3D n'est requis ;
+   - **PRISM viewer** — le rendu 3D facultatif, qui lit le flux de l'hôte ;
+   - **Pack de contenu PRISM** — les recettes, gabarits et matériaux requis par
+     l'hôte ;
    - **Documentation hors ligne** — les documents consultables sans réseau.
-   Si PRISM n'est pas coché, l'assistant précise que le rendu et l'interaction
-   3D ne seront pas disponibles ; vous pouvez continuer. Un module absent de la
-   version publiée apparaît comme **indisponible**, avec la raison, sans case.
+   Si les composants PRISM sont décochés, l'assistant précise que la simulation
+   headless et le rendu 3D ne seront pas disponibles ; vous pouvez continuer.
+   Un module absent de la version publiée apparaît comme **indisponible**, avec
+   la raison, sans case.
 6. **Chemins** : choisissez deux dossiers différents.
    - **Logiciel** : là où LIVEX est installé (par défaut
      `%LOCALAPPDATA%\Programs\LIVEX` ou `~/.local/opt/livex`).
@@ -112,16 +112,16 @@ Deux paquets d'installation sont publiés pour chaque système :
 
 | Profil | Contenu | Réseau |
 | :-- | :-- | :-- |
-| **`core`** (défaut) | Launcher, SYNE, ECHOS, PRISM et leurs supports ; les modules facultatifs sont proposés au téléchargement | requis pour un module coché |
-| **`full`** | les mêmes composants **et** les deux archives facultatives | aucun |
+| **`core`** (défaut) | Launcher, SYNE, ECHOS, PRISM et leurs supports ; la documentation est proposée au téléchargement | requis pour la documentation |
+| **`full`** | les mêmes composants **et** l'archive de documentation | aucun |
 
 Choisissez `full` sur un poste isolé ; `core` suffit si vous avez Internet au
 moment d'installer un module.
 
 Chaque composant est aussi publié séparément (`livex-launcher`, `syne`,
-`echos`, `prism`, `prism-ldk`, `livex-docs`), sous forme d'archive
-décompressable à la racine d'une installation. C'est un usage **manuel et
-avancé** : l'installateur reste la voie normale, et seule l'archive du LDK ou
+`echos`, `prism-host`, `prism-viewer`, `prism-content`, `livex-docs`), sous forme
+d'archive décompressable à la racine d'une installation. C'est un usage
+**manuel et avancé** : l'installateur reste la voie normale, et seule l'archive
 de la documentation est lue par lui.
 
 ### Si l'installation échoue
@@ -151,7 +151,7 @@ correspondante donne la cause.
 | Logiciel | répertoire choisi à l'installation |
 | Préférences | `<racine de données>/settings.json` |
 | Espace de travail | dossier choisi à l'installation |
-| Modules facultatifs | `<répertoire logiciel>/components/prism/`, `plugins/prism-ldk/`, `docs/` |
+| Composants PRISM et documentation | `<répertoire logiciel>/components/prism-host/`, `components/prism-viewer/`, `components/prism-content/`, `docs/` |
 | Téléchargements en cache | `<racine de données>/cache/downloads/` |
 | Paquets `.livexp` | `<racine de données>/packages/` |
 | Archives scellées | `<racine de données>/archives/` |
@@ -191,7 +191,7 @@ composant.
 ## 9. Ajouter ou retirer PRISM ou un module facultatif
 
 Lancez `livex-setup`, choisissez **Gérer les composants**, puis cochez ou
-décochez PRISM, PRISM-LDK ou la documentation. Les composants
+décochez les composants PRISM ou la documentation. Les composants
 obligatoires ne sont pas modifiables. Cocher PRISM ne demande aucun
 téléchargement : il vient de la distribution déjà téléchargée.
 
@@ -199,10 +199,9 @@ Pour un ajout, l'installateur utilise d'abord le cache local, puis l'adresse de
 la release d'origine. Sans réseau, il vous propose de choisir une archive
 téléchargée à la main, vérifiée par empreinte, ou de renoncer au module.
 
-**PRISM-LDK** : après l'ajout, l'archive se trouve dans
-`<répertoire logiciel>/plugins/prism-ldk/`. Copiez-la dans le dossier
-`Plugins/` de votre projet Unreal, puis ouvrez le projet : le plugin est
-compilé par Unreal. LIVEX n'écrit jamais dans votre projet.
+**PRISM-LDK n'existe plus.** Le plugin Unreal et l'application PRISM V1 ont été
+retirés le 12 décembre 2026 : aucun écran ne les propose et aucun dossier
+`plugins/` n'est créé.
 
 ## 10. Désinstaller
 
@@ -217,8 +216,8 @@ Trois choix vous sont proposés :
 | **B — Le logiciel et la configuration** | A + préférences et cache | espace de travail, paquets, archives, journaux |
 | **C — Le logiciel, la configuration et l'espace de travail** | B + le dossier d'expériences, après confirmation | paquets, archives, journaux |
 
-L'option A supprime aussi **PRISM** et les modules facultatifs installés
-(PRISM-LDK, documentation) et conserve le cache de téléchargement ;
+L'option A supprime aussi **PRISM** et la documentation installée, et conserve
+le cache de téléchargement ;
 l'option B supprime également ce cache.
 
 L'option C affiche le chemin exact et le contenu avant de supprimer. Elle
@@ -277,12 +276,12 @@ relancez l'installateur pour indiquer le nouveau chemin. Si l'ancien chemin
 n'existe plus, LIVEX le signale et ne supprime rien.
 
 **PRISM est-il installé ?**
-PRISM est un **composant de base** : il est livré avec l'installateur, sous forme
-d'application packagée pour Windows et Linux, et ne demande pas Unreal Engine.
-Il est coché par défaut ; si vous le décochez, l'assistant vous prévient que le
-rendu 3D ne sera pas disponible, mais l'installation reste possible.
-PRISM-LDK est un module distinct : c'est un plugin en archive, téléchargé à la
-demande et destiné à un projet Unreal que vous possédez.
+PRISM est livré avec l'installateur en trois composants embarqués : l'hôte
+headless, le viewer 3D et le pack de contenu. Aucun moteur 3D n'est requis. Si
+vous les décochez, l'assistant vous prévient que la simulation headless et le
+rendu 3D ne seront pas disponibles, mais l'installation reste possible.
+L'application Unreal de V1 et son plugin PRISM-LDK ont été retirés le
+12 décembre 2026.
 
 **Mes résultats de recherche peuvent-ils disparaître lors d'une
 désinstallation ?**

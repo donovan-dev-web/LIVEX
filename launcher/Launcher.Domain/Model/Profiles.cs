@@ -31,8 +31,6 @@ public static class WellKnownProfiles
     public const string Analyse = "analyse";
     /// <summary>SYNE + ECHOS complet, interface comprise.</summary>
     public const string AnalyseAvecTelemetrie = "analyse-avec-telemetrie";
-    /// <summary>SYNE + PRISM (verrouillé tant que PRISM est absent).</summary>
-    public const string Immersion = "immersion";
     /// <summary>SYNE couplé + hôte PRISM + viewer : voir le run s'animer.</summary>
     public const string ImmersionV2 = "immersion-v2";
     /// <summary>Campagne multi-run et rapports.</summary>
@@ -48,9 +46,6 @@ public sealed class ProfileResolution
 {
     /// <summary>Le profil est satisfiable avec les installations détectées.</summary>
     public bool Satisfiable { get; set; }
-
-    /// <summary>Le mode Immersion est demandé mais verrouillé (PRISM non implémenté).</summary>
-    public bool ImmersionLocked { get; set; }
 
     /// <summary>Le type de session Développement autorise la substitution par les stubs.</summary>
     public bool StubsAllowed { get; set; }
@@ -69,7 +64,6 @@ public static class ComponentDependencies
     public static IReadOnlyList<string> RequiredBy(string componentId) => componentId switch
     {
         "echos" => new[] { "syne" },
-        "prism" => new[] { "syne" },
         "prism-viewer" => new[] { "prism-host" },
         "prism-host" => Array.Empty<string>(),
         "syne" => Array.Empty<string>(),

@@ -3,6 +3,7 @@ title: "PRISM-LDK V0.1.0 : traduire le monde logique en monde visible"
 description: "Le plugin PRISM-LDK, packagé en V0.1.0, est le cœur de la représentation 3D : il traduit les données logiques de SYNE en représentation graphique Unreal, sans jamais devenir un second moteur."
 date: 2026-10-29
 tags: ["prism-ldk", "unreal", "prism", "contrats", "rendu"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

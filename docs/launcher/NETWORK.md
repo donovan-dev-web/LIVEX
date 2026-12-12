@@ -533,7 +533,7 @@ flowchart TB
         end
 
         subgraph BLOCPRISM["Bloc PRISM"]
-            PRISM1["<b>prism-0001</b><br/>ws :5180 — plug-in Unreal<br/><i>verrouillé, ADR-006</i>"]:::endpoint
+            PRISM1["<b>prism-0001</b><br/>ws :5180 — hôte PRISM V2<br/><i>lecture seule</i>"]:::endpoint
         end
     end
 

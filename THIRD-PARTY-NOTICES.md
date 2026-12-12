@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (général)
 **Statut** : [STABLE]
-**Dernière mise à jour** : 19 octobre 2026
+**Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : `LICENSE`, `NOTICE`
 
 ---
@@ -20,12 +20,11 @@ la GPLv3 dans le sens Apache-2.0 → GPLv3.
 
 ## 1. Fichiers et composants non couverts par la GPL du projet
 
-### Ancien projet Unreal PRISM (archivé hors dépôt)
-
-L'ancien projet Unreal PRISM et son plugin PRISM-LDK ont été archivés hors de
-ce dépôt. Ils ne font pas partie de la présente distribution source PRISM V2 ;
-une archive distincte de ces éléments reste soumise à l'Unreal Engine End
-User License Agreement d'Epic Games.
+> **Retrait du 12 décembre 2026.** L'ancien projet Unreal PRISM et son plugin
+> PRISM-LDK (soumis à l'Unreal Engine EULA d'Epic Games) sont retirés du projet.
+> Ils ne font plus partie du dépôt, d'une distribution ni d'un composant :
+> aucune notice Epic Games n'est donc plus nécessaire ici. La section qui les
+> décrivait est retirée ; l'historique reste dans les rapports datés.
 
 ### Polices auto-hébergées
 

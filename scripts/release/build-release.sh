@@ -45,7 +45,6 @@ case "$PROFILE" in core|full) ;; *) echo "Profil invalide : $PROFILE" >&2; exit 
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 STAGING="$ROOT/dist/staging/$RID"
-DIST_INPUTS="$ROOT/dist/inputs"
 PYTHON="${PYTHON:-python3}"
 
 step() { printf '\n==> %s\n' "$1"; }
@@ -75,7 +74,7 @@ publish_dotnet() {
     dotnet publish "$project" -c Release -r "$RID" --self-contained true -o "$output"
 }
 
-mkdir -p "$STAGING" "$DIST_INPUTS"
+mkdir -p "$STAGING"
 
 if (( ! SKIP_COMPONENTS )); then
     step "Publication du Launcher"
@@ -114,13 +113,6 @@ if (( ! SKIP_COMPONENTS )); then
 
 fi
 
-# Les actifs externes (PRISM, LDK) peuvent être absents d'un poste de build :
-# le script les déclare alors « indisponibles » au lieu d'échouer.
-step "Vérification des entrées externes"
-if ! "$PYTHON" "$ROOT/scripts/release/check_assets.py" --dist-dir "$DIST_INPUTS"; then
-    echo "AVERTISSEMENT : des actifs externes sont absents ou non conformes : ils seront marqués indisponibles." >&2
-fi
-
 if [[ "$RID" == "win-x64" ]]; then
     SETUP_EXE="$STAGING/setup/livex-setup.exe"
 else
@@ -134,7 +126,6 @@ step "Assemblage de la distribution"
     --tag "$TAG" \
     --version "$VERSION" \
     --staging "$STAGING" \
-    --dist-inputs "$DIST_INPUTS" \
     --setup-exe "$SETUP_EXE"
 
 FINAL_ZIP="$ROOT/dist/LIVEX-$VERSION-$RID-$PROFILE.zip"
@@ -149,20 +140,4 @@ ls -l "$FINAL_ZIP"
 if (( UPLOAD )); then
     step "Téléversement du ZIP public"
     gh release upload "$TAG" "$FINAL_ZIP" --clobber
-
-    if [[ "$PROFILE" == "core" ]]; then
-        EXTERNAL="$ROOT/installer/build/external-inputs.json"
-        if [[ -f "$EXTERNAL" ]]; then
-            mapfile -t FILES < <(
-                "$PYTHON" -c 'import json,sys; [print(i["file"]) for i in json.load(open(sys.argv[1]))["inputs"]]' "$EXTERNAL" \
-                | while IFS= read -r f; do
-                    [[ -f "$DIST_INPUTS/$f" ]] && echo "$DIST_INPUTS/$f"
-                  done
-            )
-            if (( ${#FILES[@]} )); then
-                step "Téléversement des actifs externes"
-                gh release upload "$TAG" "${FILES[@]}" --clobber
-            fi
-        fi
-    fi
 fi

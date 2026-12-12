@@ -725,12 +725,12 @@ public sealed class StubFacade : IOrchestrationFacade
             },
             new()
             {
-                Id = "prism",
-                Name = "PRISM",
+                Id = "prism-host",
+                Name = "PRISM — hôte",
                 Version = "0.1.0",
-                Subtitle = "Immersion dans le monde simulé",
-                Technology = "Unreal Engine — PRISM-LDK",
-                Description = "Rend le monde en immersion. Non implémenté — verrouillé au jalon G7 (ADR-006).",
+                Subtitle = "Hôte headless du monde simulé",
+                Technology = ".NET 10 — Prism.Host",
+                Description = "Prépare le monde, avance les ticks et publie le flux de lecture.",
                 Accent = "#f0902d",
                 IsAvailable = false,
             },
@@ -744,11 +744,7 @@ public sealed class StubFacade : IOrchestrationFacade
 
     /// <inheritdoc />
     public (string GlobalState, string MainCause) AggregateHealth(IReadOnlyList<string> requiredComponents) =>
-        ("Sain", "SYNE et ECHOS démarrés, PRISM arrêté (verrouillé G7)");
-
-    /// <inheritdoc />
-    public Task<PrismEngineStart> StartEnginePrismAsync() =>
-        Task.FromResult(new PrismEngineStart(null, "syne", "http://127.0.0.1:5181", "ws://127.0.0.1:5180/"));
+        ("Sain", "SYNE et ECHOS démarrés, hôte PRISM arrêté");
 
     /// <inheritdoc />
     public ProfileResolution ResolveProfile(string profileId, SessionKind session, IReadOnlyCollection<string>? extraComponents = null) => new() { Satisfiable = true, StartupOrder = { "syne" } };

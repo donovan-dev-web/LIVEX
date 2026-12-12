@@ -17,7 +17,8 @@
   vérifiable, jamais parce qu'une date est atteinte.
 - **Le format d'abord.** Le paquet `.livexp` est validé avant toute introduction de
   la concurrence, conformément à `adr/ADR-005-execution-sequentielle-mono-espace.md`.
-- Le verrou du mode Immersion concerne le parcours PRISM V1/Unreal. PRISM V2
+- Le verrou du mode Immersion concernait le parcours PRISM V1/Unreal, retiré le
+  12 décembre 2026 ; le mode est désormais porté par `prism-host` V2. PRISM V2
   dispose d'une lane séparée (LAUNCHER-200/201/202) : host et viewer sont
   découvrables par manifeste et la session V2 est opérationnelle (modes
   Hôte/Viewer, run gaté jusqu'au Play, contrôles relayés à l'hôte). Le cycle de
@@ -34,7 +35,7 @@ contrats de SYNE et d'ECHOS, dont il dépend pour piloter, et il accompagne PRIS
 | **1 — Cadrage général** | Consomme `../ARCHITECTURE.md` et `../COMMUNICATION.md` de la racine |
 | **2 — Moteur (SYNE)** | Dépend du contrat d'observabilité pour piloter le moteur |
 | **3 — Observation (ECHOS)** | Dépend du contrat de restitution pour collecter les artefacts |
-| **4 — PRISM V1 puis V2** | Critères Immersion V1/Unreal ; intégration du host V2 suivie séparément par LAUNCHER-200/201/202 |
+| **4 — PRISM V2** | PRISM V1/Unreal est retiré le 12 décembre 2026 ; intégration du host V2 suivie par LAUNCHER-200/201/202 |
 | **5 — Consolidation** | Le Launcher devient le point d'entrée unique de LIVEX |
 
 ## 3. Les jalons
@@ -67,7 +68,7 @@ contrats de SYNE et d'ECHOS, dont il dépend pour piloter, et il accompagne PRIS
 | **L4** | Interface d'orchestration | Navigation par modes, vues, états vides, accessibilité | `Launcher.Presentation`, `USER_INTERFACE.md` | Tests d'interface de `TESTING.md` §10 verts, symétrie des modes vérifiée |
 | **L5** | Session complète avec ECHOS | Détection, profil, demande d'analyse, **présentation du rapport d'émergence** | `PACKAGING.md`, session de bout en bout | Scénario « session complète » vert contre un ECHOS réel, rapport affiché conforme au fichier produit |
 | **L6** | Livraison | Installation, premier démarrage, diagnostic, désinstallation | Installation Windows et Linux | `--check` correct sur les deux plateformes, cible de 72 h tenue |
-| **L7** | Déverrouillage du mode Immersion | Intégration de PRISM selon ses exigences publiées | Mode Immersion sélectionnable | `INTEGRATION_CONTRACT.md` §11 entièrement satisfaite par PRISM |
+| **L7** | Déverrouillage du mode Immersion | Intégration de PRISM selon ses exigences publiées | Mode Immersion sélectionnable | `INTEGRATION_CONTRACT.md` §11 satisfaite par `prism-host` V2 ; le porteur V1/Unreal est retiré le 12 décembre 2026 |
 
 ## 4. Portes de dépendance externe
 
@@ -182,6 +183,11 @@ composants réels fonctionnent sans interface.
 - Lecture du manifeste de PRISM, validation de ses exigences publiées.
 - Cycle de vie de PRISM piloté comme tout autre composant.
 - Retrait du verrou, la conception et l'interface étant déjà en place.
+
+**État au 12 décembre 2026.** Le porteur V1 du mode — le projet Unreal et son
+plugin PRISM-LDK — est retiré. Le mode Immersion est porté par `prism-host` V2,
+qui déclare les exigences de `INTEGRATION_CONTRACT.md` §11.1 à son manifeste
+(§11.2) ; le jalon L7 se juge donc sur ce manifeste, plus sur une build Unreal.
 
 ### 6.9 Session PRISM V2 (host + viewer) — état et travaux restants
 

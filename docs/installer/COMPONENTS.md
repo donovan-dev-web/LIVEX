@@ -14,15 +14,13 @@ Ce document dit, pour chaque composant que l'installateur pose sur la machine : 
 
 Les identifiants et les versions ci-dessous **recopient** `installer/build/components.json`. En cas d'écart, le fichier fait foi et cette page est fausse.
 
-## 2. Les neuf composants
+## 2. Les sept composants
 
 | Identifiant | Version | Statut | Dossier installé | Artefact |
 | :-- | :-- | :-- | :-- | :-- |
 | `launcher` | 0.1.0 | obligatoire | `core/launcher` | arbre publié du Launcher |
 | `syne` | 0.19.0 | obligatoire | `components/syne` | `Simulation.Console.exe` / `Simulation.Console`, manifeste `syne/component.json` |
 | `echos` | 0.1.0 | obligatoire, requiert `syne` | `components/echos` | `echos-launcher.cmd` / `echos-launcher`, manifeste `echos/component.json` |
-| `prism` | 1.0.0 | facultatif, externe | `components/prism` | archive Unreal fournie par le propriétaire (`external: "prism"`) |
-| `prism-ldk` | 1.1.0 | facultatif, externe | `plugins/prism-ldk` | archive ZIP du plugin (`external: "prism-ldk"`) |
 | `prism-host` | 2.0.0-preview.1 | facultatif, requiert `prism-content` | `components/prism-host` | `bin/prism-host.exe` / `bin/prism-host` |
 | `prism-viewer` | 2.0.0-preview.1 | facultatif, requiert `prism-host` | `components/prism-viewer` | `bin/Prism.Viewer.exe` / `bin/Prism.Viewer` |
 | `prism-content` | 0.1.0 | facultatif | `components/prism-content` | pack de contenu minimal |
@@ -37,7 +35,9 @@ Les identifiants et les versions ci-dessous **recopient** `installer/build/compo
 | `prism-viewer` | `prism-host` | Le viewer n'est proposé qu'avec le host |
 | `launcher`, `syne`, `resources` | — | Aucune dépendance |
 
-`installer/Setup.Core` vérifie ces dépendances avant de poser un composant. Un profil `core` installe `launcher`, `syne`, `resources` et ECHOS selon le profil retenu ; un profil `full` ajoute les composants facultatifs compatibles avec la plateforme.
+`installer/Setup.Core` vérifie ces dépendances avant de poser un composant. Un profil `core` installe `launcher`, `syne`, `resources` et ECHOS selon le profil retenu ; un profil `full` ajoute les composants PRISM et la documentation hors ligne.
+
+**Rien n'est plus acquis hors du dépôt.** Les composants `prism` (PRISM V1, Unreal) et `prism-ldk` (plugin Unreal) ont été retirés le 12 décembre 2026, avec le fichier `external-inputs.json`, supprimé le même jour. Aucun composant ne porte plus de licence `LicenseRef-EpicGames`.
 
 ## 4. Ce qui n'est pas un composant
 
@@ -51,3 +51,4 @@ Les identifiants et les versions ci-dessous **recopient** `installer/build/compo
 | Quelle commande installe quoi ? | [`COMMANDES.md`](COMMANDES.md) |
 | Que doit faire l'installateur, exigence par exigence ? | [`SPECIFICATION.md`](SPECIFICATION.md) |
 | Comment les archives sont produites ? | [`RELEASE_AND_UPDATE.md`](RELEASE_AND_UPDATE.md), `scripts/release/` |
+| Depuis quand Unreal et le LDK ne sont plus des composants ? | 12 décembre 2026 ; [`../governance/ROADMAP.md`](../governance/ROADMAP.md) § 8 |

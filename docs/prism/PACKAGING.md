@@ -2,7 +2,7 @@
 
 **Composant** : PRISM
 **Statut** : [DISTRIBUTION V2 IMPLÉMENTÉE — HÔTE, VIEWER ET PACK PUBLIÉS ; RECETTE MACHINE PROPRE OUVERTE]
-**Dernière mise à jour** : 15 novembre 2026
+**Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : `../launcher/PACKAGE_FORMAT.md`, `../installer/COMPONENTS.md`, `../../VERSIONING.md`
 **Source Monographie** : —
 
@@ -18,7 +18,7 @@
 
 Les assets graphiques du viewer (atlas, palettes, police, captures) sont spécifiés dans [`ASSETS.md`](ASSETS.md). `publish_prism_v2.py` copie `prism/assets/` en `prism-viewer/bin/assets/` (à côté de l'exécutable) lorsqu'il existe ; ils ne forment pas une entrée séparée et le binaire reste fonctionnel sans eux.
 
-Le tag est `prism-v2.0.0` (`VERSIONING.md` §4) ; il héberge les entrées consommées par la CI. Les paquets Unreal (`prism-v1.x`) restent disponibles jusqu'à la release `2.0.0`.
+Le tag est `prism-v2.0.0` (`VERSIONING.md` §4) ; il héberge les entrées consommées par la CI. Les paquets Unreal (`prism-v1.x`) ne sont plus produits : PRISM V1 et son plugin PRISM-LDK ont été retirés du projet le 12 décembre 2026.
 
 ## 2. Manifestes Launcher (schéma v1)
 
@@ -92,7 +92,7 @@ Un paquet d'expérience enregistre, en plus de la configuration SYNE : la config
 
 ## 4. Installateur
 
-Les composants PRISM remplacent les paquets Unreal ; leur taille est **sensiblement plus petite**. Options d'installation : *hôte seul* (par défaut), *visualiseur* (facultatif, dépendances GL), *packs de contenu*. ADR-010 de l'installateur (production d'Unreal hors CI) devient caduc pour PRISM.
+Les seules entrées PRISM de l'installateur sont les trois composants V2 — `prism-host`, `prism-viewer`, `prism-content` — depuis le retrait de PRISM V1 le 12 décembre 2026 ; leur taille est **sensiblement plus petite** que les archives Unreal qu'elles remplacent. Options d'installation : *hôte seul* (par défaut), *visualiseur* (facultatif, dépendances GL), *packs de contenu*. L'ADR-010 de l'installateur (production d'Unreal hors CI) ne s'applique plus à PRISM.
 
 ## 5. CI
 

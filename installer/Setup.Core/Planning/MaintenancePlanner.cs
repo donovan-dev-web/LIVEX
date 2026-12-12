@@ -314,25 +314,15 @@ public static class MaintenancePlanner
 
         if (component.Acquisition.Kind == "release-asset" && component.Acquisition.Url is not null)
         {
-            var asset = component.Acquisition.Asset ?? component.Id + ".zip";
             var sha = component.Acquisition.Sha256 ?? string.Empty;
             var size = component.Acquisition.Size ?? 0;
             bytesToDownload += size;
 
-            if (component.Id == "prism-ldk")
-            {
-                var destination = Path.Combine(installDir, "plugins", "prism-ldk", asset);
-                actions.Add(new CreateDirectoryAction(Path.GetDirectoryName(destination)!, ++step));
-                actions.Add(new DownloadAssetAction(destination, component.Acquisition.Url, sha, size, ++step));
-            }
-            else
-            {
-                var cache = Path.Combine(request.Record.DataRoot, "cache", "downloads", sha);
-                var destination = Path.Combine(installDir, "components", component.Id);
-                actions.Add(new DownloadAssetAction(cache, component.Acquisition.Url, sha, size, ++step));
-                actions.Add(new CreateDirectoryAction(destination, ++step));
-                actions.Add(new ExtractArchiveAction(cache, destination, ++step));
-            }
+            var cache = Path.Combine(request.Record.DataRoot, "cache", "downloads", sha);
+            var destination = Path.Combine(installDir, "components", component.Id);
+            actions.Add(new DownloadAssetAction(cache, component.Acquisition.Url, sha, size, ++step));
+            actions.Add(new CreateDirectoryAction(destination, ++step));
+            actions.Add(new ExtractArchiveAction(cache, destination, ++step));
         }
 
         actions.Add(new UpdateInventoryAction(
@@ -476,7 +466,6 @@ public static class MaintenancePlanner
         return component.Id switch
         {
             "launcher" => Path.Combine(installDir, "core", "launcher"),
-            "prism-ldk" => Path.Combine(installDir, "plugins", "prism-ldk"),
             "docs" => Path.Combine(installDir, "docs"),
             _ => Path.Combine(installDir, "components", component.Id)
         };

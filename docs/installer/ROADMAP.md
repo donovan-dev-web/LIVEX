@@ -89,11 +89,11 @@ Livrables :
 - publications self-contained : `livex-launcher`, `syne` ;
 - ECHOS avec CPython 3.12 et dépendances figées ;
 - **charge utile de base** : build **PRISM packagée** par RID (`payload/`) ;
-- **actifs facultatifs** : archive ZIP du LDK, archive de documentation ;
+- **actifs facultatifs** : archive de documentation ; les archives PRISM V1 et PRISM-LDK sont retirées depuis le 12 décembre 2026 ;
 - `installer/build/build_distribution.py` et `distribution.json` canonique,
   profils `core` et `full`, blocs `acquisition` ;
-- entrées externes épinglées (`external-inputs.json`) et vérification par le
-  même code que l'installateur ;
+- aucune entrée externe : les fichiers `external-inputs.json` et
+  `check_assets.py` sont supprimés depuis le 12 décembre 2026 ;
 - `SHA256SUMS` et attestations de provenance ;
 - job CI `installer` (matrice Windows/Linux) et vérification des URL d'actifs.
 

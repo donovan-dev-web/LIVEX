@@ -4,6 +4,7 @@ seoTitle: "Réalignement des divergences : LIVEX passe en V0.2"
 description: "LIVEX passe en V0.2 : moteur SYNE 0.17.0, contrat d'observabilité 0.5.0, verdicts préenregistrés et documentation alignée sur le code réel."
 date: 2026-10-19
 tags: ["livex", "v0.2", "syne", "realignement", "contrats"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V0.2 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

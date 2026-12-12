@@ -46,28 +46,28 @@ LIVEX publie des **cibles de charge**, pas des garanties. Les cibles et les budg
 
 Pas en V0.1. PRISM prévoit un futur **mode joueur-habitant** (incarner une entité), mais c'est une évolution lointaine (§5.15).
 
-## 9. Quelle est la différence entre LIVEX, PRISM et PRISM-LDK ?
+## 9. Quelle est la différence entre LIVEX, PRISM et PRISM-LDK (V1) ?
 
 **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*) est le projet
-complet. **PRISM V1** est le projet Unreal de la release 1.0.0 ; il intègre
-**PRISM-LDK** (*LIVEX Development Kit*), le plugin Unreal qui expose les
-contrats SYNE à Blueprint (module `PrismLdk`). **PRISM V2** est une simulation
-.NET headless qui porte l'autorité du monde physique ; ce n'est pas une
-extension du plugin Unreal. LDK désigne le plugin V1, pas un projet complet
-distinct.
+complet. **PRISM V1** était le projet Unreal de la release 1.0.0 ; il intégrait
+**PRISM-LDK** (*LIVEX Development Kit*), le plugin Unreal qui exposait les
+contrats SYNE à Blueprint (module `PrismLdk`). Cet ensemble a été **retiré du
+projet le 12 décembre 2026**. **PRISM V2** est une simulation .NET headless qui
+porte l'autorité du monde physique ; ce n'est pas une extension du plugin
+Unreal. LDK désignait le plugin V1, pas un projet complet distinct.
 
 Le choix d'Unreal, propre à la V1, est acté dans l'ADR-002 (archivé avec la
 V1) ; il est remplacé pour la V2 par l'[ADR-004](../prism/adr/ADR-004-refonte-prism-monde-voxel-autoritaire.md)
 puis l'[ADR-005](../prism/adr/ADR-005-stack-dotnet-silknet-headless.md).
 
-PRISM-LDK privilégie les fonctionnalités natives d'Unreal et Blueprint. Le
-C++ du plugin V1 reste limité au transport, aux contrats et au parsing. PRISM
+PRISM-LDK privilégiait les fonctionnalités natives d'Unreal et Blueprint. Le
+C++ du plugin V1 restait limité au transport, aux contrats et au parsing. PRISM
 V2 repose sur le host .NET et le contrat SYNE↔PRISM versionné en `1.0.0` ; le
 transport couplé est reproductible (R2, 5 000 ticks) et R3 (100 agents) est
 produit.
 
-En V1, SYNE prend les décisions et conserve l'état faisant autorité ; Unreal
-représente ses données. En V2, PRISM conserve l'état physique faisant autorité
+En V1, SYNE prenait les décisions et conservait l'état faisant autorité ; Unreal
+représentait ses données. En V2, PRISM conserve l'état physique faisant autorité
 et SYNE applique à sa cognition les observations renvoyées par PRISM.
 
 ## 10. Pourquoi n'y a-t-il plus de mock SYNE ?
@@ -82,7 +82,7 @@ servait ni aux résultats de simulation ni aux tests scientifiques finaux.
 
 ## 11. Quelle est la licence et qui possède le projet ?
 
-GNU GPL v3.0 ou ultérieure (GPL-3.0-or-later, voir `LICENSE`) pour SYNE, ECHOS, le Launcher et le site vitrine ; le projet Unreal PRISM reste soumis à l'EULA d'Epic Games et n'est pas couvert par la GPL. Dépôt solo pour l'instant. Les règles de contribution sont dans `../../CONTRIBUTING.md`.
+GNU GPL v3.0 ou ultérieure (GPL-3.0-or-later, voir `LICENSE`) pour SYNE, ECHOS, le Launcher et le site vitrine. Le projet Unreal PRISM, **retiré le 12 décembre 2026**, était soumis à l'EULA d'Epic Games et n'était pas couvert par la GPL. Dépôt solo pour l'instant. Les règles de contribution sont dans `../../CONTRIBUTING.md`.
 
 ## 12. Que LIVEX ne cherche-t-il **pas** à prouver ?
 

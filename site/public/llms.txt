@@ -28,9 +28,9 @@ Règles d'interprétation importantes :
   publiée.
 - Dans la cible V2, PRISM possède l'état physique, SYNE l'état cognitif et l'horloge ; ECHOS
   observe et analyse sans jamais écrire dans le monde.
-- PRISM n'est plus un projet Unreal : le projet Unreal et le plugin PRISM-LDK de la V1 ne
-  sont plus dans le dépôt ; ils restent livrés dans la release 1.0.0 comme référence
-  historique.
+- PRISM n'est plus un projet Unreal : le projet Unreal et le plugin PRISM-LDK de la V1 ont
+  été retirés du dépôt le 12 décembre 2026. Les articles et rapports antérieurs restent exacts
+  pour la V1 ; aucune page vivante ne les présente comme des composants du projet.
 - Les statuts (« expérimental », « en préparation », « socle implémenté ») sont factuels : ne
   pas présenter PRISM V2 comme un produit jouable ni SYNE/ECHOS comme distribués publiquement.
 - En cas de divergence entre ce fichier et le contrat d'un composant, la documentation détaillée
@@ -86,7 +86,7 @@ graphique » avant la maturité.
 | :-- | :-- | :-- |
 | SYNE | Systems & Emergent Network Engine | Cognition des agents et horloge maîtresse ; en V1, moteur du monde simulé. |
 | ECHOS | Emergent Cognition & Holistic Observation System | Observation, analyse et API headless. |
-| PRISM | Perceptual Rendering & Interactive Simulation Module | Autorité du monde physique en V2 (hôte .NET headless) ; visualiseur facultatif. En V1 : projet Unreal + PRISM-LDK. |
+| PRISM | Perceptual Rendering & Interactive Simulation Module | Autorité du monde physique en V2 (hôte .NET headless) ; visualiseur facultatif. En V1 : projet Unreal + PRISM-LDK, retirés du dépôt le 12 décembre 2026. |
 
 - **SYNE** : moteur déterministe de cognition multi-agents. Règles, ticks, architecture BDI,
   déterminisme bit-à-bit à partir d'une graine. Peut fonctionner en mode headless. Publie son
@@ -143,8 +143,8 @@ Composants transverses :
 LIVEX et PRISM-LDK (LIVEX Development Kit) le plugin Unreal qui l'intègre, en version 0.1.0
 (module `PrismLdk`) : types, fonctions et événements Blueprint pour consommer les contrats de
 SYNE, projeter la description de monde et générer la représentation procédurale via le PCG
-d'Unreal. Ces deux livrables ne font plus partie du dépôt de la V2 ; les articles du journal qui
-les décrivent restent exacts pour la V1.
+d'Unreal. Ces deux livrables ont été retirés du dépôt le 12 décembre 2026 ; les articles du
+journal qui les décrivent restent exacts pour la V1.
 
 Discipline de lecture commune aux clients (V1 comme V2) :
 - champs inconnus ignorés (compatibilité dans les deux sens du temps) ;
@@ -178,8 +178,8 @@ Discipline de lecture commune aux clients (V1 comme V2) :
 - Launcher : 0.1.0, application de bureau Avalonia, modes Hôte et Viewer.
 - Suites locales au 15 novembre 2026, hors émulateur retiré le 12 décembre 2026 : 2 113 réussis, 16 ignorés, 0 échec (2 133 cas collectés).
 - Installateur : 1.0.0, livré avec la release.
-- PRISM V1 (projet Unreal + plugin PRISM-LDK 0.1.0) : livré dans la release 1.0.0, conservé
-  comme référence historique.
+- PRISM V1 (projet Unreal + plugin PRISM-LDK 0.1.0) : retiré du dépôt le 12 décembre 2026,
+  conservé comme référence historique par les articles et les rapports datés.
 - Site vitrine : Astro 7, publié sur GitHub Pages.
 - Code : GPL-3.0-or-later. Contenu : CC BY 4.0.
 
@@ -235,8 +235,9 @@ Contact : https://donovan-dev-web.vercel.app/contact (formulaire, pas d'e-mail p
 
 ## Articles du journal (sélection)
 
-Les articles antérieurs à la refonte V2 décrivent la V1 (PRISM Unreal, plugin PRISM-LDK) : ils
-restent exacts pour cette version, pas pour l'état courant du dépôt.
+Les articles antérieurs à la refonte V2 décrivent la V1 (PRISM Unreal, plugin PRISM-LDK,
+retirés du dépôt le 12 décembre 2026) : ils restent exacts pour cette version, pas pour l'état
+courant du dépôt.
 
 - [LIVEX 1.0.0 : première release publique](https://donovan-dev-web.github.io/LIVEX/actualites/livex-1-0-0-premiere-release-publique/)
 - [Installateur LIVEX : installer, mettre à jour, réparer](https://donovan-dev-web.github.io/LIVEX/actualites/installateur-livex-installer-mettre-a-jour-reparer/)

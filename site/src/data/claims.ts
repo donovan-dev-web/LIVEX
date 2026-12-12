@@ -82,11 +82,4 @@ export const CLAIMS: Claim[] = [
     source: 'docs/governance/LIVEX-CURRENT-STATUS.md §3–§4',
     date: '2026-11-15',
   },
-  {
-    id: 'prism-ldk-package',
-    statement: 'PRISM-LDK est le plugin Unreal de PRISM V1 ; cette architecture est historique et ne décrit pas la cible V2.',
-    status: 'prudente',
-    source: 'Commit #596 - feat(prism): LDK Validate V0.1.0 Plugin Package ; docs/prism/PRISM-LDK_Guide_Blueprint.md',
-    date: '2026-10-29',
-  },
 ];

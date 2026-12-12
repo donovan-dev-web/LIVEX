@@ -3,6 +3,7 @@ title: "PRISM 1.0.0 et PrismLdk : voir le monde, sans le recalculer"
 description: "PRISM est packagé pour Windows et Linux ; son plugin PRISM-LDK expose les contrats SYNE et les points de contrôle aux projets Unreal et à Blueprint."
 date: 2026-10-31
 tags: ["prism", "unreal", "prism-ldk", "rendu-3d"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

@@ -13,8 +13,9 @@ Le ZIP final ne contient qu'un petit nombre de fichiers :
 
 Chaque composant embarqué est compressé une seule fois dans ``packages/`` ;
 l'installateur extrait ces archives au lieu de copier des milliers de fichiers.
-Les actifs externes (PRISM, LDK) restent des ``release-asset`` téléchargés
-depuis la release, et ne sont pas inclus dans le ZIP public.
+Aucun actif externe n'est distribué depuis le 12 décembre 2026 : PRISM V1 et son
+plugin PRISM-LDK sont retirés, et la distribution ne contient que des composants
+du dépôt.
 """
 
 from __future__ import annotations
@@ -30,7 +31,6 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-MAX_SIZE = int(1.9 * 1024 * 1024 * 1024)
 SOURCE_DATE_EPOCH = int(os.environ.get("SOURCE_DATE_EPOCH", "1735689600"))
 LEGAL_FILES = ("LICENSE", "NOTICE", "THIRD-PARTY-NOTICES.md")
 README_NAME = "LISEZ-MOI.txt"
@@ -48,34 +48,6 @@ def load_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def verify_external_inputs(external_inputs_path: Path, dist_inputs: Path) -> list[str]:
-    """Vérifie les entrées externes présentes : taille, plafond et empreinte."""
-    errors: list[str] = []
-    if not external_inputs_path.is_file():
-        return [f"external-inputs.json absent : {external_inputs_path}"]
-    data = load_json(external_inputs_path)
-    for entry in data.get("inputs", []):
-        path = dist_inputs / entry["file"]
-        if not path.is_file():
-            errors.append(f"entrée externe absente : {entry['file']}")
-            continue
-        if path.stat().st_size != entry["size"]:
-            errors.append(f"taille différente : {entry['file']}")
-        if path.stat().st_size > MAX_SIZE:
-            errors.append(f"asset trop gros : {entry['file']}")
-        if sha256_file(path) != entry["sha256"]:
-            errors.append(f"empreinte différente : {entry['file']}")
-    return errors
-
-
-def validate_url(url: str, tag: str) -> bool:
-    """Refuse une URL hors dépôt et hors tag courant."""
-    if not url:
-        return False
-    prefix = f"https://github.com/donovan-dev-web/LIVEX/releases/download/{tag}/"
-    return url.startswith(prefix)
-
-
 def copy_tree(src: Path, dst: Path) -> None:
     if dst.exists():
         shutil.rmtree(dst)
@@ -84,18 +56,6 @@ def copy_tree(src: Path, dst: Path) -> None:
     elif src.is_file():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
-
-
-def extract_archive(src: Path, dst: Path) -> None:
-    if dst.exists():
-        shutil.rmtree(dst)
-    dst.mkdir(parents=True, exist_ok=True)
-    if str(src).endswith(".tar.gz") or str(src).endswith(".tgz"):
-        with tarfile.open(src, "r:gz") as tf:
-            tf.extractall(dst)
-    else:
-        with zipfile.ZipFile(src) as zf:
-            zf.extractall(dst)
 
 
 def build_file_list(payload_root: Path) -> list[dict]:
@@ -143,12 +103,6 @@ def make_archive(src: Path, out_path: Path, exclude: set[str] | None = None) -> 
                 ti.mode = 0o644
                 with path.open("rb") as f:
                     tf.addfile(ti, f)
-
-
-def external_by_id(external_inputs_path: Path) -> dict:
-    if not external_inputs_path.is_file():
-        return {}
-    return {entry["id"]: entry for entry in load_json(external_inputs_path).get("inputs", [])}
 
 
 def normalize_manifest(comp: dict, rid: str) -> dict | None:
@@ -202,8 +156,6 @@ def main() -> int:
     parser.add_argument("--tag", default="livex-v1.0.0")
     parser.add_argument("--version", default="1.0.0")
     parser.add_argument("--staging", default=None)
-    parser.add_argument("--dist-inputs", default=str(ROOT / "dist" / "inputs"))
-    parser.add_argument("--external-inputs", default=str(ROOT / "installer" / "build" / "external-inputs.json"))
     parser.add_argument("--components", default=str(ROOT / "installer" / "build" / "components.json"))
     parser.add_argument("--setup-exe", default=None)
     parser.add_argument("--output", default=None)
@@ -214,8 +166,6 @@ def main() -> int:
     tag = args.tag
     version = args.version
     staging = Path(args.staging) if args.staging else ROOT / "dist" / "staging" / rid
-    dist_inputs = Path(args.dist_inputs)
-    external_inputs_path = Path(args.external_inputs)
     components_path = Path(args.components)
     output = Path(args.output) if args.output else ROOT / "dist" / rid
 
@@ -224,7 +174,6 @@ def main() -> int:
         return 1
 
     components_meta = load_json(components_path)
-    ex = external_by_id(external_inputs_path)
 
     setup_exe = Path(args.setup_exe) if args.setup_exe else (
         staging / "setup" / ("livex-setup.exe" if rid.startswith("win") else "livex-setup")
@@ -267,52 +216,11 @@ def main() -> int:
         external = comp.get("external")
 
         if external:
-            kind, asset, url, size, sha, reason = "unavailable", None, None, None, None, None
-            ext_id = None
-            if external == "prism":
-                ext_id = "prism-win-x64" if rid == "win-x64" else "prism-linux-x64"
-            elif external == "prism-ldk":
-                ext_id = "prism-ldk"
-
-            entry = ex.get(ext_id) if ext_id else None
-            archive = dist_inputs / entry["file"] if entry else None
-
-            if entry and archive and archive.is_file() and sha256_file(archive) == entry["sha256"]:
-                if external == "prism" and profile == "full":
-                    # Profil hors-ligne : PRISM devient une archive embarquée.
-                    extracted = work_dir / "prism-content"
-                    extract_archive(archive, extracted)
-                    archive_name = f"prism-{comp['version']}-{rid}.zip"
-                    make_archive(extracted, packages / archive_name)
-                    kind = "bundled-archive"
-                    asset = f"packages/{archive_name}"
-                    size = (packages / archive_name).stat().st_size
-                    sha = sha256_file(packages / archive_name)
-                else:
-                    kind = "release-asset"
-                    asset = entry["file"]
-                    url = (
-                        f"https://github.com/donovan-dev-web/LIVEX/releases/download/{tag}/{entry['file']}"
-                    )
-                    if not validate_url(url, tag):
-                        print(f"ERREUR: URL hors tag courant pour {cid}: {url}")
-                        return 1
-                    size = entry["size"]
-                    sha = entry["sha256"]
-            else:
-                reason = "archive externe absente de dist/inputs"
-
-            acquisition = {
-                "kind": kind,
-                "asset": asset,
-                "url": url,
-                "size": size,
-                "sha256": sha,
-                "format": "zip" if kind == "bundled-archive" else None,
-                "stripComponents": None,
-                "reason": reason,
-            }
-            files: list[dict] = []
+            # Aucun actif externe n'est distribué depuis le retrait de PRISM V1 et de
+            # PRISM-LDK (12 décembre 2026). Une entrée qui en déclare un est une erreur
+            # de manifeste, pas un composant « indisponible ».
+            print(f"ERREUR: composant externe '{cid}' : plus aucun actif externe n'est distribué")
+            return 1
         else:
             archive_name = archive_names.get(cid)
             if archive_name is None:

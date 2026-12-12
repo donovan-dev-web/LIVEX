@@ -147,18 +147,6 @@ public class InstallerEngineTests
     }
 
     [Fact]
-    public async Task Plan_N_Extrait_Jamais_L_Archive_Du_LDK()
-    {
-        var (engine, policy) = TestEngine.Create();
-        var selection = DemoWorld.DefaultSelection().Append("prism-ldk").ToArray();
-        var plan = await engine.PlanAsync(TestEngine.DemoRequest(policy, selection: selection));
-
-        var download = Assert.Single(plan.Actions.OfType<DownloadAssetAction>());
-        Assert.Contains(Path.Combine("plugins", "prism-ldk"), download.TargetPath, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(plan.Actions.OfType<ExtractArchiveAction>(), action => action.ArchivePath == download.TargetPath);
-    }
-
-    [Fact]
     public async Task Execution_Simulee_N_ecrit_Rien_Et_Progresse_Jusqu_Au_Bout()
     {
         var (engine, policy) = TestEngine.Create();

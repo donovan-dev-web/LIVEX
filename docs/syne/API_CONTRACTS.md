@@ -12,7 +12,8 @@
 ## 1. Objectif
 
 Définit les **contrats de données** exposés par le moteur SYNE autonome aux
-consommateurs V1, dont ECHOS et PRISM Unreal via PRISM-LDK (`PrismLdk`). Dans
+consommateurs V1, dont ECHOS et, en V1 seulement, PRISM Unreal via PRISM-LDK
+(`PrismLdk`) — ce dernier a été retiré le 12 décembre 2026. Dans
 le couplage PRISM V2, le contrat SYNE↔PRISM distinct est versionné en `1.0.0`
 et décrit dans [`../prism/API_CONTRACTS.md`](../prism/API_CONTRACTS.md). Le
 couplage actuel mappe les observations PRISM vers la cognition SYNE ; il ne
@@ -60,8 +61,9 @@ varier que les positions initiales des agents, les marqueurs de ressources et la
 dynamique ; tout consommateur (PRISM) ne doit pas s'attendre à une carte
 différente par seed, ni à ce qu'un changement de seed régénère les obstacles.
 Les changements
-d'obstacles/saisons/territoires existants restent les deltas applicables par
-Unreal (`world.construction_placed` et `world.construction_removed` compris).
+d'obstacles/saisons/territoires existants restent les deltas applicables par un
+consommateur (`world.construction_placed` et `world.construction_removed`
+compris) ; le client Unreal de la V1 est retiré depuis le 12 décembre 2026.
 SYNE n'a actuellement pas de configuration de biomes ou types de terrain :
 `terrainType` vaut `plains` pour toutes les cellules. L'obstacle initial est
 configurable via `world.obstacles` et `world.obstacleLayout`.
@@ -308,8 +310,8 @@ générique, qui orientait le client vers `prepare` au lieu de `reset`.
 Les mutations d'obstacles sont regroupées dans `world_delta` :
 `{type, runId, tick, changes:[{kind:"added"|"removed",id,x,y,radius}]}`.
 
-API REST locale de contrôle consommée par les clients (dont le plugin PRISM
-dans Unreal ; Monographie §5.4.2) :
+API REST locale de contrôle consommée par les clients (le plugin PRISM sous
+Unreal appartenait à la V1, retirée le 12 décembre 2026 ; Monographie §5.4.2) :
 
 | Méthode | Endpoint | Corps |
 | :-- | :-- | :-- |

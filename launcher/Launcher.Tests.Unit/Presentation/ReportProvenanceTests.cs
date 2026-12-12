@@ -84,7 +84,7 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
         return Task.FromResult<string?>(null);
     }
 
-    /// <summary>Résultat renvoyé par StartEnginePrismAsync (scriptable pour les tests PRISM).</summary>
+    /// <summary>Résultat renvoyé par les démarrages PRISM (scriptable pour les tests).</summary>
     public PrismEngineStart PrismStartResult { get; set; } =
         new(null, "syne", "http://127.0.0.1:5181", "ws://127.0.0.1:5180/");
 
@@ -93,13 +93,6 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
     public string? RestoreCheckpointId { get; private set; }
     public double PrismTicksPerSecond { get; private set; }
     public string? RequestedCheckpointId { get; private set; }
-
-    /// <inheritdoc />
-    public Task<PrismEngineStart> StartEnginePrismAsync()
-    {
-        PrismStartCalls++;
-        return Task.FromResult(PrismStartResult);
-    }
 
     public Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond)
     {
@@ -273,8 +266,8 @@ public sealed class ReportProvenanceTests : IDisposable
     }
 
     /// <summary>
-    /// Mode PRISM : le démarrage pilote le moteur (posture pilotée), expose les points
-    /// d'accès du projet Unreal et verrouille l'écran Expériences (parcours exclusifs) ;
+    /// Mode PRISM : le démarrage charge l'hôte (ou la pile avec viewer), expose les points
+    /// d'accès de l'hôte et verrouille l'écran Expériences (parcours exclusifs) ;
     /// l'arrêt rouvre l'Expérience.
     /// </summary>
     [Fact]
@@ -444,8 +437,8 @@ public sealed class ReportProvenanceTests : IDisposable
     }
 
     /// <summary>
-    /// Le profil Immersion n'est pas une entrée de navigation (il vit dans le sélecteur de
-    /// session) ; en revanche le MODE PRISM — posture pilotée du moteur — a son écran dédié.
+    /// PRISM n'est pas une entrée de navigation de profil : il vit dans le sélecteur de
+    /// session. En revanche l'écran PRISM — hôte seul ou pile avec viewer — est dédié.
     /// </summary>
     [Fact]
     public void Immersion_n_est_pas_une_entree_de_navigation()
@@ -501,7 +494,7 @@ public sealed class ReportProvenanceTests : IDisposable
             SelectedMode = "Personnaliser",
         };
 
-        Assert.Equal(["syne", "echos", "prism"], viewModel.CustomComponents.Select(component => component.Id));
+        Assert.Equal(["syne", "echos"], viewModel.CustomComponents.Select(component => component.Id));
     }
 
     [Fact]
@@ -520,7 +513,7 @@ public sealed class ReportProvenanceTests : IDisposable
                     IsAvailable = true,
                 },
                 new ComponentRowViewModel { Id = "echos", Name = "ECHOS" },
-                new ComponentRowViewModel { Id = "prism", Name = "PRISM" },
+                new ComponentRowViewModel { Id = "prism-host", Name = "PRISM — hôte" },
             ],
         };
         facade.ComponentSnapshot[0].Update("Prêt", "moteur actif", 1234);
@@ -528,7 +521,7 @@ public sealed class ReportProvenanceTests : IDisposable
 
         viewModel.RefreshFromRegistry();
 
-        Assert.Equal(["syne", "echos", "prism"], viewModel.Components.Select(component => component.Id));
+        Assert.Equal(["syne", "echos", "prism-host"], viewModel.Components.Select(component => component.Id));
         var syne = viewModel.Components[0];
         Assert.Equal("syne", syne.RuntimeComponentId);
         Assert.Equal("Moteur — réel", syne.Subtitle);

@@ -18,12 +18,6 @@ def read_json(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def get_uplugin_version(path: Path) -> str:
-    text = path.read_text(encoding="utf-8")
-    m = re.search(r'"VersionName"\s*:\s*"([^"]+)"', text)
-    return m.group(1) if m else "?"
-
-
 def get_citation_version(path: Path) -> str:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.strip().startswith("version:"):
@@ -56,15 +50,7 @@ def main() -> int:
     report["echos/component.json"] = read_json(ROOT / "echos" / "component.json").get("version", "?")
     report["echos/__init__.py"] = get_init_version(ROOT / "echos" / "echos" / "__init__.py")
     report["launcher/Directory.Build.props"] = get_props_version(ROOT / "launcher" / "Directory.Build.props")
-    report["prism LDK .uplugin VersionName"] = get_uplugin_version(
-        ROOT / "prism" / "LDK" / "Plugins" / "PrismLdk" / "PrismLdk.uplugin"
-    )
     report["CITATION.cff"] = get_citation_version(ROOT / "CITATION.cff")
-
-    ei = ROOT / "installer" / "build" / "external-inputs.json"
-    if ei.is_file():
-        data = read_json(ei)
-        report["external-inputs versions"] = sorted({e.get("version", "?") for e in data.get("inputs", [])})
 
     for key, value in report.items():
         print(f"{key}: {value}")

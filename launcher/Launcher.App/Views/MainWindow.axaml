@@ -676,7 +676,7 @@
               <StackPanel Spacing="12">
                 <TextBlock Text="EXPÉRIENCES" Classes="panel-title"/>
                 <Border Background="#3a2a12" BorderBrush="#e0a25a" BorderThickness="1" CornerRadius="8" Padding="10" IsVisible="{Binding IsExperienceLocked}">
-                  <TextBlock Text="Mode PRISM actif : le moteur est piloté par votre projet Unreal. La création de campagne est verrouillée — arrêtez le mode PRISM (écran PRISM) pour revenir à l'Expérience." Classes="body" TextWrapping="Wrap"/>
+                  <TextBlock Text="Mode PRISM actif : la session (hôte, SYNE, viewer) est en cours. La création de campagne est verrouillée — arrêtez le mode PRISM (écran PRISM) pour revenir à l'Expérience." Classes="body" TextWrapping="Wrap"/>
                 </Border>
                 <TextBlock Text="Une expérience = un paquet .livexp : créé ci-dessous, vivant pendant l'exécution, scellé à la fin (PACKAGE_FORMAT.md §4). Le scénario cognitif actuellement pris en charge est « reference ». Activez le monde PRISM pour lancer un hôte déterministe dédié à chaque run; ses versions, sa graine et son empreinte sont archivées. L'écran PRISM reste destiné au pilotage interactif." Classes="muted" TextWrapping="Wrap"/>
 
@@ -814,7 +814,7 @@
             </Border>
 
             <!-- ·Vue ANALYSE : rapport d'émergence (USER_INTERFACE.md §3.2, ADR-003) ·-->
-            <!-- ·Vue PRISM : posture pilotée — le moteur tourne sans autostart, le projet Unreal pilote ·-->
+            <!-- ·Vue PRISM : un mode de démarrage — hôte seul, ou pile hôte + SYNE + viewer ·-->
             <Border Classes="panel" Padding="16" IsVisible="{Binding SelectedNavId, Converter={x:Static vm:StringConverters.NavEquals}, ConverterParameter=prism}">
               <StackPanel Spacing="12">
                 <TextBlock Text="PRISM — HÔTE / VIEWER" Classes="panel-title"/>

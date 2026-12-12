@@ -92,7 +92,7 @@ livex-setup --check
 [Pass] writable
 [Pass] process
 [Pass] prerequisites
-[Pass] manifest: 9 composants
+[Pass] manifest: 7 composants
 [Pass] requirements
 [Pass] payload: 42 fichiers
 PREFLIGHT_OK
@@ -350,8 +350,8 @@ facultatif n'émet aucune requête, mais un module coché dépend du réseau.
 - aucune installation machine, aucun service, aucune élévation de privilèges ;
 - aucune mise à jour automatique, aucune vérification de version en arrière-plan ;
 - aucune requête réseau pour le socle ni pour PRISM, même sans `--no-network` ;
-- aucun module facultatif installé dans un projet Unreal : le LDK est déposé en
-  archive, le projet hôte n'est pas modifié ;
+- aucune installation dans un moteur tiers : depuis le retrait de PRISM V1 et du
+  LDK (12 décembre 2026), aucune archive Unreal n'est déposée ;
 - aucune association de fichiers autre que `.livexp` ([ADR-009](adr/ADR-009-association-fichiers-livexp.md)) ;
 - aucune suppression d'un paquet `.livexp` ou d'une archive hors portée C
   explicitement confirmée ;

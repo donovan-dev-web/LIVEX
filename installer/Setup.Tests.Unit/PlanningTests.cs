@@ -120,19 +120,6 @@ public class MaintenancePlannerTests
             DateTimeOffset.UtcNow);
 
     [Fact]
-    public void Ajouter_Le_LDK_TELECHARGE_L_Archive_Sans_L_Extraire()
-    {
-        var plan = MaintenancePlanner.Plan(new MaintenanceRequest(
-            Record(), MaintenanceOperation.ManageComponents,
-            Manifest: DemoWorld.CreateManifest(), AddComponents: new[] { "prism-ldk" }));
-
-        var download = Assert.Single(plan.Actions.OfType<DownloadAssetAction>());
-        Assert.Contains("prism-ldk", download.TargetPath, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain(plan.Actions.OfType<ExtractArchiveAction>(), action => action.ArchivePath == download.TargetPath);
-        Assert.Contains(plan.Actions, action => action is UpdateInventoryAction);
-    }
-
-    [Fact]
     public void Ajouter_La_Documentation_L_Extrait()
     {
         var plan = MaintenancePlanner.Plan(new MaintenanceRequest(

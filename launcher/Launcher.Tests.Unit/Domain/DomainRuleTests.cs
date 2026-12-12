@@ -323,7 +323,7 @@ public sealed class PortAllocatorTests
     }
 }
 
-/// <summary>Résolution de profils et verrou Immersion.</summary>
+/// <summary>Résolution de profils et ordre de démarrage.</summary>
 public sealed class OrchestrationServiceTests
 {
     private static OrchestrationService BuildService(params ComponentInstallation[] installations)
@@ -404,83 +404,9 @@ public sealed class OrchestrationServiceTests
     }
 
     [Fact]
-    public void Mode_console_refuse_prism()
-    {
-        var resolution = BuildService(Valid("syne", "SYNE"), PrismConformant())
-            .ResolveProfile(WellKnownProfiles.Immersion, SessionKind.Experience);
-
-        Assert.False(resolution.Satisfiable);
-        Assert.Contains(resolution.Problems, problem => problem.Contains("Console ne démarre pas PRISM", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void Immersion_verrouillee_sans_prism_avec_raison_et_jalon()
-    {
-        var resolution = BuildService(Valid("syne", "SYNE")).ResolveProfile(WellKnownProfiles.Immersion);
-        Assert.True(resolution.ImmersionLocked);
-        Assert.False(resolution.Satisfiable);
-        Assert.Contains(resolution.Problems, p => p.Contains("G7"));
-    }
-
-    [Fact]
-    public void Immersion_deverrouillee_avec_manifeste_prism_conforme()
-    {
-        var resolution = BuildService(Valid("syne", "SYNE"), PrismConformant()).ResolveProfile(WellKnownProfiles.Immersion);
-        Assert.False(resolution.ImmersionLocked);
-        Assert.True(resolution.Satisfiable, string.Join(" ; ", resolution.Problems));
-        Assert.Equal(["syne", "prism"], resolution.StartupOrder);
-    }
-
-    [Fact]
-    public void Immersion_verrouillee_avec_cause_exacte_si_exigence_manquante()
-    {
-        var prism = PrismConformant();
-        var nonConformant = new ComponentInstallation
-        {
-            ComponentId = prism.ComponentId,
-            Location = prism.Location,
-            BinaryPresent = prism.BinaryPresent,
-            Manifest = new ComponentManifest
-            {
-                Id = "prism",
-                Name = "PRISM",
-                Type = "service", // ne se déclare pas porteur du mode
-                Version = "0.1.0",
-                Capabilities = ["snapshotStream"], // renderCadence absent
-                Endpoints = prism.Manifest!.Endpoints,
-            },
-        };
-
-        var resolution = BuildService(Valid("syne", "SYNE"), nonConformant).ResolveProfile(WellKnownProfiles.Immersion);
-        Assert.True(resolution.ImmersionLocked);
-        Assert.Contains(resolution.Problems, p => p.Contains("PRISM ne se déclare pas porteur du mode Immersion"));
-        Assert.Contains(resolution.Problems, p => p.Contains("capacité « renderCadence » absente du manifeste"));
-        Assert.Contains(resolution.Problems, p => p.Contains("G7"));
-        Assert.DoesNotContain("prism", resolution.StartupOrder);
-    }
-
-    /// <summary>Installation PRISM conforme à.</summary>
-    private static ComponentInstallation PrismConformant() => new()
-    {
-        ComponentId = "prism",
-        Location = "/fake/prism",
-        BinaryPresent = true,
-        Manifest = new ComponentManifest
-        {
-            Id = "prism",
-            Name = "PRISM",
-            Type = "immersion",
-            Version = "0.1.0",
-            Capabilities = ["snapshotStream", "renderCadence"],
-            Endpoints = new Dictionary<string, JsonEndpoint> { ["control"] = new() { Transport = "http" } },
-            ContributesTo = ["immersion"],
-        },
-    };
-
-    [Fact]
     public void Ordre_d_arret_inverse_strict()
     {
-        Assert.Equal(["prism", "echos", "syne"], OrchestrationService.ShutdownOrder(["syne", "echos", "prism"]));
+        Assert.Equal(["prism-host", "echos", "syne"], OrchestrationService.ShutdownOrder(["syne", "echos", "prism-host"]));
     }
 }
 

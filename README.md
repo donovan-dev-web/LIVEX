@@ -51,7 +51,7 @@ Le moteur fait évoluer des entités autonomes dans un monde régi par des règl
 <a id="avancement"></a>
 ## Avancement — relevé du 15 novembre 2026
 
-LIVEX **1.0.0** reste la release publique : SYNE y détient le monde et le projet Unreal PRISM/PRISM-LDK le représente. Le travail en cours construit **LIVEX 2.0**, dont PRISM V2 devient l’autorité physique : le monde, la matière et le temps quittent SYNE pour un hôte .NET headless, et SYNE ne conserve que la cognition. Les phases P0 à P9 ont livré leur socle — P9 est clôturée — et P11 est livrée ; P10 est livré côté ECHOS, Launcher et distribution, avec la recette d’installation encore à faire.
+LIVEX **1.0.0** reste la release publique : SYNE y détient le monde et PRISM, alors un projet Unreal avec son plugin PRISM-LDK, le représente. Ce projet est **retiré depuis le 12 décembre 2026**. Le travail en cours construit **LIVEX 2.0**, dont PRISM V2 devient l’autorité physique : le monde, la matière et le temps quittent SYNE pour un hôte .NET headless, et SYNE ne conserve que la cognition. Les phases P0 à P9 ont livré leur socle — P9 est clôturée — et P11 est livrée ; P10 est livré côté ECHOS, Launcher et distribution, avec la recette d’installation encore à faire.
 
 Les compteurs ci-dessous datent du relevé indiqué. Le relevé courant est tenu dans [`docs/governance/CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) ; cette page ne le recopie pas.
 
@@ -86,7 +86,7 @@ Le détail par composant, les commandes et les écarts sont tenus dans le [statu
 <a id="architecture"></a>
 <img src="docs/assets/h-architecture.svg" alt="Architecture" width="80%" />
 
-LIVEX sépare **la cognition** (SYNE), **le monde physique** (PRISM V2), **l’observation** (ECHOS) et **l’orchestration** (Launcher), reliés par des contrats versionnés. En V1, SYNE portait le monde et PRISM/Unreal le représentait. En V2, l’hôte PRISM exécute le monde 2,5D, la matière, les actions, les chaînes de production, la navigation, le temps physique et les structures ; SYNE lui adresse des commandes et applique ses observations ; ECHOS ingère le flux de lecture, l’analyse et le compare ; le viewer en est un client facultatif.
+LIVEX sépare **la cognition** (SYNE), **le monde physique** (PRISM V2), **l’observation** (ECHOS) et **l’orchestration** (Launcher), reliés par des contrats versionnés. En V1, SYNE portait le monde et PRISM, alors un projet Unreal, le représentait ; ce projet est retiré depuis le 12 décembre 2026. En V2, l’hôte PRISM exécute le monde 2,5D, la matière, les actions, les chaînes de production, la navigation, le temps physique et les structures ; SYNE lui adresse des commandes et applique ses observations ; ECHOS ingère le flux de lecture, l’analyse et le compare ; le viewer en est un client facultatif.
 
 La boucle couplée est reproductible : **R2** (50 agents × 5 000 ticks) redonne `0bf833f4bcfc1e5e` sur trois hôtes, **R3** (100 agents × 5 000 ticks) redonne `855fdc2e1387e8d3` sur deux passes et **porte G5**. Depuis le 15 novembre 2026, la session est **gatée par le Launcher** : la pile reste au tick `-1` jusqu’au **Play**, et le viewer relaie `play`, `pause`, `stop` et `quit` à l’hôte, qui reste l’autorité du monde (relevé réel : Play 338, pause stable à 343, reprise 499, stop 503).
 
@@ -214,8 +214,8 @@ Les chiffres ci-dessous sont des **observations datées**, pas des engagements d
 
 | Configuration | Poste de travail | Charge type |
 |:--|:--|:--|
-| **Minimale** | 4 cœurs, 8 Go, SSD | SYNE 100 agents à 6 t/s + ECHOS, sans rendu Unreal |
-| **Recommandée, V1** | 6–8 cœurs, 16 Go, NVMe, GPU dédié | Pile SYNE + ECHOS + Launcher et présentation Unreal historique |
+| **Minimale** | 4 cœurs, 8 Go, SSD | SYNE 100 agents à 6 t/s + ECHOS, sans rendu 3D |
+| **Recommandée, V1** | 6–8 cœurs, 16 Go, NVMe, GPU dédié | Pile SYNE + ECHOS + Launcher, avec le viewer V2 facultatif |
 | **Recommandée, V2** | 8 cœurs, 16 Go, NVMe, GPU OpenGL 3.3 | Hôte PRISM headless + SYNE + ECHOS, viewer facultatif ; budgets de l’hôte encore ouverts (G1) |
 
 Un run long se dimensionne sur le débit **à l’horizon visé**, pas sur celui des premiers ticks. Alléger l’ingestion ECHOS (`analysisEvery` > 1 ou voie batch) reste le premier levier côté V1 ; côté V2, le coût du tick est dominé par l’écriture des observations et les recherches de chemin rejouées. Justification et chiffres complets : [rapport de performance V1, § Recommandations](docs/governance/LIVEX-PERFORMANCE-2026-10.md#7-recommandations) et [PERFORMANCE.md](docs/prism/PERFORMANCE.md).
@@ -325,7 +325,7 @@ Les contributions suivent les conventions du dépôt. Avant de proposer un chang
 
 ## Licence et auteur
 
-Distribué sous licence [GNU GPL v3.0 ou ultérieure](LICENSE) (SPDX : `GPL-3.0-or-later`). Copyright (C) 2026 Donovan Chartrain. Le texte complet de la licence figure dans [`LICENSE`](LICENSE), la déclaration de copyright dans [`NOTICE`](NOTICE) ; les composants tiers et les fichiers non couverts par la GPL sont recensés dans [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Les éléments Unreal de PRISM V1 restent soumis aux conditions d’Epic Games ; la cible V2 .NET (hôte, viewer, pack de contenu) est distribuée sous GPL-3.0-or-later et documentée dans les notices.
+Distribué sous licence [GNU GPL v3.0 ou ultérieure](LICENSE) (SPDX : `GPL-3.0-or-later`). Copyright (C) 2026 Donovan Chartrain. Le texte complet de la licence figure dans [`LICENSE`](LICENSE), la déclaration de copyright dans [`NOTICE`](NOTICE) ; les composants tiers et les fichiers non couverts par la GPL sont recensés dans [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md). Les éléments Unreal de PRISM V1 ont été retirés le 12 décembre 2026 et ne sont plus distribués ; la cible V2 .NET (hôte, viewer, pack de contenu) est distribuée sous GPL-3.0-or-later et documentée dans les notices.
 
 <img src="docs/assets/gplv3-or-later.png" alt="Logo GNU GPL v3.0 ou ultérieure" width="100px">
 

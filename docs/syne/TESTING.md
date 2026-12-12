@@ -83,8 +83,9 @@ Au relevé du **15 novembre 2026**, la suite exécutée compte **813 tests réus
 
 ## Points restés ouverts dans ce document
 - Répartition numérique exacte des tests (par système) à établir lors de l'implémentation.
-- Les tests du plugin PRISM-LDK (`PrismLdk`) et du projet Unreal PRISM V1 sont
-  hors périmètre SYNE ; voir leurs projets respectifs. Les tests de l'adaptateur
+- Les tests du plugin PRISM-LDK (`PrismLdk`) et du projet Unreal PRISM V1 ont
+  disparu avec eux, retirés le 12 décembre 2026 ; ils n'ont jamais fait partie de
+  la suite SYNE. Les tests de l'adaptateur
   V2 (`PrismObservationMapperTests`, `PrismCoupledRunnerTests`) appartiennent à
   la suite SYNE. La suite de `syne-mock` a disparu avec le module (12 décembre
   2026) : elle validait les contrats simulés du mock, jamais l'équivalence de ses

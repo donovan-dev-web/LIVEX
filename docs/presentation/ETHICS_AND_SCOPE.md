@@ -89,7 +89,7 @@ La première ligne ne décrit pas la limite du projet : la V2 est l'architecture
 
 - **Ring buffer d'événements** (500 000) : volume à borner et profiler.
 - **Concurrence en EventBus** : perception parallèle séparée de l'écriture des événements.
-- **Interopérabilité Unreal** : SYNE reste indépendant du moteur graphique ; le plugin Unreal `PrismLdk` consomme des contrats JSON sur WebSocket/HTTP.
+- **Interopérabilité Unreal (V1, retirée le 12 décembre 2026)** : SYNE reste indépendant du moteur graphique ; le plugin Unreal `PrismLdk` consommait des contrats JSON sur WebSocket/HTTP, et il n'existe plus.
 
 ## 4. Défis scientifiques et techniques
 
@@ -98,7 +98,7 @@ La première ligne ne décrit pas la limite du projet : la V2 est l'architecture
 - **Échantillonnage** : combien de runs pour une conclusion robuste (question ouverte).
 - **Passage à l'échelle déterministe** : parallélisme en lecture seule (grille), séquencement pour Cognition/Actions, JIT sur les benchmarks.
 - **Persistance transactionnelle** : atomique, versionnée, vérifiable (checksum).
-- **Intégration Unreal** : code C++ du plugin limité à l'interopérabilité et aux types exposés ; privilégier les fonctionnalités natives et Blueprint. Les décisions de simulation restent exclusivement dans SYNE.
+- **Intégration Unreal (V1, retirée le 12 décembre 2026)** : le code C++ du plugin restait limité à l'interopérabilité et aux types exposés. Les décisions de simulation restent exclusivement dans SYNE.
 
 ## 5. Éthique
 

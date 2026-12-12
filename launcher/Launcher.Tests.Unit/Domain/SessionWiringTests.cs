@@ -13,8 +13,8 @@ using Xunit;
 namespace Launcher.Tests.Unit.Domain;
 
 /// <summary>
-/// Ordre d'une session SYNE + PRISM + ECHOS. Le consommateur (ECHOS) ne peut
-/// recevoir le flux de lecture qu'une fois le producteur (PRISM) démarré : l'ordre
+/// Ordre d'une session SYNE + hôte PRISM + ECHOS. Le consommateur (ECHOS) ne peut
+/// recevoir le flux de lecture qu'une fois le producteur (hôte PRISM) démarré : l'ordre
 /// se déduit du manifeste, et l'arrêt est l'inverse strict.
 /// </summary>
 public sealed class SessionWiringTests
@@ -32,11 +32,11 @@ public sealed class SessionWiringTests
             Version = "0.17.0",
             Capabilities = ["seed", "tickLimit"],
         }));
-        registry.RegisterInstallation(Installation("prism", new ComponentManifest
+        registry.RegisterInstallation(Installation("prism-host", new ComponentManifest
         {
-            Id = "prism",
+            Id = "prism-host",
             Name = "PRISM",
-            Type = "immersion",
+            Type = "service",
             Version = "2.0.0-preview.1",
             Capabilities = ["headless", "snapshotStream", "renderCadence"],
             ContributesTo = ["immersion"],
@@ -57,7 +57,7 @@ public sealed class SessionWiringTests
             Requires = ["syne"],
             Consumes = new Dictionary<string, JsonConsume>
             {
-                ["readStream"] = new() { From = "prism", LaunchArgument = "--prism-stream" },
+                ["readStream"] = new() { From = "prism-host", LaunchArgument = "--prism-stream" },
             },
         }));
         return service;
@@ -68,13 +68,13 @@ public sealed class SessionWiringTests
     {
         var service = Service(out _);
 
-        // L'opérateur demande ECHOS avant PRISM : le domaine remet PRISM en tête de
+        // L'opérateur demande ECHOS avant l'hôte PRISM : le domaine remet l'hôte en tête de
         // la chaîne, sinon ECHOS recevrait une adresse qui n'existe pas encore.
         var resolution = service.ResolveProfile(
-            WellKnownProfiles.Personnalise, extraComponents: ["echos", "prism"]);
+            WellKnownProfiles.Personnalise, extraComponents: ["echos", "prism-host"]);
 
         Assert.True(resolution.Satisfiable, string.Join(" ; ", resolution.Problems));
-        Assert.Equal(["syne", "prism", "echos"], resolution.StartupOrder);
+        Assert.Equal(["syne", "prism-host", "echos"], resolution.StartupOrder);
     }
 
     [Fact]
@@ -82,9 +82,9 @@ public sealed class SessionWiringTests
     {
         var service = Service(out _);
         var resolution = service.ResolveProfile(
-            WellKnownProfiles.Personnalise, extraComponents: ["echos", "prism"]);
+            WellKnownProfiles.Personnalise, extraComponents: ["echos", "prism-host"]);
 
-        Assert.Equal(["echos", "prism", "syne"], OrchestrationService.ShutdownOrder(resolution.StartupOrder));
+        Assert.Equal(["echos", "prism-host", "syne"], OrchestrationService.ShutdownOrder(resolution.StartupOrder));
     }
 
     [Fact]
@@ -92,12 +92,13 @@ public sealed class SessionWiringTests
     {
         var service = Service(out _);
 
-        // Sans lien de consommation, rien ne justifie de réordonner : le mode Immersion
-        // reste SYNE puis PRISM, comme avant LAUNCHER-202.
-        var resolution = service.ResolveProfile(WellKnownProfiles.Immersion);
+        // Sans lien de consommation, rien ne justifie de réordonner : l'ordre demandé
+        // reste SYNE puis l'hôte PRISM, comme avant LAUNCHER-202.
+        var resolution = service.ResolveProfile(
+            WellKnownProfiles.Personnalise, extraComponents: ["syne", "prism-host"]);
 
         Assert.True(resolution.Satisfiable, string.Join(" ; ", resolution.Problems));
-        Assert.Equal(["syne", "prism"], resolution.StartupOrder);
+        Assert.Equal(["syne", "prism-host"], resolution.StartupOrder);
     }
 
     private static ComponentInstallation Installation(string id, ComponentManifest manifest) => new()

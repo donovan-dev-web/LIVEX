@@ -21,11 +21,6 @@
 
 # --- Binaires : aucune conversion de fin de ligne, aucun diff texte ---
 
-# Assets Unreal (hôte prism/LDK et projet PRISM). Une conversion de fin de
-# ligne automatique corromprait ces fichiers.
-*.uasset binary
-*.umap binary
-
 # Images et documents.
 *.png binary
 *.jpg binary

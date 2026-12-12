@@ -11,9 +11,8 @@
 L'installateur LIVEX installe, met à jour, répare et désinstalle la pile LIVEX
 sur un poste de travail : **Launcher**, **SYNE**, **ECHOS**, leurs contrats et
 leurs ressources — le **socle obligatoire**, installé **hors ligne** — ainsi que
-**PRISM**, **composant facultatif** livré dans la même distribution et coché par défaut, puis,
-si l'utilisateur les choisit, les **modules facultatifs** : **PRISM-LDK** (plugin
-Unreal en ZIP) et la **documentation hors ligne**. Il fonctionne
+**PRISM** — hôte, viewer et pack de contenu — livré dans la même distribution et proposé par défaut, puis,
+si l'utilisateur le choisit, la **documentation hors ligne**. Il fonctionne
 **sans privilèges administrateur** et ne touche jamais aux résultats de recherche
 sans demande explicite.
 
@@ -28,7 +27,7 @@ sans demande explicite.
 | Fonction | Détail |
 | :-- | :-- |
 | **Installer** | assistant guidé en français et en anglais, huit étapes, sélection des composants |
-| **Acquérir** | modules facultatifs (LDK, documentation) téléchargés depuis la release GitHub et vérifiés par empreinte, ou embarqués dans la variante `full` |
+| **Acquérir** | documentation hors ligne, seul module facultatif, téléchargée depuis la release GitHub et vérifiée par empreinte, ou embarquée dans la variante `full`. **Plus aucune archive externe depuis le 12 décembre 2026** |
 | **Choisir les chemins** | répertoire logiciel et espace de travail séparés, validés avant écriture |
 | **Vérifier** | empreinte SHA-256 de chaque fichier, forme du manifeste, droits, espace disque ; la confiance V1 repose sur ces empreintes, le `SHA256SUMS` publié et les attestations GitHub, pas sur une signature du manifeste (ADR-007 §3 bis) |
 | **Enregistrer** | installation par utilisateur, détection au lancement suivant, entrée système |
@@ -44,8 +43,7 @@ sans demande explicite.
   téléchargement en arrière-plan ;
 - aucune installation machine, aucun service, aucune élévation ;
 - aucun téléchargement pour le socle ni pour PRISM : ils s'installent sans réseau ;
-- aucun module facultatif installé dans un projet Unreal : l'installateur
-  dépose l'archive du LDK, il ne modifie pas le projet hôte ;
+- aucune installation dans un moteur tiers : depuis le retrait de PRISM V1 et de PRISM-LDK (12 décembre 2026), l'installateur ne dépose plus aucune archive Unreal ;
 - aucune association de fichiers **autre que `.livexp`** (voir
   [ADR-009](adr/ADR-009-association-fichiers-livexp.md)), aucun `PATH`, aucune
   variable globale ;
@@ -79,21 +77,15 @@ spécification, l'architecture et les ADR.
 | Launcher | obligatoire | `distribution.json`, contrôlée contre `component.json` si présent |
 | SYNE | obligatoire | `distribution.json`, contrôlée contre `syne/component.json` |
 | ECHOS | obligatoire | `distribution.json`, contrôlée contre `echos/component.json` |
-
 | Ressources | support obligatoire, non décochable | `distribution.json` (`assets/`) |
-| PRISM | **composant facultatif** (`mandatory: false`), proposé coché par défaut | `distribution.json` (`payload/`, `components/prism/`) |
-| PRISM-LDK | module facultatif, décoché | actif `prism-ldk-<version>.zip`, `plugins/prism-ldk/` |
+| `prism-host` | facultatif, requiert `prism-content` | `distribution.json`, `prism/component.json` |
+| `prism-viewer` | facultatif, requiert `prism-host` | `distribution.json` |
+| `prism-content` | facultatif, requis par `prism-host` | `distribution.json` |
 | Documentation hors ligne | module facultatif, décoché | actif `livex-docs-<version>.zip`, `docs/` |
 
-Les contrats et schémas ne sont pas un composant : ils vivent dans `docs/` et `launcher/contracts/`, hors de `installer/build/components.json`. **Seuls Launcher, SYNE et ECHOS sont obligatoires.** PRISM est déclaré facultatif au manifeste (`installer/build/components.json`) : il est embarqué dans la distribution et **proposé coché par défaut**, et le décocher affiche
-l'avertissement prévu par la base (§3.3). Les **deux modules facultatifs** sont
-acquis depuis les actifs de la release GitHub (profil `core`), ou embarqués dans
-la variante `full`. Un module dont l'actif n'est pas publié pour la plateforme
-est affiché **indisponible**, avec sa raison, jamais comme une case sans effet.
+Les contrats et schémas ne sont pas un composant : ils vivent dans `docs/` et `launcher/contracts/`, hors de `installer/build/components.json`. **Seuls Launcher, SYNE et ECHOS sont obligatoires.** Les trois composants PRISM (`prism-host`, `prism-viewer`, `prism-content`) sont déclarés facultatifs au manifeste (`installer/build/components.json`) : ils sont embarqués dans la distribution et proposés avec leurs dépendances. La **documentation hors ligne** est le seul module facultatif acquis depuis les actifs de la release GitHub (profil `core`), ou embarquée dans la variante `full`. Un module dont l'actif n'est pas publié pour la plateforme est affiché **indisponible**, avec sa raison, jamais comme une case sans effet.
 
-PRISM est une **application packagée** Windows/Linux : Unreal Engine n'est pas
-requis sur le poste. PRISM-LDK est le seul élément qui exige Unreal Engine,
-dans le projet de l'utilisateur.
+PRISM V2 est un hôte .NET headless et un viewer facultatif : aucun moteur 3D tiers n'est requis. La version Unreal de PRISM (V1) et son plugin PRISM-LDK ont été retirés le 12 décembre 2026 : le dépôt ne contient plus ni archive, ni entrée d'installation, ni licence `LicenseRef-EpicGames` pour eux.
 
 ### Plateformes
 
@@ -114,7 +106,7 @@ l'installateur embarque un **monde fictif** :
 | Activation | `livex-setup --demo`, ou bascule « Mode démonstration » sur l'écran d'accueil ; activé automatiquement si aucune `distribution.json` n'accompagne l'exécutable |
 | Scénarios | `--demo-scenario fresh` (défaut), `existing`, `prism` (PRISM indisponible), `failure` (échec en cours d'écriture) |
 | Garantie | `DryRun` strict : aucune écriture disque, aucun téléchargement, aucun raccourci, aucune clé de registre, aucun fichier de journal |
-| Contenu | distribution imaginaire complète (socle, PRISM coché par défaut, LDK / documentation en actifs, tailles et empreintes fictives mais déterministes), inventaire et installation existante de démonstration |
+| Contenu | distribution imaginaire complète (socle, PRISM host/viewer/content, documentation en actif, tailles et empreintes fictives mais déterministes), inventaire et installation existante de démonstration |
 | Plan | le plan réel est calculé puis rejoué action par action ; récapitulatif et progression sont ceux du produit |
 | Périmètre | installation, maintenance (mise à jour, réparation, gestion des composants, espace de travail) et désinstallation (portées logiciel / configuration / espace de travail) |
 | Commandes | `--demo`, `--demo-scenario`, `--check --demo` ; le reste des options est décrit dans [`COMMANDES.md`](COMMANDES.md) |
@@ -184,11 +176,11 @@ répertoire n'est créé pendant le parcours complet.
 | Runtimes | .NET self-contained, CPython embarqué pour ECHOS | [ADR-003](adr/ADR-003-dependances-embarquees.md) |
 | Données | racine de données, `settings.json`, espace de travail choisi | [ADR-004](adr/ADR-004-racine-de-donnees-et-espace-de-travail.md) |
 | Cycle de vie | enregistrement HKCU/XDG, inventaire, réparation | [ADR-005](adr/ADR-005-enregistrement-et-cycle-de-vie.md) |
-| Composants | socle et PRISM embarqués ; LDK et docs facultatifs, actifs de release | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
+| Composants | socle et PRISM (host, viewer, contenu) embarqués ; documentation facultative, actif de release | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
 | Confiance | empreintes SHA-256, `SHA256SUMS`, attestations GitHub, Authenticode conditionnel | [ADR-007](adr/ADR-007-manifeste-de-distribution-et-confiance.md) |
 | Acquisition | profil `core` (téléchargement explicite) ou `full` (hors ligne complet) | [ADR-008](adr/ADR-008-acquisition-modules-facultatifs.md) |
 | Association `.livexp` | ouverture des paquets de campagne par le Launcher, en HKCU/XDG | [ADR-009](adr/ADR-009-association-fichiers-livexp.md) |
-| Release V1 | entrées PRISM/LDK produites hors CI, épinglées, composants publiés individuellement | [ADR-010](adr/ADR-010-production-hors-ci-prism-et-composants-individuels.md) |
+| Release V1 | entrées PRISM V1 produites hors CI et épinglées ; procédure historique, retirée le 12 décembre 2026 | [ADR-010](adr/ADR-010-production-hors-ci-prism-et-composants-individuels.md) |
 
 ## 8. Vocabulaire
 
@@ -199,8 +191,8 @@ répertoire n'est créé pendant le parcours complet.
 | **Espace de travail** | dossier choisi pour les expériences et les rapports |
 | **Résultats de recherche** | paquets `.livexp`, archives scellées, sessions, base d'analyse |
 | **Distribution** | dossier téléchargé : `livex-setup`, `payload/`, manifeste, signatures |
-| **Composant de base** | PRISM : embarqué, coché par défaut, désactivable ; sa désactivation est avertie |
-| **Module facultatif** | composant décoché par défaut : PRISM-LDK, documentation |
+| **Composant de base** | PRISM (hôte, viewer, contenu) : embarqué, proposé à l'installation |
+| **Module facultatif** | composant décoché par défaut : documentation hors ligne |
 | **Actif de release** | archive attachée à une release GitHub, vérifiée par taille et SHA-256 |
 | **Profil** | `core` (socle seul, modules à la demande) ou `full` (tout embarqué) |
 | **Maintenance** | mise à jour, réparation, ajout/retrait de composant, désinstallation |
@@ -232,3 +224,4 @@ estimation non mesurée est signalée comme telle.
 | 29 octobre 2026 | §2 : la signature n'est pas vérifiée cryptographiquement | Constat de revue, tracé en INS-L-11 |
 | 29 octobre 2026 | Référence [`COMMANDES.md`](COMMANDES.md), statut d'implémentation, §5 bis complété, lancement `dotnet run` documenté | Les commandes sont implémentées et vérifiées |
 | 29 octobre 2026 | Confiance V1 (empreintes + sommes + attestations), ADR-010, état de release | Plan d'alignement V1 : D3, ADR-010 |
+| 12 décembre 2026 | Retrait de PRISM V1 (Unreal) et de PRISM-LDK : sept composants, plus aucune archive externe, aucun `LicenseRef-EpicGames` | Décision du propriétaire : « Unreal on supprime » |

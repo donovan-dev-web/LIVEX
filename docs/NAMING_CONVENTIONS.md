@@ -35,15 +35,14 @@ Références : `.editorconfig` (fichier racine) et `CI_CD.md` §3.
 | C# | 4 espaces | 120 (analyseurs .NET) |
 | Python | 4 espaces | 100 (`black` / `.editorconfig`) |
 | JavaScript | 2 espaces | 100 |
-| C++ (Unreal) | tabulation | 120 (style Epic) |
 | Markdown / JSON / YAML | 2 espaces | 100 (prose : retour à la ligne autour de 80) |
 
 ## 3. Règles de nommage communes
 
 1. **Anglais**, présent, impératif pour les fonctions (`startWorld`, pas `worldStarted` ni `demarrerMonde`).
-2. **Pas d'abréviation inventée** : `config` et `params` passent, `cfg` et `prm` non. Les abréviations du domaine sont autorisées une fois définies dans `presentation/GLOSSARY.md` : `SYNE`, `ECHOS`, `PRISM`, `LDK`, `BDI`, `PRNG`, `PID`, `TTL`, `ID`.
+2. **Pas d'abréviation inventée** : `config` et `params` passent, `cfg` et `prm` non. Les abréviations du domaine sont autorisées une fois définies dans `presentation/GLOSSARY.md` : `SYNE`, `ECHOS`, `PRISM`, `BDI`, `PRNG`, `PID`, `TTL`, `ID`.
 3. **Noms explicites plutôt que courts** : `regenerationRatePerTick` plutôt que `rrpt`.
-4. **Booléens** : nommés pour se lire en `if` — `isReady`, `hasFailed`, `canPause`, `shouldRestart` (+ préfixe `b` en C++, voir §7).
+4. **Booléens** : nommés pour se lire en `if` — `isReady`, `hasFailed`, `canPause`, `shouldRestart` .
 5. **Unités dans le nom quand elles ne sont pas dans le type** : `timeoutMs`, `energyCost`, `distanceInMeters`, `tickCount`. Le vocabulaire temporel suit `presentation/GLOSSARY.md` : `tick`, `runId`, `sessionId`.
 6. **Nombres en clair** : `MAX_RETRY_COUNT`, jamais `MAX3` ; les codes magiques n'existent pas, tous deviennent des constantes nommées.
 7. **Apostrophe et espaces interdits** dans les noms ; séparateurs selon le langage (§4 à §7).
@@ -134,32 +133,9 @@ Autres règles :
 - `undefined` ne se teste jamais avec `==` ; `null`/`undefined` se distinguent par `===`.
 - JSDoc obligatoire sur toute fonction exportée (voir §9).
 
-## 8. C++ / Unreal — `../prism/`
+## 8. C++ / Unreal — retiré le 12 décembre 2026
 
-Standard de référence : **Unreal Engine Coding Standard** (Epic). L'indentation est à la **tabulation**, style de la version d'UE utilisée.
-
-| Élément | Convention | Exemple |
-| :-- | :-- | :-- |
-| Fichier | identique à la classe principale | `PrismLdkSubsystem.h` |
-| Classe exposée | préfixe **U** (`UObject`), **A** (`AActor`), **S** (Slate) | `UPrismLdkSubsystem` |
-| Struct | préfixe **F** | `FPrismWorldDescription` |
-| Enum | préfixe **E** + membres PascalCase | `EPrismSyneRunState::Running` |
-| Interface | préfixe **I** | `IPrismLdkTransport` |
-| Template | préfixe **T** | `TArray<FAgentState>` |
-| Booléen (membre, local, paramètre) | préfixe **b** | `bIsRunning`, `bAutoConnect` |
-| Attribut / variable membre | PascalCase | `TicksPerSecond` |
-| Méthode / fonction | PascalCase, verbe | `StartRun()` |
-| Paramètre / variable locale | camelCase | `const float deltaSeconds` |
-| Macro | `SCREAMING_SNAKE_CASE` | `PRISM_LOG_CATEGORY` |
-| UPROPERTY / UFUNCTION | requis dès que l'élément est visible Blueprint ; `BlueprintReadOnly/Callable` au cas par cas | `UPROPERTY(BlueprintReadOnly)` |
-
-Autres règles :
-
-- `#pragma once` en tête de fichier, puis `.generated.h` en dernier `#include` des headers UHT.
-- `const`, références `const&`, `TArray`/`TSharedPtr` plutôt que pointeurs nus non possédants.
-- Pas de `using namespace` dans les headers.
-- N'exposer au Blueprint que le nécessaire ; le reste reste C++ privé.
-- Les commentaires de code suivent §9 (français, `//`).
+Il n'y a plus de code C++ ni de plugin Unreal dans le dépôt : PRISM V1 et PRISM-LDK ont été retirés du projet le 12 décembre 2026. Les règles de style Epic (préfixes `U`/`A`/`I`/`F`/`T`, `UPROPERTY`, `#pragma once`, tabulation) ne s'appliquent donc plus à aucun fichier ; `prism/` est du .NET et suit les règles C# de cette page. Les textes qui décrivaient ce style restent dans les références historiques datées.
 
 ## 9. Commentaires dans le code
 
@@ -198,7 +174,6 @@ Composition d'un bloc de doc :
 | C# | `//` | XML doc `///` sur type/méthode publics | `/// <summary>Serveur de santé du composant (COMPONENTS.md §2).</summary>` |
 | Python | `#` | docstring `"""…"""` (module, classe, fonction publique) | `"""Reconstruction de chaînes causales (ECHOS-060 → ECHOS-063)."""` |
 | JavaScript | `//` | JSDoc `/** … */` sur toute fonction exportée | `/** Position atteignable en un pas, déjà arrondie. */` |
-| C++ (Unreal) | `//` | `//` multi-lignes (pas de `/* */` dans le style UE) | `// État de connexion à SYNE après reconnexion automatique.` |
 | Markdown | — | en-tête métadonnées + sections numérotées | `**Dépend de** : \`syne/README.md\`` |
 
 Règles de forme communes :

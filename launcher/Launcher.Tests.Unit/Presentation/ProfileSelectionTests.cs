@@ -4,8 +4,7 @@
 // Projet : LIVEX (LAUNCHER)
 // Auteur : CHARTRAIN Donovan
 // Rôle : Sélection de profil dans la vue Configuration (G7) : le statut affiché est la résolution du domaine —
-//        verrou Immersion compris, avec sa cause exacte et son jalon ; le démarrage suit l'ordre de résolution,
-//        l'arrêt en inverse strict.
+//        causes exactes comprises ; le démarrage suit l'ordre de résolution, l'arrêt en inverse strict.
 
 using Launcher.Application;
 using Launcher.Domain;
@@ -18,9 +17,9 @@ namespace Launcher.Tests.Unit.Presentation;
 
 /// <summary>
 /// Sélection de profil dans la vue Configuration (G7) : le statut affiché
-/// est la résolution du domaine — verrou Immersion compris, avec sa cause exacte et son
-/// jalon ; le démarrage suit l'ordre de résolution, l'arrêt en inverse strict.
-/// Le verrou est réévalué à chaque rafraîchissement, jamais mémorisé.
+/// est la résolution du domaine, avec ses causes exactes ; le démarrage suit l'ordre de
+/// résolution, l'arrêt en inverse strict.
+/// La résolution est réévaluée à chaque rafraîchissement, jamais mémorisée.
 /// </summary>
 public sealed class ProfileSelectionTests
 {
@@ -96,30 +95,10 @@ public sealed class ProfileSelectionTests
     }
 
     [Fact]
-    public void Verrou_immersion_affiche_la_cause_exacte_et_le_jalon()
-    {
-        var facade = new ScriptedProfileFacade();
-        var locked = new ProfileResolution
-        {
-            Satisfiable = false,
-            ImmersionLocked = true,
-        };
-        locked.Problems.Add("mode Immersion verrouillé : capacité « renderCadence » absente du manifeste (jalon G7 — INTEGRATION_CONTRACT.md §11.1)");
-        facade.Script(WellKnownProfiles.Immersion, locked);
-        var viewModel = new MainWindowViewModel(facade);
-
-        viewModel.SelectedProfile = WellKnownProfiles.Immersion;
-
-        Assert.Contains("capacité « renderCadence » absente du manifeste", viewModel.ProfileStatus);
-        Assert.Contains("G7", viewModel.ProfileStatus);
-        Assert.Contains("§11.1", viewModel.ProfileStatus);
-    }
-
-    [Fact]
     public void Demarrage_dans_l_ordre_arret_en_ordre_inverse_strict()
     {
         var facade = new ScriptedProfileFacade();
-        facade.Script(WellKnownProfiles.Experience, Satisfiable("syne", "echos", "prism"));
+        facade.Script(WellKnownProfiles.Experience, Satisfiable("syne", "echos", "prism-host"));
         var viewModel = new MainWindowViewModel(facade);
         viewModel.SelectedProfile = WellKnownProfiles.Experience;
 
@@ -135,9 +114,9 @@ public sealed class ProfileSelectionTests
 
         Assert.Equal(2, calls.Count);
         Assert.True(calls[0].Start);
-        Assert.Equal(["syne", "echos", "prism"], calls[0].Order);
+        Assert.Equal(["syne", "echos", "prism-host"], calls[0].Order);
         Assert.False(calls[1].Start);
-        Assert.Equal(["prism", "echos", "syne"], calls[1].Order);
+        Assert.Equal(["prism-host", "echos", "syne"], calls[1].Order);
     }
 
     [Fact]
@@ -156,22 +135,22 @@ public sealed class ProfileSelectionTests
     }
 
     [Fact]
-    public void Rafraichissement_reevalue_le_verrou_sans_memoire()
+    public void Rafraichissement_reevalue_la_resolution_sans_memoire()
     {
         var facade = new ScriptedProfileFacade();
-        facade.Script(WellKnownProfiles.Immersion, Satisfiable("syne", "prism"));
+        facade.Script(WellKnownProfiles.Experience, Satisfiable("syne", "prism-host"));
         var viewModel = new MainWindowViewModel(facade);
-        viewModel.SelectedProfile = WellKnownProfiles.Immersion;
+        viewModel.SelectedProfile = WellKnownProfiles.Experience;
         Assert.Contains("satisfaisable", viewModel.ProfileStatus);
 
-        // PRISM non conforme détecté entre deux rafraîchissements : le statut suit (évalué, pas codé en dur).
-        var locked = new ProfileResolution { ImmersionLocked = true };
-        locked.Problems.Add("mode Immersion verrouillé : PRISM ne se déclare pas porteur du mode Immersion (jalon G7 — INTEGRATION_CONTRACT.md §11.1)");
-        facade.Script(WellKnownProfiles.Immersion, locked);
+        // Un composant disparaît entre deux rafraîchissements : le statut suit (évalué, pas codé en dur).
+        var unavailable = new ProfileResolution { Satisfiable = false };
+        unavailable.Problems.Add("composant « prism-host » non détecté : profil non satisfiable");
+        facade.Script(WellKnownProfiles.Experience, unavailable);
 
         viewModel.RefreshFromRegistry();
 
-        Assert.Contains("PRISM ne se déclare pas porteur du mode Immersion", viewModel.ProfileStatus);
+        Assert.Contains("prism-host » non détecté", viewModel.ProfileStatus);
     }
 
     [Fact]
@@ -229,9 +208,6 @@ public sealed class ProfileSelectionTests
         public ReportReadResult ReadEmergenceReport(string packagePath) => new(null, null);
 
         public Task<string?> ToggleComponentAsync(string componentId, bool start) => Task.FromResult<string?>(null);
-
-        public Task<PrismEngineStart> StartEnginePrismAsync() =>
-            Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
 
         public Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond) =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));

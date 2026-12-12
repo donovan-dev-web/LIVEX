@@ -3,6 +3,7 @@ title: "LIVEX 1.0.0 : première release publique pour Windows et Linux"
 description: "La release livex-v1.0.0 rassemble l'installateur, SYNE, ECHOS, le Launcher, PRISM et PRISM-LDK, avec des paquets core et full pour Windows et Linux."
 date: 2026-10-31
 tags: ["livex", "release", "installateur", "windows", "linux"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la release V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

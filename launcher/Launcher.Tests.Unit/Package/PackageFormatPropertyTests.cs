@@ -432,7 +432,7 @@ public sealed class LivexPackagePropertyTests : IDisposable
     {
         var path = PathFor("P11.livexp");
         var definition = Definition(1);
-        definition.Profile = WellKnownProfiles.Immersion;
+        definition.Profile = WellKnownProfiles.ImmersionV2;
         definition.World = new ExperimentWorld
         {
             ContentHash = "9f2c41ab77e0d5c8b3a6f4d2e1c0b9a8",
@@ -502,7 +502,7 @@ public sealed class LivexPackagePropertyTests : IDisposable
         for (var i = 0; i < 2; i++)
         {
             var definition = Definition(2);
-            definition.Profile = WellKnownProfiles.Immersion;
+            definition.Profile = WellKnownProfiles.ImmersionV2;
             definition.World = new ExperimentWorld
             {
                 ContentHash = "00112233445566778899aabbccddeeff",

@@ -51,8 +51,8 @@ CONTRIBUTING…) restent à la racine du dépôt.
   cible d'architecture V2.
 - [Contrats de communication](COMMUNICATION.md) — transports et cycle de
   contrôle.
-- [Installation et démarrage](INSTALLATION.md) — pile SYNE/ECHOS, mock et
-  projets Unreal.
+- [Installation et démarrage](INSTALLATION.md) — pile SYNE/ECHOS, Launcher et
+  PRISM V2.
 - [Vision](presentation/VISION.md) · [Feuille de route](governance/ROADMAP.md) ·
   [Glossaire](presentation/GLOSSARY.md).
 - [Revue des fondations SYNE/PRISM](reviews/REVUE-FONDATIONS-SYNE-PRISM.md) ·
@@ -62,8 +62,8 @@ CONTRIBUTING…) restent à la racine du dépôt.
   technique et scientifique; les tickets `REV-*` ne sont pas des issues GitHub.
 - [Captures](captures/README.md) — captures d'écran de présentation.
 - [Convention de nommage](NAMING_CONVENTIONS.md) — identifiants en anglais,
-  commentaires en français, règles par langage (C#, Python, JS, C++/Unreal) et
-  structure des commentaires dans le code.
+  commentaires en français, règles par langage (C#, Python, JS) et structure
+  des commentaires dans le code.
 
 ## Documentation par composant
 
@@ -86,9 +86,10 @@ accessibilité, déploiement et maintenance.
 ## LIVEX, PRISM V1 et PRISM V2 en cours
 
 **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*) est le projet
-complet. **PRISM V1** est le projet Unreal livré avec la release 1.0.0 ; il
-intègre **PRISM-LDK** (*LIVEX Development Kit*), le plugin Unreal historique.
-Cette architecture reste la référence pour la V1 et ses archives.
+complet. **PRISM V1** était le projet Unreal livré avec la release 1.0.0 ; il
+intégrait **PRISM-LDK** (*LIVEX Development Kit*), le plugin Unreal. Cet
+ensemble a été **retiré du projet le 12 décembre 2026** : il ne se compile plus
+et n'est plus distribué. Ses textes restent comme référence historique datée.
 
 **PRISM V2** remplace l'architecture V1 par un noyau .NET headless qui porte
 l'état physique du monde. Son host exécute déjà le tick, les actions et les

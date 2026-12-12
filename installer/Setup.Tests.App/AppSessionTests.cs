@@ -86,7 +86,7 @@ public class AppSessionTests
 
         Assert.Contains("launcher", installed);
         Assert.Contains("syne", installed);
-        Assert.DoesNotContain("prism-ldk", installed);
+        Assert.DoesNotContain("docs", installed);
     }
 
     [Fact]

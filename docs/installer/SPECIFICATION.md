@@ -36,23 +36,23 @@ L'installateur installe **LIVEX**, un écosystème de simulation :
 | **ECHOS** | ingestion, analyse et API d'observation | obligatoire |
 | **Contrats** | schémas et documents de contrat entre composants | obligatoire |
 | **Ressources** | icônes, licences, mentions, fichiers de support | obligatoire |
-| **PRISM** | application de rendu et d'interaction, **packagée** Windows/Linux | **composant de base, coché**, embarqué |
-| **PRISM-LDK** | plugin Unreal distribué en **ZIP**, destiné au projet hôte de l'utilisateur | module facultatif, décoché |
+| **PRISM** | hôte .NET headless (`prism-host`), viewer facultatif (`prism-viewer`) et pack de contenu (`prism-content`) | composants facultatifs, embarqués |
 | **Documentation hors ligne** | documentation consultable sans réseau, en archive | module facultatif, décoché |
 
-Le **socle de base** — Launcher, SYNE, ECHOS, PRISM et les éléments de support —
-est **embarqué** et s'installe sans réseau. **Seuls Launcher, SYNE et ECHOS sont
-obligatoires** ; PRISM est un composant de base que l'utilisateur peut
-désactiver, avec un avertissement sur les fonctionnalités perdues. Les **deux
-modules facultatifs** (PRISM-LDK, documentation) sont des **actifs de
-la release GitHub**, acquis à la demande (profil `core`) ou embarqués dans la
-variante complète (profil `full`) ; voir
+Le **socle** — Launcher, SYNE, ECHOS et les éléments de support — est
+**embarqué** et s'installe sans réseau. **Seuls Launcher, SYNE et ECHOS sont
+obligatoires** ; les trois composants PRISM sont embarqués et proposés avec leurs
+dépendances, avec un avertissement sur les fonctionnalités perdues si
+l'utilisateur les décoche. La **documentation hors ligne** est le seul module
+facultatif : c'est un **actif de la release GitHub**, acquis à la demande
+(profil `core`) ou embarqué dans la variante complète (profil `full`) ; voir
 [ADR-006](adr/ADR-006-perimetre-composants-v02.md) et
 [ADR-008](adr/ADR-008-acquisition-modules-facultatifs.md).
 
-PRISM est une **application packagée** : Unreal Engine n'est pas requis sur le
-poste pour l'utiliser. PRISM-LDK est le seul élément qui exige Unreal Engine,
-dans le projet de l'utilisateur — l'installateur ne l'y installe pas lui-même.
+PRISM V2 est un **hôte .NET headless** et un viewer facultatif : aucun moteur 3D
+tiers n'est requis sur le poste. **PRISM V1 (application Unreal) et son plugin
+PRISM-LDK sont retirés depuis le 12 décembre 2026** : ni composant, ni archive
+externe, ni exigence ne les concerne plus.
 
 ### 2.2 Plateformes
 
@@ -73,8 +73,9 @@ release ; elles ne sont pas inventées ici.
 - téléchargement **automatique** de composants ou de dépendances tierces ;
   l'acquisition **explicite** d'un module facultatif choisi par l'utilisateur
   est dans le périmètre (ADR-008) ;
-- installation d'un module facultatif dans un projet Unreal : l'installateur
-  dépose l'archive du LDK, il ne modifie pas le projet hôte ;
+- installation dans un moteur 3D tiers : hors périmètre ; depuis le retrait de
+  PRISM V1 et de PRISM-LDK (12 décembre 2026), l'installateur ne dépose plus
+  aucune archive Unreal ;
 - déplacement automatique d'un espace de travail existant ;
 - migration d'une installation produite par un autre outil (il n'en existe pas) ;
 - association de fichiers, modification du `PATH`, variables d'environnement
@@ -94,8 +95,8 @@ release ; elles ne sont pas inventées ici.
 | **Installation valide** | enregistrement présent, répertoire présent, `.livex-install.json` lisible, Launcher présent |
 | **Charge utile** (*payload*) | ensemble des fichiers livrés par le paquet de distribution |
 | **Distribution** | dossier ou archive contenant `livex-setup`, la charge utile, le manifeste et ses éventuelles signatures |
-| **Composant de base** | PRISM : embarqué dans la distribution, **coché par défaut**, désactivable ; sa désactivation est avertie |
-| **Module facultatif** | composant décoché par défaut, installable indépendamment : PRISM-LDK, documentation hors ligne |
+| **Composant de base** | PRISM (hôte, viewer, contenu) : embarqué dans la distribution, proposé, désactivable avec avertissement |
+| **Module facultatif** | composant décoché par défaut, installable indépendamment : documentation hors ligne |
 | **Actif de release** | fichier attaché à une release GitHub (archive d'un module facultatif) ; désigné par une URL, une taille et un SHA-256 |
 | **Profil de distribution** | `core` (socle seul, modules acquis en ligne) ou `full` (tout embarqué, installation hors ligne complète) |
 | **Mode maintenance** | exécution de l'installateur sur une installation existante (mise à jour, réparation, composants, désinstallation) |
@@ -121,13 +122,12 @@ release ; elles ne sont pas inventées ici.
 | Réf. | Exigence |
 | :-- | :-- |
 | **INS-F-10** | Les trois composants obligatoires — Launcher, SYNE, ECHOS — et leurs éléments de support (contrats, ressources) doivent être installés et ne doivent pas pouvoir être désélectionnés. |
-| **INS-F-11** | PRISM, **composant de base**, doit être proposé et **coché par défaut** ; les deux modules facultatifs — PRISM-LDK, documentation hors ligne — doivent être proposés **lorsqu'un actif vérifiable existe pour la plateforme**, indépendamment les uns des autres, et **décochés par défaut** ; sinon ils sont déclarés indisponibles (INS-F-18). |
+| **INS-F-11** | Les trois composants PRISM — `prism-host`, `prism-viewer`, `prism-content` — doivent être proposés et embarqués, avec leurs dépendances ; la documentation hors ligne doit être proposée **lorsqu'un actif vérifiable existe pour la plateforme**, et **décochée par défaut** ; sinon elle est déclarée indisponible (INS-F-18). |
 | **INS-F-12** | L'écran de sélection doit être généré à partir du manifeste de distribution : un module n'est proposé que si son actif existe, embarqué ou publié, et vérifiable. |
-| **INS-F-13** | Si PRISM est décoché, l'installateur doit afficher une description visible indiquant que les fonctionnalités de rendu et d'interaction 3D ne seront pas disponibles, sans bloquer la poursuite. |
+| **INS-F-13** | Si les composants PRISM sont décochés, l'installateur doit afficher une description visible indiquant que la simulation headless et le rendu 3D ne seront pas disponibles, sans bloquer la poursuite. |
 | **INS-F-14** | Ajouter ou retirer un module facultatif après installation doit passer par le mode maintenance, sans réinstaller les composants obligatoires. |
 | **INS-F-15** | Un composant facultatif retiré ne doit pas empêcher le démarrage des composants qui ne dépendent pas de lui. |
-| **INS-F-16** | L'installateur doit traiter PRISM comme une **application packagée embarquée** dans la distribution, installée dans `components/prism/` avec son propre raccourci, sans téléchargement et sans exiger Unreal Engine sur le poste. |
-| **INS-F-17** | L'installateur doit installer PRISM-LDK sous forme d'**archive ZIP intacte** dans `plugins/prism-ldk/`, et indiquer dans sa description qu'il est destiné à un projet Unreal Engine hôte ; il ne doit ni l'extraire dans LIVEX ni modifier un projet Unreal. |
+| **INS-F-16** | L'installateur doit traiter les composants PRISM comme **embarqués** dans la distribution, installés dans `components/prism-host/`, `components/prism-viewer/` et `components/prism-content/`, sans téléchargement et sans exiger de moteur 3D sur le poste. |
 | **INS-F-18** | Un module facultatif indisponible pour la plateforme doit être signalé comme indisponible avec sa raison, sans case à cocher, et ne doit jamais être installé partiellement. |
 | **INS-F-19** | Un module facultatif déclaré `unavailable` ne doit pas empêcher l'installation du socle ni des autres modules sélectionnés. |
 
@@ -155,7 +155,7 @@ release ; elles ne sont pas inventées ici.
 | **INS-F-25** | L'installateur ne doit créer aucun fichier `livex.json` ni aucun fichier global jouant le même rôle (chemins d'installation, registre de composants). |
 | **INS-F-26** | L'installateur doit créer la racine de données si elle n'existe pas, sans supprimer ni écraser son contenu existant. |
 | **INS-F-27** | Un `settings.json` illisible ou invalide doit être conservé sous un nom d'archivage et signalé, jamais écrasé silencieusement. |
-| **INS-F-28** | L'installateur doit placer le Launcher à la racine du répertoire logiciel, les composants dans `<répertoire logiciel>/components/<id>/` et l'archive du LDK dans `<répertoire logiciel>/plugins/prism-ldk/`, afin que la détection du Launcher fonctionne sans modification. |
+| **INS-F-28** | L'installateur doit placer le Launcher à la racine du répertoire logiciel et les composants dans `<répertoire logiciel>/components/<id>/`, afin que la détection du Launcher fonctionne sans modification. |
 | **INS-F-29** | Si le chemin mémorisé de l'espace de travail est inaccessible au lancement, le Launcher doit le signaler et permettre d'en choisir un autre ; il ne doit ni créer ni supprimer de données silencieusement. |
 
 ### 4.4 Parcours de l'assistant
@@ -177,7 +177,7 @@ release ; elles ne sont pas inventées ici.
 | :-- | :-- |
 | **INS-F-40** | L'installateur doit créer un raccourci de menu Démarrer (Windows) ou une entrée `.desktop` (Linux) pointant vers le Launcher. |
 | **INS-F-41** | Le raccourci sur le bureau doit être proposé en option et décoché par défaut. |
-| **INS-F-42** | Aucun raccourci séparé vers SYNE, ECHOS ou le LDK ne doit être créé. Un raccourci vers PRISM est créé avec PRISM, car c'est une application destinée à l'utilisateur. |
+| **INS-F-42** | Aucun raccourci séparé vers SYNE ou ECHOS ne doit être créé. Un raccourci vers le Launcher est créé avec LIVEX, car c'est le point d'entrée destiné à l'utilisateur. |
 | **INS-F-43** | L'installateur ne doit créer aucune association de fichiers, aucune modification du `PATH` et aucune variable d'environnement globale. |
 | **INS-F-44** | L'installateur doit enregistrer l'installation pour l'utilisateur courant : clés `HKCU` sous Windows, fichiers XDG sous Linux (voir [ADR-005](adr/ADR-005-enregistrement-et-cycle-de-vie.md)). |
 | **INS-F-45** | L'installateur doit écrire une entrée « Applications et fonctionnalités » sous Windows et un fichier d'installation XDG sous Linux, contenant le chemin et la version. |
@@ -333,12 +333,12 @@ plateformes supportées, avec les preuves de [`TESTING.md`](TESTING.md).
 
 ### 6.7 Modules facultatifs et acquisition
 
-- [ ] **INS-A-41** PRISM packagé : installation depuis la distribution **sans réseau** dans `components/prism/`, raccourci fonctionnel, sans Unreal Engine installé.
-- [ ] **INS-A-42** PRISM-LDK : l'archive installée dans `plugins/prism-ldk/` est identique bit à bit à l'actif de la release ; aucune extraction dans LIVEX, aucune écriture dans un projet Unreal.
+- [ ] **INS-A-41** PRISM : installation des trois composants depuis la distribution **sans réseau** dans `components/prism-host/`, `components/prism-viewer/` et `components/prism-content/`, sans moteur 3D installé.
+- [ ] **INS-A-42** Aucune entrée d'installation ne nomme `prism` (V1) ni `prism-ldk` ; aucune archive externe n'est demandée depuis le 12 décembre 2026.
 - [ ] **INS-A-44** Documentation hors ligne : archive installée dans `docs/`, lisible sans réseau.
 - [ ] **INS-A-45** Un actif dont l'empreinte est modifiée est refusé avant extraction ; le socle et le cache restent cohérents.
 - [ ] **INS-A-46** Une coupure réseau pendant le téléchargement permet la reprise ; aucun fichier partiel n'est installé.
-- [ ] **INS-A-47** Profil `full` : PRISM et les deux modules s'installent sur une machine sans réseau.
+- [ ] **INS-A-47** Profil `full` : PRISM et la documentation hors ligne s'installent sur une machine sans réseau.
 - [ ] **INS-A-48** `--no-network` échoue avec le code `6` lorsqu'un actif manque, et réussit sans requête lorsqu'il est dans le cache.
 - [ ] **INS-A-49** Aucune requête réseau n'est émise lors d'une installation `core` sans module facultatif (vérifié par capture réseau).
 
@@ -347,14 +347,13 @@ plateformes supportées, avec les preuves de [`TESTING.md`](TESTING.md).
 | Point de la base | Décision retenue | Motif |
 | :-- | :-- | :-- |
 | Qt Installer Framework « envisagé » | installateur .NET autonome | [ADR-001](adr/ADR-001-technologie-installateur-dotnet.md) |
-| PRISM « composant de visualisation et d'intégration à un moteur 3D » | PRISM est une **application packagée** Windows/Linux, installable ; le LDK est un ZIP séparé | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
-| PRISM, LDK et documentation sans artefact dans le dépôt | PRISM est **embarqué** ; les deux modules sont proposés si un actif est publié, sinon déclarés indisponibles avec leur raison | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
-| PRISM « facultatif » sans statut de base | PRISM est un **composant de base embarqué** ; seuls Launcher, SYNE et ECHOS sont obligatoires | c'est ce qui donne un sens à l'avertissement §3.3 et garantit le rendu hors ligne |
-| PRISM « désactivé par défaut » (§3.2, checklist §14) | PRISM est **coché par défaut** et **désactivable** ; le décocher déclenche l'avertissement §3.3 | arbitrage produit du 21 octobre 2026 : composant de base, son absence est une perte fonctionnelle, pas un choix neutre ; l'avertissement garde son rôle |
+| PRISM « composant de visualisation et d'intégration à un moteur 3D » | PRISM est désormais un **hôte .NET headless** et un viewer facultatif ; l'application Unreal de V1 et le LDK sont retirés (12 décembre 2026) | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
+| PRISM et documentation sans artefact dans le dépôt | PRISM est **embarqué** ; la documentation est proposée si un actif est publié, sinon déclarée indisponible avec sa raison | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
+| PRISM « facultatif » sans statut de base | les trois composants PRISM sont embarqués et proposés ; seuls Launcher, SYNE et ECHOS sont obligatoires | c'est ce qui donne un sens à l'avertissement §3.3 et garantit le rendu hors ligne |
+| PRISM « désactivé par défaut » (§3.2, checklist §14) | PRISM est **proposé** et **désactivable** ; le décocher déclenche l'avertissement §3.3 | arbitrage produit du 21 octobre 2026 : son absence est une perte fonctionnelle, pas un choix neutre ; l'avertissement garde son rôle |
 | Avertissement si PRISM non coché | **conservé** (base §3.3), affiché seulement si PRISM est disponible | une case réelle existe : l'avertissement a un sens ; il est remplacé par la raison d'indisponibilité sinon |
-| Installation strictement hors ligne | socle **et PRISM** hors ligne ; les deux modules facultatifs sont acquis depuis la release, ou embarqués dans le profil `full` | [ADR-008](adr/ADR-008-acquisition-modules-facultatifs.md) ; la base admet l'hors-ligne « lorsque les fichiers sont intégrés au paquet » (§1.1) |
+| Installation strictement hors ligne | socle **et PRISM** hors ligne ; la documentation est acquise depuis la release, ou embarquée dans le profil `full` | [ADR-008](adr/ADR-008-acquisition-modules-facultatifs.md) ; la base admet l'hors-ligne « lorsque les fichiers sont intégrés au paquet » (§1.1) |
 | « Téléchargement automatique » hors périmètre (§1.3) | aucun téléchargement automatique ; l'acquisition d'un module **choisi par l'utilisateur** est autorisée | distinguer automatique et explicite ; rien n'est demandé au réseau avant validation du récapitulatif |
-| `Plugins/PrismLDK.zip` | `plugins/prism-ldk/PrismLdk-<version>.zip`, archive intacte | plusieurs versions du plugin peuvent coexister pour plusieurs projets Unreal |
 | « Espace de travail » non défini | répertoire d'expériences distinct de la racine de données | [ADR-004](adr/ADR-004-racine-de-donnees-et-espace-de-travail.md) |
 | Persistance « adaptée au système » | `settings.json` dans la racine de données | [ADR-004](adr/ADR-004-racine-de-donnees-et-espace-de-travail.md) |
 | Trois options de désinstallation | A/B/C + extension explicite pour les résultats de recherche | concilie protection des données et suppression complète |
@@ -404,3 +403,4 @@ justification vérifiable.
 | :-- | :-- | :-- |
 | 21 octobre 2026 | Création | Remplace la spécification de base v0.2 comme référence |
 | 29 octobre 2026 | INS-F-92 aligné sur le code, INS-A-30 révisé (D3), traçabilité vers les classes réelles | Check-up documentaire et plan d'alignement V1 |
+| 12 décembre 2026 | Retrait de PRISM V1 (Unreal) et de PRISM-LDK : INS-F-11, 13, 16 et 17 réécrits ou retirés, INS-A-41, 42 et 47 alignés, tableau du §2.1 ramené à sept composants | Décision du propriétaire : « Unreal on supprime » |

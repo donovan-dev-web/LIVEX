@@ -48,21 +48,8 @@ runs/
 # Logs
 *.log
 
-# Unreal Engine (PRISM-LDK host project)
-prism/**/Binaries/
-prism/**/DerivedDataCache/
-prism/**/Intermediate/
-prism/**/Saved/
-prism/**/Replays/
-prism/**/StagedBuilds/
-prism/LDK/.vs/
-prism/LDK/Plugins/VisualStudioTools/
-prism/LDK/*.sln
-prism/LDK/*.slnx
-
-# Builds PRISM et archives d'entrées : produits hors CI (ADR-010)
+# Builds PRISM : produits hors CI (ADR-010)
 prism/build/
-prism/LDK_Package/PrismLdk.zip
 docs/campaign-runs/
 echos/data/
 .mcp.json

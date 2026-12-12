@@ -4,6 +4,7 @@ seoTitle: "Architecture : SYNE, ECHOS et PRISM"
 description: "SYNE, ECHOS, PRISM : comment LIVEX sépare la vérité du monde, son observation et son rendu perceptif pour garantir reproductibilité et traçabilité."
 date: 2026-10-02
 tags: ["architecture", "syne", "echos", "prism"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

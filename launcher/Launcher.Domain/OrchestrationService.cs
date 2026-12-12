@@ -50,7 +50,7 @@ public sealed class OrchestrationService
 
     /// <summary>
     /// Résout un profil : complétion des dépendances, validation des capacités,
-    /// ordonnancement (SYNE en premier, arrêt en ordre inverse), verrou Immersion évalué.
+    /// ordonnancement (SYNE en premier, arrêt en ordre inverse).
     /// </summary>
     public ProfileResolution ResolveProfile(
         string profileId,
@@ -68,9 +68,6 @@ public sealed class OrchestrationService
                 break;
             case WellKnownProfiles.Analyse or WellKnownProfiles.AnalyseAvecTelemetrie or WellKnownProfiles.Experience:
                 requested.AddRange(SyndicateComponents);
-                break;
-            case WellKnownProfiles.Immersion:
-                requested.AddRange(ImmersionComponents);
                 break;
             case WellKnownProfiles.ImmersionV2:
                 requested.AddRange(ImmersionV2Components);
@@ -108,24 +105,6 @@ public sealed class OrchestrationService
             resolution.StubsAllowed = true;
         }
 
-        if (sessionKind == SessionKind.Experience && distinct.Contains("prism"))
-        {
-            resolution.Problems.Add("le mode Console ne démarre pas PRISM");
-        }
-
-        // Verrou du mode Immersion : condition évaluée au manifeste, jamais codée en dur
-        // Tant qu'une exigence échoue, le verrou
-        // tient avec la cause exacte et le jalon attendu.
-        if (distinct.Contains("prism"))
-        {
-            var lockCause = EvaluateImmersionLock(_registry.GetActiveInstallation("prism"));
-            if (lockCause is not null)
-            {
-                resolution.ImmersionLocked = true;
-                resolution.Problems.Add($"mode Immersion verrouillé : {lockCause}");
-            }
-        }
-
         foreach (var componentId in OrderForStartup(distinct))
         {
             var installation = _registry.GetActiveInstallation(componentId);
@@ -141,48 +120,15 @@ public sealed class OrchestrationService
                 continue;
             }
 
-            if (componentId == "prism" && resolution.ImmersionLocked)
-            {
-                continue;
-            }
-
             resolution.StartupOrder.Add(componentId);
         }
 
         resolution.Satisfiable = resolution.Problems.Count == 0 && resolution.StartupOrder.Count > 0;
-        if (resolution.ImmersionLocked)
-        {
-            resolution.Satisfiable = false;
-        }
-
         return resolution;
     }
 
     /// <summary>Identifiant de corrélation d'une nouvelle opération.</summary>
     public static string NewCorrelationId() => $"c{Guid.NewGuid().ToString("N")[..12]}";
-
-    /// <summary>
-    /// Cause du verrou Immersion pour une installation PRISM donnée, nulle si le verrou est levé.
-    /// Absent ou manifeste invalide : jalon G7 ; manifeste lisible : exigences, une par une.
-    /// Publique : l'interface affiche la même évaluation que la résolution de profil.
-    /// </summary>
-    public static string? EvaluateImmersionLock(ComponentInstallation? prism)
-    {
-        if (prism is null)
-        {
-            return "PRISM n'est pas implémenté (jalon G7 — voir ROADMAP.md)";
-        }
-
-        if (!prism.ManifestValid)
-        {
-            return $"{prism.DetectionCause ?? "installation inutilisable"} (jalon G7 — voir ROADMAP.md)";
-        }
-
-        var failures = PrismRequirements.Validate(prism.Manifest!);
-        return failures.Count == 0
-            ? null
-            : $"{string.Join(" ; ", failures)} (jalon G7 — INTEGRATION_CONTRACT.md §11.1)";
-    }
 
     /// <summary>Registre l'état de santé d'une instance et le journalise.</summary>
     public void ApplyHealth(string instanceId, HealthReport report, string? correlationId = null)
@@ -206,8 +152,6 @@ public sealed class OrchestrationService
     /// <summary>Composants du mode Analyse et de l'Expérience.</summary>
     private static readonly string[] SyndicateComponents = ["syne", "echos"];
 
-    /// <summary>Composants du mode Immersion.</summary>
-    private static readonly string[] ImmersionComponents = ["syne", "prism"];
     // L'hôte précède le viewer (qui consomme son flux) et SYNE, qui le pilote
     // en mode couplé une fois l'hôte prêt.
     private static readonly string[] ImmersionV2Components = ["prism-host", "prism-viewer", "syne"];

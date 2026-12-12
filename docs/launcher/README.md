@@ -19,8 +19,9 @@ Il ne contient **ni la logique de simulation, ni la logique d'analyse, ni la
 logique de rendu**. Ces responsabilités appartiennent respectivement à SYNE, ECHOS
 et PRISM. Le Launcher ne fait que les coordonner.
 
-En V1, SYNE est le moteur unique ; ECHOS analyse ses sorties et PRISM/Unreal
-les représente. En V2, PRISM est un moteur physique distinct, relié à la
+En V1, SYNE est le moteur unique ; ECHOS analyse ses sorties et PRISM, alors un
+projet Unreal, les représentait. Ce projet et son plugin PRISM-LDK sont retirés
+depuis le 12 décembre 2026. En V2, PRISM est un moteur physique distinct, relié à la
 cognition SYNE par un contrat versionné. Le host PRISM possède un manifeste que
 le Launcher reconnaît, et la session V2 se pilote dans les modes Hôte et Viewer
 (Play, Pause, Stop). L'état daté de cette intégration est tenu dans le
@@ -49,8 +50,9 @@ démarrage sont dans `PACKAGING.md`.
 - **Avalonia** — rendu multi-plateforme, interface native et non web.
 - **SYNE** — moteur, indispensable pour tout profil d'exécution.
 - **ECHOS** — analyse, reproductibilité, calibration.
-- **PRISM V1** — représentation Unreal de la release (mode Immersion soumis à
-  ses critères d'acceptation historiques).
+- **PRISM V1** — représentation Unreal de la release, **retirée le 12 décembre
+  2026** avec son plugin PRISM-LDK ; c'est un repère historique, plus une
+  dépendance.
 - **PRISM V2** — host .NET headless ; raccordement de session et de packaging
   suivi par LAUNCHER-200 à 202.
 

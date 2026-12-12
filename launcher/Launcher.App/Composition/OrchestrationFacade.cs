@@ -30,7 +30,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     private const string SessionTokenPrefix = "lxt-";
     private const int RecentLogCount = 30;
     private static readonly string[] KnownComponents =
-        ["syne", "echos", "prism", "prism-host", "prism-viewer"];
+        ["syne", "echos", "prism-host", "prism-viewer"];
 
     private readonly OrchestrationService _orchestration;
     private readonly IProcessManager _processes;
@@ -202,33 +202,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     /// <inheritdoc />
     public async Task<string?> ToggleComponentAsync(string componentId, bool start) =>
         start ? await StartComponentAsync(componentId).ConfigureAwait(false) : await StopComponentAsync(componentId).ConfigureAwait(false);
-
-    /// <inheritdoc />
-    public async Task<PrismEngineStart> StartEnginePrismAsync()
-    {
-        var engineId = ResolvePilotableEngineId();
-        if (engineId is null)
-        {
-            return new PrismEngineStart(
-                "aucun moteur actif détecté (SYNE réel ou émulé) : le mode PRISM exige une installation détectée",
-                null, null, null);
-        }
-
-        var error = await StartComponentAsync(engineId, EnginePosture.Piloted).ConfigureAwait(false);
-        if (error is not null)
-        {
-            return new PrismEngineStart(error, null, null, null);
-        }
-
-        var instance = _orchestration.Registry.FindByComponent(engineId);
-        string? controlUrl = instance is not null && instance.Endpoints.TryGetValue("control", out var control)
-            ? control.Url
-            : null;
-        string? observeUrl = instance is not null && instance.Endpoints.TryGetValue("observe", out var observe)
-            ? observe.Url
-            : null;
-        return new PrismEngineStart(null, engineId, controlUrl, observeUrl);
-    }
 
     /// <summary>Démarre l'hôte PRISM seul : monde préparé et horloge locale.</summary>
     public async Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond)
@@ -534,28 +507,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         }
 
         return $"{control} : composant non prêt après {timeout.TotalSeconds:F0} s";
-    }
-
-    /// <summary>Posture de lancement du moteur : batch piloté par le Launcher, ou pilotée par PRISM.</summary>
-    private enum EnginePosture
-    {
-        /// <summary>Campagne : `--autostart`, graine et horizon imposés (comportement historique).</summary>
-        Batch,
-
-        /// <summary>PRISM : sans `--autostart`, monde `prism`, le plugin Unreal prépare et démarre.</summary>
-        Piloted,
-    }
-
-    /// <summary>Moteur que le mode PRISM peut piloter : l'installation active détectée, SYNE réel de préférence.</summary>
-    private string? ResolvePilotableEngineId()
-    {
-        var engine = _orchestration.Registry.GetActiveInstallation("syne");
-        if (engine is { ManifestValid: true } && IsLaunchable(engine))
-        {
-            return "syne";
-        }
-
-        return null;
     }
 
     /// <summary>
@@ -1008,7 +959,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
 
     private async Task<string?> StartComponentAsync(
         string componentId,
-        EnginePosture posture = EnginePosture.Batch,
         IReadOnlyList<string>? extraArguments = null)
     {
         lock (_gate)
@@ -1022,7 +972,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
 
         try
         {
-            return await StartComponentCoreAsync(componentId, posture, extraArguments).ConfigureAwait(false);
+            return await StartComponentCoreAsync(componentId, extraArguments).ConfigureAwait(false);
         }
         finally
         {
@@ -1035,7 +985,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
 
     private async Task<string?> StartComponentCoreAsync(
         string componentId,
-        EnginePosture posture,
         IReadOnlyList<string>? extraArguments = null)
     {
         var installation = _orchestration.Registry.GetActiveInstallation(componentId);
@@ -1185,34 +1134,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         var isEngine = string.Equals(manifest.Type, "engine", StringComparison.Ordinal)
             || (manifest.Capabilities.Contains("seed", StringComparer.Ordinal)
                 && manifest.Capabilities.Contains("tickLimit", StringComparer.Ordinal));
-        if (isEngine && posture == EnginePosture.Piloted)
-        {
-            // Mode PRISM (posture pilotée) : ni `--autostart`, ni graine/horizon imposés —
-            // le pilote prépare puis démarre via l'API de contrôle (`prepare`/`ready`/
-            // `start`). Aucun scénario n'est imposé : le monde de PRISM est
-            // autoritaire (SYNE en lit la géométrie), et le profil `prism` dédié a été
-            // retiré — le défaut du moteur (profil de référence) s'applique. La
-            // diffusion WebSocket est exposée pour que le client reçoive
-            // `world_initialized` et les snapshots. Le port de contrôle
-            // (--control-port) sert déjà d'API de pilotage ; --observe-port ouvre le
-            // flux WS à côté, comme en campagne.
-
-            ResolvedEndpoint observe;
-            try
-            {
-                observe = _ports.Resolve(componentId, instanceId, "observe", null);
-            }
-            catch (PortUnavailableException exception)
-            {
-                _ports.Release(instanceId);
-                return exception.Message;
-            }
-
-            resolvedEndpoints["observe"] = observe with { Url = $"ws://127.0.0.1:{observe.Port}/" };
-            arguments.Add("--observe-port");
-            arguments.Add(observe.Port.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        }
-        else if (isEngine)
+        if (isEngine)
         {
             var seed = DateTimeOffset.UtcNow.ToUnixTimeSeconds() & 0x7FFFFFFF;
             arguments.AddRange([
@@ -1441,7 +1363,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
             Version = instance?.Installation.Manifest?.Version ?? installation?.Manifest?.Version ?? "—",
             Subtitle = SubtitleOf(componentId),
             Technology = TechnologyOf(componentId),
-            Description = componentId == "prism" ? PrismDescription(installation) : DescriptionOf(componentId),
+            Description = DescriptionOf(componentId),
             Accent = AccentOf(componentId),
             IsAvailable = isLaunchable,
         };
@@ -1600,7 +1522,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     {
         "syne" => "SYNE",
         "echos" => "ECHOS",
-        "prism" => "PRISM",
         "prism-host" => "PRISM — hôte",
         "prism-viewer" => "PRISM — viewer",
         _ => componentId,
@@ -1610,7 +1531,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     {
         "syne" => "Moteur de simulation multi-agents",
         "echos" => "Analyse et observation des mondes simulés",
-        "prism" => "Immersion dans le monde simulé",
         "prism-host" => "Hôte headless du monde simulé",
         "prism-viewer" => "Rendu et observation du run",
         _ => string.Empty,
@@ -1620,7 +1540,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     {
         "syne" => ".NET 10 — Simulation.Console",
         "echos" => "Python — API REST",
-        "prism" => "Unreal Engine — PRISM-LDK",
         "prism-host" => ".NET 10 — Prism.Host",
         "prism-viewer" => ".NET 10 — Prism.Viewer (Silk.NET)",
         _ => string.Empty,
@@ -1630,30 +1549,15 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     {
         "syne" => "Fait vivre des entités autonomes dans un monde déterministe, tick après tick.",
         "echos" => "Collecte les flux de simulation et produit analyses et rapports d'émergence.",
-        "prism" => "Rend le monde en immersion. Non implémenté — verrouillé au jalon G7 (ADR-006).",
         "prism-host" => "Prépare le monde, avance les ticks et publie le flux de lecture.",
         "prism-viewer" => "Affiche le monde et les agents du run, en lecture seule.",
         _ => string.Empty,
     };
 
-    /// <summary>
-    /// Description de PRISM, évaluée à chaque instantané : le verrou est la conséquence du
-    /// manifeste détecté, jamais une constante. Levé → la description est nue ;
-    /// tenu → la cause exacte et le jalon sont affichés sur la carte même.
-    /// </summary>
-    private static string PrismDescription(ComponentInstallation? installation)
-    {
-        var lockCause = OrchestrationService.EvaluateImmersionLock(installation);
-        return lockCause is null
-            ? "Rend le monde en immersion."
-            : $"Rend le monde en immersion — verrouillé : {lockCause}";
-    }
-
     private static string AccentOf(string componentId) => componentId switch
     {
         "syne" => "#1fa8e8",
         "echos" => "#a04cf0",
-        "prism" => "#f0902d",
         "prism-host" => "#f0902d",
         "prism-viewer" => "#e8b46a",
         _ => "#9aa0aa",

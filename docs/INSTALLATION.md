@@ -24,17 +24,16 @@
 
 LIVEX **1.0.0** est également disponible en installateurs Windows et Linux dans la [release publique](https://github.com/donovan-dev-web/LIVEX/releases/tag/livex-v1.0.0). Pour installer la version publiée, suivez le [guide utilisateur de l'installateur](installer/GUIDE-UTILISATEUR.md). Ce guide-ci décrit le démarrage local depuis les sources de **SYNE**, **ECHOS** et du **Launcher**.
 
-> **Deux versions PRISM coexistent dans la documentation.** PRISM V1/PRISM-LDK
-> est le projet Unreal historique de la release 1.0.0. PRISM V2 est une
-> simulation .NET headless dont le socle est implémenté ; elle constitue la voie
-> de développement actuelle. Le guide Unreal ci-dessous ne concerne que V1.
+> **PRISM V1 n'est plus maintenu.** PRISM V1 et son plugin PRISM-LDK — projet
+> Unreal de la release 1.0.0 — ont été retirés du dépôt le 12 décembre 2026 : ils
+> ne se compilent ni ne s'installent plus. PRISM V2 est une simulation .NET
+> headless et constitue la seule voie de développement.
 
 ## Prérequis
 
 - **.NET SDK 10.0.4xx**, conformément à [`../syne/global.json`](../syne/global.json).
 - **Python 3.11+**.
 - **Node.js 20+** et npm.
-- **Unreal Engine 5.8** et le toolchain Visual Studio adapté, uniquement pour compiler ou utiliser le plugin Unreal.
 - `curl` pour les vérifications de disponibilité du lanceur.
 
 ```bash
@@ -74,7 +73,7 @@ dotnet build Prism.sln --no-restore --configuration Release --warnaserror
 dotnet test Prism.sln --no-build --configuration Release
 ```
 
-Le viewer se lance depuis le Launcher et suit la session pilotée : il ouvre sa
+Le viewer se lance depuis le Launcher et suit la session ouverte : il ouvre sa
 propre fenêtre et relaie Play, Pause, Stop et Quitter à l'hôte, qui reste
 l'autorité du monde. Il peut aussi s'ouvrir seul, branché sur un hôte, pour une
 démonstration. Pour les recettes manuelles et les exigences du système
@@ -83,22 +82,17 @@ graphique, voir [`docs/prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md) et
 `--prism-url` dans le CLI SYNE ; sa reproductibilité se lit dans le
 [statut transversal](governance/LIVEX-CURRENT-STATUS.md).
 
-## PRISM V1 et son plugin PRISM-LDK (historique)
+## PRISM V1 et son plugin PRISM-LDK (retirés le 12 décembre 2026)
 
 **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*) est le projet
-complet. **PRISM V1** est le projet Unreal historique de LIVEX ; il intègre le plugin
-**PRISM-LDK** (*LIVEX Development Kit*, nom technique du module `PrismLdk`).
-LDK désigne ce plugin, pas un projet complet distinct.
+complet. **PRISM V1** était le projet Unreal historique de LIVEX ; il intégrait
+le plugin **PRISM-LDK** (*LIVEX Development Kit*, nom technique du module
+`PrismLdk`). LDK désignait ce plugin, pas un projet complet distinct.
 
-L'hôte Unreal technique utilisé pour ouvrir, compiler et tester le plugin est un
-artefact externe : `installer/build/components.json` déclare `prism-ldk` avec
-`"external": "prism-ldk"`, et le dépôt ne contient ni `prism/LDK/` ni
-`LDK.uproject`. Il n'est ni le projet
-LIVEX complet ni un second produit. PRISM-LDK expose les contrats et événements
-utiles à Blueprint, et garde le C++ au minimum pour la connexion, le transport
-et la conversion des messages. Pour l'ordre d'initialisation du monde et le
-câblage des événements du host V2, suivre
-[`prism/ARCHITECTURE.md`](prism/ARCHITECTURE.md).
+Aucun fichier source Unreal n'était présent dans le dépôt : le plugin vivait
+comme archive externe, et l'ensemble n'est plus maintenu ni distribué depuis le
+12 décembre 2026. Pour l'ordre d'initialisation du monde et le câblage des
+événements du host V2, suivre [`prism/ARCHITECTURE.md`](prism/ARCHITECTURE.md).
 
 ### Démarrage complet : SYNE, ECHOS et interface d’analyse
 
@@ -411,6 +405,6 @@ cd launcher && dotnet test Launcher.Tests.Unit
 
 - [Architecture globale](ARCHITECTURE.md) · [Contrats inter-composants](COMMUNICATION.md)
 - [Portail de documentation](README.md) · [Guide SYNE](../syne/README.md) · [Guide ECHOS](../echos/README.md)
-- [Guide PRISM / Unreal](prism/README.md)
+- [Guide PRISM](prism/README.md)
 - [Feuille de route](governance/ROADMAP.md) · [Feuille de route PRISM](prism/ROADMAP.md)
 - [Gitflow](governance/GITFLOW.md) · [Contribuer](../CONTRIBUTING.md)

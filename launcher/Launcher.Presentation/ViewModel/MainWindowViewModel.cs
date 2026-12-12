@@ -68,7 +68,7 @@ public sealed class MainWindowViewModel : ObservableObject
     private PackageLogFileViewModel? _selectedRunLog;
     private CancellationTokenSource? _campaignCancellation;
     private bool _isCampaignRunning;
-    private string _prismStatus = "Le moteur démarre en mode PRISM sans --autostart : votre projet Unreal pilote ensuite la simulation via l'API de contrôle (prepare → ready → start).";
+    private string _prismStatus = "Aucune session PRISM en cours. Choisissez un mode, puis démarrez.";
     private string _prismControlUrl = string.Empty;
     private string _prismObserveUrl = string.Empty;
     private bool _isPrismRunning;
@@ -101,7 +101,6 @@ public sealed class MainWindowViewModel : ObservableObject
         [
             new("syne", "SYNE", true, () => OnCustomComponentChanged("syne")),
             new("echos", "ECHOS", false, ResolveSelectedProfile),
-            new("prism", "PRISM", false, ResolveSelectedProfile),
         ];
         OpenExperienceCommand = new RelayCommand<string>(OpenExperience);
         CreateCampaignCommand = new RelayCommand<string>(
@@ -320,7 +319,6 @@ public sealed class MainWindowViewModel : ObservableObject
         WellKnownProfiles.SimulationSeule,
         WellKnownProfiles.Analyse,
         WellKnownProfiles.AnalyseAvecTelemetrie,
-        WellKnownProfiles.Immersion,
         WellKnownProfiles.Experience,
         WellKnownProfiles.Developpement,
         WellKnownProfiles.Personnalise,
@@ -666,13 +664,13 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <summary>État du mode PRISM, affiché dans l'écran dédié.</summary>
     public string PrismStatus { get => _prismStatus; private set => SetProperty(ref _prismStatus, value); }
 
-    /// <summary>URL de l'API de contrôle HTTP que le projet Unreal rejoint (prepare/ready/start).</summary>
+    /// <summary>URL de l'API de contrôle HTTP de l'hôte PRISM (prepare/ready/start).</summary>
     public string PrismControlUrl { get => _prismControlUrl; private set => SetProperty(ref _prismControlUrl, value); }
 
     /// <summary>URL du flux WebSocket d'observabilité (world_initialized + snapshots).</summary>
     public string PrismObserveUrl { get => _prismObserveUrl; private set => SetProperty(ref _prismObserveUrl, value); }
 
-    /// <summary>Vrai quand le moteur tourne en posture pilotée (le mode PRISM est actif).</summary>
+    /// <summary>Vrai quand une session PRISM tourne (le mode PRISM est actif).</summary>
     public bool IsPrismRunning
     {
         get => _isPrismRunning;
@@ -810,7 +808,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
     /// <summary>
     /// Statut du profil sélectionné, affiché tel quel : « satisfaisable — démarrage : syne → echos »,
-    /// ou les causes exactes, verrou Immersion compris, avec le jalon attendu.
+    /// ou les causes exactes de non-satisfaction, évaluées à chaque rafraîchissement.
     /// </summary>
     public string ProfileStatus
     {
@@ -873,7 +871,6 @@ public sealed class MainWindowViewModel : ObservableObject
     {
                 "syne" => "SYNE (réel)",
         "echos" => "ECHOS",
-        "prism" => "PRISM",
         _ => componentId,
     };
 
@@ -1578,9 +1575,9 @@ public sealed class NavItemViewModel(string Id, string Title, bool Selected)
 public sealed record DocumentationItemViewModel(string RelativePath, string Title);
 
 /// <summary>
-/// Résultat du démarrage du moteur en mode PRISM (posture pilotée) : les points d'accès
-/// que le projet Unreal rejoint (API de contrôle HTTP + diffusion WebSocket). `Error` non
-/// nul si le démarrage a échoué ; les URLs sont alors absentes.
+/// Résultat du démarrage d'une session PRISM : les points d'accès exposés par l'hôte
+/// (API de contrôle HTTP + diffusion WebSocket). `Error` non nul si le démarrage a échoué ;
+/// les URLs sont alors absentes.
 /// </summary>
 public sealed record PrismEngineStart(string? Error, string? ComponentId, string? ControlUrl, string? ObserveUrl);
 
@@ -1807,13 +1804,6 @@ public interface IOrchestrationFacade
 
     /// <summary>Démarre ou arrête un composant de la pile (cycle de vie réel).</summary>
     Task<string?> ToggleComponentAsync(string componentId, bool start);
-
-    /// <summary>
-    /// Démarre le moteur actif en mode PRISM (posture pilotée) : sans `--autostart`,
-    /// monde `prism`, diffusion WebSocket exposée — le projet Unreal prépare puis démarre via
-    /// l'API de contrôle. Rend les points d'accès à rejoindre, ou l'erreur de démarrage.
-    /// </summary>
-    Task<PrismEngineStart> StartEnginePrismAsync();
 
     /// <summary>Démarre l'hôte PRISM seul, monde préparé et horloge locale.</summary>
     Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond);

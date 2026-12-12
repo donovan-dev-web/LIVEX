@@ -157,13 +157,6 @@ public static class DemoWorld
                     : Array.Empty<FileEntry>(),
                 prismAvailable ? Payload() : Unavailable("Composant absent de ce build de démonstration.")),
 
-            new("prism-ldk", Version, false,
-                "PrismLDK (plugin Unreal)", "PrismLDK (Unreal plugin)",
-                "Plugin de développement pour Unreal Engine, livré sous forme d'archive ZIP. Indépendant de PRISM.",
-                "Development plugin for Unreal Engine, shipped as a ZIP archive. Independent from PRISM.",
-                "GPL-3.0-or-later", Array.Empty<string>(), Array.Empty<FileEntry>(),
-                ReleaseAsset("PrismLdk-0.2.0.zip", 14_680_064)),
-
             new("docs", Version, false,
                 "Documentation hors ligne", "Offline documentation",
                 "Documentation complète consultable sans connexion Internet.",

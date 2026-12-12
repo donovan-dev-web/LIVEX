@@ -17,6 +17,13 @@ des artefacts.
 > installateurs Windows/Linux, les actifs PRISM et les archives listés ci-dessous.
 > Cette procédure décrit les artefacts V1 et sert de référence pour les releases
 > suivantes ; elle ne remplace pas les preuves de recette sur machines propres.
+>
+> **État au 12 décembre 2026.** Les entrées externes PRISM V1 (application
+> Unreal) et PRISM-LDK sont **retirées** : les fichiers `external-inputs.json`,
+> `check_assets.py` et `package_prism.py` sont supprimés, et la lecture
+> `.uplugin` de `check_versions.py` est partie avec le plugin. Les passages de
+> cette page qui décrivent ces entrées restent comme **historique daté de la
+> release V1** ; la chaîne courante n'assemble plus que des composants internes.
 
 ## 2. Versionnement
 
@@ -24,10 +31,10 @@ des artefacts.
 | :-- | :-- | :-- |
 | **Global LIVEX** | `1.0.0` | `distribution.json.version`, tag `livex-v1.0.0`, `CITATION.cff` |
 | **Installateur** | `1.0.0` | `installer/Directory.Build.props`, affichée par `--version` |
-| **PRISM** | `1.0.0` | archives d'entrée, `external-inputs.json` |
 | **PRISM V2** | `2.0.0-preview.1` | `prism/component.json` (hôte), `installer/build/components.json` (viewer, pack) |
 | **Pack de contenu PRISM** | `0.1.0` | `prism/content/minimal/pack.json` |
-| **PRISM-LDK** | `1.0.0` | `VersionName` `1.0` du `.uplugin`, archive d'entrée |
+| ~~**PRISM** (V1, Unreal)~~ | `1.0.0` | archive d'entrée — **retiré le 12 décembre 2026** |
+| ~~**PRISM-LDK**~~ | `1.0.0` | `.uplugin`, archive d'entrée — **retiré le 12 décembre 2026** |
 | **SYNE** | `0.17.0` | `syne/component.json` |
 | **ECHOS** | `0.1.0` | `echos/component.json` |
 | **Launcher** | `0.1.0` | `launcher/Directory.Build.props` |
@@ -36,13 +43,13 @@ Le passage à `1.0.0` est un jalon **transverse** : les composants gardent leur
 SemVer propre. Une release ne publie que des composants dont les versions sont
 figées dans le manifeste, et `scripts/release/check_versions.py` vérifie la
 cohérence de toutes les sources (manifestes, `Directory.Build.props`,
-`package.json`, `.uplugin`, `CITATION.cff`, `CHANGELOG.md`).
+`package.json`, `CITATION.cff`, `CHANGELOG.md`). Le contrôle `.uplugin` est parti avec le plugin PRISM-LDK, le 12 décembre 2026.
 
 Deux tags coexistent :
 
 | Tag | Porte | Rôle |
 | :-- | :-- | :-- |
-| `prism-v1.0.0` | `release/1.0.0` | release d'**entrées** : PRISM Windows, PRISM Linux, PRISM-LDK |
+| `prism-v1.0.0` | `release/1.0.0` | historique : release d'**entrées** PRISM Windows, PRISM Linux et PRISM-LDK, retirée le 12 décembre 2026 |
 | `livex-v1.0.0` | `main`, après fusion | release **assemblée** : installateurs, archives de composants, sommes, attestations |
 
 Les tags `syne-v*` et `echos-v*` ne sont pas posés pour la V1 ; les versions des
@@ -56,8 +63,8 @@ composants sont consignées dans les notes de release.
 | :-- | :-- | :-- |
 | Installateurs | `livex-1.0.0-win-x64-core.zip`, `livex-1.0.0-win-x64-full.zip`, `livex-1.0.0-linux-x64-core.tar.gz`, `livex-1.0.0-linux-x64-full.tar.gz` | CI |
 | Composants | `launcher-0.1.0-<rid>.<ext>`, `syne-0.17.0-<rid>.<ext>`, `echos-0.1.0-<rid>.<ext>` | CI |
-| PRISM | `prism-1.0.0-win-x64.zip`, `prism-1.0.0-linux-x64.tar.gz` | entrée externe, recopiée |
-| Modules | `prism-ldk-1.0.0.zip`, `livex-docs-1.0.0.zip` | LDK : entrée externe ; docs : CI |
+| PRISM V1 (historique) | `prism-1.0.0-win-x64.zip`, `prism-1.0.0-linux-x64.tar.gz` | entrée externe, recopiée — **retirés le 12 décembre 2026** |
+| Documentation | `livex-docs-1.0.0.zip` | CI |
 | PRISM V2 (facultatif) | `prism-host-2.0.0-preview.1-<rid>.zip`, `prism-viewer-2.0.0-preview.1-<rid>.zip`, `prism-content-0.1.0-<rid>.zip` | `scripts/release/publish_prism_v2.py` puis CI (`build_distribution.py` mesure taille et SHA-256) |
 | Intégrité | `SHA256SUMS` couvrant tous les assets ; attestations GitHub de provenance | CI |
 
@@ -74,25 +81,29 @@ livex-1.0.0-<rid>-<profil>/
 ```
 
 Contenu d'une archive de composant : exactement le sous-arbre installé
-(`components/syne/…`, `components/echos/…`, `components/prism/…`, racine pour le
+(`components/syne/…`, `components/echos/…`, `components/prism-host/…`,
+`components/prism-viewer/…`, `components/prism-content/…`, racine pour le
 Launcher), décompressable à la racine d'une installation. Ces archives servent à
-un usage manuel et avancé ; seuls LDK et docs sont consommés par
-l'installateur.
+un usage manuel et avancé ; seul l'actif de documentation est consommé par
+l'installateur. PRISM-LDK n'est plus publié du tout.
 
-### 3.2 Release d'entrées `prism-v1.0.0`
+### 3.2 Release d'entrées `prism-v1.0.0` (historique)
+
+Cette release a existé pour la V1. Elle n'est plus alimentée : ses trois entrées
+sont retirées depuis le 12 décembre 2026 et le script `package_prism.py` qui les
+produisait est supprimé.
 
 ```text
 prism-1.0.0-win-x64.zip
 prism-1.0.0-linux-x64.tar.gz
-prism-ldk-1.0.0.zip        # copie bit à bit de prism/LDK_Package/PrismLdk.zip
+prism-ldk-1.0.0.zip
 ```
 
 ### 3.3 Règles
 
 - le nom et l'URL de chaque actif sont ceux déclarés dans `distribution.json` ;
   aucun renommage ni remplacement après publication ;
-- les URL des modules facultatifs pointent vers le tag **`livex-v1.0.0`** courant,
-  y compris pour le LDK recopié depuis `prism-v1.0.0` (ADR-008 §2) ;
+- les URL des actifs facultatifs pointent vers le tag **`livex-v1.0.0`** courant (ADR-008 §2) ;
 - les archives sont **déterministes** : entrées triées, horodatages
   `SOURCE_DATE_EPOCH`, permissions normalisées ; un fichier présent dans un
   installateur et dans une archive de composant a la même empreinte ;
@@ -109,9 +120,8 @@ prism-ldk-1.0.0.zip        # copie bit à bit de prism/LDK_Package/PrismLdk.zip
 ## 4. Chaîne de production
 
 ```text
-0. entrées externes : PRISM Windows/Linux et LDK buildés hors CI, archivés de
-   façon déterministe dans dist/inputs/, empreintes épinglées dans
-   installer/build/external-inputs.json, publiés sur prism-v1.0.0
+0. ~~entrées externes : PRISM Windows/Linux et LDK~~ — étape retirée le
+   12 décembre 2026 ; le fichier `external-inputs.json` est supprimé
 1. geler les versions des composants (manifeste de build)
 2. publier self-contained : livex-launcher, syne
 3. assembler ECHOS : CPython 3.12 + site-packages figés
@@ -120,8 +130,8 @@ prism-ldk-1.0.0.zip        # copie bit à bit de prism/LDK_Package/PrismLdk.zip
    pack de contenu par `scripts/release/publish_prism_v2.py` (`dotnet publish`
    autonome par RID, versions vérifiées contre `installer/build/components.json`).
    Facultatifs : absents, la distribution les déclare « indisponibles »
-5. télécharger les entrées de prism-v1.0.0 et vérifier external-inputs.json
-6. assembler la charge utile core et full (PRISM depuis l'entrée vérifiée) puis
+5. ~~télécharger les entrées de prism-v1.0.0~~ — retirée avec les entrées
+6. assembler la charge utile core et full (PRISM V2 : hôte, viewer, contenu) puis
    calculer tailles et empreintes
 7. signer Authenticode les exécutables Windows (si SIGNING_ENABLED), PUIS
    calculer les empreintes : signer après hachage invaliderait files[].sha256
@@ -230,15 +240,15 @@ commit est l'écriture de `.livex-install.json` et de l'inventaire.
 - [ ] `dotnet build -warnaserror` et `dotnet test` verts sur Windows et Linux ;
 - [ ] recette de bout en bout automatisée verte (`TESTING.md` §7.1) ;
 - [ ] recette manuelle sur machine propre Windows et Linux (`TESTING.md` §7.2) ;
-- [ ] `check_versions.py` vert : manifeste, `component.json`, `Directory.Build.props`, `package.json`, `.uplugin`, `CITATION.cff`, `CHANGELOG.md` ;
-- [ ] entrées externes présentes et conformes à `installer/build/external-inputs.json` ;
+- [ ] `check_versions.py` vert : manifeste, `component.json`, `Directory.Build.props`, `package.json`, `CITATION.cff`, `CHANGELOG.md` ;
+- [ ] aucune entrée externe : le fichier `external-inputs.json` est supprimé depuis le 12 décembre 2026 ;
 - [ ] version du produit et versions des composants cohérentes dans le manifeste ;
 - [ ] `CHANGELOG.md` mis à jour (section `[Unreleased]` → `[1.0.0]`) ;
 - [ ] `THIRD-PARTY-NOTICES.md` à jour, relevé sur les artefacts réels ;
 - [ ] en-têtes SPDX présents sur les nouveaux fichiers source ;
 - [ ] aucune taille, durée ou performance non mesurée dans la documentation ;
 - [ ] `SHA256SUMS` et attestations produits et publiés ;
-- [ ] aucun asset au-dessus de 1,9 GiB ; `check_assets.py` vert ;
+- [ ] aucun asset au-dessus de 1,9 GiB ;
 - [ ] notes de release : versions, **taille mesurée** de chaque distribution
       **et de chaque actif facultatif**, limites connues, procédure de vérification ;
 - [ ] actifs facultatifs attachés à la release, avec les noms exacts du
@@ -300,10 +310,11 @@ Le retrait ne supprime jamais les données des utilisateurs.
 
 ## 13. Ce que ce document ne couvre pas
 
-- la production de la build PRISM elle-même : elle est décrite dans
+- la production de la build PRISM V2 elle-même : elle est décrite dans
   [`../prism/PACKAGING.md`](../prism/PACKAGING.md) ; ce document ne couvre que
-  l'épinglage, la publication et la vérification des entrées ;
-- l'installation du LDK dans un projet Unreal, qui reste manuelle ;
+  l'épinglage, la publication et la vérification ;
+- l'installation d'un plugin Unreal : plus aucune archive de ce type n'est
+  publiée depuis le retrait de PRISM V1 et de PRISM-LDK, le 12 décembre 2026 ;
 - la signature des paquets `.livexp` (sujet distinct) ;
 - la distribution par dépôt Linux (`.deb`, Flatpak), hors V1 ;
 - les mises à jour automatiques, hors périmètre.

@@ -151,7 +151,7 @@ public sealed class CampaignEndToEndTests : IDisposable
         Assert.Fail($"campagne en échec : {failure} — index : {detail}");
     }
 
-    /// <summary>Le profil « simulation-seule » est satisfiable ; l'Immersion reste verrouillée avec sa raison ; un profil exigeant un composant absent est refusé explicitement.</summary>
+    /// <summary>Le profil « simulation-seule » est satisfiable ; un profil exigeant un composant absent est refusé explicitement.</summary>
     [Fact]
     public async Task Profils_resolus_et_verrou_immersion()
     {
@@ -161,11 +161,6 @@ public sealed class CampaignEndToEndTests : IDisposable
         var engineOnly = composition.Orchestration.ResolveProfile(WellKnownProfiles.SimulationSeule);
         Assert.True(engineOnly.Satisfiable, string.Join(" ; ", engineOnly.Problems));
         Assert.Equal(["syne"], engineOnly.StartupOrder);
-
-        var immersion = composition.Orchestration.ResolveProfile(WellKnownProfiles.Immersion);
-        Assert.True(immersion.ImmersionLocked);
-        Assert.False(immersion.Satisfiable);
-        Assert.Contains(immersion.Problems, p => p.Contains("G7"));
 
         // Aucune sélection silencieuse : un profil exigeant ECHOS est explicitement non satisfiable.
         var analysis = composition.Orchestration.ResolveProfile(WellKnownProfiles.Analyse);
@@ -189,7 +184,7 @@ public sealed class CampaignEndToEndTests : IDisposable
         {
             composition.DetectComponents();
 
-            foreach (var componentId in new[] { "syne", "echos", "prism" })
+            foreach (var componentId in new[] { "syne", "echos", "prism-host" })
             {
                 Assert.All(
                     composition.Orchestration.Registry.GetInstallations(componentId),

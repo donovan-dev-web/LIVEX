@@ -16,7 +16,7 @@ Dans le couplage PRISM V2, PRISM détient l'état physique ; SYNE reçoit ses
 observations, les applique aux croyances et produit des décisions. Cette boucle
 est implémentée et reproductible (R2, 5 000 ticks), et l'extraction des
 systèmes physiques hors de SYNE est achevée. Le plugin Unreal PRISM-LDK
-appartient au chemin V1.
+appartenait au chemin V1 ; il a été retiré du projet le 12 décembre 2026.
 
 ```mermaid
 flowchart TB
@@ -106,8 +106,9 @@ décrits dans `CONFIGURATION.md` et `API_CONTRACTS.md`.
 | Persistance | JSON (V1) / SQLite (V2) | schéma Annexe G |
 
 Les ports sont configurables et le bind par défaut est local (`127.0.0.1`).
-En V1, PRISM consomme ces interfaces via le plugin Unreal PRISM-LDK (`PrismLdk`) ;
-le contrôle et le rendu ne portent pas la logique de simulation. En V2, un
+En V1, PRISM consommait ces interfaces via le plugin Unreal PRISM-LDK
+(`PrismLdk`), retiré le 12 décembre 2026 ; le contrôle et le rendu ne portaient pas
+la logique de simulation. En V2, un
 client distinct échange avec le host PRISM et applique ses observations à la
 cognition SYNE. Voir `API_CONTRACTS.md` et `PERSISTENCE.md` pour les contrats
 SYNE autonomes ; le contrat V2 est défini dans la documentation PRISM.

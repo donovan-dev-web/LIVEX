@@ -25,8 +25,9 @@ public class DemoWorldTests
 
         Assert.Equal(new[] { "launcher", "syne", "echos", "contracts", "resources" }, mandatory);
         Assert.Contains(manifest.Components, c => c.Id == "prism");
-        Assert.Contains(manifest.Components, c => c.Id == "prism-ldk");
         Assert.Contains(manifest.Components, c => c.Id == "docs");
+        // Le plugin Unreal PRISM-LDK a été retiré le 12 décembre 2026.
+        Assert.DoesNotContain(manifest.Components, c => c.Id == "prism-ldk");
     }
 
     [Fact]
@@ -35,7 +36,7 @@ public class DemoWorldTests
         var selection = DemoWorld.DefaultSelection();
 
         Assert.Contains("prism", selection);
-        Assert.DoesNotContain("prism-ldk", selection);
+        Assert.DoesNotContain("docs", selection);
     }
 
     [Fact]

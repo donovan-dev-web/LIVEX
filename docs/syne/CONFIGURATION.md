@@ -578,7 +578,7 @@ Exemple : `{"agents":{"actions":{"inventory":{"enabled":true}},"desires":{"instr
 ## Points restés ouverts dans ce document
 - Valeurs de calibration (taux de besoins, seuils) issues du prototype [HÉRITÉ] — à consolider en décisions numériques.
 - Clés de configuration par espèce en V0.1 : format final à stabiliser avec le modèle de paramétrages.
-Le monde exporté vers Unreal est discrétisé avec `simulation.worldCellSize`
+Le monde exporté vers un consommateur est discrétisé avec `simulation.worldCellSize`
 (défaut `10`). Cette valeur est déterministe et produit `cellCountX/Y` par
 arrondi supérieur; elle est incluse dans `world_initialized`.
 `world_initialized.world.agents[]` contient les identifiants, espèces et

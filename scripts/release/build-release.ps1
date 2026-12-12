@@ -38,7 +38,6 @@ param(
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Staging = Join-Path $Root "dist/staging/$Rid"
-$DistInputs = Join-Path $Root "dist/inputs"
 $Python = if ($env:PYTHON) { $env:PYTHON } else { "python" }
 
 function Invoke-Step([string]$Name, [scriptblock]$Action) {
@@ -108,14 +107,6 @@ if (-not $SkipComponents) {
     
 }
 
-# Les actifs externes (PRISM, LDK) peuvent être absents d'un poste de build :
-# le script les déclare alors « indisponibles » au lieu d'échouer.
-Write-Host "==> Vérification des entrées externes" -ForegroundColor Cyan
-& $Python (Join-Path $Root "scripts/release/check_assets.py") --dist-dir $DistInputs
-if ($LASTEXITCODE -ne 0) {
-    Write-Warning "Des actifs externes sont absents ou non conformes : ils seront marqués indisponibles."
-}
-
 $SetupExe = if ($Rid -eq "win-x64") {
     Join-Path $Staging "setup/livex-setup.exe"
 } else {
@@ -129,7 +120,6 @@ Invoke-Step "Assemblage de la distribution" {
         --tag $Tag `
         --version $Version `
         --staging $Staging `
-        --dist-inputs $DistInputs `
         --setup-exe $SetupExe
 }
 
@@ -144,19 +134,5 @@ Get-Item $FinalZip | Format-List Name, Length, LastWriteTime
 if ($Upload) {
     Invoke-Step "Téléversement du ZIP public" {
         gh release upload $Tag $FinalZip --clobber
-    }
-
-    if ($Profile -eq "core") {
-        $external = Join-Path $Root "installer/build/external-inputs.json"
-        if (Test-Path $external) {
-            $files = (Get-Content $external -Raw | ConvertFrom-Json).inputs |
-                ForEach-Object { Join-Path $DistInputs $_.file } |
-                Where-Object { Test-Path $_ }
-            if ($files) {
-                Invoke-Step "Téléversement des actifs externes" {
-                    gh release upload $Tag @files --clobber
-                }
-            }
-        }
     }
 }

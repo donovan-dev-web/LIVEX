@@ -27,8 +27,8 @@ justifiées dans les [ADR](adr/README.md).
                                      │ vérifie, planifie, écrit
                                      │
                  ┌───────────────────┴─────────────────────┐
-                 │  Actifs de release (modules facultatifs) │
-                 │  GitHub Releases : LDK, docs            │
+                 │  Actif de release (module facultatif)   │
+                 │  GitHub Releases : docs                 │
                  └───────────────────┬─────────────────────┘
                                      │ HTTPS, empreinte vérifiée
                                      ▼
@@ -176,8 +176,11 @@ principaux :
 `installer/build/build_distribution.py` (Python), avec `installer/build/components.json`
 pour les textes et métadonnées :
 
-0. lit `installer/build/external-inputs.json` (PRISM Windows/Linux, LDK) et
-   refuse un fichier absent ou dont la taille ou le SHA-256 diffère ;
+0. ne lit plus d'entrée externe : le fichier `external-inputs.json` est
+   supprimé depuis le retrait de PRISM V1 et du LDK (12 décembre 2026). Un
+   composant qui déclare `"external"` fait échouer
+   `scripts/release/build_distribution.py` : aucune archive hors dépôt n'est
+   distribuée ;
 1. collecte les sorties de publication de chaque composant ;
 2. copie dans `dist/<rid>/payload/` selon les chemins d'installation, et
    recopie les entrées externes vérifiées ;
@@ -210,10 +213,9 @@ d'alignement V1 : ils ne sont pas encore dans le dépôt.
 │   │   ├── echos-launcher[.cmd]
 │   │   ├── runtime/              # CPython embarqué
 │   │   └── site-packages/
-│   └── prism/                    # facultatif, application packagée
-├── plugins/
-│   └── prism-ldk/
-│       └── PrismLdk-<version>.zip # facultatif, archive intacte
+│   ├── prism-host/               # facultatif, hôte .NET headless
+│   ├── prism-viewer/             # facultatif, rendu 3D
+│   └── prism-content/            # facultatif, pack de contenu
 ├── contracts/
 │   └── component-manifest-v1.schema.json
 ├── docs/                         # seulement si la documentation est choisie
@@ -238,10 +240,10 @@ Points structurants :
   spécification de base (voir `SPECIFICATION.md` §7).
 - Les manifestes `component.json` sont copiés tels quels ; l'installateur ne les
   réécrit jamais.
-- **PRISM n'a pas de `component.json`** : c'est une application, pas un service
-  piloté par le Launcher. Son répertoire est donc ignoré par `ManifestDetector`.
-- **L'archive du LDK n'est jamais extraite** : elle est déposée telle quelle,
-  vérifiable par empreinte, et copiée par l'utilisateur dans son projet Unreal.
+- **Seul `prism-host` porte un `component.json`** : le viewer et le pack de
+  contenu sont des répertoires de fichiers, ignorés par `ManifestDetector`.
+- **Aucune archive Unreal n'est déposée** : PRISM V1 et PRISM-LDK sont retirés
+  depuis le 12 décembre 2026 et le répertoire `plugins/` n'est plus créé.
 - Aucun `livex.json`, aucun fichier de configuration global.
 
 ## 6. Emplacements
@@ -415,7 +417,7 @@ l'inventaire et de la portée choisie :
 
 | Portée | Actions |
 | :-- | :-- |
-| **A** | supprimer fichiers inventoriés (y compris `components/prism/`, `plugins/`, `.livex-distribution.json`), raccourcis, `.desktop`, enregistrement, entrée système |
+| **A** | supprimer fichiers inventoriés (y compris `components/prism-host/`, `components/prism-viewer/`, `components/prism-content/`, `.livex-distribution.json`), raccourcis, `.desktop`, enregistrement, entrée système |
 | **B** | A + supprimer `settings.json` et `cache/` (dont `cache/downloads/`) |
 | **C** | B + supprimer l'espace de travail confirmé |
 | **C + extension** | C + supprimer `packages/`, `archives/`, `sessions/`, `echos/` après seconde confirmation |
@@ -456,8 +458,9 @@ cette évolution est portée par une issue distincte côté Launcher.
 | `livex-launcher` | idem | binaire + bibliothèques à la racine |
 | `syne` | idem | `components/syne/` |
 | `echos` | CPython 3.12 autonome + `site-packages` figés | `components/echos/runtime/` et `site-packages/` |
-| `prism` (**base, coché par défaut**) | build packagée du projet PRISM, par RID | `components/prism/` |
-| `prism-ldk` (facultatif) | archive ZIP du plugin `PrismLdk` | `plugins/prism-ldk/PrismLdk-<version>.zip` |
+| `prism-host` (facultatif) | `dotnet publish` autonome, par RID | `components/prism-host/bin/` |
+| `prism-viewer` (facultatif) | idem, rendu Silk.NET | `components/prism-viewer/bin/` |
+| `prism-content` (facultatif) | copie du pack minimal | `components/prism-content/` |
 | docs (facultatif) | archive ZIP des documents | `docs/` |
 
 Le build vérifie pour chaque RID que : aucun fichier ne manque, aucun binaire
@@ -596,12 +599,12 @@ partiellement pour autant.
 - `ci.yml` : aucun job installer dédié actuellement. Les suites xUnit
   `Setup.Tests.*` sont présentes, mais ce workflow ne rapporte pas leur
   exécution.
-- `release.yml` : sur tag `prism-v*`, publie les entrées (PRISM Windows/Linux,
-  LDK) ; sur tag `livex-v*`, télécharge les entrées, vérifie
-  `installer/build/external-inputs.json`, assemble les quatre installateurs, les
-  archives de composants, `SHA256SUMS` et les attestations, et attache le tout
-  à la release publique. Le tag `livex-v1.0.0` a utilisé cette chaîne ; voir
-  [`RELEASE_AND_UPDATE.md`](RELEASE_AND_UPDATE.md) pour la procédure.
+- `release.yml` : sur tag `prism-v*`, publiait les entrées PRISM V1 et LDK —
+  branche historique, retirée le 12 décembre 2026 ; sur tag `livex-v*`, assemble
+  les quatre installateurs, les archives de composants, `SHA256SUMS` et les
+  attestations, et attache le tout à la release publique. Le tag `livex-v1.0.0`
+  a utilisé cette chaîne ; voir [`RELEASE_AND_UPDATE.md`](RELEASE_AND_UPDATE.md)
+  pour la procédure.
 - Tests de bout en bout : installation silencieuse dans un répertoire
   temporaire, `--check`, désinstallation, vérification des résidus ; nettoyage
   des clés `HKCU` et fichiers XDG sur le runner.

@@ -19,9 +19,10 @@ You should have received a copy of the GNU General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 Périmètre : la GPL-3.0-or-later couvre le code de PRISM V2, SYNE, ECHOS, du
-Launcher et du site vitrine. L'ancien projet Unreal PRISM a été
-archivé hors de ce dépôt ; toute archive distribuée séparément reste soumise
-aux conditions d'Epic Games applicables à Unreal Engine.
+Launcher et du site vitrine. L'ancien projet Unreal PRISM et son plugin
+PRISM-LDK ont été retirés du projet le 12 décembre 2026 : ils ne font plus
+partie du dépôt ni d'une distribution, et aucune licence Epic Games ne
+s'applique plus à un élément distribué.
 
 Les composants tiers, les polices et les fichiers non couverts par la
 GPL sont recensés dans THIRD-PARTY-NOTICES.md.

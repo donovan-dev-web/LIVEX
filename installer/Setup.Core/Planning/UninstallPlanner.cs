@@ -91,7 +91,6 @@ public static class UninstallPlanner
         {
             Path.Combine(installDir, "core", "launcher"),
             Path.Combine(installDir, "core", "installer"),
-            Path.Combine(installDir, "plugins", "prism-ldk"),
             Path.Combine(installDir, "plugins"),
             Path.Combine(installDir, "components"),
             Path.Combine(installDir, "contracts"),

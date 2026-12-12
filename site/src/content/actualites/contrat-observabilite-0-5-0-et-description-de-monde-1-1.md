@@ -4,6 +4,7 @@ seoTitle: "Contrat d'observabilité 0.5.0 et monde 1.1"
 description: "Le contrat d'observabilité passe en 0.5.0 et la description de monde en 1.1 : champs additifs, convention du null et parité syne-mock mesurée."
 date: 2026-10-18
 tags: ["contrat", "observabilite", "syne", "parite"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

@@ -3,6 +3,7 @@ title: "L'installateur LIVEX : du paquet à une installation maîtrisée"
 description: "Présentation de l'assistant LIVEX 1.0.0, de ses profils core et full, de la maintenance et des choix faits pour protéger les espaces de travail."
 date: 2026-10-31
 tags: ["installateur", "distribution", "windows", "linux"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif), et l'installateur ne propose plus ni PRISM Unreal ni PRISM-LDK."
 draft: false
 ---
 

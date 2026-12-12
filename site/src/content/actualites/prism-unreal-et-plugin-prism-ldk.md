@@ -3,6 +3,7 @@ title: "PRISM : le projet Unreal final et le plugin PRISM-LDK"
 description: "PRISM, le projet Unreal final de LIVEX : le plugin PRISM-LDK apporte le rendu perceptif sans jamais décider. SYNE reste la seule autorité du monde simulé."
 date: 2026-10-06
 tags: ["prism", "unreal", "prism-ldk", "rendu", "immersion"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

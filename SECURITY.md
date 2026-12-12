@@ -9,7 +9,7 @@
 
 ## 1. Périmètre
 
-LIVEX est un **projet de recherche en simulation multi-agents**. Les services et le mock sont destinés au développement local ; PRISM est le projet Unreal final qui intègre le plugin PRISM-LDK (`PrismLdk`). Ne présumez pas que les protections locales de SYNE ou du mock sécurisent automatiquement une distribution du projet PRISM.
+LIVEX est un **projet de recherche en simulation multi-agents**. Les services sont destinés au développement local. PRISM V2 est un hôte .NET headless avec un viewer facultatif ; le projet Unreal de V1 et son plugin PRISM-LDK ont été retirés le 12 décembre 2026. Ne présumez pas que les protections locales de SYNE sécurisent automatiquement une distribution de PRISM.
 
 ## 2. Bindings réseau (V0.1)
 
@@ -37,7 +37,7 @@ Aucune faille connue en V0.1 (serveurs locaux). Toute vulnérabilité découvert
 
 ## 5. Dépendances
 
-- Mises à jour régulières des dépendances (.NET, npm, pip et Unreal Engine/plugins) via les PR de dépendances et le pipeline CI.
+- Mises à jour régulières des dépendances (.NET, npm, pip) via les PR de dépendances et le pipeline CI.
 - À la merci d'une CVE sur un paquet : escalader en issue de sécurité prioritaire (label `priority:P0`, voir `docs/governance/ISSUES.md`).
 
 ## 6. Responsable

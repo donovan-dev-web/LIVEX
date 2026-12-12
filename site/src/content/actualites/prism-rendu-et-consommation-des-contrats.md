@@ -3,6 +3,7 @@ title: "PRISM : rendu et consommation des contrats"
 description: "PRISM rend visible le monde simulé de LIVEX sans devenir source de vérité : lecture tolérante des contrats SYNE, null préservé, aucun tick inventé."
 date: 2026-10-18
 tags: ["prism", "unreal", "contrats", "rendu"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 

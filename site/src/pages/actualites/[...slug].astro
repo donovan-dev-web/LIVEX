@@ -71,6 +71,11 @@ const related = (await getCollection('actualites', ({ data }) => !data.draft))
         <time datetime={entry.data.date.toISOString()}>{fmt.format(entry.data.date)}</time>
         {entry.data.tags.length > 0 && <> · {entry.data.tags.join(' · ')}</>}
       </p>
+      {entry.data.notice && (
+        <div class="cc" role="note" style="margin:18px 0">
+          <p style="margin:0">{entry.data.notice}</p>
+        </div>
+      )}
       {toc.length > 0 && (
         <nav class="toc" aria-label="Sommaire de l'article">
           {toc.map((h) => (

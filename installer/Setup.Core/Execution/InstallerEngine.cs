@@ -398,28 +398,15 @@ public sealed class InstallerEngine : IInstallerEngine
             {
                 case "release-asset" when component.Acquisition.Url is not null:
                 {
-                    var asset = component.Acquisition.Asset ?? component.Id + ".zip";
                     var sha = component.Acquisition.Sha256 ?? string.Empty;
                     var size = component.Acquisition.Size ?? 0;
                     bytesToDownload += size;
 
-                    if (component.Id == "prism-ldk")
-                    {
-                        // L'archive du LDK n'est jamais extraite (ARCHITECTURE §5).
-                        var destination = Path.Combine(installDir, "plugins", "prism-ldk", asset);
-                        actions.Add(new CreateDirectoryAction(Path.GetDirectoryName(destination)!, ++step));
-                        actions.Add(new DownloadAssetAction(destination, component.Acquisition.Url, sha, size, ++step));
-                        inventory.Add(new FileEntry(
-                            Path.GetRelativePath(installDir, destination).Replace('\\', '/'), size, sha));
-                    }
-                    else
-                    {
-                        var cachePath = Path.Combine(request.DataRoot, "cache", "downloads", sha);
-                        var destination = ComponentDestination(installDir, component);
-                        actions.Add(new DownloadAssetAction(cachePath, component.Acquisition.Url, sha, size, ++step));
-                        actions.Add(new CreateDirectoryAction(destination, ++step));
-                        actions.Add(new ExtractArchiveAction(cachePath, destination, ++step, ComponentId: component.Id));
-                    }
+                    var cachePath = Path.Combine(request.DataRoot, "cache", "downloads", sha);
+                    var destination = ComponentDestination(installDir, component);
+                    actions.Add(new DownloadAssetAction(cachePath, component.Acquisition.Url, sha, size, ++step));
+                    actions.Add(new CreateDirectoryAction(destination, ++step));
+                    actions.Add(new ExtractArchiveAction(cachePath, destination, ++step, ComponentId: component.Id));
 
                     break;
                 }
@@ -1001,7 +988,6 @@ public sealed class InstallerEngine : IInstallerEngine
 
         return component.Id switch
         {
-            "prism-ldk" => Path.Combine(installDir, "plugins", "prism-ldk"),
             "docs" => Path.Combine(installDir, "docs"),
             "launcher" => Path.Combine(installDir, LauncherDirectory),
             _ => Path.Combine(installDir, "components", component.Id)

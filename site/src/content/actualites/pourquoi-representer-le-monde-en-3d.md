@@ -3,6 +3,7 @@ title: "Pourquoi représenter le monde en 3D"
 description: "La simulation produit des données et des lois. La représentation 3D les rend lisibles pour l'œil humain : situation, patterns, mise en évidence de ce que les chiffres cachent."
 date: 2026-10-29
 tags: ["prism", "prism-ldk", "rendu", "visualisation", "3d"]
+notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 
