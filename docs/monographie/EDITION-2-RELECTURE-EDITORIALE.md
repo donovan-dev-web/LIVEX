@@ -37,6 +37,137 @@ Six défauts coûtent plus que tous les autres, et quatre sont systémiques.
 
 ---
 
+## Section d'ensemble : l'arc, l'ordre, le fil
+
+Les points qui suivent, chapitre par chapitre, regardent un chapitre à la fois. Ils ne disent pas si le livre retient son lecteur. C'est la question de cette section, et elle se juge sur quatre choses : l'arc, l'ordre, le fil, et ce qui manque pour tenir. Elle se termine par trois recommandations ordonnées, et par un point que je ne tranche pas.
+
+### S1. L'arc est tendu jusqu'au chapitre 11, plat du 12 au 22, retendu à partir de 23.
+
+**Bloquant**, récit.
+
+> une fois le dispositif construit, il peut donner une réponse décevante, et le dispositif ne permet pas de la maquiller
+
+Au début, le lecteur cherche une réponse à une question qu'il ne peut pas trancher en discutant. À la fin, il sait trois choses : l'instrument existe, l'expérience n'a pas été conduite, et la question reste ouverte. Entre les deux, le trajet est tendu tant que le livre répond à des questions que le lecteur se pose. Il l'est au chapitre 1 (pourquoi construire un monde ?), au chapitre 2 (pourquoi les mondes scriptés échouent ?), aux chapitres 8 à 11 (comment une entité décide, comment un groupe se forme, comment un run se reprend).
+
+Il cesse de l'être au chapitre 12. À partir de là, le livre répond aux questions du projet : comment transporter un message, comment versionner un contrat, comment sceller un paquet, comment installer un logiciel. Le lecteur n'a aucun enjeu dans ces questions, parce qu'il ne sait pas encore qu'il y aura des campagnes à archiver. Les campagnes n'arrivent qu'au chapitre 24.
+
+Le bloc concerné va du chapitre 12 au chapitre 22 : onze chapitres, près de 28 400 mots, plus d'un tiers du livre. C'est là que le lecteur pose le livre, et le lieu précis est le chapitre 19, à la troisième page du format de paquet.
+
+La preuve que le sujet n'est pas la longueur : dans ce bloc, les chapitres qui se lisent le mieux sont ceux qui portent une histoire ou un conflit. Le chapitre 21, le retrait d'Unreal, se lit d'un trait, parce qu'il raconte une décision et ses conséquences. Le chapitre 14 tient par son interdit, le chapitre 16 par sa règle. Les chapitres 19 et 20, qui décrivent un format et un parcours, ne tiennent par rien.
+
+L'arc n'est donc pas plat : il est interrompu. Le livre raconte une enquête, puis il fait visiter les locaux, puis il reprend l'enquête. Le lecteur qui saute les chapitres 12 et 18 à 22 ne perd aucun fait nécessaire à la suite ; c'est la définition d'un bloc qui n'appartient pas au trajet, quel que soit son intérêt propre.
+
+### S2. L'ordre est celui de l'architecture, pas celui de la lecture.
+
+**Bloquant**, structure.
+
+Le plan donne la preuve lui-même. Sa section 5 ordonne la production par dépendance des faits, et elle commence par le chapitre 13, puis par 6, 7, 12 et 22. L'ordre imprimé est 6, 7, 12, 13, 22. Ce n'est pas l'ordre de production, et ce n'est pas non plus l'ordre des questions : c'est l'ordre de la carte des composants, décider, simuler, mesurer, montrer, archiver.
+
+Quatre mouvements, du plus sûr au plus discutable.
+
+1. **Le chapitre 21 arrive trop tard.** Le chapitre 1 annonce que la V1 est une histoire et que la V2 est le présent. Le lecteur se demande donc, pendant seize chapitres, pourquoi la première génération a disparu. Le chapitre 21 répond, et il répond bien. Sa place est après le chapitre 6, qui pose les quatre responsabilités, ou en tête du chapitre 13, qui décrit le monde qui l'a remplacée.
+2. **La paire 12 et 13 est inversée.** Le chapitre 12 décrit ce que le monde publie, sous quel contrat et à quelle version. Le monde lui-même est décrit au chapitre 13. Le lecteur reçoit la forme d'un message avant de savoir ce qu'est le monde qui l'émet, et il doit tenir en mémoire une liste de champs sans objet. Inverser les deux ne coûte qu'un renvoi.
+3. **Le chapitre 4b n'a pas de place.** Il double le chapitre 6 sur les quatre responsabilités, et il arrive avant que le monde existe. Sa matière appartient au chapitre 6.
+4. **Le chapitre 5 arrive tôt, et c'est défendable.** La méthode précède les mécanismes, ce qui est un choix classique et cohérent avec la charte. Le prix est que le chapitre 23 la répète. Garder 5 et alléger 23 est préférable à l'inverse, parce que le lecteur a besoin de la règle avant de lire les faits qu'elle gouverne.
+
+### S3. Le fil conducteur n'existe pas.
+
+**Bloquant**, récit.
+
+> Charlie disparaît entre 8 et 9
+
+C'est le risque nommé par le plan, dans son tableau de la section 7, et il s'est réalisé. Charlie apparaît huit fois, dans un seul fichier, le chapitre 8. Il ne revient ni au chapitre 10, ni ailleurs. Le second fil possible, un run de référence, n'existe pas davantage : aucune graine chiffrée n'est citée dans tout le livre. Le lecteur n'a donc aucun objet à suivre d'un chapitre à l'autre. Chaque chapitre fabrique son exemple et le referme.
+
+Ce qui pourrait servir de fil est déjà écrit : Charlie, et le profil de référence. Quatre apparitions suffiraient, et elles sont toutes possibles sans ajouter un fait ni un chiffre.
+
+- Le chapitre 8 ouvre sur Charlie et son calcul de décision : c'est déjà le cas.
+- Le chapitre 10 le retrouve au moment où un groupe se forme et se dissout : le mécanisme du chapitre s'incarne alors dans un cas que le lecteur connaît.
+- Le chapitre 17 le retrouve dans la trace, comme entité dont la décision est comptée : il montre ce que l'indice ne dit pas de lui.
+- Le chapitre 26 le retrouve dans ce que l'instrument permet de voir : il montre la différence entre suivre une entité et mesurer une population.
+
+Une contrainte à respecter : le livre ne publie aucune série, donc le fil doit rester qualitatif et ne jamais porter un chiffre. Un même agent repris quatre fois vaut mieux qu'un exemple neuf par chapitre, parce qu'il permet au lecteur de comparer ce qu'il a compris d'un chapitre à l'autre.
+
+Le fil casse à trois endroits : au chapitre 9, où Charlie disparaît et où le chapitre parle de traits ; aux chapitres 12 à 22, où le vocabulaire devient celui des composants ; aux chapitres 27 et 28, où il n'y a plus aucun personnage.
+
+### S4. La tension sur le résultat est désamorcée trop tôt.
+
+**Gênant**, récit.
+
+> Je ne promets aucun résultat.
+
+La charte veut que le constat d'absence arrive au chapitre 25, et que rien ne le laisse deviner avant. L'avant-propos fait mieux que ne rien laisser deviner : il le dit. La phrase ferme la question avant qu'elle soit ouverte, et elle range le livre dans la catégorie des bilans honnêtes, où le lecteur n'attend plus de surprise. La tension posée au chapitre 1, celle d'un dispositif qui peut décevoir, ne revient qu'au chapitre 24, et elle revient sous forme de constat.
+
+Ce n'est pas une contradiction avec la charte, c'est son effet pervers. Annoncer l'absence tôt protège de la fausse promesse et coûte le suspense, alors que la décision du propriétaire voulait garder les deux.
+
+*Réécriture* : garder la phrase, et ajouter dans la même page ce qui la rend supportable : « Ce que je promets, c'est que le lecteur saura, à la fin, ce qui a été mesuré et ce qui ne l'a pas été. » La question reste ouverte, et le lecteur a une raison de tourner les pages.
+
+### S5. Ce que le livre réexplique, et ce qu'il suppose connu.
+
+**Gênant**, récit.
+
+Huit objets reviennent plus souvent que leur fonction ne l'exige.
+
+| Objet répété | Où | Où il devrait vivre |
+| :-- | :-- | :-- |
+| les quatre responsabilités | avant-propos, chapitres 1, 6, 28, annexe D | chapitre 6 |
+| le déterminisme et ses quatre piliers | chapitres 5, 11, 23, 24, 28 | chapitre 23 |
+| le refus du modèle opaque | chapitres 1, 2, 4, 27 | chapitre 2 |
+| les leçons de méthode | chapitres 24 et 28 | chapitre 24 |
+| les deux périodes, V1 et V2 | avant-propos et chapitre 1 | avant-propos |
+| le village scripté | chapitres 1 et 2 | chapitre 2 |
+| les six besoins | chapitres 8 et 9 | chapitre 8 |
+| les phrases désagréables | avant-propos et chapitre 5 | chapitre 5 |
+
+À l'inverse, six choses sont supposées connues sans avoir été expliquées : « porte », employé au chapitre 25 et jamais défini ; « empreinte dorée », employé au chapitre 7 puis au chapitre 23 ; « surcouche », employé au chapitre 19 puis partout ; « P10 » et « P11 », employés au chapitre 6 ; « ACL », employé une seule fois au chapitre 6 ; « fixtures », employé quatorze fois au chapitre 25. Le glossaire ne contient aucun de ces six termes.
+
+### S6. Ce qui manque pour tenir un lecteur.
+
+**Gênant**, récit.
+
+Trois manques, et un seul est un manque de matière.
+
+1. **L'enjeu n'est jamais posé.** Le livre ne dit nulle part ce que changerait une réponse négative. La phrase qui le dit le mieux est à la dernière page : « Si rien n'apparaît, ce sera un résultat, non un silence. » C'est la meilleure idée du livre, et elle arrive trop tard pour porter le lecteur.
+2. **Une question est posée trop tard.** Pourquoi la V1 a-t-elle disparu ? Le lecteur se la pose dès le chapitre 1, et il obtient la réponse au chapitre 21.
+3. **Deux chapitres n'ajoutent rien au trajet.** Le chapitre 4b double le chapitre 6, et la section 9.6 double le chapitre 8. Les retirer raccourcit le livre de près de 1 800 mots sans perte de fait.
+
+### S7. Aucune page de partie, et quatre liminaires au même numéro.
+
+**Gênant**, structure.
+
+Le livre est en quatre parties, et aucun fichier ne porte un titre de partie. Les parties n'existent que dans le schéma de l'avant-propos et dans le plan. La règle R83 demande pourtant une table des matières à deux niveaux, parties et chapitres : elle ne peut pas être composée sans pages de partie. Le lecteur, lui, passe du chapitre 12 au chapitre 13 sans savoir qu'il change de partie, alors que c'est précisément là que son intérêt baisse.
+
+Les quatre liminaires portent tous le numéro 00, dans l'ordre alphabétique du système de fichiers : avant-propos, conventions, journal, note de l'auteur. Le plan, lui, donne un autre ordre : note de l'auteur, avant-propos, conventions, journal. Aucun des deux n'est déclaré dans le livre. Le lecteur peut donc rencontrer les conventions avant la note qui porte la question, et le journal avant l'avant-propos.
+
+*Réécriture* : quatre pages de partie de trois lignes, et une numérotation des liminaires qui fixe leur ordre une fois pour toutes.
+
+### Le point que je ne tranche pas : les deux reformulations de la question directrice
+
+Ce point est déjà compté au § 28.1. Je le reprends ici parce qu'il demande une décision, et parce que la décision n'est pas la mienne. La question directrice est citée trois fois mot pour mot : note de l'auteur, chapitre 1, chapitre 28. Elle est reformulée deux fois, au chapitre 28, et l'une des deux reformulations est entre guillemets.
+
+**Reformulation A**, dans l'ouverture du chapitre 28, entre guillemets :
+
+> peut-on construire un environnement où des comportements non programmés apparaissent, et le démontrer honnêtement ?
+
+Ce qu'elle change au sens. Elle retire « au sein duquel des entités autonomes peuvent produire » : la condition d'autonomie, qui est l'objet des chapitres 3 et 8, disparaît. Elle retire « structures ». Elle ajoute « et le démontrer honnêtement », qui est une obligation faite à l'auteur et que la question d'origine ne contient pas. Et elle transforme l'objet de la question, des lois fondamentales, en résultat, des comportements qui apparaissent. La question devient une question sur la démonstration, non sur le monde.
+
+**Reformulation B**, section 28.7, sans guillemets, comme si c'était la question :
+
+> Un environnement virtuel régi par des lois fondamentales peut-il abriter des entités autonomes qui produisent des comportements et des structures non programmés ?
+
+Ce qu'elle change au sens. « Peut-on construire » devient « peut-il abriter » : l'acte de construction, qui est tout le projet, sort de la question. « Au sein duquel des entités autonomes peuvent produire » devient « qui produisent » : la possibilité devient un fait accompli, au présent, sans modal. Et surtout, « qui n'ont pas été explicitement programmés » devient « non programmés ». Le mot « explicitement » porte toute la nuance du projet : une règle n'écrit pas le comportement, mais le comportement reste produit par des règles. Sans lui, la question demande des comportements que rien n'a programmés, ce qui est plus fort, et faux au regard de la définition donnée au chapitre 3 puis reprise au chapitre 28.
+
+Mon avis, sans réécriture : les deux reformulations reviennent à la forme citée, et A est la plus coûteuse des deux, parce qu'elle met une version de l'auteur entre guillemets. Si le propriétaire veut garder une paraphrase, elle doit sortir des guillemets et se présenter comme une reformulation assumée.
+
+### Trois recommandations, dans cet ordre
+
+**1. Réordonner, avant toute autre correction.** Remonter le chapitre 21 après le chapitre 6, inverser les chapitres 12 et 13, fusionner 4b dans 6, et ajouter quatre pages de partie. C'est la recommandation qui change le plus de choses pour le moins de mots écrits : elle déplace des blocs existants et n'ajoute que quatre titres. Elle vient en premier parce que les autres corrections se jugent ensuite sur un livre qui se lit dans le bon ordre.
+
+**2. Nouer le fil.** Faire de Charlie et du profil de référence le cas suivi du livre : quatre apparitions, aux chapitres 8, 10, 17 et 26, sans un chiffre. Supprimer la redite de 9.6 et le chapitre 4b, qui cassent le fil en changeant de sujet. Cette recommandation vient en second parce qu'elle ne demande aucun fait nouveau : tout le matériau existe déjà.
+
+**3. Remonter l'enjeu d'une page.** Déplacer au chapitre 1, ou au chapitre 2, l'idée que l'absence de résultat serait elle-même un résultat, et laisser le chapitre 28 la rappeler au lieu de la révéler. Cette recommandation vient en dernier parce qu'elle dépend des deux autres : un enjeu posé trop tôt ne tient que si l'ordre et le fil donnent au lecteur de quoi attendre.
+
+---
+
 ## Liminaires
 
 ### Avant-propos
@@ -1024,16 +1155,174 @@ Cette régularité est un signal. Elle dit que les chapitres ont été écrits a
 
 ---
 
+## La langue française
+
+Cette section contrôle trois choses : le sens des phrases, le statut des mots anglais, et la définition des acronymes. Elle ne traduit rien et ne réécrit aucune phrase du livre.
+
+### F1. « Société » est employé comme un observable, dans un titre et dans une liste.
+
+**Bloquant**, sens.
+
+> ## 26.5 Les sociétés en formation
+
+Le glossaire réserve « société » à une interprétation, et la doctrine est répétée trois fois : au chapitre 3, au chapitre 26 dans le corps de la même section, et à l'annexe C. Le titre de la section annonce pourtant des sociétés, et le corps dit que le mot est une lecture. Le lecteur qui lit le titre puis le paragraphe reçoit deux consignes contraires, dans la même page.
+
+Le défaut se répète au chapitre 28, dans la liste de ce que la version permet d'observer :
+
+> des espaces, des sociétés en formation et en dissolution
+
+Une société n'est pas un observable. Ce qui est observable, ce sont des groupes, des liens, des dissolutions, et le chapitre 26 le dit correctement deux paragraphes plus loin.
+
+*Réécriture* : « 26.5 Les groupes en formation et en dissolution », et, au chapitre 28, « des groupes qui se forment et se dissolvent ».
+
+### F2. Les sigles des composants sont définis après leur premier emploi.
+
+**Gênant**, sens.
+
+> - Les acronymes désignent les composants : **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*), **SYNE** (*Systems & Emergent Network Engine*)
+
+Les quatre sigles du projet sont définis une seule fois, dans les conventions de lecture. Or l'avant-propos, qui vient avant dans l'ordre du plan, emploie LIVEX, SYNE, ECHOS et PRISM sans les développer : « SYNE 0.19.0 porte la cognition ». Le lecteur rencontre quatre noms propres de composants avant de savoir ce qu'ils désignent, et le renvoi vers les conventions n'existe pas.
+
+| Sigle | Première apparition | Définition | Écart |
+| :-- | :-- | :-- | :-- |
+| LIVEX | avant-propos | conventions de lecture | un liminaire plus loin |
+| SYNE | avant-propos | conventions de lecture | un liminaire plus loin |
+| ECHOS | avant-propos | conventions de lecture | un liminaire plus loin |
+| PRISM | avant-propos | conventions de lecture | un liminaire plus loin |
+| PRISM-LDK | conventions de lecture | conventions de lecture | aucun |
+| BDI | chapitre 3 | chapitre 4 | un chapitre trop tard |
+| ACL | chapitre 6 | jamais | aucune définition |
+
+*Réécriture* : développer les quatre sigles à leur première apparition dans l'avant-propos, et laisser les conventions rappeler la liste. Pour BDI, développer au chapitre 3, ou remplacer par « architecture croyances, désirs, intentions » jusqu'au chapitre 4.
+
+### F3. BDI est employé un chapitre avant d'être développé.
+
+**Gênant**, sens.
+
+> Les architectures BDI, proposées par Rao et Georgeff en 1995, organisent le raisonnement en trois composantes
+
+Le chapitre 3 nomme BDI et donne ses trois composantes, mais il ne dit pas ce que le sigle signifie. Le développement arrive au chapitre 4 : « L'architecture BDI (*Beliefs, Desires, Intentions*) est un modèle cognitif ». Le lecteur qui ne connaît pas le sigle lit deux chapitres avec un mot opaque, alors que le mot est le cadre de toute la cognition du projet.
+
+*Réécriture* : « Les architectures BDI (*Beliefs, Desires, Intentions*), proposées par Rao et Georgeff en 1995, organisent le raisonnement en trois composantes ».
+
+### F4. « ACL » apparaît une fois, sans définition.
+
+**Gênant**, sens.
+
+> Une ACL inerte, une ingestion branchée mais pas encore analysée
+
+Le sigle n'est défini nulle part, et il n'apparaît qu'une fois. Le lecteur qui veut comprendre l'exemple doit deviner qu'il s'agit d'un droit d'accès, ce que l'annexe A explique sans jamais employer le sigle.
+
+*Réécriture* : « Un droit d'accès stocké mais inerte », et l'exemple se comprend sans glossaire.
+
+### F5. Le même objet porte quatre noms.
+
+**Gênant**, sens.
+
+> ## 1.3 Le modèle opaque, écarté au cœur du monde
+
+> ## 2.4 L'IA opaque et ses quatre limites
+
+Le refusé porte quatre noms dans le livre : « modèle opaque » (chapitres 1, 4, 27), « IA opaque » (titre de la section 2.4), « modèle de langage » (chapitre 2), et « agents génératifs » (chapitres 2 et 4). Ce ne sont pas des synonymes : un modèle de langage n'est pas un agent, et un agent génératif est un système qui emploie un modèle. Le chapitre 2 distingue d'ailleurs les deux, puis le chapitre 4 les confond.
+
+*Réécriture* : un seul terme pour l'objet refusé, « modèle de langage », et « agents génératifs » réservé à la lignée de recherche décrite au chapitre 4.
+
+### F6. « Texte complet » contredit l'avant-propos.
+
+**Gênant**, sens.
+
+> Ce chapitre pourrait sembler contredire l'ambition d'un texte complet
+
+L'avant-propos dit l'inverse, et il le dit au futur du lecteur : « Je ne promets pas non plus que le texte soit complet. » Le chapitre 27 se présente donc comme le complément d'une ambition que le livre a explicitement refusée. Ce n'est pas une nuance : c'est une promesse que le livre s'était interdite, réintroduite à la page des limites.
+
+*Réécriture* : « Ce chapitre pourrait sembler contredire l'ambition d'un texte qui décrit un dispositif ».
+
+### F7. « Prouver » est employé pour des campagnes, sans preuve nommée.
+
+**Gênant**, sens.
+
+> Elles prouvent que le monde tient, que les comparaisons sont reproductibles
+
+La règle R25 réserve « prouve » à une preuve nommée dans la même page, et le chapitre 24 vient précisément d'expliquer qu'une campagne établit une propriété bornée. Le verbe contredit la thèse du chapitre.
+
+*Réécriture* : « Elles établissent que le monde tient, que les comparaisons sont reproductibles ».
+
+### F8. Les mots anglais : quatorze à traduire, vingt légitimes.
+
+**Gênant**, sens et langue.
+
+Le livre emploie des mots anglais de trois façons : comme noms officiels, comme termes du projet, et comme emprunts non nécessaires. Les deux premières sont légitimes. La troisième ne l'est pas, et elle atteint son maximum dans le chapitre 25, où « fixtures » revient quatorze fois sans être défini.
+
+| Mot | Occurrences | Statut |
+| :-- | --: | :-- |
+| tick | très fréquent | **légitime** : terme du projet, défini au glossaire |
+| run | très fréquent | **légitime** : terme du projet, défini au glossaire |
+| pack, pack de contenu | fréquent | **légitime** : terme du projet, défini au glossaire |
+| chunk | rare | **légitime** : terme du projet, défini au glossaire avec « région » |
+| Launcher, Viewer | fréquent | **légitime** : noms de composants |
+| PRISM-LDK, syne-mock, .livexp | rare | **légitime** : noms officiels ou extension |
+| .NET, JSON, UTF-8, CSV, HTTP, WebSocket, SHA-256, GitHub Actions | rare | **légitime** : noms officiels de technologies |
+| xoshiro256**, splitmix64 | rare | **légitime** : noms d'algorithmes, en chasse fixe |
+| camelCase | une fois | **légitime** en chasse fixe, à ne pas employer en prose |
+| release | 10 | **à traduire** : « version publiée », que le livre emploie déjà |
+| benchmark | 4 | **à traduire** : « mesure de débit » ou « essai de charge » |
+| snapshot | 5 | **à traduire** : le glossaire dit « instantané » |
+| endpoint | 2 | **à traduire** : « point de publication » |
+| fixtures | 14 | **à traduire** : « jeux de données de test » |
+| préflight | 2 | **à traduire** : « vérification préalable » |
+| commit | 3 | **à traduire** : « validation », sauf dans le code |
+| force-push | 1 | **à traduire** : « poussée forcée » |
+| shell | 2 | **à traduire** : « interpréteur de commandes » |
+| build | 3 | **à traduire** : « construction » |
+| hash | 5 | **à traduire** : « hachage », que le livre emploie déjà |
+| mock | 8, dont le nom `syne-mock` | **à traduire** : le livre dit aussi « émulateur » |
+| churn | 3 | **à traduire** : « renouvellement » |
+| pipeline | 4 | **à traduire** : « chaîne de traitement » |
+
+Deux remarques sur l'usage. « Mock » et « émulateur » désignent le même objet, et le livre emploie les deux dans deux chapitres voisins. « Hash » et « hachage » coexistent dans le même chapitre 11, et jusque dans un bloc de code : « dérivée_hash ».
+
+### F9. Une triple négation demande deux lectures.
+
+**Gênant**, sens.
+
+> La définition ne dit pas que la trajectoire ne change jamais.
+
+La phrase est exacte et coûteuse : trois négations enchaînées, au moment où le chapitre pose sa définition. Le lecteur doit la relire pour vérifier qu'il a compris l'inverse de ce qu'il croit.
+
+*Réécriture* : « La définition ne dit pas que la trajectoire est immuable : elle dit qu'elle ne change pas sans cause. »
+
+### F10. Le sigle LIVEX est reconstitué après coup.
+
+**Cosmétique**, sens.
+
+> **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*)
+
+La capitale interne de « eXperience » signale un sigle fabriqué pour les lettres, non un nom d'origine. Un lecteur le remarque, et il en tire une conclusion juste : le nom a été choisi avant le sigle.
+
+*Réécriture* : présenter LIVEX comme un nom, et donner le développement comme une explication : « LIVEX, nom du projet, développé en *Living Intelligent Virtual Ecosystem eXperience* ».
+
+### F11. « Valider » veut dire deux choses dans la même phrase.
+
+**Cosmétique**, sens.
+
+> l'observatoire peut valider et conserver le flux de lecture
+
+« Valider » peut signifier vérifier la conformité ou accepter. Le chapitre 16 parle d'un flux que l'observatoire accepte et archive, non d'un flux qu'il certifie.
+
+*Réécriture* : « l'observatoire peut accepter et conserver le flux de lecture ».
+
+---
+
 ## Compte des points par gravité
 
 | Gravité | Nombre |
 | :-- | --: |
-| Bloquant | 20 |
-| Gênant | 76 |
-| Cosmétique | 12 |
-| **Total** | **108** |
+| Bloquant | 24 |
+| Gênant | 88 |
+| Cosmétique | 14 |
+| **Total** | **126** |
 
-Répartition des vingt bloquants : quatre faits ou valeurs (contrat de couplage en deux versions, deux dates pour une version, calcul du rapport temps réel, règle d'agrégation du chapitre 18) ; deux renvois faux (tableau absent du chapitre 15, chapitre 5 cité au passé) ; quatre défauts de structure ou d'assemblage (chapitre 4b, redite des chapitres 8 et 9, deux erreurs d'ordre au chapitre 28) ; quatre défauts de terminologie (indice et score, deux fois, remise de version, instruisible) ; quatre défauts de papier (chemins du corps, phrase du chapitre 27, contradiction de l'annexe I, bibliographie hors du livre) ; un interdit absolu (question reformulée) ; un mot employé à contresens (« communaliste »).
+Répartition des vingt-quatre bloquants : quatre faits ou valeurs (contrat de couplage en deux versions, deux dates pour une version, calcul du rapport temps réel, règle d'agrégation du chapitre 18) ; deux renvois faux (tableau absent du chapitre 15, chapitre 5 cité au passé) ; quatre défauts de structure ou d'assemblage (chapitre 4b, redite des chapitres 8 et 9, deux erreurs d'ordre au chapitre 28) ; quatre défauts de terminologie (indice et score, deux fois, remise de version, instruisible) ; quatre défauts de papier (chemins du corps, phrase du chapitre 27, contradiction de l'annexe I, bibliographie hors du livre) ; un interdit absolu (question reformulée) ; un mot employé à contresens (« communaliste ») ; et quatre défauts d'ensemble, nouveaux dans cette version du rapport (l'arc interrompu, l'ordre de l'architecture, le fil absent, et « société » employé comme observable).
 
 ## Les trois défauts les plus coûteux pour la lecture
 
