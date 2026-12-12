@@ -171,7 +171,7 @@ Launcher**, et échouent si un composant ne tient pas ses engagements.
 | **États vides** | Chaque vue vide a un contenu explicite |
 | **Mode verrouillé** | La raison du verrouillage est visible et exacte |
 | **Absence de mouvement** | Aucune animation permanente, aucun rendu temps réel parasite |
-| **Consoles et fenêtre d'analyse** | Ouverture en fenêtre native du Launcher, sans navigateur, sans webview, sans secret en URL (`USER_INTERFACE.md` §9, ADR-007) |
+| **Consoles et fenêtre d'analyse** | Ouverture en fenêtre native du Launcher, sans navigateur, sans webview, sans secret en URL (`USER_INTERFACE.md` §10, ADR-007) |
 
 ## 11. Tests de performance
 

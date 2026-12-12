@@ -1,245 +1,141 @@
-# USER_INTERFACE.md
+# USER_INTERFACE.md — Interface du Launcher : fonction, écrans et pixels
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [DRAFT]
-**Non livré, d'où ce statut** : métriques détaillées des flux non exposées (l. 92), variantes UI/headless non publiées par les manifestes (l. 138), exécutables Windows non empaquetés (l. 141).
+**Non livré, d'où ce statut** : métriques détaillées des flux non exposées ; variantes UI/headless non publiées par les manifestes ; exécutables Windows non empaquetés ; écrans Monitoring et Documentation sans spécification pixel ; composition interne des écrans autres que l'accueil non écrite ; comportement sous 1280 px non spécifié.
 
-**Dernière mise à jour** : 15 novembre 2026
-**Dépend de** : `VISION.md`, `COMPONENTS.md`, `ARCHITECTURE.md`, `GUI.md`
+**Version cible** : 0.1.0
+**Dernière mise à jour** : 12 décembre 2026
+**Dépend de** : `VISION.md`, `COMPONENTS.md`, `ARCHITECTURE.md`, `OBSERVABILITY.md`, `EXPERIMENTS.md`
 **Source Monographie** : —
 
----
-
-## 0. Portée de ce document
-
-Ce document décrit **ce que l'interface permet et quelles règles elle respecte**.
-Il ne donne aucune dimension. Les positions, les tailles, les couleurs et la
-typographie sont spécifiés dans **`GUI.md`**.
-
-| Document | Question |
-| :-- | :-- |
-| `USER_INTERFACE.md` | Que fait l'interface, et sous quelles contraintes |
-| `GUI.md` | À quoi ressemble-t-elle, au pixel près |
-
-La maquette de référence est `maquettes/Interface futuriste du launcher LIVEX.png`,
-en 1536 × 1024. Quand ce document et cette image semblent en désaccord, c'est
-**l'image qui fait foi** pour tout ce qui est visible.
+Ce document dit à la fois ce que l'interface permet et à quoi elle ressemble. La référence de production pour tout ce qui est visible est la maquette `maquettes/Interface futuriste du launcher LIVEX.png`, en 1536 × 1024.
 
 ---
 
-## 1. Intentions de l'interface
+## 1. Écran par écran : ce qui existe, ce qui manque
 
-L'interface du Launcher est une interface d'**orchestration**. Elle doit permettre
-de comprendre l'état de la pile et d'agir dessus, et rien de plus.
+Neuf écrans, quatre modes de lancement. Le mode ne change pas d'écran : il change les composants demandés.
+
+| Écran | Ce qui existe | Ce qui manque |
+| :-- | :-- | :-- |
+| **Accueil** | État des composants, actions démarrer/arrêter, section COMPOSANTS à trois cartes, tableau des expériences récentes. Spécifié au pixel (§7) | Rien de connu sur cette vue |
+| **Expériences** | Liste des paquets `.livexp` connus et ouverture | Composition interne non écrite ; pas de spécification pixel |
+| **Campagnes** | Paramètres (titre, simulation, runs, horizon, agents, graine), progression, annulation, reprise | Composition interne non écrite ; pas de spécification pixel |
+| **Analyse** | Rapport d'émergence `analysis/emergence_report.md` du paquet ouvert, s'il existe | Composition interne non écrite ; pas de spécification pixel |
+| **Rapports** | Même rapport, export Markdown du contenu original | Composition interne non écrite ; pas de spécification pixel |
+| **Configuration** | Mode, profils, sélection de composants, installations et versions actives, ajout d'un dossier de composant à manifeste valide | Composition interne non écrite ; pas de spécification pixel |
+| **Logs** | Journal de session, ouverture du dossier, export NDJSON, journaux de run d'un paquet | Composition interne non écrite ; pas de spécification pixel |
+| **Monitoring** | Santé, PID, version, ressources locales échantillonnées | Métriques détaillées des flux non exposées ; pas de spécification pixel |
+| **Documentation** | Documents Markdown distribués, rendus par le lecteur commun | Pas de spécification pixel |
+
+La maquette historique montre sept entrées. Monitoring et Documentation ont été ajoutés pour le périmètre V1 : ils n'ont pas de coordonnées dans l'image.
+
+### 1.1 Lecture d'ensemble
+
+Ce qui est livré et stable : la structure de fenêtre (topbar, sidebar, contenu, colonne d'état, footer), les modes de lancement, le lecteur Markdown, les consoles de composant, la fenêtre d'analyse, la détection et la sélection des composants.
+
+Ce qui manque pour lever `[DRAFT]` : les métriques de flux, les variantes UI/headless dans les manifestes, les exécutables Windows empaquetés, et la spécification pixel des huit écrans hors accueil.
+
+## 2. Ce que l'interface doit et ne doit pas faire
 
 | Elle doit | Elle ne doit pas |
 | :-- | :-- |
 | Montrer ce qui tourne, ce qui manque, ce qui est cassé | Calculer des résultats scientifiques |
-| Permettre de démarrer et arrêter | Remplacer l'interface d'ECHOS |
+| Permettre de démarrer et arrêter | Remplacer l'interface d'ECHOS, qui n'existe plus |
 | Permettre de créer et suivre une campagne | Analyser une campagne |
 | Donner accès aux journaux et aux diagnostics | Servir d'explorateur de fichiers |
 | Rester lisible en un coup d'œil | Recomposer la pile à chaque session |
 
-## 2. Organisation générale
+## 3. Organisation générale
 
-### 2.1 Ce que montre la maquette
-
-La maquette de référence montre une sidebar de **sept entrées**, dans une largeur
-de 222 px :
+Trois zones toujours visibles : sidebar à gauche, contenu au centre, colonne d'état à droite.
 
 ```text
-┌───────────────┬────────────────────────────────────────────────┐
-│  LIVEX        │  UN MONDE VIRTUEL          Mode  [Standard]    │
-│               ├───────────────┬──────────────────────────────┤
-│  ▌Accueil     │               │                              │
-│   Expériences │   Hero        │   État du système            │
-│   Campagnes   │               │   ────────────────           │
-│   Analyse     │  COMPOSANTS   │   SYNE    Démarré  PID 4821   │
-│   Rapports    │  ┌────┬────┬──┤   ECHOS   Démarré  PID 4937   │
-│   Configuration│ │SYNE│ECHOS│PR│   PRISM   Arrêté              │
-│   Logs        │  └────┴────┴──┤   ────────────────           │
-│               │  Expériences  │   Ressources                 │
-│               │  ┌──────────┐│   RAM ▓▓▓░░ 42 %             │
-│               │  │ tableau  ││   CPU ▓▓░░░ 28 %             │
-│               │  └──────────┘│   ────────────────           │
-│  ▌LIVEX       │               │   Logs récents               │
-│  Des entités… │               │   INFO  SYNE démarré        │
-└───────────────┴───────────────┴──────────────────────────────┘
-   LIVEX Launcher │ v0.3.0 │ Mode:Standard      ● Système prêt
+┌───────────────┬────────────────────────────────┬──────────────┐
+│  LIVEX        │  UN MONDE VIRTUEL   Mode [Std] │              │
+│  ▌Accueil     │  Hero                          │ État système │
+│   Expériences │  COMPOSANTS  ┌────┬────┬────┐  │ Ressources   │
+│   Campagnes   │              │SYNE│ECHOS│PRISM│ │ Logs récents │
+│   Analyse     │  Expériences └────┴────┴────┘  │              │
+│   Rapports    │  ┌──────────────────────────┐  │              │
+│   Configuration│ │ tableau                  │  │              │
+│   Logs        │  └──────────────────────────┘  │              │
+│   Monitoring  │                                │              │
+│   Documentation│                               │              │
+└───────────────┴────────────────────────────────┴──────────────┘
+  LIVEX Launcher │ v0.3.0 │ Mode:Standard      ● Système prêt
 ```
-
-Trois zones, toujours visibles : **sidebar** à gauche, **contenu** au centre,
-**colonnes d'état** à droite. La disposition exacte est dans `GUI.md` §2.
-
-### 2.2 Modes de lancement et écrans
-
-Le sélecteur supérieur choisit un **mode de lancement**, pas un écran. La sidebar
-reste disponible dans les quatre modes et contient neuf écrans :
-
-La pile affichée comporte trois rôles : SYNE, ECHOS et PRISM. `syne-mock` reste
-détecté comme une installation distincte, mais il n'est pas une quatrième carte :
-c'est le mode « Émulé » du rôle SYNE. L'état du système regroupe le moteur réel et
-son émulateur sous une seule ligne SYNE ; ils ne peuvent pas être démarrés
-simultanément.
-
-| Écran | Contenu livré |
-| :-- | :-- |
-| Accueil | État des composants, actions de démarrage/arrêt, expériences récentes |
-| Expériences | Liste des paquets `.livexp` connus et ouverture |
-| Campagnes | Paramètres d'une campagne, progression, annulation et reprise |
-| Analyse | Rapport d'émergence ECHOS du paquet ouvert, s'il existe |
-| Rapports | Même rapport source et export Markdown non modifié |
-| Configuration | Mode, profils, sélection de composants, installations/version actives et ajout d'un dossier de composant portant un manifeste valide |
-| Logs | Dernières entrées du journal de session, ouverture du dossier et export de l'historique de session en NDJSON ; ouverture d'un paquet, consultation et export individuel des journaux de run. |
-| Monitoring | Santé, PID, version et ressources locales échantillonnées ; les métriques détaillées des flux ne sont pas encore exposées. |
-| Documentation | Documents Markdown du projet distribués avec l'application |
-
-Les quatre modes (`Console`, `Standard`, `Développement`, `Personnaliser`)
-déterminent les composants demandés et leur rôle. Ils ne remplacent pas les écrans.
-PRISM est un composant de la pile, pas une entrée de navigation ; son manifeste
-satisfait `INTEGRATION_CONTRACT.md` §11.1 et son écran propose les modes **Hôte**
-et **Viewer** (voir §3.2).
-
-La maquette historique représente sept écrans. La navigation applicative est
-étendue à neuf entrées : Monitoring et Documentation sont ajoutés pour répondre
-au périmètre V1. La maquette n'est donc plus exhaustive sur ce point.
-
-### 2.3 Zones et persistance
 
 | Zone | Rôle | Persistance |
 | :-- | :-- | :-- |
-| **Barre de titre** | Identité, mode, état global | Non |
-| **Sidebar** | Navigation, identité en pied | Non |
-| **Contenu** | Vue sélectionnée | Non |
-| **Colonne d'état** | État du système, ressources, journaux | Non |
+| Barre de titre | Identité, mode, état global | Non |
+| Sidebar | Navigation, identité en pied | Non |
+| Contenu | Vue sélectionnée | Non |
+| Colonne d'état | État du système, ressources, journaux | Non |
+| Footer | Version, mode, disponibilité | Non |
 
-La colonne d'état est **toujours visible**. L'état de la pile ne doit jamais
-nécessiter une navigation pour être connu.
+La colonne d'état est toujours visible : l'état de la pile ne demande jamais une navigation.
 
-La V1 expose les dernières entrées du journal Launcher et permet d'exporter ce
-journal de session. Depuis Logs, un paquet `.livexp` peut être ouvert pour
-consulter ou exporter les journaux stdout/stderr associés à ses runs. Les entrées
-sont lues sans extraction ; l'affichage est limité à 16 Mio et l'export à 256 Mio
-par fichier.
-Les commandes de pause restent hors périmètre.
+### 3.1 Les trois rôles, et l'émulateur
 
-La maquette ne comporte pas de barre de composants ni de barre de campagne
-dédiées comme dans le schéma initial : ces informations sont **portées par la
-colonne d'état** et par la section COMPOSANTS du contenu.
+La pile affiche trois rôles : SYNE, ECHOS, PRISM. `syne-mock` est détecté comme une installation distincte, mais il n'est pas une quatrième carte : c'est le mode « Émulé » du rôle SYNE. L'état du système regroupe le moteur réel et son émulateur sous une seule ligne SYNE ; les deux ne peuvent pas tourner ensemble.
 
-## 3. Modes de lancement V1
+La maquette ne comporte ni barre de composants ni barre de campagne dédiées : ces informations sont portées par la colonne d'état et par la section COMPOSANTS du contenu.
 
-Le mode `Standard` est la valeur par défaut. Le mode choisit un profil ; les
-composants peuvent aussi être démarrés individuellement depuis leurs cartes.
+## 4. Modes de lancement
+
+`Standard` est la valeur par défaut.
 
 | Mode | Profil demandé | Comportement et limites |
 | :-- | :-- | :-- |
-| **Console** | Expérience (`syne` + `echos`) | Cible les runs sans PRISM. La campagne du Launcher tourne en arrière-plan de l'interface. Le scénario batch `reference` est sélectionné par défaut et la campagne SYNE réelle est acceptée depuis une installation publiée Linux avec collecte dans `.livexp` ; le pipeline de données vers ECHOS reste à valider. Les adaptateurs headless ECHOS et syne-mock sont disponibles sous Linux. |
-| **Standard** | Simulation seule par défaut | Utilisation interactive avec SYNE réel par défaut ; l'utilisateur peut choisir « Émulé » dans Configuration et démarrer les composants manuellement ou choisir un profil. |
-| **Développement** | SYNE émulé + `echos` | Impose le mode émulation de SYNE et démarre les services Linux déclarés par manifeste, dont le contrôle HTTP et le WebSocket du mock. L'émulateur n'est pas un exécuteur de campagne `.livexp` compatible avec `ProcessRunExecutor`. |
-| **Personnaliser** | Sélection explicite | Sélection des rôles par composant ; SYNE est une seule option avec le choix « Réel / Émulé ». Les installations valides et leurs versions restent détectables et sélectionnables dans Configuration. Les manifestes réels ne publient pas encore plusieurs variantes UI/headless sélectionnables. |
+| **Console** | Expérience (`syne` + `echos`) | Runs sans PRISM. La campagne tourne en arrière-plan de l'interface. Le scénario batch `reference` est sélectionné par défaut ; le pipeline de données vers ECHOS reste à valider. Adaptateurs headless ECHOS et syne-mock disponibles sous Linux. |
+| **Standard** | Simulation seule par défaut | SYNE réel par défaut ; « Émulé » se choisit dans Configuration. Démarrage manuel des composants ou choix d'un profil. |
+| **Développement** | SYNE émulé + `echos` | Impose l'émulation de SYNE et démarre les services Linux déclarés par manifeste, dont le contrôle HTTP et le WebSocket du mock. L'émulateur n'est pas un exécuteur de campagne `.livexp` compatible avec `ProcessRunExecutor`. |
+| **Personnaliser** | Sélection explicite | Sélection des rôles par composant ; SYNE est une seule option avec « Réel / Émulé ». Les installations valides restent détectables et sélectionnables dans Configuration. |
 
-Les manifestes de composants réels fournis dans le dépôt sont actuellement des
-adaptateurs Linux ; les exécutables Windows ne sont pas encore empaquetés. Le
-bouton « Ajouter un dossier de composant » inspecte `component.json`, refuse
-les manifestes invalides, les exécutions absentes et les types inconnus, puis
-enregistre le dossier pour les prochaines détections dans
-`~/.livex/components.registry`. Le choix de l'installation active est mémorisé
-dans `~/.livex/active-components.json` et réappliqué quand cette installation
-est à nouveau détectée.
+Les manifestes réels du dépôt sont des adaptateurs Linux ; les exécutables Windows ne sont pas empaquetés. Le bouton « Ajouter un dossier de composant » inspecte `component.json`, refuse un manifeste invalide, une exécution absente ou un type inconnu, puis enregistre le dossier dans `~/.livex/components.registry`. L'installation active est mémorisée dans `~/.livex/active-components.json`.
 
-La résolution affiche les composants manquants et refuse un profil non
-satisfaisable. Dans le code livré, l'intégration bout en bout est vérifiée avec les
-stubs du Launcher. Cela ne prouve pas que SYNE, ECHOS ou `syne-mock` réels
-respectent déjà le contrat : voir `INTEGRATION_CONTRACT.md` et `ISSUES.md`.
+La résolution affiche les composants manquants et refuse un profil non satisfaisable. L'intégration bout en bout est vérifiée avec les stubs du Launcher : cela ne prouve pas que SYNE, ECHOS ou `syne-mock` réels respectent le contrat. Voir `INTEGRATION_CONTRACT.md` et `ISSUES.md`.
 
-### 3.1 Campagnes et rapports
+### 4.1 Campagnes et rapports
 
-Une campagne peut configurer son titre, simulation, nombre de runs, horizon en
-ticks, nombre initial d'agents et graine de base. Les graines sont dérivées de
-façon reproductible ; la politique d'échec reste celle du domaine. Le Launcher
-affiche la progression, permet l'annulation et propose la reprise d'un paquet
-récupérable.
+Une campagne configure son titre, sa simulation, son nombre de runs, son horizon en ticks, son nombre initial d'agents et sa graine de base. Les graines sont dérivées de façon reproductible. Le Launcher affiche la progression, permet l'annulation et propose la reprise d'un paquet récupérable.
 
-Le lecteur Markdown montre sans recalcul le rapport `analysis/emergence_report.md`
-stocké dans le paquet. L'export écrit le contenu Markdown original à l'emplacement
-choisi. L'absence de rapport est signalée explicitement.
+Le lecteur Markdown montre sans recalcul `analysis/emergence_report.md`. L'export écrit le Markdown original. L'absence de rapport est signalée.
 
-#### Le lecteur Markdown
-
-La visualisation du rapport d'émergence dans le Launcher est une fonctionnalité de
-premier plan. L'utilisateur lit son résultat **dans l'outil qui a lancé la
-campagne**, sans changer d'application.
-
-| Règle | Comportement |
+| Règle du lecteur | Comportement |
 | :-- | :-- |
-| **Technologie unique** | Un seul composant de rendu Markdown, un seul rendu visuel : il sert le **rapport d'émergence** et la **documentation embarquée**. Deux technologies de rendu pour deux contenus serait une dérive de conception. |
-| **Source unique** | Le lecteur affiche `analysis/emergence_report.md`, écrit par ECHOS. |
-| **Fidélité** | L'affichage rend le contenu produit par ECHOS. Toute présentation ajoutée doit être signalée comme telle. |
-| **Navigation** | Le rapport est découpé selon ses sections : Expérience, Configuration, Simulation, Runs, Analyse individuelle, Analyse agrégée, Motifs émergents, Synthèse statistique, Variance entre runs, Anomalies, Conclusion, Reproductibilité. |
-| **Provenance** | Chaque section affiche son horodatage et la version d'ECHOS qui l'a produite. |
-| **Absence** | Sans ECHOS, aucun rapport n'est produit. L'absence est affichée, jamais remplacée par une approximation locale. |
-| **Documentation** | La documentation embarquée est rendue par le même lecteur, sans interprétation du contenu ; elle ne remplace jamais un rapport absent. |
+| Technologie unique | Un seul composant de rendu sert le rapport et la documentation : `Markdown.Avalonia` |
+| Source unique | Le lecteur affiche le fichier écrit par ECHOS |
+| Fidélité | Toute présentation ajoutée est signalée comme telle |
+| Navigation | Découpage par sections du rapport, de « Expérience » à « Reproductibilité » |
+| Provenance | Chaque section affiche son horodatage et la version d'ECHOS |
+| Absence | Jamais remplacée par une approximation locale |
+| Documentation | Rendue par le même lecteur, sans interprétation ; ne remplace jamais un rapport |
 
-Le rendu Markdown utilise `Markdown.Avalonia` pour le rapport et la documentation.
+Le Launcher ne calcule rien de scientifique, mais il sait afficher un résultat : `adr/ADR-003-analyse-propriete-de-echos.md`. ECHOS est un moteur sans interface (`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`).
 
-La documentation ainsi consultable est celle **embarquée dans l'installation**
-(dossier `docs` de l'arborescence, `ARCHITECTURE.md` §10.2) : guides du paquet,
-référence des profils, aide au diagnostic. Le lecteur ne modifie jamais les
-fichiers qu'il affiche, rapport comme documentation.
+### 4.2 PRISM et le verrou d'immersion
 
-La distinction tient en une règle : **le Launcher ne calcule rien de scientifique,
-mais il sait afficher un résultat**. Voir `adr/ADR-003-analyse-propriete-de-echos.md`.
-
-L'interface d'ECHOS n'existe plus : ECHOS est un moteur sans interface
-(`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`). Ce que le Launcher
-présente — séries, statistiques, phénomènes — provient des opérations headless
-et de l'API REST documentées dans `INTEGRATION_CONTRACT.md` §10 ; l'analyse et
-la production du rapport nécessitent ces opérations, encore à valider contre
-ECHOS réel. Les **consoles de logs** et la **fenêtre d'analyse** (§9) sont les
-surfaces natives d'observation.
-
-### 3.2 PRISM et le verrou Immersion
-
-PRISM apparaît dans la pile et peut être demandé par un profil. Sa sélection n'est
-possible que si une installation détectée fournit un manifeste conforme aux
-exigences publiées ; c'est le cas des manifestes V2 (`prism/component.json` et
-`prism/viewer.component.json`). Le Launcher n'héberge aucun rendu 3D : PRISM
-reste propriétaire de cette surface et le viewer ouvre sa propre fenêtre, sans
-console.
-
-L'écran **PRISM** propose deux modes, figés pendant une session :
+Le Launcher n'héberge aucun rendu 3D : le viewer ouvre sa propre fenêtre, sans console. L'écran PRISM propose deux modes, figés pendant une session.
 
 | Mode | Chaîne démarrée | Démarrage du run |
 | :-- | :-- | :-- |
-| **Hôte** | `prism-host` seul, monde préparé, horloge locale (20 ticks/s) | immédiat |
-| **Viewer** | `prism-host --prepare` → `syne --prism-standby` → `prism-viewer` | **Play** (bouton de l'écran PRISM) |
+| **Hôte** | `prism-host` seul, monde préparé, horloge locale 20 ticks/s | immédiat |
+| **Viewer** | `prism-host --prepare` → `syne --prism-standby` → `prism-viewer` | bouton **Play** |
 
-En mode Viewer, le Launcher attend la readiness de l'hôte puis de SYNE avant
-d'ouvrir la fenêtre du viewer ; la pile reste au tick `-1` tant que **Play** n'a
-pas été demandé. Les boutons **Play**, **Pause**, **Stop** et **Quitter le
-viewer** envoient `/control/play`, `/control/pause`, `/control/stop` et
-`/control/quit` au viewer, qui les relaie à l'hôte — ce dernier reste l'autorité
-du monde. **Stop** termine le run et laisse le viewer ouvert ; **Arrêter**
-(écran PRISM) arrête ensuite viewer, SYNE puis hôte. Le profil UI
-`immersion-v2` a été retiré au profit de ces deux modes.
+En mode Viewer, le Launcher attend la readiness de l'hôte puis de SYNE avant d'ouvrir le viewer ; la pile reste au tick `-1` jusqu'à **Play**. Les boutons envoient `/control/play`, `/control/pause`, `/control/stop`, `/control/quit` au viewer, qui relaie à l'hôte — l'hôte reste l'autorité du monde. **Stop** termine le run et laisse le viewer ouvert ; **Arrêter** arrête viewer, SYNE puis hôte. Le profil `immersion-v2` a été retiré au profit de ces deux modes.
 
-## 4. Mise en page de la zone de contenu
+## 5. Mise en page de la zone de contenu
 
-La mise en page est identique pour toutes les vues, afin que l'utilisateur n'ait
-rien à réapprendre : la sidebar et la colonne d'état ne changent jamais, seule la
-zone centrale est remplacée.
-
-Le gabarit commun, tel que la maquette le montre pour l'accueil :
+Le gabarit est le même pour toutes les vues : seule la zone centrale change.
 
 ```text
 ┌────────────────────────────────────────────────────────────┐
 │  Bandeau — titre de la vue, actions à droite                │
 ├────────────────────────────────────────────────────────────┤
-│                                                            │
-│   Contenu principal                                        │
-│   (liste, panneau, tableau, formulaire)                     │
-│                                                            │
+│   Contenu principal (liste, panneau, tableau, formulaire)   │
 ├────────────────────────────────────────────────────────────┤
 │  Action primaire                    Actions contextuelles  │
 └────────────────────────────────────────────────────────────┘
@@ -247,22 +143,16 @@ Le gabarit commun, tel que la maquette le montre pour l'accueil :
 
 | Zone | Rôle | Règle |
 | :-- | :-- | :-- |
-| **En-tête de vue** | Titre et actions principales | Toujours présent |
-| **Contenu** | Liste ou panneau principal | Occupe l'espace restant |
-| **Panneau de détail** | Détail de l'élément sélectionné | Masquable |
-| **Actions contextuelles** | Actions sur la sélection | Toujours cohérentes avec la sélection |
+| En-tête de vue | Titre et actions principales | Toujours présent |
+| Contenu | Liste ou panneau principal | Occupe l'espace restant |
+| Panneau de détail | Détail de la sélection | Masquable |
+| Actions contextuelles | Actions sur la sélection | Cohérentes avec la sélection |
 
-La sélection dans le contenu pilote le panneau de détail. Sans sélection, le
-panneau propose un contenu d'attente, jamais un espace vide.
+Sans sélection, le panneau de détail propose un contenu d'attente, jamais un vide. L'accueil empile deux panneaux dans ce gabarit : COMPOSANTS, puis dernières expériences. C'est le seul écran dont la composition est écrite.
 
-L'accueil de la maquette **empile** deux blocs dans cette zone : un panneau
-COMPOSANTS avec ses trois cartes, puis un panneau des dernières expériences avec
-son tableau. C'est le seul écran documenté ; les autres suivent le même gabarit
-mais leur composition interne reste à écrire. Voir `GUI.md` §14.
+### 5.1 Vues spécifiées par leur contenu
 
-## 5. Conception des vues
-
-### 5.1 Liste de composants
+**Liste de composants.**
 
 | Colonne | Contenu | Tri |
 | :-- | :-- | :-- |
@@ -273,205 +163,302 @@ mais leur composition interne reste à écrire. Voir `GUI.md` §14.
 | Uptime | Durée depuis le démarrage | Non trié |
 | Actions | Démarrer, arrêter, suspendre | — |
 
-La cause est **toujours visible** pour un état autre qu'**Inactif**. Une ligne en
-erreur sans cause lisible est un défaut de conception de la vue.
+La cause est toujours visible pour un état autre qu'**Inactif**. Une ligne en erreur sans cause lisible est un défaut de la vue.
 
-### 5.2 Liste de campagnes
+**Liste de campagnes.**
 
 | Colonne | Contenu |
 | :-- | :-- |
 | Campagne | Identifiant et titre |
-| Paquet | État du paquet : vivant, scellé, récupérable |
+| Paquet | Vivant, scellé, récupérable |
 | Progression | Runs terminés sur total |
-| Durée | Durée écoulée, estimation |
+| Durée | Écoulée, estimation |
 | État | En cours, terminée, interrompue, échouée |
 
-Les actions sont **contextuelles** au paquet : une campagne dont le paquet est scellé
-n'offre ni reprise, ni réexécution.
+Une campagne dont le paquet est scellé n'offre ni reprise, ni réexécution.
 
-### 5.3 Vue de progression
-
-La vue de progression est la vue d'attente d'une campagne. Elle affiche de l'état,
-jamais de résultat.
+**Vue de progression.**
 
 | Élément | Contenu |
 | :-- | :-- |
 | Progression globale | Runs terminés sur total, avec barre |
 | Run en cours | Numéro, graine, horizon de ticks |
 | Progression du run | Barre sur le tick courant |
-| Durée | Écoulée, et estimation de fin |
+| Durée | Écoulée, estimation de fin |
 | Compteurs | Terminés, échoués, restants |
 | Journal de campagne | Événements récents, en lecture |
 
-L'estimation de fin est présentée comme une **estimation**, jamais comme une
-prédiction de résultat. Voir `EXPERIMENTS.md` §8.
+L'estimation de fin est annoncée comme une estimation. Voir `EXPERIMENTS.md` §8.
 
-## 6. Principes visuels
+## 6. Spécification pixel de l'accueil
+
+### 6.1 Grille
+
+```text
+1536 × 1024
+┌────────────────────────────────────────────────────────────┐ y=0
+│  TOPBAR                                        85 px       │
+├────────────┬──────────────────────────┬────────────────────┤ y=85
+│  SIDEBAR   │  MAIN                    │  COLONNE DROITE    │
+│  224 px    │  924 px                  │  322 px            │
+├────────────┴──────────────────────────┴────────────────────┤ y=976
+│  FOOTER                                         48 px      │
+└────────────────────────────────────────────────────────────┘ y=1024
+```
+
+| Axe | Valeur |
+| :-- | :-- |
+| Colonnes | 222 px / 1fr / 321 px |
+| Gouttière | 17 px |
+| Padding gauche | 16 px |
+| Padding droit | 19 px |
+| Padding bas | 14 px |
+| Rangées | 85 px / 1fr / 48 px |
+
+Vérification : `16 + 222 + 17 + 924 + 17 + 321 + 19 = 1536`.
+
+| Zone | x | y | largeur | hauteur |
+| :-- | :-- | :-- | :-- | :-- |
+| Topbar | 0 | 0 | 1536 | 85 |
+| Sidebar | 16 | 85 | 222 | 877 |
+| Main | 255 | 85 | 924 | 877 |
+| Colonne droite | 1196 | 85 | 321 | 877 |
+| Footer | 0 | 976 | 1536 | 48 |
+
+Le hero remonte de 22 px dans la topbar (`margin-top: -22px`) et occupe y=63 à y=268.
+
+### 6.2 Jetons de couleur
+
+| Rôle | Valeur | Usage |
+| :-- | :-- | :-- |
+| Fond de page, bord | `#07090d` | Fond le plus éloigné |
+| Fond de page, pic | `#141821` | Centre du dégradé, en haut |
+| Fond de page, médian mesuré | `#071017` | Référence de la canvas |
+| Panneau | `#0d1016` | Fond des cartes |
+| Panneau, bas | `#0a0d12` | Bas des dégradés |
+| Bordure | `#262b34` | Contours 1 px |
+| Bordure interne | `#1a1e26` | Séparateurs de tableau |
+| Bordure interne, logs | `#1c2028` | Séparateurs de journal |
+| Or | `#e0a25a` | Accent, titres d'état |
+| Or, dégradé | `#c98a3f` | Bouton primaire |
+| Texte | `#e8e6e1` | Corps |
+| Texte atténué | `#9aa0aa` | Libellés secondaires |
+| Vert | `#2ecc71` | Démarré, « Système prêt » |
+| Bleu | `#2d9bf0` | En cours, journal |
+| Bleu, jauge | `#2d8fe6` → `#5cc4ff` | Remplissage des jauges |
+| Violet | `#a04cf0` | Carte ECHOS |
+| Cyan | `#1fa8e8` | Carte SYNE |
+| Orange | `#f0902d` | Carte PRISM |
+
+Les couleurs de texte viennent du prototype ; les kaléidoscopes de mesure sont bruités par le grain. Le PNG est plus sombre et plus saturé que le CSS, et il gagne.
+
+### 6.3 Typographie
+
+| Usage | Police | Taille | Graisse | Interlettrage |
+| :-- | :-- | :-- | :-- | :-- |
+| Marque principale | Montserrat | 29 px | 500 | 0.34 em |
+| Sous-marque | Montserrat | 11 px | 500 | 0.42 em |
+| Surtitre | Montserrat | 10 px | 500 | 0.28 em |
+| Titre de section | Inter | 15 px | 400 | — |
+| Titre de composant | Montserrat | 17 px | 600 | 0.14 em |
+| Corps | Inter | 12.5 px | 400 | — |
+| Corps atténué | Inter | 12 px | 400 | — |
+| Petit | Inter | 11.5 px | 400 | — |
+| Navigation | Inter | 14.5 px | 400 | — |
+
+Les interlettrages larges des capitales sont la signature de l'image : ne pas les resserrer.
+
+### 6.4 Rayons, bordures, espacements
+
+| Élément | Rayon | Bordure |
+| :-- | :-- | :-- |
+| Grand panneau | 12 px | 1 px `#262b34` |
+| Hero | 0 en haut-gauche, 12 en bas-droite | — |
+| Carte de composant | 6 px | 1.5 px, couleur du composant |
+| Bouton | 6 px | 1 px `#3a3f4a` |
+| Sélecteur de mode | 8 px | 1 px `#262b34` |
+| Pastille d'état | 5 à 14 px | 1 px, teinte à 25 % |
+| Tableau | 8 px | 1 px `#262b34` |
+| Jauge | 3 px | — |
+
+Gouttière 17 px, entre blocs du main 15 px, marge interne de panneau 16 px.
+
+### 6.5 Zones de l'accueil
+
+| Zone | Bornes | Détail |
+| :-- | :-- | :-- |
+| Topbar | 0 → 1536, 85 px | Logo 34,14 en 62 × 56 ; « LIVEX » 121,22 ; « LAUNCHER » 119,54 ; séparateur ~279 ; cluster de droite ancré à 1517 |
+| Sidebar | 16,85, 222 × 877 | Fond `#0d1016` → `#0a0c11` ; entrées de 51 px, gap icône 22 px, icône 26 × 26 ; pied ancré en bas, padding `0 20px 20px` |
+| Hero | 255,63 → 1179,268 | 205 px de haut ; filet or x=279 ; « LIVEX » 319,125 ; deux phrases ancrées à 12 px du bas |
+| Section COMPOSANTS | 255,282 → 1179,623 | Cartes SYNE 268/292, ECHOS 580/288, PRISM 887/280 ; gouttière 19 px ; pastille d'état à y=527 (26 px) ; boutons à y=577 (38 px) |
+| Dernières expériences | 255,634 → 1179,962 | Tableau 270 → 1161 ; ligne de 33 px ; colonnes Nom 288/225, Date 514/193, Durée 707/152, Statut 859/200, Actions 1075 |
+| Colonne droite | 1196, 321 | État du système 85→342 ; Ressources 357→553 ; Logs récents 568→960, seul panneau élastique ; gouttière 14 px |
+| Footer | 0,976, 1536 × 48 | « LIVEX Launcher » 30,991 ; version 131,990 ; mode 190,991 ; « Système prêt » ancré à 1445 |
+
+**Entrée de navigation sélectionnée** — trois signes cumulés, jamais la couleur seule : fond dégradé `#4a3822` → `#2a2119` à 80 %, filet gauche or de 3 px, texte blanc.
+
+**Pastille d'état** — capsule de 26 px, rayon 14 px, pastille intérieure de 9 px : démarre en `rgba(30,60,45,.6)` avec texte vert et bordure verte à 25 % ; arrêté en gris translucide avec texte `#9da6b0`.
+
+**Jauge de ressource** — 6 px de haut, rayon 3 px, fond `#2a2e37`, remplissage `#2d8fe6` → `#5cc4ff`, transition de largeur 0.8 s. Valeurs de la maquette : RAM 42 %, CPU 28 %, stockage 31 %.
+
+### 6.6 États et interactions
+
+| État | Déclencheur | Rendu attendu |
+| :-- | :-- | :-- |
+| Composant démarré | Cycle de vie | Pastille verte, bouton « Arrêter », PID affiché |
+| Composant arrêté | Cycle de vie | Pastille grise, bouton « Démarrer », PID masqué |
+| Démarrage refusé | Mode ne permettant pas PRISM | Entrée WARN avec la cause |
+| Navigation | Clic sur une entrée | Une seule sélection, filet or à gauche |
+| Jauges | Échantillonnage | Largeur animée sur 0.8 s, valeur textuelle mise à jour |
+| Expérience en cours | Campagne active | Pastille bleue « En cours » |
+| Système indisponible | Perte d'un composant | Pastille du footer au rouge, cause affichée |
+
+Aucun changement d'état ne se signale par la couleur seule.
+
+## 7. Principes visuels
 
 | Principe | Application |
 | :-- | :-- |
-| **L'état est visible en permanence** | La colonne d'état et la section COMPOSANTS sont toujours présentes |
-| **Une couleur par état** | Vert, ambre, orange, rouge, gris, avec un libellé textuel |
-| **La couleur ne suffit jamais** | Chaque état porte aussi un texte, pour l'accessibilité |
-| **Densité d'outil** | Information dense, sans espace superflu |
-| **Hiérarchie en trois niveaux** | En-tête de vue, contenu, détail |
-| **Le décor ne porte jamais d'information** | Halos, ombres et dégradés sont ambiants, jamais significatifs |
-| **Action destructive explicitée** | Suppression, annulation et réinitialisation sont distinguées |
-| **Locus du verrouillage** | Un cadenas avec son motif, à l'entrée du mode |
+| L'état est visible en permanence | Colonne d'état et section COMPOSANTS toujours présentes |
+| Une couleur par état | Vert, ambre, orange, rouge, gris, toujours avec un libellé |
+| La couleur ne suffit jamais | Chaque état porte un texte |
+| Densité d'outil | Information dense, sans espace superflu |
+| Hiérarchie en trois niveaux | En-tête de vue, contenu, détail |
+| Le décor ne porte jamais d'information | Halos, ombres et dégradés sont ambiants |
+| Action destructive explicitée | Suppression, annulation et réinitialisation sont distinguées |
+| Locus du verrouillage | Un cadenas avec son motif, à l'entrée du mode |
 
-L'interface ne comporte **aucun rendu temps réel**. Elle affiche des états et des
-progressions échantillonnées, ce qui évite toute promesse de fluidité qu'elle ne
-pourrait pas tenir.
+L'interface n'a aucun rendu temps réel : elle affiche des états et des progressions échantillonnées.
 
-### 6.1 Réconciliation avec la maquette
+Deux formulations historiques ont été révisées après mesure de la maquette : les dégradés sont admis comme traitement de fond, jamais comme signal ; l'animation des jauges est une transition de valeur, pas une animation permanente.
 
-La maquette contredit deux formulations historiques de ce document. Les principes
-sont maintenus, leur expression est révisée.
-
-| Ancien principe | Position de la maquette | Décision |
-| :-- | :-- | :-- |
-| « Aucun effet décoratif — pas de dégradé » | Fond en dégradé radial, dégradés de panneaux, halos par carte, halo du hero | **Révisé** : les dégradés sont admis comme traitement de fond, jamais comme signal |
-| « Pas d'animation permanente » | Jauges de ressources animées sur 0.8 s | **Confirmé** : l'animation existante est une transition de valeur, pas une animation permanente |
-
-La distinction qui tient : **un dégradé ne dit rien**. Il donne de la profondeur
-au fond et sépare deux plans. Ce qui dit quelque chose — vert, ambre, bleu,
-« En cours », « Arrêté » — reste strictement réservé à l'état, et toujours
-accompagné d'un libellé.
-
-Aucun détail de ces traitements n'est normatif ici ; il est spécifié dans
-`GUI.md` §3.
-
-## 6.2 Typographie
-
-La maquette utilise deux familles, jamais une seule :
-
-| Famille | Rôle | Traitement |
-| :-- | :-- | :-- |
-| **Montserrat** | Marque, titres de composant, mentions capitales | Interlettrage large, jusqu'à 0.42 em |
-| **Inter** | Tout le reste | Interlettrage normal |
-
-Les mentions en capitales très espacées sont une **signature assumée** et ne
-doivent pas être resserrées pour suivre une convention. Les tailles et
-interlettrages sont dans `GUI.md` §3.2.
-
-## 7. États vides et cas limites
+## 8. États vides et cas limites
 
 | Situation | Rendu attendu |
 | :-- | :-- |
 | Aucun composant installé | Explication et emplacement de recherche, pas une liste vide |
 | Composant absent | Ligne présente, état **Absent**, emplacement attendu |
-| Aucun profil enregistré | Le profil par défaut est proposé, avec la liste des profils disponibles |
-| Aucune campagne | Explication du mode, avec création en action principale |
-| Paquet corrompu | Erreur de lecture explicite ; aucune ouverture partielle n'est prétendue |
-| Campagne en cours | Bandeau persistant indiquant qu'un paquet est vivant |
-| Composant en incidence | Bandeau d'alerte avec cause et action, non bloquant pour les autres modes |
+| Aucun profil enregistré | Profil par défaut proposé, liste des profils disponibles |
+| Aucune campagne | Explication du mode, création en action principale |
+| Paquet corrompu | Erreur de lecture explicite, aucune ouverture partielle |
+| Campagne en cours | Bandeau persistant indiquant un paquet vivant |
+| Composant en incidence | Bandeau d'alerte avec cause et action, non bloquant |
 
-## 8. Accessibilité
+## 9. Accessibilité
 
 | Exigence | Contenu |
 | :-- | :-- |
-| **Navigation au clavier** | Toutes les actions accessibles sans souris |
-| **Contrastes** | Contrastes conformes pour les textes d'état et les libellés |
-| **libellés explicites** | Aucun état n'est signalé par la couleur seule |
-| **Lecture d'écran** | Chaque contrôle porte un rôle et un libellé |
-| **Taille de texte** | Interface utilisable jusqu'à 200 % de zoom |
-| **Mouvement** | Aucune animation indispensable à la compréhension |
-| **Focus visible** | Indicateur de focus permanent sur le contrôle actif |
-| **Ordre de tabulation** | Suit l'ordre visuel, sans piège de focus |
+| Navigation au clavier | Toutes les actions sans souris |
+| Contrastes | Conformes pour les textes d'état et les libellés |
+| Libellés explicites | Aucun état signalé par la couleur seule |
+| Lecture d'écran | Chaque contrôle porte un rôle et un libellé |
+| Taille de texte | Utilisable jusqu'à 200 % de zoom |
+| Mouvement | Aucune animation indispensable à la compréhension |
+| Focus visible | Indicateur permanent sur le contrôle actif |
+| Ordre de tabulation | Suit l'ordre visuel, sans piège de focus |
 
-## 9. Fenêtres natives : consoles de composant et fenêtre d'analyse
+## 10. Fenêtres natives
 
-Le Launcher est **multi-fenêtre** : au-delà de la fenêtre principale, il ouvre
-des fenêtres dédiées qui partagent sa composition et son cycle de vie
-(`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`).
+Le Launcher est multi-fenêtre : consoles de composant et fenêtre d'analyse partagent sa composition et son cycle de vie (`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`).
 
-### 9.1 Consoles de logs (une par composant)
+### 10.1 Consoles de logs, une par composant
 
 | Règle | Comportement |
 | :-- | :-- |
-| **Ouverture automatique** | Chaque composant que le Launcher démarre ouvre sa console — SYNE réel ou émulé selon le moteur choisi, plus ECHOS |
-| **Ouverture à la demande** | Bouton « Console » sur la carte du composant et dans Monitoring ; inactif si le composant n'est pas démarré |
-| **Une fenêtre par instance** | Rouvrir une console déjà ouverte la ramène au premier plan, sans doublon |
-| **Flux direct** | Lignes lues toutes les 250 ms depuis le tampon ; `stderr` en rouge, `stdout` en clair |
-| **Pause sans perte** | La pause gèle l'affichage, pas la collecte : la reprise montre le flux accumulé |
-| **Filtres** | Canaux `stdout` / `stderr` indépendants, rétablissables avec l'historique retenu |
-| **Bornes** | 5 000 lignes affichées, 2 000 par relevé, 20 000 conservées par instance |
-| **Aucune interprétation** | Horodatage, canal, texte — la console montre la sortie, elle ne la commente pas |
-| **Journaux** | Le bouton « Journaux » ouvre le dossier persistant de l'instance (source durable) |
-| **Fermeture** | Les consoles ne prolongent pas la vie de l'application : la fermeture de la fenêtre principale arrête tout |
+| Ouverture automatique | Chaque composant démarré ouvre sa console |
+| Ouverture à la demande | Bouton « Console » sur la carte et dans Monitoring ; inactif si le composant est arrêté |
+| Une fenêtre par instance | Rouvrir ramène au premier plan, sans doublon |
+| Flux direct | Lecture toutes les 250 ms ; `stderr` en rouge, `stdout` en clair |
+| Pause sans perte | La pause gèle l'affichage, pas la collecte |
+| Filtres | Canaux `stdout` / `stderr` indépendants |
+| Bornes | 5 000 lignes affichées, 2 000 par relevé, 20 000 conservées par instance |
+| Aucune interprétation | Horodatage, canal, texte |
+| Journaux | Bouton « Journaux » vers le dossier persistant de l'instance |
+| Fermeture | Fermer la fenêtre principale arrête tout |
 
-### 9.2 Fenêtre d'analyse
+### 10.2 Fenêtre d'analyse
 
 | Règle | Comportement |
 | :-- | :-- |
-| **Déclencheur** | Bouton dédié du Launcher ; fenêtre indépendante, réductible et redimensionnable |
-| **Source unique** | API REST d'ECHOS sondée toutes les secondes — aucune donnée n'est produite localement |
-| **Menu de sous-écrans** | **Viabilité** (issue, population, besoins, ressources, complétude), **Comportements** (courbes par tick, communautés, phénomènes), **Statistiques exactes**, **Comparer**, **Relations et groupes** (confiance, communautés observées, **groupes natifs SYNE**), **Monde observé** (terrain, gisements, réserves du tick, entités en mouvement), **Entités**, **Chaîne causale** (action → perception, boucles) — un relevé ciblé par écran actif |
-| **Parcours** | « Viabilité » est l'écran par défaut : la question « ce run a-t-il survécu, et avec quels faits ? » précède toute courbe |
-| **Graphiques** | Courbes LiveCharts2 en **ticks réels** (les trous se voient, aucun axe d'index), **panneaux par unité** (population, besoins, réserves ne partagent jamais un axe). Radar et histogramme **retirés** : les valeurs sont rendues en cartes numériques et tableau (ADR-007) |
-| **Relecture** | Barre basse : curseur de tick, lecture/pause, précédent/suivant, retour au direct, vitesse (ticks/seconde) sans effet sur SYNE ; les panneaux monde/entités suivent le tick choisi — « Suivre le direct » et « Relire ce run » sont deux états distincts |
-| **Viabilité** | Chiffres publiés par `GET /api/runs/{id}/viability` : populations initiale/finales/minimum, premier tick nul, ticks manquants, conservation, pente d'énergie et décisions sous faim > 70 étiquetées « rapport post-run », chronologie d'extinction (observations, pas de cause racine) |
-| **État du run** | Ligne d'en-tête de Viabilité décrivant l'état depuis les faits publiés : « terminé — extinction observée au tick N », « aucune extinction observée jusqu'au tick N — possiblement en cours », « incomplet : N tick(s) manquant(s) ». ECHOS ne distingue pas « en cours » d'« interrompu » — la mention l'annonce, jamais l'état n'est déduit |
-| **Comparaison** | `GET /api/experiments/summary` : contexte de contrôle (version, graine, issue, conservation) et dispersion publiée (min/max/écart) — refus affiché avec moins de 2 runs, plafond de 6 runs côté interface |
-| **Mesures** | Libellés français, unité, plage, fenêtre, statut et avertissement proviennent du **catalogue ECHOS** (`GET /api/metrics/catalog`) — affichés en info-bulle, jamais redéfinis |
-| **Phénomènes** | Chaque détection affiche « signal selon la règle X » avec valeur observée et seuil ; une liste vide n'est pas l'absence du phénomène |
-| **Monde 2D** | Description publiée à l'initialisation (terrain, obstacles, gisements localisés, régions) + entités et réserves du tick demandé (`GET /api/world`). Carte et **panneau des réserves** côte à côte : une réserve du tick sans position publiée (le contrat agrège par type) reste **listée avec sa quantité et sa capacité**, marquée « agrégée par type », et n'est **pas** projetée sur la carte — aucun point ne serait publié pour la placer. L'en-tête compte « N publiée(s) · M localisée(s) » pour que l'absence de point ne passe pas pour une absence de réserve |
-| **Chaîne causale** | Trace publiée par `GET /api/runs/{id}/causal-chains/{agent}` pour l'entité choisie : une étape par couche (Action, Intention, Objectif, Besoin, Croyance, Mémoire, Perception) avec tick, libellé et détail **servis par ECHOS**, profondeur demandée (1 à 7) et tick optionnel (« dernier tick tracé » à défaut). ECHOS seul détecte la boucle : le bandeau « boucle signalée » cite les ticks de récurrence qu'il renvoie, et la troncature éventuelle est annoncée. Aucun nœud n'est complété ni réordonné par le Launcher |
-| **Fiche d'entité** | La liste des entités affiche la **communauté publiée** à côté de l'identifiant (« 1 · communauté 3 · SeekFood ») : c'est le libellé de communauté d'ECHOS (le plus petit membre, stable), **pas** l'identité d'un groupe natif SYNE — les groupes du moteur sont servis par leur propre route (`GET /api/runs/{id}/native-groups`, panneau **Groupes natifs SYNE** du sous-écran « Relations et groupes ») ; les croyances, relations de confiance et dernières décisions sont publiées par ECHOS pour l'entité choisie + **âge de l'observation** : cadence de publication du contexte (`conservation.sampledDetails.agentContextEvery`) et nombre de ticks derrière le dernier tick observé — deux métadonnées affichées, jamais interpolées |
-| **Groupes natifs SYNE** | Sous-écran « Relations et groupes », sous les **communautés observées** (inférées par ECHOS) : le panneau **Groupes natifs SYNE** liste les groupes **déclarés par le moteur** via `GET /api/runs/{id}/native-groups`, ligne par groupe (`groupId`, membres, taille, chef, tick de naissance, cohésion, décision, consensus, distances de liens). Les valeurs sont **celles publiées** — aucun recalcul, aucune moyenne, aucun arrondi local (une cohésion sort à l'identique) ; un champ non publié affiche « non publiée » / « non mesurée » (jamais 0), un groupe sans lien garde ses distances « non mesurées ». Le panneau suit le **curseur de relecture** comme le graphe de confiance, et reste **distinct** des communautés (identités différentes — `groupId` moteur ≠ libellé de communauté —, jamais fusionnées). Une base antérieure à la route (réponse `tick: -1`) affiche « aucune observation de groupes natifs » et n'invente rien |
-| **Marqueurs d'événements** | Case à cocher sous la courbe (Comportements) : une ligne verticale par tick portant au moins un événement publié (`GET /api/runs/{id}/events`), couleur par type, bornée à 16 marqueurs et à la fenêtre affichée. Le marqueur dit *qu'un* événement existe, pas ce qu'il signifie — le compte-rendu annonce « N marqueur(s) affiché(s) sur M événement(s) publié(s) » pour qu'une borne ne passe pas pour l'intégralité |
-| **Outil de distribution** | Sous-écran Statistiques : distribution de la métrique choisie en **intervalles explicites** (2 à 12 classes, règle de Sturges) avec l'effectif publié par intervalle. `null` et `measured = false` exclus et comptés (« N valeur(s) exclue(s) ») — aucun remplacement par 0, **aucune extrapolation** ; comptage de rendu seul, jamais une densité ni une probabilité (ADR-003) |
-| **Provenance** | Chaque valeur affichée vient d'un champ de la réponse ECHOS ; pas de moyenne ni d'écart calculé par le Launcher (ADR-003) |
-| **Lacunes** | Trous de série, `measured_by_tick` et compteur de ticks manquants affichés : « non mesuré » n'est jamais rendu comme `0` |
-| **Absence explicite** | ECHOS absent ou injoignable : l'état est affiché, jamais comblé par une approximation |
-| **Pilotage** | Aucun : la fenêtre d'analyse lit, elle ne commande pas la simulation |
-| **Aucune vue web** | Pas de webview, pas de navigateur embarqué, aucun secret en URL |
+| Déclencheur | Bouton dédié ; fenêtre indépendante, réductible, redimensionnable |
+| Source unique | API REST d'ECHOS sondée chaque seconde ; aucune donnée produite localement |
+| Sous-écrans | Viabilité, Comportements, Statistiques exactes, Comparer, Relations et groupes, Monde observé, Entités, Chaîne causale |
+| Parcours | « Viabilité » par défaut : la survie du run avant toute courbe |
+| Graphiques | Courbes LiveCharts2 en ticks réels, panneaux par unité ; radar et histogramme retirés (ADR-007) |
+| Relecture | Curseur de tick, lecture/pause, précédent/suivant, retour au direct, vitesse sans effet sur SYNE |
+| Viabilité | Chiffres de `GET /api/runs/{id}/viability` : populations, premier tick nul, ticks manquants, conservation, pente d'énergie |
+| État du run | « terminé — extinction observée au tick N », « aucune extinction observée jusqu'au tick N », « incomplet : N tick(s) manquant(s) » ; ECHOS ne distingue pas « en cours » d'« interrompu » |
+| Comparaison | `GET /api/experiments/summary` : contexte de contrôle et dispersion publiée ; refus avec moins de 2 runs, plafond de 6 |
+| Mesures | Libellés, unité, plage, fenêtre, statut et avertissement viennent du catalogue ECHOS (`GET /api/metrics/catalog`) |
+| Phénomènes | « signal selon la règle X » avec valeur observée et seuil ; une liste vide n'est pas une absence |
+| Monde 2D | Description publiée et entités du tick demandé (`GET /api/world`) ; une réserve agrégée par type reste listée et n'est pas projetée sur la carte |
+| Chaîne causale | `GET /api/runs/{id}/causal-chains/{agent}`, une étape par couche, profondeur 1 à 7 ; la boucle est signalée par ECHOS seul |
+| Fiche d'entité | Communauté publiée par ECHOS, distincte des groupes natifs SYNE (`GET /api/runs/{id}/native-groups`), avec l'âge de l'observation |
+| Marqueurs d'événements | Une ligne par tick portant un événement (`GET /api/runs/{id}/events`), bornée à 16 marqueurs |
+| Outil de distribution | Intervalles explicites de 2 à 12 classes, effectif publié par intervalle, `null` et `measured = false` exclus et comptés |
+| Provenance | Chaque valeur vient d'un champ de la réponse ; aucun calcul local (ADR-003) |
+| Lacunes | Trous de série et ticks manquants affichés ; « non mesuré » n'est jamais rendu `0` |
+| Absence explicite | ECHOS injoignable : l'état est affiché, jamais une approximation |
+| Pilotage | Aucun : la fenêtre lit, elle ne commande pas |
+| Vue web | Aucune webview, aucun navigateur embarqué, aucun secret en URL |
 
-Le Launcher ne **réplique** aucune fonction d'analyse : il présente ce qu'ECHOS
-a calculé. Une valeur scientifique produite dans le Launcher serait une violation
-de la frontière (ADR-003).
-
-## 10. Localisation
+## 11. Localisation
 
 | Élément | V0.1 |
 | :-- | :-- |
-| **Langue de l'interface** | Français, seule langue |
-| **Format de date et d'heure** | Localisé, avec fuseau affiché |
-| **Format numérique** | Localisé, avec unité explicite |
-| **Texte des composants** | Non traduit par le Launcher |
-| **Documentation** | Français |
+| Langue de l'interface | Français, seule langue |
+| Date et heure | Localisées, fuseau affiché |
+| Nombres | Localisés, unité explicite |
+| Textes des composants | Non traduits par le Launcher |
+| Documentation | Français |
 
-Aucune infrastructure de traduction n'est prévue en V0.1. Les chaînes sont
-centralisées pour qu'une deuxième langue soit ajoutable sans refonte.
+Aucune infrastructure de traduction n'est prévue en V0.1. Les chaînes sont centralisées pour qu'une deuxième langue s'ajoute sans refonte.
 
-## 11. Références
+## 12. Écarts entre le PNG et le prototype HTML
 
-- `GUI.md` — **spécification pixel** : grille, positions, couleurs, typographie
-- `VISION.md` — intentions, non-objectifs, égalité des modes
+Mesurés en rendant `maquettes/livex-launcher.html` à 1536 × 1024 dans Chrome headless, puis en comparant pixel à pixel.
+
+| Écart | PNG | Prototype | Traitement |
+| :-- | :-- | :-- | :-- |
+| Hauteur du hero | 205 px | 185 px | PNG |
+| Fond médian de la canvas | `#071017` | `#0d0f15` | PNG, plus sombre |
+| Texture | Grain présent | Absente | PNG |
+| Dégradé du footer | Ambre marqué | Presque neutre | PNG |
+
+Le prototype est fidèle sur la structure — trois colonnes, gouttières, 85/48 px, hauteurs de panneaux — et faux sur le rendu. **Le PNG fait foi, pas le CSS.**
+
+### 12.1 Ordre de reproduction
+
+1. Grille et gouttières.
+2. Bornes des zones : topbar 85, footer 48, corps 877.
+3. Débordement du hero : 22 px vers le haut, arrondi asymétrique.
+4. Palette : le fond en dégradé radial avant tout le reste.
+5. Interlettrages des capitales Montserrat.
+6. Pastilles et jauges : l'information d'état, jamais la décoration.
+7. Grain, en dernier, et seulement s'il ne dégrade aucune lisibilité.
+
+## 13. Points restés ouverts
+
+- **Écrans non spécifiés.** Huit écrans sur neuf n'ont pas de coordonnées pixel. Monitoring et Documentation n'en ont aucune dans la maquette historique.
+- **Variantes de composants.** SYNE réel/émulé est sélectionnable ; les manifestes réels ne déclarent pas de variantes UI/headless.
+- **Panneau de mesures.** Forme et visibilité par défaut non tranchées. Voir `OBSERVABILITY.md` §10.
+- **Journaux.** La navigation unifiée vers les journaux `stdout`/`stderr` de chaque run reste à spécifier.
+- **Échelle de densité.** Aucun budget de lignes par vue n'est fixé.
+- **Accessibilité et adaptativité.** Les exigences du §9 restent à vérifier sur l'application rendue.
+- **Grain de fond.** Origine non établie : rendu, compression ou ajout en production. À décider s'il fait partie de l'identité visuelle.
+- **Dégradé du footer.** Plus ambré dans le PNG que dans le prototype ; valeur cible non tranchée.
+- **Redimensionnement.** Les largeurs fixes (222, 321, 134) supposent un seul gabarit ; le comportement sous 1280 px n'est pas spécifié.
+- **Référence de production.** Le rendu du prototype ne correspond pas au PNG sur le fond, le hero et le grain : le PNG est retenu ici.
+
+## 14. Références
+
+- `VISION.md` — finalité, non-objectifs, égalité des modes
 - `COMPONENTS.md` — états, causes, profils
-- `OBSERVABILITY.md` — compte-rendus, alertes, métriques
+- `OBSERVABILITY.md` — compte-rendus, alertes, métriques, niveaux L0 à L5
 - `EXPERIMENTS.md` — campagnes, progression
-- `adr/ADR-002-modes-analyse-et-immersion-de-poids-egal.md` — égalité des modes
-- `adr/ADR-007-consoles-et-fenetre-analyse-natives.md` — consoles de logs et fenêtre d'analyse (§9)
+- `INTEGRATION_CONTRACT.md` — contrat d'intégration des composants
+- `adr/ADR-002-modes-analyse-et-immersion-de-poids-egal.md`
+- `adr/ADR-003-analyse-propriete-de-echos.md`
+- `adr/ADR-007-consoles-et-fenetre-analyse-natives.md`
 - `maquettes/Interface futuriste du launcher LIVEX.png` — maquette de référence
-
----
-
-## Points restés ouverts dans ce document
-
-- **Navigation étendue.** Les deux entrées V1 ajoutées à la maquette historique
-  n'ont pas encore de spécification pixel dédiée dans `GUI.md`.
-- **Variantes de composants.** SYNE réel/émulé et les installations actives sont
-  sélectionnables ; les manifestes réels ne déclarent pas encore les variantes
-  UI/headless sélectionnables.
-- **Panneau de mesures.** La forme du panneau de mesures et sa visibilité par
-  défaut ne sont pas tranchées. Voir `OBSERVABILITY.md` §10.
-- **Journaux.** L'écran expose l'historique du journal Launcher. La navigation
-  unifiée vers les journaux stdout/stderr de chaque run reste à spécifier.
-- **Échelle de densité.** La densité d'information est qualifiée ici mais aucun
-  budget de lignes par vue n'est fixé.
-- **Accessibilité et adaptativité.** Les exigences du §8 doivent être vérifiées
-  sur l'application rendue et les tailles de fenêtre supportées.
-- **Écart maquette / prototype.** Le rendu du prototype HTML ne correspond pas à
-  la maquette sur le fond, le hero et le grain. Il faut décider lequel des deux
-  sert de référence de production. Voir `GUI.md` §12.
+- `maquettes/livex-launcher.html` — prototype, autoritaire pour le comportement

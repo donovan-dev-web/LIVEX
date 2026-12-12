@@ -40,7 +40,7 @@ Les éléments structurants :
 
 - **Conception complète.** PRISM a un type de composant, un manifeste, des exigences
   d'intégration publiées (`INTEGRATION_CONTRACT.md` §11), des états, un cycle de
-  vie, un profil et une vue spécifiée (`USER_INTERFACE.md` §3.3).
+  vie, un profil et une vue spécifiée (`USER_INTERFACE.md` §4.2).
 - **Verrouillage d'accès, pas de non-conception.** Le verrou concerne la
   sélection du mode, pas la conception. `COMPONENTS.md` §7.3 décrit le mode
   Immersion au même titre que les deux autres.
@@ -82,7 +82,7 @@ Les éléments structurants :
   d'orchestration, techniquement minimales, à rejouer à l'arrivée de PRISM plutôt
   qu'à supposer sa forme finale.
 - **Le mode Immersion est perçu comme un simple placeholder.** Mitigation :
-  `USER_INTERFACE.md` §3.3 décrit une vue complète, et `COMPONENTS.md` §7.3 énumère
+  `USER_INTERFACE.md` §4.2 décrit une vue complète, et `COMPONENTS.md` §7.3 énumère
   les règles du verrou pour montrer qu'il s'agit d'un état conçu.
 
 ## Alternatives considérées
@@ -103,7 +103,7 @@ Les éléments structurants :
 ## Validation / rejet
 
 - **Complétude de conception** : PRISM dispose d'un profil (`COMPONENTS.md` §9), de
-  exigences (`INTEGRATION_CONTRACT.md` §11), d'une vue (`USER_INTERFACE.md` §3.3) et
+  exigences (`INTEGRATION_CONTRACT.md` §11), d'une vue (`USER_INTERFACE.md` §4.2) et
   d'une matrice de tests (`TESTING.md` §7). Ces quatre éléments sont revus à chaque
   évolution du Launcher.
 - **Verrou motivé** : l'interface affiche la raison et le jalon attendu. Le test

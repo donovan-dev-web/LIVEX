@@ -49,7 +49,7 @@ il ouvre directement une campagne déjà enregistrée (`launcher/README.md`).
 
 L'écran PRISM propose les modes **Hôte** et **Viewer**. Le mode est figé pendant
 la session : pour en changer, arrêtez la pile et rouvrez-la
-(`launcher/USER_INTERFACE.md` §3.2).
+(`launcher/USER_INTERFACE.md` §4.2).
 
 | Mode | Chaîne démarrée | Quand le run démarre |
 | :-- | :-- | :-- |
@@ -74,7 +74,7 @@ démarre à l'arrêt, pas en pause d'un run déjà lancé.
 - Cliquez **Play**. Le monde avance, et le viewer affiche la session pilotée.
 
 Le viewer ouvre sa propre fenêtre et ne passe pas par une console
-(`launcher/USER_INTERFACE.md` §3.2).
+(`launcher/USER_INTERFACE.md` §4.2).
 
 ## 6. Les commandes de session
 
@@ -88,7 +88,7 @@ Le viewer ouvre sa propre fenêtre et ne passe pas par une console
 
 Le viewer relaie les commandes à l'hôte, qui reste l'autorité du monde. Une
 commande envoyée au viewer n'écrit jamais l'état du monde à sa place
-(`launcher/INTEGRATION_CONTRACT.md` §11, `launcher/USER_INTERFACE.md` §3.2).
+(`launcher/INTEGRATION_CONTRACT.md` §11, `launcher/USER_INTERFACE.md` §4.2).
 
 Après un **Stop**, la trace du run est écrite ; après **Arrêter**, la pile est
 éteinte et la campagne peut être fermée.

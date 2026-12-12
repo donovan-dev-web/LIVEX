@@ -72,7 +72,7 @@ sont des participants, pas des dépendances.
 | `maquettes/livex-launcher.html` | Prototype interactif, référence de comportement |
 
 L'interface se lit dans deux documents : `USER_INTERFACE.md` pour ce qu'elle
-permet, `GUI.md` pour ce à quoi elle ressemble. Voir `GUI.md` §1.
+permet, `USER_INTERFACE.md` §6 pour ce à quoi elle ressemble et à quelle position.
 
 ## Documentation du composant
 
@@ -88,7 +88,7 @@ permet, `GUI.md` pour ce à quoi elle ressemble. Voir `GUI.md` §1.
 | `OBSERVABILITY.md` | **Six niveaux L0 à L5**, états, agrégation, catalogue de métriques, santé, journaux, alertes |
 | `NETWORK.md` | **Cartographie des flux** (contrôle, données directes, restitution), **adaptateur de protocole**, plan contrôle/données, **espace d'adressage interne LIVEX**, topologies T0-T3, registre, Node Agent, Gateway (forme de sortie), sécurité |
 | `USER_INTERFACE.md` | Design fonctionnel, navigation, principes, accessibilité |
-| `GUI.md` | **Spécification pixel** — grille, positions, couleurs, typographie |
+| `USER_INTERFACE.md` §6 | **Spécification pixel** — grille, positions, couleurs, typographie |
 | `PACKAGING.md` | Installation, premier démarrage, détection |
 | `TESTING.md` | Stratégie, niveaux, matrice de tests |
 | `ROADMAP.md` | Phases, jalons, portes de passage |

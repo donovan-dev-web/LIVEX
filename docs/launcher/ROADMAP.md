@@ -102,7 +102,7 @@ que l'architecture ne dépende de sa réponse.
 | **S5** | Déterminisme : deux runs identiques donnent-ils la même empreinte, et quel écart entre Windows et Linux | Niveau de reproductibilité, P5 |
 | **S6** | ECHOS, exécutable et API, sous Linux (plus d'interface — ADR-007) | P4, format de paquet |
 | **S7** | YARP relaie-t-il le flux d'instantanés au débit réel de SYNE | Gateway, hors V0.1 |
-| **S8** | **Remplacé** : consoles de logs et fenêtre d'analyse natives, ouvertes depuis le Launcher | `USER_INTERFACE.md` §9, ADR-007 |
+| **S8** | **Remplacé** : consoles de logs et fenêtre d'analyse natives, ouvertes depuis le Launcher | `USER_INTERFACE.md` §10, ADR-007 |
 
 S1, S3 et S5 doivent être lancés en premier : ce sont celles qui peuvent remettre en
 cause l'architecture.
@@ -246,7 +246,7 @@ Ces éléments sont conçus et annoncés, et volontairement absents de la V0.1.
 | **Installation par composant** | `PACKAGING.md` §12 | Modèle de sécurité |
 | **macOS** | `ARCHITECTURE.md` §7 | Besoin fonctionnel |
 | **Thème sombre** | `USER_INTERFACE.md` §11 | Décision d'interface |
-| **Seconde langue** | `USER_INTERFACE.md` §10 | Besoin d'utilisateur |
+| **Seconde langue** | `USER_INTERFACE.md` §11 | Besoin d'utilisateur |
 
 ## 9. Dépendances externes
 
