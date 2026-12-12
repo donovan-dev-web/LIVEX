@@ -206,6 +206,8 @@ grep -rn "ms/tick\|t/s\|tests" README.md docs --include=*.md | grep -v "CHIFFRES
 
 Ces cinq termes restent dans les documents figés et dans les journaux (monographie, `CHANGELOG.md`, revues datées). Aucun n'est réécrit rétroactivement.
 
+Portée limitée pour `jalon` : ECHOS l'emploie pour ses phases de développement (« jalon ph6 »). Ce sens reste admis ; seul l'emploi de « jalon » pour une **porte de décision** est banni.
+
 ## 7. Questions de vocabulaire ouvertes
 
 Pour le propriétaire. Elles ne sont pas tranchées ici.

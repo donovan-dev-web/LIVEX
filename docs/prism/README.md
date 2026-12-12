@@ -75,7 +75,7 @@ Pour l'état daté (phases, portes, compteurs), voir le
 | [`ASSETS.md`](ASSETS.md) | Éléments graphiques à produire : atlas, palettes, gabarits voxel, police, captures — noms, emplacements, formats, intégration |
 | [`TESTING.md`](TESTING.md) | Plan de test et de calibrage, ablations, critères de viabilité |
 | [`PACKAGING.md`](PACKAGING.md) | Publication, manifestes Launcher, installateur |
-| [`ROADMAP.md`](ROADMAP.md) | Feuille de route de bout en bout (phases, jalons, portes de décision, risques) |
+| [`ROADMAP.md`](ROADMAP.md) | Feuille de route de bout en bout (phases, portes de décision, risques) |
 | [`ISSUES.md`](ISSUES.md) | Backlog complet prêt pour GitHub/Kanban |
 | [`CHANGELOG.md`](CHANGELOG.md) | Historique de cette documentation |
 | [`adr/`](adr/README.md) | Décisions d'architecture (ADR-004 à ADR-010 pour la V2) |
