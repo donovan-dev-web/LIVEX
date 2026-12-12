@@ -163,7 +163,15 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
             // refuser seulement l'écrasement dans `Schedule` laissait l'agent partir, et la
             // résolution du `Miner` tombait alors hors portée. La commande est refusée
             // (`macro_in_flight`), pas mise en attente : aucune file ni état de plus.
-            var result = command.Kind == "Aller" && HasPendingMacroAction(command.AgentId)
+            var blockedByMacroAction = command.Kind == "Aller" && HasPendingMacroAction(command.AgentId);
+            // Sonde temporaire REV-56 (verrou résiduel de la pierre) : inerte hors
+            // `LIVEX_ALLER_PROBE`. Elle dit si un `Aller` a été accepté ou refusé.
+            if (command.Kind == "Aller")
+            {
+                AllerDispatchProbe.Record(command.Tick, command.AgentId, !blockedByMacroAction);
+            }
+
+            var result = blockedByMacroAction
                 ? CommandExecutionResult.Failure("macro_in_flight")
                 : _idempotencyWindow.ExecuteOnce(
                     command,
