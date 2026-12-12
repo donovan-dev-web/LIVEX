@@ -17,12 +17,12 @@
 [![Tests projet : 2 164 réussis](https://img.shields.io/badge/Tests_projet-2164%20r%C3%A9ussis-orange)](docs/governance/LIVEX-CURRENT-STATUS.md#comptabilité-des-tests--total-projet)
 [![Couverture ECHOS : 91,14 %](https://img.shields.io/badge/Couverture_ECHOS-91%2C14%25-blue)](docs/echos/README.md)
 
-> **Voix officielle du projet : ce README.** Les essais et la monographie ne font pas foi pour les faits.
-> Pour l'état daté, voir le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md).
-
 **[Site web](https://donovan-dev-web.github.io/LIVEX/)** &nbsp;·&nbsp; **[Le projet](#le-projet)** &nbsp;·&nbsp; **[Installer](#installer-livex)** &nbsp;·&nbsp; **[Avancement](#avancement)** &nbsp;·&nbsp; **[Architecture](#architecture)** &nbsp;·&nbsp; **[Performances](#performances)** &nbsp;·&nbsp; **[Démarrage](#démarrage-rapide)** &nbsp;·&nbsp; **[Documentation](#documentation)** &nbsp;·&nbsp; **[Contribuer](#contribuer)**
 
 </div>
+
+> **Voix officielle du projet : ce README.** Les essais et la monographie ne font pas foi pour les faits.
+> Pour l'état daté, voir le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md).
 
 <br />
 
