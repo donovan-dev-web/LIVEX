@@ -21,9 +21,10 @@ Les 3 blocs non minés ont trois causes mesurées : deux tentatives perdues par 
 (bloc `(98,70)`), huit tentatives lancées trop tard pour résoudre avant le tick 500 (bloc `(102,72)`),
 et un bloc jamais choisi car jamais le plus proche (bloc `(98,72)`).
 
-La recommandation est une seule voie : **fermer la course entre un `Aller` accepté et l'étape de macro
-qui suit**. La contention elle-même est le comportement attendu d'une ressource disputée ; il ne faut
-pas la corriger par une réservation.
+La voie unique recommandée était de **fermer la course entre un `Aller` accepté et l'étape de macro
+qui suit**. Elle a été implémentée, mesurée et **retirée** : le critère n'est pas atteint (§11).
+La contention elle-même est le comportement attendu d'une ressource disputée ; il ne faut pas la
+corriger par une réservation.
 
 ## 2. La convergence : pourquoi neuf agents visent le même bloc
 
@@ -237,3 +238,71 @@ PRISM_DEBUG_PRODUCTION=1 \
 
 - État final : `POST /control/checkpoint` avec la session, puis lecture de `work/world.sqlite`
   (`checkpoints.host_state` et `world_state`, JSON dont les phases sont en base64).
+
+## 11. La loi du monde : implémentée, mesurée, retirée (12 décembre 2026)
+
+### 11.1 Classification de la voie
+
+- **Loi du monde** — un agent ne peut pas marcher et miner en même temps. Laisser un ordre de
+déplacement survivre à l'engagement de l'agent est une incohérence du cadre, pas une préférence
+qu'on lui impose.
+- **Capacité offerte** — l'agent garde la décision de miner, de renoncer ou de partir ; le cadre
+retire seulement l'ordre devenu contradictoire.
+- **Règle de comportement refusée** — « préférer le minage au déplacement », « réserver le bloc le
+plus proche », « renoncer si un autre est plus près » : aucune de ces règles n'est implémentée.
+
+La voie n'était donc pas une règle de comportement mais une **loi de cohérence du monde**.
+
+### 11.2 Le code et son test
+
+Six lignes dans `prism/Prism.Host/Ticking/MacroActionTickPhase.cs`, branche `execution.Deferred` de
+`InvokeActionHandler` : appel de `_lifecycle!.CancelMoveOrder(agentId)` (méthode existante), avec le
+commentaire de la loi. Quatre lignes de commentaire, une d'appel, une d'accolade.
+
+Test : `prism/Prism.Host.Tests/MacroStepCancelsMoveOrderTests.cs`. Il incarne un agent devant un
+tronc à deux blocs, envoie dans le **même tick** un `Aller` à 6-16 cases et un `ObtenirObjet(log, 1)`
+sur le bloc adjacent, puis exige deux choses : le log est acquis une fois (`quantityAcquired = 1`) et
+l'ordre `a-move` **ne se termine jamais** (l'agent n'est jamais arrivé). Preuve que le test mord :
+ligne commentée, 1 test, **1 échec** (l'ordre arrive et l'agent mine loin de son bloc) ; ligne
+remise, **1 réussite**.
+
+### 11.3 La mesure
+
+Trois exécutions du run de référence (500 ticks, `minimal`, graine 7, 100 agents), dont deux
+identiques et une avec la portée réduite au minage seul : **même monde**, empreinte
+**`e5015daab2e36f82`**, métriques identiques.
+
+| Critère | Avant (`72518191ed201e19`) | Après | Verdict |
+| :-- | --: | --: | :-- |
+| `not_adjacent` pierre | 5 | **0** | atteint |
+| `stone` prélevée | 13 | **12** | **non atteint** (14 demandés) |
+| `log` prélevé | 85 | 85 | atteint |
+| abandons pierre | 10 | **11** | **non atteint** (≤ 10) |
+| chaînes terminées | 0 | 0 | atteint |
+| refus (a) hors case / (b) sans perception | 7 / 6 | 10 / 6 | — |
+| `source_not_found` | 13 | 16 | — |
+| `prism_cell_conflicts_total` | 1269 | 1519 | — |
+| `prism_overwritten_pending_actions_total` | 6 | 13 | — |
+
+Deux critères sur cinq manquent : la pierre **perd une unité** et une macro de plus dépasse son
+budget. Le correctif ne se garde pas « au cas où » : il a été **retiré** (`git checkout` du fichier,
+suppression du test). Un run de vérification après retrait redonne exactement l'état de référence :
+`72518191ed201e19`, `stone` 13, `log` 85, refus (a) 7 / (b) 6, conflits 1269, remplacements 6.
+Aucun re-épinglage : la valeur épinglée dans `docs/prism/DETERMINISM.md` reste `72518191ed201e19`,
+parce qu'aucun code n'est gardé.
+
+### 11.4 Pourquoi le critère n'est pas atteint
+
+L'annulation est cohérente mais **locale** : elle supprime bien les 5 `not_adjacent` mesurés, et ne
+convertit pas ce gain en unités. Hypothèse la plus simple, non tracée agent par agent : les 26
+dispatchs de pierre se réordonnent (un agent qui ne part plus laisse le bloc à un autre, plus tard),
+une unité change de main et une macro de plus franchit la limite des 300 ticks. La contrainte liante
+du run est l'**occupation de 80 ticks** d'un bloc, pas le trajet ; retirer un trajet ne rend pas une
+occupation.
+
+Une variante plus étroite (annuler pour `Miner` seulement, pas pour les fabrications) a été mesurée :
+**même empreinte, mêmes chiffres**. Le sur-ensemble n'était donc pas la cause.
+
+Conséquence pour la suite : la cohérence du monde ne suffit pas à créer de la coordination. Ce qui
+manque n'est pas la propreté du cadre mais l'**information sur autrui** (qui exploite quoi). C'est
+l'objet du constat `docs/reviews/CONSTAT-COORDINATION-2026-12-12.md`.
