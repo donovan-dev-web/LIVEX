@@ -4,6 +4,7 @@
 using System.Text.Json;
 using Prism.Contracts;
 using Simulation.Console.Integration;
+using Simulation.Core.Cognition;
 using Simulation.Core.World;
 using Xunit;
 
@@ -56,6 +57,55 @@ public sealed class PrismResourceSitesTests
         [WaterMaterialId] = ResourceKind.Water,
         [LogMaterialId] = ResourceKind.Wood,
     };
+
+    [Fact]
+    public void AnOccupiedDepositLosesToAFartherOneOnlyWhenTheBeliefIsFresh()
+    {
+        // Deux veines de pierre : une proche (2,0), une loin (7,0). Le coût de contention
+        // est un terme de score (REV-61) : à croyance périmée (poids 0) il ne pèse rien et
+        // la plus proche gagne comme avant ; à croyance fraîche il peut la faire perdre.
+        PrismWorldGrid grid = Grid(
+            9, 9, surfaceZ: 10, (2, 0, 11, StoneMaterialId), (7, 0, 11, StoneMaterialId));
+        var materials = new Dictionary<ushort, ResourceKind> { [StoneMaterialId] = ResourceKind.Mineral };
+        PrismResourceSites sites = PrismResourceSites.Build(grid, materials);
+        var near = new PrismBlockPosition(2, 0, 11);
+        var far = new PrismBlockPosition(7, 0, 11);
+
+        Assert.True(sites.TryNearestForItem("stone", ResourceKind.Mineral, 0, 0, out var baseline));
+
+        Assert.True(sites.TryNearestForItem(
+            "stone",
+            ResourceKind.Mineral,
+            0,
+            0,
+            out var stale,
+            contentionPenalty: site => site.Block == near
+                ? ContentionCost.Score(0, ContentionCost.WeightPermille(ContentionCost.DefaultStaleAfterTicks))
+                : 0));
+        Assert.Equal(baseline, stale);
+
+        Assert.True(sites.TryNearestForItem(
+            "stone",
+            ResourceKind.Mineral,
+            0,
+            0,
+            out var avoided,
+            contentionPenalty: site => site.Block == near
+                ? ContentionCost.Score(0, ContentionCost.WeightPermille(0))
+                : 0));
+        Assert.NotEqual(baseline, avoided);
+
+        Assert.True(sites.TryNearestForItem(
+            "stone",
+            ResourceKind.Mineral,
+            0,
+            0,
+            out var unchanged,
+            contentionPenalty: site => site.Block == far
+                ? ContentionCost.Score(0, ContentionCost.WeightPermille(0))
+                : 0));
+        Assert.Equal(baseline, unchanged);
+    }
 
     [Fact]
     public void Build_PutsTheNodeOnAStandableNeighbour()

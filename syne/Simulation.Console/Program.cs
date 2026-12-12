@@ -757,6 +757,50 @@ public static class Program
         // écartée pendant `ApproachCooldownTicks`, puis revient. C'est une mémoire par agent et
         // par case, jamais une exclusion globale : écarter la case occupée pour tout le monde a
         // déjà coûté la moitié du bois (85 → 45) au commit 72bde68.
+        // REV-61 : croyances d'occupation d'une cible, par agent, reconstruites au plus une fois
+        // par tick. Aucun état caché : on relit le magasin de croyances et l'âge du fait.
+        var claimCache = new Dictionary<(ulong AgentId, long Tick), Dictionary<(int X, int Y, int Z), long>>();
+
+        Dictionary<(int X, int Y, int Z), long> ClaimsFor(ulong agentId, long tick)
+        {
+            if (claimCache.TryGetValue((agentId, tick), out var cached))
+            {
+                return cached;
+            }
+
+            var claims = new Dictionary<(int X, int Y, int Z), long>();
+            if (loop is not null && loop.Cognition.HasMind(agentId))
+            {
+                MindState mind = loop.Cognition.MindOf(agentId);
+                foreach (Belief belief in mind.Beliefs.All)
+                {
+                    if (!string.Equals(
+                            belief.Fact.Predicate,
+                            KnowledgeBuilder.AgentActivityPredicate,
+                            StringComparison.Ordinal) ||
+                        belief.IsExpired((ulong)tick) ||
+                        !ContentionCost.TryParseTarget(belief.Fact.Value, out int x, out int y, out int z))
+                    {
+                        continue;
+                    }
+
+                    long age = tick >= (long)belief.UpdatedTick ? tick - (long)belief.UpdatedTick : 0L;
+                    if (!claims.TryGetValue((x, y, z), out long known) || age < known)
+                    {
+                        claims[(x, y, z)] = age;
+                    }
+                }
+            }
+
+            if (claimCache.Count > 4096)
+            {
+                claimCache.Clear();
+            }
+
+            claimCache[(agentId, tick)] = claims;
+            return claims;
+        }
+
         PrismBlockPosition? HintFor(ulong agentId, string item, long tick)
         {
             if (!gatherKinds.TryGetValue(item, out ResourceKind kind) ||
@@ -765,13 +809,42 @@ public static class Program
                 return null;
             }
 
+            // REV-61 : coût attendu de la contention, en distance équivalente. C'est une entrée
+            // du score de chaque cible, jamais une condition écrite : si la cible occupée reste
+            // la meilleure, elle gagne et l'agent attend — c'est une décision, pas un bug.
+            var claims = ClaimsFor(agentId, tick);
+            // Deux cases portent la contention d'un gisement : le bloc lui-même (un mineur le
+            // vise) et sa case d'approche (un agent y va ou s'y tient pour travailler). L'âge
+            // retenu est celui de la croyance la plus fraîche des deux.
+            long? SiteOccupationAge(PrismResourceSites.Site site)
+            {
+                long? block = claims.TryGetValue((site.Block.X, site.Block.Y, site.Block.Z), out long blockAge)
+                    ? blockAge
+                    : null;
+                long? approach = claims.TryGetValue((site.Approach.X, site.Approach.Y, site.Approach.Z), out long approachAge)
+                    ? approachAge
+                    : null;
+                if (block is null)
+                {
+                    return approach;
+                }
+
+                return approach is null ? block : Math.Min(block.Value, approach.Value);
+            }
+
+            long Penalty(PrismResourceSites.Site site) =>
+                SiteOccupationAge(site) is { } age
+                    ? ContentionCost.Score(0, ContentionCost.WeightPermille(age))
+                    : 0L;
+
             if (!resourceSites.TryNearestForItem(
                     item,
                     kind,
                     feet.X,
                     feet.Y,
                     out PrismBlockPosition approach,
-                    cell => !IsOnCooldown(agentId, cell, tick)))
+                    cell => !IsOnCooldown(agentId, cell, tick),
+                    Penalty))
             {
                 return null;
             }
@@ -903,7 +976,10 @@ public static class Program
                     return commands;
                 }
 
-                IReadOnlyList<DecisionRecord> decisions = loop.Cognition.StepCoupled(
+                // Copie locale non nulle : la sonde REV-61 relit les croyances via des
+                // fonctions locales, ce qui efface l'affinage nullable sur `loop`.
+                SimulationLoop liveLoop = loop;
+                IReadOnlyList<DecisionRecord> decisions = liveLoop.Cognition.StepCoupled(
                     (ulong)tick,
                     itemCatalog.ExchangeProfiles);
                 decisionsSeen += decisions.Count;
@@ -931,7 +1007,7 @@ public static class Program
                 {
                     if (decision.Chosen == DesireKind.Trade && decision.Target is { TargetType: "entity" } tradeTarget)
                     {
-                        loop.Cognition.TryCreateTradeOffer(decision, tradeTarget.TargetId);
+                        liveLoop.Cognition.TryCreateTradeOffer(decision, tradeTarget.TargetId);
                     }
 
                     decisionsByKind[decision.Chosen] = decisionsByKind.GetValueOrDefault(decision.Chosen) + 1;

@@ -1,4 +1,4 @@
-# REV-61 — Fermer les deux dettes de contrat (PRISM-144, PRISM-145)
+# PRISM-144, PRISM-145 — Fermer les deux dettes de contrat
 
 **Date** : 12 décembre 2026
 **Branche** : `review/projet-v2` — aucune PR

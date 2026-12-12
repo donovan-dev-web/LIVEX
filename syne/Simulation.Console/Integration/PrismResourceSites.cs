@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Donovan Chartrain
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+using Simulation.Core.Cognition;
 using Simulation.Core.World;
 
 namespace Simulation.Console.Integration;
@@ -44,6 +45,7 @@ public sealed class PrismResourceSites
     public readonly record struct Site(
         string Label,
         ResourceKind Kind,
+        PrismBlockPosition Block,
         PrismBlockPosition Approach,
         PrismBlockPosition? Source,
         IReadOnlySet<string> DropItems);
@@ -187,7 +189,13 @@ public sealed class PrismResourceSites
                                          dropItemsByMaterial.TryGetValue(block.MaterialId, out IReadOnlySet<string>? produced)
                 ? produced
                 : NoDrops;
-            var site = new Site(label, kind, cell, kind == ResourceKind.Water ? source : null, drops);
+            var site = new Site(
+                label,
+                kind,
+                new PrismBlockPosition(block.X, block.Y, block.Z),
+                cell,
+                kind == ResourceKind.Water ? source : null,
+                drops);
             byBlock[(block.X, block.Y, block.Z)] = site;
             byLabel[label] = site;
             nodes.Add(new ResourceNode(
@@ -222,7 +230,8 @@ public sealed class PrismResourceSites
         int fromX,
         int fromY,
         Func<Site, bool> predicate,
-        out PrismBlockPosition approach)
+        out PrismBlockPosition approach,
+        Func<Site, long>? contentionPenalty = null)
     {
         approach = default;
         bool found = false;
@@ -240,10 +249,15 @@ public sealed class PrismResourceSites
             long dx = site.Approach.X - fromX;
             long dy = site.Approach.Y - fromY;
             long distance = (dx * dx) + (dy * dy);
-            if (distance < best ||
-                distance == best && string.CompareOrdinal(site.Label, bestLabel) < 0)
+            // REV-61 : le coût de contention s'ajoute au score de la cible, dans la même unité
+            // (distance au carré × 1000). À pénalité nulle le score est la distance d'avant à
+            // l'échelle près : l'ordre des cibles ne bouge pas.
+            long score = distance * ContentionCost.Scale +
+                         (contentionPenalty is null ? 0L : contentionPenalty(site));
+            if (score < best ||
+                score == best && string.CompareOrdinal(site.Label, bestLabel) < 0)
             {
-                best = distance;
+                best = score;
                 bestLabel = site.Label;
                 approach = site.Approach;
                 found = true;
@@ -269,7 +283,8 @@ public sealed class PrismResourceSites
         int fromX,
         int fromY,
         out PrismBlockPosition approach,
-        Func<PrismBlockPosition, bool>? allow = null)
+        Func<PrismBlockPosition, bool>? allow = null,
+        Func<Site, long>? contentionPenalty = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(item);
         // REV-43 (11 décembre 2026) : `allow` sert à écarter, POUR UN AGENT ET POUR UN TEMPS
@@ -281,18 +296,31 @@ public sealed class PrismResourceSites
                 fromX,
                 fromY,
                 site => site.DropItems.Contains(item) && (allow is null || allow(site.Approach)),
-                out approach))
+                out approach,
+                contentionPenalty))
         {
             return true;
         }
 
         if (allow is not null &&
-            TryNearestMatching(kind, fromX, fromY, site => site.DropItems.Contains(item), out approach))
+            TryNearestMatching(
+                kind,
+                fromX,
+                fromY,
+                site => site.DropItems.Contains(item),
+                out approach,
+                contentionPenalty))
         {
             return true;
         }
 
-        return TryNearest(kind, fromX, fromY, out approach);
+        return TryNearestMatching(
+            kind,
+            fromX,
+            fromY,
+            static _ => true,
+            out approach,
+            contentionPenalty);
     }
 
     /// <summary>
