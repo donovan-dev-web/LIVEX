@@ -45,7 +45,7 @@ composants : la recette n'a donc besoin d'aucun réseau.
 
 | Contrôle du paquet | Commande | Attendu |
 | :-- | :-- | :-- |
-| Taille | `(Get-Item .\LIVEX-1.0.0-win-x64-full.zip).Length` | 279 172 703 octets |
+| Taille | `(Get-Item .\LIVEX-1.0.0-win-x64-full.zip).Length` | 279 173 303 octets |
 | Empreinte | `Get-FileHash .\LIVEX-1.0.0-win-x64-full.zip -Algorithm SHA256` | `1B62BB2C302374BDEA011A1A6D8FCFC6C0C4499A9E764BEB9FD3F2F4E8169223` |
 
 Le paquet porte l'interpréteur Python d'ECHOS : il n'exige aucun Python installé,

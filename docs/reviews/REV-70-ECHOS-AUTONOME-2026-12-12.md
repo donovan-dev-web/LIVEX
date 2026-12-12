@@ -29,12 +29,12 @@ Le `.venv` de développement **n'est plus livré** : il portait `home = C:\Users
 | État | Fichier | Octets |
 | :-- | :-- | --: |
 | Avant | `LIVEX-1.0.0-win-x64-full.zip` | 272 817 873 |
-| Après | `LIVEX-1.0.0-win-x64-full.zip` | 279 172 703 |
+| Après | `LIVEX-1.0.0-win-x64-full.zip` | 279 173 303 (après le correctif du § 6) |
 | Écart | — | **+6 354 830 (+2,3 %)** |
 
 L'écart est faible parce que le `.venv` livré pesait déjà le poids des dépendances (pyarrow comprise). Ce qui s'ajoute réellement, c'est l'interpréteur : `python.exe`, `python312.dll`, la bibliothèque standard compressée. Ce qui disparaît, c'est un dossier lié à une machine.
 
-Empreinte du nouveau paquet : `1b62bb2c302374bdea011a1a6d8fcfc6c0c4499a9e764beb9fd3f2f4e8169223`.
+Empreinte du nouveau paquet : `1d03196fcaceffec2ef65cc16a81eda1d6045df1c214e6b7ade7b1f9c42d65f1` (600 octets de plus que `1b62bb2c…` : le correctif du § 6, deux lignes dans les lanceurs).
 
 Contenu vérifié dans `packages/echos-0.1.0-win-x64.zip` : **2 133** entrées sous `runtime/`, **0** entrée sous `.venv/`.
 
@@ -107,7 +107,9 @@ Cinq tests couvrent le contrôle (`EchosRuntimeProbeTests`) : archive complète,
 | dossier d'installation conservé (sous-répertoires vides) | une arborescence sans fichier est supprimée au lieu d'être conservée | dossier supprimé |
 | dossier d'installation conservé parce que le processus y avait son répertoire courant | le processus se replace dans `%TEMP%` avant la suppression | dossier supprimé |
 
-Résultat mesuré, désinstallation lancée **depuis** le dossier d'installation (le cas de la recette) :
+Un résidu n'est apparu qu'en lançant ECHOS avant de désinstaller : Python écrivait ses `__pycache__` dans `components/echos/echos/`, en dehors de l'inventaire. Ils comptaient comme fichiers étrangers et la désinstallation conservait l'arborescence. Les deux lanceurs posent maintenant `PYTHONDONTWRITEBYTECODE=1` : plus rien ne s'écrit dans l'installation pendant l'exécution. Vérifié : 0 `__pycache__` hors de `runtime/` après un lancement d'ECHOS.
+
+Résultat mesuré, désinstallation lancée **depuis** le dossier d'installation, ECHOS ayant tourné juste avant (le cas exact de la recette) :
 
 ```text
 UNINSTALL_EXIT=0

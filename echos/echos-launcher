@@ -10,6 +10,10 @@
 component_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 unset PYTHONHOME
 unset PYTHONPATH
+# Aucun bytecode écrit dans l'installation : les __pycache__ ne sont pas
+# inventoriés et empêcheraient une désinstallation complète.
+PYTHONDONTWRITEBYTECODE=1
+export PYTHONDONTWRITEBYTECODE
 
 if [ -x "$component_dir/runtime/bin/python3" ]; then
   exec "$component_dir/runtime/bin/python3" "$component_dir/echos/launcher.py" "$@"

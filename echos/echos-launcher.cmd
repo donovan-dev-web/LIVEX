@@ -8,6 +8,9 @@ REM Les variables d'environnement d'un Python système sont retirées pour que
 REM l'interpréteur embarqué ne charge rien d'ailleurs.
 set "PYTHONHOME="
 set "PYTHONPATH="
+REM Aucun bytecode écrit dans l'installation : les __pycache__ ne sont pas
+REM inventoriés et empêcheraient une désinstallation complète.
+set "PYTHONDONTWRITEBYTECODE=1"
 set "component_dir=%~dp0"
 if exist "%component_dir%runtime\python.exe" (
   "%component_dir%runtime\python.exe" "%component_dir%echos\launcher.py" %*
