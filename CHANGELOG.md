@@ -22,6 +22,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / PRISM — un seul profil de simulation (`reference`)** : le profil `prism` (256 × 256, cellule 16, 6 TPS, 5 s/tick, décor en disques) est retiré du moteur, du CLI (`--simulation`), du Launcher et de `syne-mock`. PRISM n'est plus un monde Unreal mais un module du projet : la géométrie de son monde est lue dans l'instantané PRISM (ADR-013), donc un profil dédié ne dupliquait plus qu'une calibration SYNE (et ralentissait les désirs). Le mode couplé résout le profil de référence ; l'échelle temporelle reste réglable par `simulation.simulatedSecondsPerTick`.
 
 ### Documentation
+- **Spécification Qt de l'installateur déplacée vers `docs/installer/archive/`** : le fichier
+  `docs/installer/Spécification fonctionnelle et technique de l'installateur.md` rejoint le dossier
+  d'archive de son composant, avec son entrée dans le nouvel index `docs/ARCHIVES.md`. Aucun lien vivant
+  ne pointait vers lui ; le renvoi du README du site vers une revue archivée passe désormais par l'index,
+  et les bandeaux « Archive » en tête des six autres documents archivés sont retirés : l'index explique
+  le statut une fois pour tous.
 - **`docs/launcher/GUI.md` absorbé par `docs/launcher/USER_INTERFACE.md`** : le document unique
   garde la grille, les jetons, la typographie et les bornes mesurées (nouveau §6) et ajoute un tableau
   écran par écran qui dit ce qui existe et ce qui manque (§1). Statut `[DRAFT]` conservé, avec la liste

@@ -131,11 +131,6 @@ La monographie courante est un **livre daté** : l'édition arrêtée au 4 novem
 [statut transversal](governance/LIVEX-CURRENT-STATUS.md). Les corrections
 passent par une nouvelle édition, jamais par une retouche chapitre par chapitre.
 
-Les documents conservés comme archives portent un bandeau en tête :
-
-- `monographie/archive/` — copie Markdown de la photographie V0.1 (le PDF reste la référence) ;
-- `governance/archive/` — plan de refonte d'octobre 2026 ;
-- `website/archive/` — revue du site du 21 octobre 2026 ;
-- `experiments/archive/` — notes d'expériences d'origine.
+Les documents conservés pour l'historique sont listés dans [`ARCHIVES.md`](ARCHIVES.md) : chemin, date et raison de conservation. Cet index est la seule porte d'entrée vers les dossiers `archive/` ; les documents archivés ne portent pas de bandeau.
 
 Les ADR d'origine restent consultables comme historique.

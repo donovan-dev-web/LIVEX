@@ -1,7 +1,5 @@
 
 
-> **Archive.** Copie Markdown de la photographie V0.1 de la monographie, conservée pour l'historique. Le PDF reste la référence de cette version. Ne pas mettre à jour : le livre courant est un livre daté, figé par édition.
-
 > **Note de statut — référence conceptuelle, snapshot V0.1 (superseded).** Ce
 > document conserve la vision et les spécifications de la période de conception
 > initiale. Il n'est pas prescriptif : la réalisation actuelle est PRISM V2

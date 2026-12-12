@@ -1,7 +1,5 @@
 # LIVEX — Stratégie de communication
 
-> **Archive.** Copie de la stratégie de communication du 10 octobre 2026. La version active est [`../governance/LIVEX_Strategie_de_communication_v1.md`](../governance/LIVEX_Strategie_de_communication_v1.md). Ne pas mettre à jour.
-
 **Version :** 1.0 — document de travail structurant  
 **Date :** 10 octobre 2026  
 **Statut :** base à valider et à faire évoluer avant le lancement public

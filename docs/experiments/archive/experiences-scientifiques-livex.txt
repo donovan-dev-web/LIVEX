@@ -1,6 +1,4 @@
 Expériences scientifiques que LIVEX pourrait réaliser
-Archive — notes d'expériences d'origine, remplacées par docs/experiments/. Ne pas mettre à jour.
-
 Expérience 1 : Émergence de colonies
 
 Configuration :

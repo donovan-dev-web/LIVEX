@@ -1,7 +1,5 @@
 # PRISM_SYNTHESIS — Synthèse de PRISM V2
 
-> **Archive.** Contenu fusionné dans [`README.md`](../README.md) § « En une page » le 12 décembre 2026. Conservé pour l'historique ; ne pas mettre à jour.
-
 **Composant** : PRISM
 **Statut** : [IMPLÉMENTATION V2 AVANCÉE — **P0–P9 CLÔTRÉES (P9 LE 15 NOVEMBRE 2026)**, P10 EN COURS (ECHOS ET LAUNCHER LIVRÉS ; INSTALLATEUR OUVERT), **P11 (VIEWER) LIVRÉE LE 15 NOVEMBRE 2026** ; **G4 FRANCHIE LE 9 NOVEMBRE 2026 (5/5 CHAÎNES PAR LES BOTS, AUDIT VERT)** ; **G5 FRANCHIE LE 14 NOVEMBRE 2026 (R3 REPRODUCTIBLE)** ; G1 OUVERTE NON BLOQUANTE]
 **Dernière mise à jour** : 15 novembre 2026
