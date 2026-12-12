@@ -45,8 +45,12 @@ composants : la recette n'a donc besoin d'aucun réseau.
 
 | Contrôle du paquet | Commande | Attendu |
 | :-- | :-- | :-- |
-| Taille | `(Get-Item .\LIVEX-1.0.0-win-x64-full.zip).Length` | 279 173 303 octets |
-| Empreinte | `Get-FileHash .\LIVEX-1.0.0-win-x64-full.zip -Algorithm SHA256` | `1D03196FCACEFFEC2EF65CC16A81EDA1D6045DF1C214E6B7ADE7B1F9C42D65F1` |
+| Taille | `(Get-Item .\LIVEX-1.0.0-win-x64-full.zip).Length` | 279 661 060 octets |
+| Empreinte | `Get-FileHash .\LIVEX-1.0.0-win-x64-full.zip -Algorithm SHA256` | `D7634E3E976778C3A86BEECF2ED1599DB34F562F671CE3C1E29D057C2727C678` |
+
+Ces deux valeurs sont celles du paquet reconstruit le 12 décembre 2026 après les corrections
+de recette ([REV-71](../reviews/REV-71-RECETTE-G6-CORRECTIONS-2026-12-12.md)). Le paquet
+précédent (279 173 303 octets, `1D03196F…65F1`) ne contient pas ces corrections.
 
 Le paquet porte l'interpréteur Python d'ECHOS : il n'exige aucun Python installé,
 et la machine de recette peut rester vierge.

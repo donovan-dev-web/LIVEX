@@ -56,8 +56,8 @@
     {
       "id": "prism-host",
       "version": "2.0.0-preview.1",
-      "mandatory": false,
-      "optional": true,
+      "mandatory": true,
+      "optional": false,
       "external": null,
       "nameFr": "Hôte PRISM",
       "nameEn": "PRISM host",
@@ -83,7 +83,7 @@
       "descriptionFr": "Client de lecture et rendu 3D du monde PRISM.",
       "descriptionEn": "PRISM world read client and 3D renderer.",
       "license": "GPL-3.0-or-later",
-      "requires": ["prism-host"],
+      "requires": ["prism-host", "prism-content"],
       "installRoot": "components/prism-viewer",
       "manifest": "prism/viewer.component.json",
       "executables": {
@@ -94,8 +94,8 @@
     {
       "id": "prism-content",
       "version": "0.1.0",
-      "mandatory": false,
-      "optional": true,
+      "mandatory": true,
+      "optional": false,
       "external": null,
       "nameFr": "Pack de contenu PRISM",
       "nameEn": "PRISM content pack",

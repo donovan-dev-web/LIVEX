@@ -95,6 +95,12 @@ public sealed class ViewerLiveSession(ViewerEntityStore? store = null)
             case "tick_result":
                 ApplyTickResult(envelope);
                 break;
+            case "region_delta":
+                // Le delta n'est pas recopié ici : Program.ApplyEnvelope l'applique à la grille
+                // du viewer. Sans ce cas, le message tombait dans `default` (Ignored),
+                // ApplyEnvelope sortait au premier test de statut et le terrain ne changeait
+                // jamais pendant un run (G6-05).
+                break;
             case "checksum":
                 if (envelope.Payload.TryGetProperty("worldHash", out var hash))
                 {

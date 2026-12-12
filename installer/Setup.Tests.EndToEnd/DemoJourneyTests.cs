@@ -53,10 +53,12 @@ public class DemoJourneyTests
     }
 
     [Fact]
-    public async Task Parcours_Prism_Desactive_Conserve_Le_Socle_Et_Avertit()
+    public async Task Parcours_Viewer_Desactive_Conserve_L_Hote_Et_Le_Pack()
     {
         var (engine, policy) = TestEngine.Create();
-        var selection = DemoWorld.DefaultSelection().Where(id => id != "prism").ToArray();
+        // G6-01 : l'hôte PRISM et son pack de contenu sont obligatoires ; seul le viewer
+        // est facultatif. Retirer PRISM ne retire donc que le viewer.
+        var selection = DemoWorld.DefaultSelection().Where(id => id != "prism-viewer").ToArray();
         var request = TestEngine.DemoRequest(policy, selection: selection);
 
         var preflight = await engine.PreflightAsync(request);
@@ -64,8 +66,14 @@ public class DemoJourneyTests
 
         var plan = await engine.PlanAsync(request);
         Assert.DoesNotContain(plan.Actions, action =>
-            action.TargetPath.Contains("prism", StringComparison.OrdinalIgnoreCase) &&
+            action.TargetPath.Contains("prism-viewer", StringComparison.OrdinalIgnoreCase) &&
             action is WriteFileAction);
+        Assert.Contains(plan.Actions, action =>
+            action is WriteFileAction &&
+            action.TargetPath.Contains("prism-host", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(plan.Actions, action =>
+            action is WriteFileAction &&
+            action.TargetPath.Contains("prism-content", StringComparison.OrdinalIgnoreCase));
 
         var result = await engine.ExecuteAsync(plan, request);
         Assert.True(result.Success);

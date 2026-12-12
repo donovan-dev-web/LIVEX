@@ -12,21 +12,21 @@ SHA256 `1d03196fcaceffec2ef65cc16a81eda1d6045df1c214e6b7ade7b1f9c42d65f1`
 
 | Contrôle | Constaté |
 | :-- | :-- |
-| `where.exe python` | ☐ aucun chemin &nbsp;&nbsp; ☐ trouvé : ____________________ |
-| `where.exe dotnet` | ☐ aucun chemin &nbsp;&nbsp; ☐ trouvé : ____________________ |
-| `Test-Path "$env:LOCALAPPDATA\Programs\LIVEX"` | ☐ `False` &nbsp;&nbsp; ☐ `True` |
-| `reg query HKCU\Software\Classes\.livexp` | ☐ introuvable &nbsp;&nbsp; ☐ présent |
-| Espace libre sur `C:` | ________ Go |
+| `where.exe python` | X aucun chemin &nbsp;&nbsp; ☐ trouvé : ____________________ |
+| `where.exe dotnet` | X aucun chemin &nbsp;&nbsp; ☐ trouvé : ____________________ |
+| `Test-Path "$env:LOCALAPPDATA\Programs\LIVEX"` | ☐ `False` &nbsp;&nbsp; X `True` |
+| `reg query HKCU\Software\Classes\.livexp` | ☐ introuvable &nbsp;&nbsp;X présent |
+| Espace libre sur `C:` | 283Go Go |
 
 ## Les dix étapes
 
 | # | Étape | Attendu | Code retour obtenu | Conforme |
 | :-- | :-- | :-- | :-- | :-- |
-| 1 | Taille et empreinte du zip | `279173303`, `1D03196F…65F1` | — | ☐ oui ☐ non |
-| 2 | Extraction | `packages` = `6` | — | ☐ oui ☐ non |
-| 3 | `--check` | `PREFLIGHT_OK` | ____ | ☐ oui ☐ non |
-| 4 | Installation | `[37/37] complete` | ____ | ☐ oui ☐ non |
-| 5 | `livex-launcher --check` | 8 × `[OK  ]` | ____ | ☐ oui ☐ non |
+| 1 | Taille et empreinte du zip | `279173303`, `1D03196F…65F1` | — | X oui ☐ non |
+| 2 | Extraction | `packages` = `6` | — | X oui ☐ non |
+| 3 | `--check` | `PREFLIGHT_OK` | ____ | X oui ☐ non |
+| 4 | Installation | `[37/37] complete` | ____ | X oui ☐ non |
+| 5 | `livex-launcher --check` | 8 × `[OK  ]` | ____ | X oui ☐ non |
 | 6 | `prism-host --info` | `prism-host 2.0.0-preview.1`, protocole `1` | ____ | ☐ oui ☐ non |
 | 7 | Hôte + `/health/ready` | `ready` | — | ☐ oui ☐ non |
 | 8 | Vue + capture | PNG écrit, ~200 000 octets | ____ | ☐ oui ☐ non |

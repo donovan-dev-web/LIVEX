@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Prism.Contracts;
 using Prism.Core.World;
 using Prism.Host.Hosting;
 using Prism.Viewer;
@@ -87,6 +89,54 @@ public sealed class ViewerWorldDeltaTests
             zones,
             palette));
         Assert.Equal(30, after.Vertices.Length / TerrainMeshBuilder.FloatsPerVertex);
+    }
+
+    /// <summary>
+    /// Chemin complet du défaut G6-05 : un `region_delta` publié par l'hôte, reçu par la
+    /// session live (la session doit l'appliquer) puis recopié dans la grille et remaillé.
+    /// Sans le cas `region_delta` dans `ViewerLiveSession.Apply`, le terrain restait celui
+    /// du branchement et le bloc miné restait dessiné.
+    /// </summary>
+    [Fact]
+    public void RegionDeltaFromTheStreamRemovesTheMinedBlockFromTheMesh()
+    {
+        var world = CreateFlatGrid(3);
+        var zones = Enumerable.Repeat(WorldZone.Forest, 9).ToArray();
+        var tree = new BlockCoordinate(1, 1, 4);
+        world.SetBlockOverride(tree, new BlockOverride(8, 0, IsAir: false));
+        var palette = new TerrainMaterialPalette(1, 2, 3, 4, 5, 6, Tree: 8, Leaves: 9, Ore: 7);
+        var before = TerrainMeshBuilder.BuildRegions(world, zones, palette).Sum(
+            region => region.Vertices.Length / TerrainMeshBuilder.FloatsPerVertex);
+
+        var delta = new WorldDeltaSnapshot(
+            1,
+            0UL,
+            [
+                new WorldRegionDelta(
+                    0, 0, 0, 3, 3,
+                    Enumerable.Repeat(new SurfaceColumn(3, 1, 0, 0), 9).ToArray(),
+                    [new KeyValuePair<BlockCoordinate, BlockOverride>(
+                        tree,
+                        new BlockOverride(0, 0, IsAir: true))],
+                    0UL),
+            ]);
+        var envelope = ViewerStreamEnvelope.Parse(JsonSerializer.Serialize(
+            new
+            {
+                protocolVersion = "1.0.0",
+                sequence = 0,
+                tick = 1,
+                kind = "region_delta",
+                payload = delta,
+            },
+            ProtocolJson.Options));
+
+        Assert.Equal(ViewerApplyStatus.Applied, new ViewerLiveSession().Apply(envelope));
+        ViewerWorldFactory.ApplyDelta(world, delta);
+
+        var after = TerrainMeshBuilder.BuildRegions(world, zones, palette).Sum(
+            region => region.Vertices.Length / TerrainMeshBuilder.FloatsPerVertex);
+        Assert.True(after < before, $"le bloc miné doit disparaître du maillage ({before} → {after})");
     }
 
     private static WorldGrid CreateFlatGrid(int size)

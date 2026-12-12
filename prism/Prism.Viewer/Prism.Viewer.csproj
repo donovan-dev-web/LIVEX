@@ -2,6 +2,10 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Icône du produit : embarquée dans l'exécutable, elle fournit l'icône de la
+         fenêtre et de la barre des tâches sous Windows (G6-07). Le fichier existe
+         déjà dans le dépôt ; il n'est pas dupliqué dans le projet. -->
+    <ApplicationIcon>..\..\docs\assets\icons\prism-app-icon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Prism.Contracts\Prism.Contracts.csproj" />

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Prism.Contracts;
 using Prism.Core.World;
+using Prism.Host.Hosting;
 using Prism.Viewer;
 
 namespace Prism.Viewer.Tests;
@@ -159,6 +160,75 @@ public sealed class ViewerReadStreamClientTests
                         2),
                 },
             }));
+
+    /// <summary>
+    /// Le chemin réel du delta : un `region_delta` passé par la session live doit être
+    /// appliqué, sinon `Program.ApplyEnvelope` sort avant sa branche et le terrain ne
+    /// change jamais pendant un run (G6-05). Le test précédent n'appelait que
+    /// `ViewerWorldFactory.ApplyDelta`, ce qui masquait le défaut.
+    /// </summary>
+    [Fact]
+    public void RegionDeltaIsAppliedByTheLiveSession()
+    {
+        var session = new ViewerLiveSession();
+        var delta = new WorldDeltaSnapshot(
+            7,
+            0UL,
+            [
+                new WorldRegionDelta(
+                    0, 0, 0, 1, 1,
+                    [new SurfaceColumn(3, 1, 0, 0)],
+                    [],
+                    0UL),
+            ]);
+
+        var status = session.Apply(ViewerStreamEnvelope.Parse(
+            EnvelopeJson("1.0.0", 0, 7, "region_delta", Payload(delta))));
+
+        Assert.Equal(ViewerApplyStatus.Applied, status);
+        Assert.Equal(7, session.Tick);
+        Assert.Equal(0, session.LastSequence);
+        Assert.False(session.AwaitingSnapshot);
+    }
+
+    /// <summary>
+    /// La palette vient des identifiants réels du pack : le pack minimal numérote ses
+    /// matières par ordre alphabétique, donc l'eau vaut 14 et non 6 (G6-05).
+    /// </summary>
+    [Fact]
+    public void PaletteUsesThePackMaterialIds()
+    {
+        string[] keys =
+        [
+            "air", "bedrock", "chest", "coal_ore", "dirt", "farmland", "furnace", "grass",
+            "iron_ore", "leaves", "log", "planks", "sand", "stone", "water", "wheat_crop",
+            "workbench",
+        ];
+        var staticPalette = new TerrainMaterialPalette(1, 2, 3, 4, 5, 6);
+
+        var palette = TerrainMaterialPalette.FromMaterialKeys(staticPalette, keys);
+
+        Assert.Equal((ushort)14, palette.Water);
+        Assert.Equal((ushort)7, palette.Grass);
+        Assert.Equal((ushort)13, palette.Stone);
+        Assert.Equal((ushort)12, palette.Sand);
+        Assert.Equal((ushort)4, palette.Soil);
+        Assert.Equal((ushort)1, palette.Bedrock);
+        Assert.Equal((ushort)10, palette.Tree);
+        Assert.Equal((ushort)9, palette.Leaves);
+        Assert.Equal((ushort)8, palette.Ore);
+        // Le four (id 6) n'est plus pris pour de l'eau.
+        Assert.NotEqual((ushort)6, palette.Water);
+        Assert.Equal((0.20f, 0.48f, 0.68f), palette.GetColor(palette.Water, WorldZone.Forest));
+    }
+
+    [Fact]
+    public void PaletteWithoutPublishedKeysKeepsTheFallback()
+    {
+        var staticPalette = new TerrainMaterialPalette(1, 2, 3, 4, 5, 6);
+
+        Assert.Same(staticPalette, TerrainMaterialPalette.FromMaterialKeys(staticPalette, null));
+    }
 
     private static JsonElement Payload(object value) =>
         JsonSerializer.SerializeToElement(value, ProtocolJson.Options);

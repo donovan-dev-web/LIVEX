@@ -494,7 +494,7 @@ internal sealed class ViewerWindow
     private readonly ViewerAssets _assets;
     private readonly ViewerAgentPalette _agentPalette;
     private readonly ViewerHudFont _hudFont;
-    private readonly TerrainMaterialPalette _basePalette;
+    private TerrainMaterialPalette _basePalette;
     private readonly IncrementalTerrainMesher _mesher = new();
     private readonly ViewerLiveSession _session = new();
     private readonly ViewerLiveConnection _connection = new();
@@ -858,6 +858,9 @@ internal sealed class ViewerWindow
         _world = rebuilt.Grid;
         _zones = rebuilt.Zones;
         _worldFromHost = true;
+        // La palette vient des identifiants réels du pack publiés par l'hôte : la table
+        // d'assets ne sert plus qu'au monde d'aperçu, sans hôte (G6-05).
+        _basePalette = TerrainMaterialPalette.FromMaterialKeys(_assets.Palette, snapshot.MaterialKeys);
         _mesher.InvalidateAll();
         ClearGpuTerrainMeshes();
         _heatmap.Clear();
@@ -1469,9 +1472,31 @@ internal sealed class ViewerWindow
 
     public void OnClosing()
     {
+        // Arrêt coopératif et borné (G6-06) : chaque ressource est libérée séparément, et
+        // aucune exception ne remonte du rappel de fermeture. Un GetResult() non borné sur
+        // la fin du flux bloquait la boucle de rendu pendant la fermeture de la socket —
+        // le processus ne sortait pas, puis était tué ; une exception, elle, fermait le
+        // processus sans code de sortie lisible.
         _recorder?.Dispose();
-        _connection.DisposeAsync().AsTask().GetAwaiter().GetResult();
-        _embedded?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+        _recorder = null;
+        try
+        {
+            _connection.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(3));
+        }
+        catch (Exception)
+        {
+            // Flux déjà fermé ou socket en erreur : la fermeture continue.
+        }
+
+        try
+        {
+            _embedded?.DisposeAsync().AsTask().Wait(TimeSpan.FromSeconds(5));
+        }
+        catch (Exception)
+        {
+            // L'hôte embarqué a pu mourir avant le viewer : la fermeture continue.
+        }
+
         _http.Dispose();
         if (_gl is null)
         {

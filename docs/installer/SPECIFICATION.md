@@ -36,14 +36,15 @@ L'installateur installe **LIVEX**, un écosystème de simulation :
 | **ECHOS** | ingestion, analyse et API d'observation | obligatoire |
 | **Contrats** | schémas et documents de contrat entre composants | obligatoire |
 | **Ressources** | icônes, licences, mentions, fichiers de support | obligatoire |
-| **PRISM** | hôte .NET headless (`prism-host`), viewer facultatif (`prism-viewer`) et pack de contenu (`prism-content`) | composants facultatifs, embarqués |
+| **PRISM** | hôte .NET headless (`prism-host`), viewer facultatif (`prism-viewer`) et pack de contenu (`prism-content`) | hôte et pack obligatoires, viewer facultatif, embarqués |
 | **Documentation hors ligne** | documentation consultable sans réseau, en archive | module facultatif, décoché |
 
 Le **socle** — Launcher, SYNE, ECHOS et les éléments de support — est
-**embarqué** et s'installe sans réseau. **Seuls Launcher, SYNE et ECHOS sont
-obligatoires** ; les trois composants PRISM sont embarqués et proposés avec leurs
-dépendances, avec un avertissement sur les fonctionnalités perdues si
-l'utilisateur les décoche. La **documentation hors ligne** est le seul module
+**embarqué** et s'installe sans réseau. **Launcher, SYNE, ECHOS, l'hôte PRISM
+(`prism-host`) et son pack (`prism-content`) sont obligatoires** ; le viewer PRISM
+(`prism-viewer`) est le seul composant PRISM facultatif, et il se sélectionne avec
+l'hôte et le pack. Un utilisateur qui décoche le viewer perd le rendu, pas l'hôte.
+La **documentation hors ligne** est le seul module
 facultatif : c'est un **actif de la release GitHub**, acquis à la demande
 (profil `core`) ou embarqué dans la variante complète (profil `full`) ; voir
 [ADR-006](adr/ADR-006-perimetre-composants-v02.md) et

@@ -36,6 +36,10 @@ public sealed class AppHostLaunchTests
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             CreateNoWindow = true,
+            // Le Launcher est un binaire fenêtré (G6-02) et écrit sa sortie en UTF-8 :
+            // la lire avec l'encodage par défaut de la machine déformerait les accents.
+            StandardOutputEncoding = System.Text.Encoding.UTF8,
+            StandardErrorEncoding = System.Text.Encoding.UTF8,
         };
         // Hermétique : racine de composants vide, jamais la source standard de la machine.
         startInfo.Environment["LIVEX_HOME"] = isolatedHome;

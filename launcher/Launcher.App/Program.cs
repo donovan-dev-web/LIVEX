@@ -27,6 +27,17 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // Binaire fenêtré (WinExe, G6-02) : la sortie redirigée prend sinon la page de
+        // codes OEM et les accents de --check deviennent illisibles.
+        try
+        {
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+        }
+        catch (Exception exception) when (exception is IOException or PlatformNotSupportedException)
+        {
+            // Sans console attachée, l'encodage reste celui par défaut : sans conséquence.
+        }
+
         // Instance unique : le second Launcher le dit explicitement.
         if (!SingleInstanceGuard.TryAcquire(out var guard))
         {

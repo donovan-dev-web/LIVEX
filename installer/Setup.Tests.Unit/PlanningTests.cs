@@ -161,26 +161,26 @@ public class MaintenancePlannerTests
     [Fact]
     public void Retirer_Un_Composant_Facultatif_Supprime_Ses_Fichiers_Et_Met_A_Jour_L_Inventaire()
     {
-        // Le manifeste de démonstration ne porte qu'un facultatif sans fichiers (la
-        // documentation hors ligne). Ce test décrit le cas général : un facultatif
-        // livrable, retiré, dont les fichiers quittent l'inventaire.
+        // Le manifeste de démonstration ne porte qu'un facultatif, le viewer PRISM. Ce
+        // test décrit le cas général : un facultatif livrable, retiré, dont les fichiers
+        // quittent l'inventaire.
         var baseManifest = DemoWorld.CreateManifest();
-        var optional = baseManifest.Components.Single(c => c.Id == "prism-content") with
+        var optional = baseManifest.Components.Single(c => c.Id == "prism-viewer") with
         {
-            Files = new[] { new FileEntry("components/prism-content/pack.json", 1_024, "sha256-demo") },
+            Files = new[] { new FileEntry("components/prism-viewer/viewer.json", 1_024, "sha256-demo") },
             Acquisition = new AcquisitionDescriptor("payload", null, null, null, null, null, null, null),
         };
         var manifest = baseManifest with
         {
             Components = baseManifest.Components
-                .Select(c => c.Id == "prism-content" ? optional : c)
+                .Select(c => c.Id == "prism-viewer" ? optional : c)
                 .ToArray(),
             Files = baseManifest.Files.Concat(optional.Files).ToArray(),
         };
 
         var plan = MaintenancePlanner.Plan(new MaintenanceRequest(
             Record(), MaintenanceOperation.ManageComponents,
-            Manifest: manifest, RemoveComponents: new[] { "prism-content" }));
+            Manifest: manifest, RemoveComponents: new[] { "prism-viewer" }));
 
         Assert.Single(plan.Actions.OfType<DeleteFileAction>());
         Assert.Contains(plan.Actions, action => action is UpdateInventoryAction);

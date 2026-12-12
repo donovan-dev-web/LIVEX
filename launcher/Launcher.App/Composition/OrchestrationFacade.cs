@@ -228,14 +228,28 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     /// <summary>
     /// Charge la pile puis ouvre le viewer : hôte préparé, SYNE en attente (cognition
     /// construite, « ready »), viewer en dernier. Aucun tick avant le Play du viewer.
+    /// La population et la graine viennent de la configuration de l'expérience : le mode
+    /// viewer ne fixe plus « 12 agents » (G6-03).
     /// </summary>
     public async Task<PrismEngineStart> StartPrismViewerSessionAsync(
         string? restoreCheckpointId,
-        double ticksPerSecond)
+        double ticksPerSecond,
+        int agentCount,
+        long seed)
     {
         if (!double.IsFinite(ticksPerSecond) || ticksPerSecond <= 0)
         {
             return new PrismEngineStart("la cadence PRISM doit être un nombre fini strictement positif", null, null, null);
+        }
+
+        if (agentCount <= 0)
+        {
+            return new PrismEngineStart("le nombre d'agents PRISM doit être strictement positif", null, null, null);
+        }
+
+        if (seed < 0)
+        {
+            return new PrismEngineStart("la graine PRISM doit être un entier positif ou nul", null, null, null);
         }
 
         string checkpointRoot = Path.Combine(_workspaceRoot, "checkpoints");
@@ -245,11 +259,12 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         var hostArguments = new List<string>
         {
             "--prepare",
+            "--seed", seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
             "--checkpoint-dir", prismCheckpointDirectory,
         };
         var syneArguments = new List<string>
         {
-            "--prism-agents", "12",
+            "--prism-agents", agentCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
             "--prism-content-dir",
             "--prism-standby",
             "--prism-checkpoint-dir", syneCheckpointDirectory,
@@ -464,12 +479,28 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         }
     }
 
-    /// <summary>Arrête la session PRISM dans l'ordre inverse du démarrage.</summary>
+    /// <summary>
+    /// Arrête la session PRISM dans l'ordre inverse du démarrage. Un composant qui refuse
+    /// de s'arrêter ne laisse pas les autres allumés : chaque arrêt est isolé, l'échec est
+    /// journalisé et la boucle continue (règle G6-06).
+    /// </summary>
     public async Task StopPrismSessionAsync()
     {
         foreach (var componentId in new[] { "prism-viewer", "syne", "prism-host" })
         {
-            await StopComponentAsync(componentId).ConfigureAwait(false);
+            try
+            {
+                var error = await StopComponentAsync(componentId).ConfigureAwait(false);
+                if (error is not null)
+                {
+                    _journal.Info("PrismSessionStop", $"{componentId} : {error}");
+                }
+            }
+            catch (Exception exception)
+            {
+                // L'arrêt d'un composant ne doit jamais faire tomber les autres ni le Launcher.
+                _journal.Fail("PrismSessionStop", $"{componentId} : arrêt en échec — {exception.Message}");
+            }
         }
     }
 
@@ -1169,6 +1200,9 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
 
         // Nettoyage d'une fin de processus, exactement une fois : publié par l'événement
         // quand l'instance est enregistrée, sinon pris en charge par le thread de démarrage.
+        // Il s'exécute sur un fil de pool : une exception ici ne doit jamais remonter, car
+        // elle terminerait le Launcher entier — un composant qui meurt ne tue pas les
+        // autres (G6-06).
         void FinishExit()
         {
             ProcessExitedEventArgs exit;
@@ -1183,29 +1217,36 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
                 exit = observedExit;
             }
 
-            _processes.Exited -= OnExited;
-            _orchestration.Registry.Remove(instanceId);
-            _ports.Release(instanceId);
-            lock (_gate)
+            try
             {
-                if (_managed.TryGetValue(componentId, out var current) && current.InstanceId == instanceId)
+                _processes.Exited -= OnExited;
+                _orchestration.Registry.Remove(instanceId);
+                _ports.Release(instanceId);
+                lock (_gate)
                 {
-                    _managed.Remove(componentId);
+                    if (_managed.TryGetValue(componentId, out var current) && current.InstanceId == instanceId)
+                    {
+                        _managed.Remove(componentId);
+                    }
+                }
+
+                var stoppingNow = false;
+                lock (_gate)
+                {
+                    stoppingNow = _stopping.Contains(instanceId);
+                }
+
+                if (!stoppingNow)
+                {
+                    // Fin non demandée : le composant passe Défaillant avec la cause normalisée.
+                    var at = DateTimeOffset.UtcNow;
+                    _orchestration.ApplyHealth(instanceId, StateRules.ProcessLost(at, exit.ExitCode, exit.Outcome));
+                    LifecycleReported?.Invoke(this, $"{DisplayName(componentId)} terminé de façon inattendue (code {exit.ExitCode})");
                 }
             }
-
-            var stoppingNow = false;
-            lock (_gate)
+            catch (Exception exception)
             {
-                stoppingNow = _stopping.Contains(instanceId);
-            }
-
-            if (!stoppingNow)
-            {
-                // Fin non demandée : le composant passe Défaillant avec la cause normalisée.
-                var at = DateTimeOffset.UtcNow;
-                _orchestration.ApplyHealth(instanceId, StateRules.ProcessLost(at, exit.ExitCode, exit.Outcome));
-                LifecycleReported?.Invoke(this, $"{DisplayName(componentId)} terminé de façon inattendue (code {exit.ExitCode})");
+                _journal.Warn("ProcessExit", $"{instanceId} : nettoyage de sortie en échec — {exception.Message}", null, instanceId);
             }
         }
 

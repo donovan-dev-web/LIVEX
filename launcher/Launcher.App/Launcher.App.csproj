@@ -1,7 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <OutputType>Exe</OutputType>
+    <!-- Application de bureau : aucune fenêtre d'invite de commande au double clic
+         (G6-02). WinExe construit un binaire de sous-système graphique ; sortie
+         standard et erreur restent lisibles en ligne de commande. -->
+    <OutputType>WinExe</OutputType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\livex.ico</ApplicationIcon>
     <AssemblyName>livex-launcher</AssemblyName>

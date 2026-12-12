@@ -42,8 +42,25 @@ public class ShippedManifestTests
 
         Assert.Equal(new[] { "syne" }, shipped.Components.Single(c => c.Id == "echos").Requires);
         Assert.Equal(new[] { "prism-content" }, shipped.Components.Single(c => c.Id == "prism-host").Requires);
-        Assert.Equal(new[] { "prism-host" }, shipped.Components.Single(c => c.Id == "prism-viewer").Requires);
+        Assert.Equal(
+            new[] { "prism-host", "prism-content" },
+            shipped.Components.Single(c => c.Id == "prism-viewer").Requires);
         Assert.Empty(shipped.Components.Single(c => c.Id == "launcher").Requires);
+    }
+
+    /// <summary>
+    /// G6-01 : l'hôte PRISM est obligatoire, seul le viewer est facultatif, et le pack de
+    /// contenu suit l'hôte. Le manifeste exprime la dépendance ; aucun code ne la suppose.
+    /// </summary>
+    [Fact]
+    public void L_Hote_Prism_Est_Obligatoire_Et_Le_Pack_Suit_L_Hote()
+    {
+        var shipped = ShippedManifest.Load();
+
+        Assert.True(shipped.Components.Single(c => c.Id == "prism-host").Mandatory);
+        Assert.True(shipped.Components.Single(c => c.Id == "prism-content").Mandatory);
+        Assert.False(shipped.Components.Single(c => c.Id == "prism-viewer").Mandatory);
+        Assert.Contains("prism-content", shipped.Components.Single(c => c.Id == "prism-viewer").Requires);
     }
 
     [Fact]

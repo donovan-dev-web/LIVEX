@@ -237,6 +237,39 @@ Chaque lot renvoie au relevé détaillé, qui nomme la page, la phrase fautive e
 
 ---
 
+## 10. G6 — constats de recette
+
+**Origine** : recette d'installation sur machine neuve (G6) jouée par le propriétaire ; le paquet s'installe et le Launcher s'ouvre, mais G6 échoue. Les huit constats ci-dessous sont ceux du propriétaire, dans son ordre, sans ajout ni retrait. Une cause trouvée par un audit est citée par renvoi, jamais recopiée.
+
+**Rapport de référence** : [AUDIT — fidélité du viewer PRISM](../reviews/AUDIT-VIEWER-PRISM-2026-12-12.md), commit `8115652`. Il établit les causes de G6-03, G6-05 et G6-06.
+
+**Gravités employées** : *bloquant* — la recette ne peut pas passer ; *majeur* — la recette passe mais le produit est faux à l'usage ; *modéré* — gêne sans fausser le résultat ; *à ouvrir* — lot de travail, pas un défaut isolé.
+
+| Id | Constat | Gravité | État | Renvoi |
+| :-- | :-- | :-- | :-- | :-- |
+| **G6-01** | PRISM rangé dans les modules optionnels alors que l'hôte est obligatoire ; seul le viewer est optionnel. Le pack de contenu doit venir par défaut avec le viewer, sans lui le viewer ne montre rien. | Majeur | Corrigé le 12 décembre 2026 | §10.1, `installer/build/components.json` |
+| **G6-02** | Le démarrage du Launcher laisse une fenêtre d'invite de commande visible à l'écran. | Majeur | Corrigé le 12 décembre 2026 | §10.1, `launcher/Launcher.App` |
+| **G6-03** | Simulation en mode viewer à 12 agents : agents immobiles, allers-retours. | Majeur | Corrigé le 12 décembre 2026, côté configuration ; reste ouvert côté décision SYNE | ›§10.1, audit axes 3 et 4 |
+| **G6-04** | Deux cartes PRISM sur l'écran d'accueil au lieu d'une seule avec sélecteur host / host+viewer. Correction déjà demandée, non faite. | Majeur | Corrigé le 12 décembre 2026 | §10.1, lot S3 |
+| **G6-05** | Viewer incomplet : pas d'eau, terrain non mis à jour après minage ou dépôt de blocs. | Bloquant | Corrigé le 12 décembre 2026 | ›§10.1, audit axes 1 et 2 |
+| **G6-06** | À l'arrêt d'une simulation, tout plante et le Launcher se ferme. | Bloquant | Corrigé le 12 décembre 2026 | §10.1, `ViewerControlServer`, `OrchestrationFacade` |
+| **G6-07** | Le viewer n'a pas d'icône dans la barre des tâches alors que l'icône existe dans le dépôt. | Modéré | Corrigé le 12 décembre 2026 | §10.1, `Prism.Viewer.csproj` |
+| **G6-08** | Une passe d'audit UI/UX et design pour un vrai produit V2. | À ouvrir | Lot ouvert, hors correction de recette | Lot S7 (§8.2) ; rapport à produire |
+
+**Détail des corrections** : [rapport de correction G6](../reviews/REV-71-RECETTE-G6-CORRECTIONS-2026-12-12.md).
+
+### 10.1 Ce que la correction a changé, et ce qu'elle n'a pas changé
+
+- **G6-01** : `prism-host` devient `mandatory`, `prism-content` devient une dépendance livrée avec l'hôte (`requires` sur l'hôte, sélectionnée avec lui), `prism-viewer` reste `optional` et exige l'hôte et le pack.
+- **G6-02** : le Launcher est construit en application fenêtrée ; aucun processus de la pile n'ouvre de console.
+- **G6-03** : le mode viewer lit la population, la graine et le pack de l'expérience ; il n'y a plus de valeur codée en dur. L'origine des trajectoires (placement au coin, oscillation de cible) reste un sujet SYNE, décrit dans le rapport.
+- **G6-04** : une seule carte PRISM, avec un sélecteur *Hôte* / *Hôte + viewer*.
+- **G6-05** : la session live applique `region_delta` ; la palette et l'atlas viennent des identifiants réels du pack publiés dans l'instantané.
+- **G6-06** : l'arrêt est coopératif et borné ; la mort d'un composant ne ferme plus les autres ni le Launcher.
+- **G6-07** : icône d'application et de fenêtre déclarée dans le projet viewer et dans les manifestes.
+
+---
+
 ## Points restés ouverts dans ce document
 
 - Pas de dates : aucune jalon daté ne sera fixé avant consolidation des phase 2-4.
@@ -251,3 +284,4 @@ Chaque lot renvoie au relevé détaillé, qui nomme la page, la phrase fautive e
 | 9 décembre 2026 | Ajout de la phase de réveil du site publié (section 8, devenue section 9) | Relevé du 9 décembre 2026 comparant le site publié au dépôt ([relevé](../reviews/CORRECTIONS-SITE-2026-12-09.md)) ; travail différé après clôture de la revue de consolidation V2 |
 | 9 décembre 2026 | Ajout de la phase de nettoyage (section 9, devenue section 8) | Décisions du propriétaire du 9 décembre 2026 et inventaire factuel du même jour (§8.1) |
 | 9 décembre 2026 | Décisions D1 à D5 et inversion des phases : nettoyage (§8) avant site (§9, dernière étape) | Arbitrages du propriétaire du 9 décembre 2026 : ordre des phases, `stash@{0}` abandonné, deux composants PRISM conservés (host et viewer), profil `full` défini, module nommé PRISM |
+| 12 décembre 2026 | Ajout de la section 10 « G6 — constats de recette » (G6-01 à G6-08) | Les huit constats du propriétaire après la recette G6 sur machine neuve ; aucun point omis, chacun avec identifiant, gravité, état et renvoi |

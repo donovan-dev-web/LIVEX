@@ -101,13 +101,25 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
         return Task.FromResult(PrismStartResult);
     }
 
-    public Task<PrismEngineStart> StartPrismViewerSessionAsync(string? restoreCheckpointId, double ticksPerSecond)
+    public Task<PrismEngineStart> StartPrismViewerSessionAsync(
+        string? restoreCheckpointId,
+        double ticksPerSecond,
+        int agentCount,
+        long seed)
     {
         PrismStartCalls++;
         RestoreCheckpointId = restoreCheckpointId;
         PrismTicksPerSecond = ticksPerSecond;
+        PrismAgentCount = agentCount;
+        PrismSeed = seed;
         return Task.FromResult(PrismStartResult);
     }
+
+    /// <summary>Population transmise au mode viewer par le formulaire d'expérience.</summary>
+    public int? PrismAgentCount { get; private set; }
+
+    /// <summary>Graine transmise au mode viewer par le formulaire d'expérience.</summary>
+    public long? PrismSeed { get; private set; }
 
     public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
 
@@ -521,7 +533,8 @@ public sealed class ReportProvenanceTests : IDisposable
 
         viewModel.RefreshFromRegistry();
 
-        Assert.Equal(["syne", "echos", "prism-host"], viewModel.Components.Select(component => component.Id));
+        // G6-04 : une seule carte PRISM, à la place des deux entrées hôte / viewer.
+        Assert.Equal(["syne", "prism", "echos"], viewModel.Components.Select(component => component.Id));
         var syne = viewModel.Components[0];
         Assert.Equal("syne", syne.RuntimeComponentId);
         Assert.Equal("Moteur — réel", syne.Subtitle);

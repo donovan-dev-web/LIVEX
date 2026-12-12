@@ -21,9 +21,9 @@ Les identifiants et les versions ci-dessous **recopient** `installer/build/compo
 | `launcher` | 0.1.0 | obligatoire | `core/launcher` | arbre publié du Launcher |
 | `syne` | 0.19.0 | obligatoire | `components/syne` | `Simulation.Console.exe` / `Simulation.Console`, manifeste `syne/component.json` |
 | `echos` | 0.1.0 | obligatoire, requiert `syne` | `components/echos` | `echos-launcher.cmd` / `echos-launcher`, manifeste `echos/component.json` |
-| `prism-host` | 2.0.0-preview.1 | facultatif, requiert `prism-content` | `components/prism-host` | `bin/prism-host.exe` / `bin/prism-host` |
-| `prism-viewer` | 2.0.0-preview.1 | facultatif, requiert `prism-host` | `components/prism-viewer` | `bin/Prism.Viewer.exe` / `bin/Prism.Viewer` |
-| `prism-content` | 0.1.0 | facultatif | `components/prism-content` | pack de contenu minimal |
+| `prism-host` | 2.0.0-preview.1 | obligatoire, requiert `prism-content` | `components/prism-host` | `bin/prism-host.exe` / `bin/prism-host` |
+| `prism-viewer` | 2.0.0-preview.1 | facultatif, requiert `prism-host` et `prism-content` | `components/prism-viewer` | `bin/Prism.Viewer.exe` / `bin/Prism.Viewer` |
+| `prism-content` | 0.1.0 | obligatoire | `components/prism-content` | pack de contenu minimal |
 | `resources` | 1.0.0 | obligatoire | `assets` | icônes et ressources partagées |
 
 ## 3. Dépendances entre composants
@@ -32,8 +32,14 @@ Les identifiants et les versions ci-dessous **recopient** `installer/build/compo
 | :-- | :-- | :-- |
 | `echos` | `syne` | ECHOS n'est proposé que si SYNE est installé |
 | `prism-host` | `prism-content` | Le host n'est proposé qu'avec son pack de contenu |
-| `prism-viewer` | `prism-host` | Le viewer n'est proposé qu'avec le host |
-| `launcher`, `syne`, `resources` | — | Aucune dépendance |
+| `prism-viewer` | `prism-host`, `prism-content` | Le viewer n'est proposé qu'avec le host et son pack |
+| `launcher`, `syne`, `prism-content`, `resources` | — | Aucune dépendance |
+
+**PRISM est obligatoire à l'hôte.** `prism-host` et son pack `prism-content`
+forment le socle PRISM : l'hôte porte l'état autoritaire du monde et le pack le
+contenu qu'il compile. Seul `prism-viewer` est facultatif ; il requiert l'hôte et
+le pack, et se sélectionne avec eux, jamais seul. Le pack n'est donc jamais
+proposé sans l'hôte ni l'hôte sans le pack.
 
 `installer/Setup.Core` vérifie ces dépendances avant de poser un composant. Le socle et les trois composants PRISM sont dans la charge utile des deux profils ; le profil `core` laisse la documentation hors ligne à la demande, le profil `full` l'embarque.
 

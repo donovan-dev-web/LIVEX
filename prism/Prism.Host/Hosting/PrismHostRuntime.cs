@@ -164,7 +164,11 @@ public sealed record GeneratedWorldSnapshot(
     StructureIntegritySnapshot[] StructureIntegrity,
     ActiveStructureEffect[] ActiveStructureEffects,
     AgentEntitySnapshot[]? Agents = null,
-    GroundItem[]? GroundItems = null);
+    GroundItem[]? GroundItems = null,
+    // Table des matières du pack compilé, indexée par identifiant de bloc. Additive : sans
+    // elle, un client ne peut pas connaître la matière d'un identifiant et doit deviner
+    // (c'est la cause de l'eau invisible et de l'herbe orange, G6-05).
+    string[]? MaterialKeys = null);
 
 public sealed record AgentEntitySnapshotEnvelope(
     long Tick,
@@ -257,7 +261,8 @@ public sealed class PrismHostRuntime : IWorldHost
                         _generatedWorld,
                         _lastCompletedTick,
                         _construction,
-                        _agentLifecycle);
+                        _agentLifecycle,
+                        MaterialKeys());
             }
         }
     }
@@ -448,7 +453,8 @@ public sealed class PrismHostRuntime : IWorldHost
                             _generatedWorld,
                             _lastCompletedTick,
                             _construction,
-                            _agentLifecycle),
+                            _agentLifecycle,
+                            MaterialKeys()),
                         ToContentDefinition(_compiledPack)),
                     ProtocolJson.Options)), replaceExisting);
         }
@@ -1012,7 +1018,8 @@ public sealed class PrismHostRuntime : IWorldHost
                 _generatedWorld,
                 snapshotTick,
                 _construction,
-                _agentLifecycle);
+                _agentLifecycle,
+                MaterialKeys());
         // Un viewer qui se branche au milieu d'un run doit voir les agents déjà
         // incarnés : sans eux dans cet instantané, il affiche « AGENTS: 0 » jusqu'à
         // la prochaine révision du cycle de vie, qui peut n'arriver jamais.
@@ -1037,7 +1044,8 @@ public sealed class PrismHostRuntime : IWorldHost
         WorldGenerationResult generatedWorld,
         long tick,
         StructureConstructionSystem? construction,
-        AgentLifecycleSystem? agentLifecycle)
+        AgentLifecycleSystem? agentLifecycle,
+        string[]? materialKeys = null)
     {
         var grid = generatedWorld.Grid;
         var columns = new SurfaceColumn[checked(grid.Width * grid.Height)];
@@ -1082,7 +1090,29 @@ public sealed class PrismHostRuntime : IWorldHost
                 .ToArray() ?? [],
             construction?.GetActiveEffects().ToArray() ?? [],
             agentLifecycle?.SnapshotAgents() ?? [],
-            agentLifecycle?.SnapshotGroundItems() ?? []);
+            agentLifecycle?.SnapshotGroundItems() ?? [],
+            materialKeys);
+    }
+
+    /// <summary>
+    /// Table identifiant → clé de matière du pack compilé. `StableIdRegistry` attribue
+    /// l'identifiant par rang alphabétique : seule cette table dit quels blocs sont de l'eau.
+    /// </summary>
+    private string[]? MaterialKeys()
+    {
+        var materials = _compiledPack?.Registries.Materials;
+        if (materials is null || materials.Count == 0)
+        {
+            return null;
+        }
+
+        var keys = new string[materials.Count];
+        for (var id = 0; id < materials.Count; id++)
+        {
+            keys[id] = materials.GetKey((ushort)id);
+        }
+
+        return keys;
     }
 
     private static WorldDeltaSnapshot? CreateWorldDelta(

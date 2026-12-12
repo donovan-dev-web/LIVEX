@@ -760,7 +760,11 @@ public sealed class StubFacade : IOrchestrationFacade
         Task.FromResult(new PrismEngineStart("hôte PRISM arrêté dans la maquette", null, null, null));
 
     /// <inheritdoc />
-    public Task<PrismEngineStart> StartPrismViewerSessionAsync(string? restoreCheckpointId, double ticksPerSecond) =>
+    public Task<PrismEngineStart> StartPrismViewerSessionAsync(
+        string? restoreCheckpointId,
+        double ticksPerSecond,
+        int agentCount,
+        long seed) =>
         Task.FromResult(new PrismEngineStart("session viewer non démarrée dans la maquette", null, null, null));
 
     /// <inheritdoc />

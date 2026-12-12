@@ -278,6 +278,14 @@ public sealed class MainWindowViewModel : ObservableObject
         }
 
         var row = Components.FirstOrDefault(component => component.Id == componentId);
+        if (string.Equals(componentId, "prism", StringComparison.Ordinal))
+        {
+            // La carte PRISM n'est pas un composant unique : elle pilote le mode choisi,
+            // comme les boutons de l'écran PRISM (G6-04).
+            _ = row is { IsRunning: true } ? StopPrismAsync() : StartPrismAsync();
+            return;
+        }
+
         var runtimeComponentId = row?.RuntimeComponentId;
         if (string.IsNullOrWhiteSpace(runtimeComponentId))
         {
@@ -691,6 +699,22 @@ public sealed class MainWindowViewModel : ObservableObject
     /// <summary>Vrai quand le mode PRISM verrouille l'écran Expériences (modes mutuellement exclusifs).</summary>
     public bool IsExperienceLocked => IsPrismRunning;
 
+    /// <summary>
+    /// Population du mode viewer : celle de l'expérience, lue sur le même champ que la
+    /// campagne (« Agents initiaux »). Aucune valeur propre au viewer n'est introduite (G6-03).
+    /// </summary>
+    private int PrismAgentCount =>
+        int.TryParse(AgentCountInput, NumberStyles.None, CultureInfo.InvariantCulture, out var agents) &&
+        agents > 0
+            ? agents
+            : new ExperimentDefinition().AgentCount;
+
+    /// <summary>Graine du mode viewer : celle de l'expérience (« Graine de base ») (G6-03).</summary>
+    private long PrismSeed =>
+        long.TryParse(BaseSeedInput, NumberStyles.Integer, CultureInfo.InvariantCulture, out var seed)
+            ? seed
+            : new ExperimentDefinition().BaseSeed;
+
     private async Task StartPrismAsync()
     {
         _ = double.TryParse(
@@ -699,16 +723,28 @@ public sealed class MainWindowViewModel : ObservableObject
             CultureInfo.InvariantCulture,
             out var ticksPerSecond);
         PrismStatus = IsPrismModeViewer
-            ? "Chargement de la pile : hôte PRISM, SYNE, puis viewer…"
+            ? $"Chargement de la pile : hôte PRISM, SYNE ({PrismAgentCount} agents, graine {PrismSeed}), puis viewer…"
             : "Démarrage de l'hôte PRISM…";
         PrismRunState = string.Empty;
-        var result = IsPrismModeViewer
-            ? await _orchestration.StartPrismViewerSessionAsync(
-                string.IsNullOrWhiteSpace(PrismRestoreCheckpointId)
-                    ? null
-                    : PrismRestoreCheckpointId.Trim(),
-                ticksPerSecond).ConfigureAwait(true)
-            : await _orchestration.StartPrismHostAsync(ticksPerSecond).ConfigureAwait(true);
+        PrismEngineStart result;
+        try
+        {
+            result = IsPrismModeViewer
+                ? await _orchestration.StartPrismViewerSessionAsync(
+                    string.IsNullOrWhiteSpace(PrismRestoreCheckpointId)
+                        ? null
+                        : PrismRestoreCheckpointId.Trim(),
+                    ticksPerSecond,
+                    PrismAgentCount,
+                    PrismSeed).ConfigureAwait(true)
+                : await _orchestration.StartPrismHostAsync(ticksPerSecond).ConfigureAwait(true);
+        }
+        catch (Exception exception)
+        {
+            // Un démarrage en échec est rapporté, jamais fatal (G6-06).
+            result = new PrismEngineStart($"démarrage en échec : {exception.Message}", null, null, null);
+        }
+
         if (result.Error is not null)
         {
             _prismComponentId = null;
@@ -783,14 +819,26 @@ public sealed class MainWindowViewModel : ObservableObject
             return;
         }
 
-        await _orchestration.StopPrismSessionAsync().ConfigureAwait(true);
-        _prismComponentId = null;
-        IsPrismRunning = false;
-        PrismControlUrl = string.Empty;
-        PrismObserveUrl = string.Empty;
-        PrismRunState = string.Empty;
-        PrismStatus = "Session PRISM arrêtée. Le mode Expérience est de nouveau disponible.";
-        RefreshFromRegistry();
+        // L'arrêt aboutit toujours à un état cohérent : un composant récalcitrant est
+        // journalisé, la session repasse à l'état arrêté et le Launcher reste ouvert (G6-06).
+        try
+        {
+            await _orchestration.StopPrismSessionAsync().ConfigureAwait(true);
+            PrismStatus = "Session PRISM arrêtée. Le mode Expérience est de nouveau disponible.";
+        }
+        catch (Exception exception)
+        {
+            PrismStatus = $"Session PRISM arrêtée avec incidents : {exception.Message}";
+        }
+        finally
+        {
+            _prismComponentId = null;
+            IsPrismRunning = false;
+            PrismControlUrl = string.Empty;
+            PrismObserveUrl = string.Empty;
+            PrismRunState = string.Empty;
+            RefreshFromRegistry();
+        }
     }
 
     /// <summary>Profil sélectionné dans la vue Configuration.</summary>
@@ -1026,7 +1074,37 @@ public sealed class MainWindowViewModel : ObservableObject
             rows.Add(engineRow);
         }
 
-        foreach (var row in snapshot.Where(row => row.Id != "syne"))
+        // Une seule carte PRISM (G6-04) : l'hôte et le viewer sont deux composants d'un même
+        // module, pas deux cartes. La carte montre l'état de la pile ; la bascule démarre ou
+        // arrête le mode choisi sur l'écran PRISM (« Hôte » ou « Hôte + viewer »).
+        var prismRows = snapshot.Where(row => row.Id is "prism-host" or "prism-viewer").ToArray();
+        if (prismRows.Length > 0)
+        {
+            var host = prismRows.FirstOrDefault(row => row.Id == "prism-host");
+            var viewer = prismRows.FirstOrDefault(row => row.Id == "prism-viewer");
+            var reference = prismRows.FirstOrDefault(row => row.IsRunning) ?? host ?? prismRows[0];
+            var prismRow = new ComponentRowViewModel
+            {
+                Id = "prism",
+                RuntimeComponentId = "prism",
+                InstanceId = reference.InstanceId,
+                Name = "PRISM",
+                Version = host?.Version ?? reference.Version,
+                Subtitle = IsPrismModeViewer
+                    ? "Monde 2,5D — hôte + viewer"
+                    : "Monde 2,5D — hôte seul",
+                Technology = host?.Technology ?? reference.Technology,
+                Description = IsPrismModeViewer
+                    ? "Hôte autoritaire, SYNE couplé et viewer de rendu : le mode viewer ajoute le rendu au même monde."
+                    : "Hôte autoritaire du monde : instantanés, flux de lecture et API de contrôle. Le mode viewer s'ajoute depuis l'écran PRISM.",
+                Accent = host?.Accent ?? reference.Accent,
+                IsAvailable = host is { IsAvailable: true } || viewer is { IsAvailable: true },
+            };
+            prismRow.Update(reference.StateLabel, reference.Cause, reference.ProcessId);
+            rows.Add(prismRow);
+        }
+
+        foreach (var row in snapshot.Where(row => row.Id is not ("syne" or "prism-host" or "prism-viewer")))
         {
             rows.Add(row);
         }
@@ -1812,7 +1890,11 @@ public interface IOrchestrationFacade
     /// Charge hôte PRISM + SYNE en attente, attend la disponibilité de la pile,
     /// puis ouvre le viewer. Rend l'URL de contrôle du viewer.
     /// </summary>
-    Task<PrismEngineStart> StartPrismViewerSessionAsync(string? restoreCheckpointId, double ticksPerSecond);
+    Task<PrismEngineStart> StartPrismViewerSessionAsync(
+        string? restoreCheckpointId,
+        double ticksPerSecond,
+        int agentCount,
+        long seed);
 
     /// <summary>Relaye Play/Pause/Stop/Quit au viewer (qui pilote l'hôte).</summary>
     Task<string?> PrismRunControlAsync(string action);

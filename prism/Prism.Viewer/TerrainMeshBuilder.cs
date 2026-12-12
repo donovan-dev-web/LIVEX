@@ -21,6 +21,52 @@ public sealed record TerrainMaterialPalette(
     public bool HasLayer(ViewerLayer layer) =>
         ActiveLayers is not null && Array.IndexOf(ActiveLayers, layer) >= 0;
 
+    /// <summary>
+    /// Palette dérivée des identifiants réels du pack publiés dans l'instantané du monde.
+    /// `materialKeys` est indexé par identifiant : la clé d'un identifiant est sa position.
+    /// Le pack numérote ses matières par ordre alphabétique (`StableIdRegistry`), donc une
+    /// table figée (eau = 6 par exemple) désigne une autre matière. Sans table publiée, la
+    /// palette fournie en repli reste utilisée telle quelle.
+    /// </summary>
+    public static TerrainMaterialPalette FromMaterialKeys(
+        TerrainMaterialPalette fallback,
+        IReadOnlyList<string>? materialKeys)
+    {
+        ArgumentNullException.ThrowIfNull(fallback);
+        if (materialKeys is null || materialKeys.Count == 0)
+        {
+            return fallback;
+        }
+
+        var idsByKey = new Dictionary<string, ushort>(materialKeys.Count, StringComparer.Ordinal);
+        for (var id = 0; id < materialKeys.Count; id++)
+        {
+            var key = materialKeys[id];
+            if (!string.IsNullOrWhiteSpace(key))
+            {
+                idsByKey[key] = (ushort)id;
+            }
+        }
+
+        // Une matière absente du pack vaut 0 (air) : elle ne doit jamais hériter d'un ancien
+        // identifiant figé. Sans cela, un pack sans eau aurait encore « eau = 6 » et le four
+        // (id 6 du pack minimal) serait dessiné comme de l'eau.
+        ushort Id(string key) => idsByKey.TryGetValue(key, out var id) ? id : (ushort)0;
+
+        return fallback with
+        {
+            Grass = Id("grass"),
+            Sand = Id("sand"),
+            Stone = Id("stone"),
+            Soil = Id("dirt"),
+            Bedrock = Id("bedrock"),
+            Water = Id("water"),
+            Ore = Id("iron_ore"),
+            Tree = Id("log"),
+            Leaves = Id("leaves"),
+        };
+    }
+
     public (float R, float G, float B) GetColor(ushort materialId, WorldZone zone)
     {
         if (ZoneOverlay || HasLayer(ViewerLayer.Zones))

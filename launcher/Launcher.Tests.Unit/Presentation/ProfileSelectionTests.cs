@@ -212,7 +212,11 @@ public sealed class ProfileSelectionTests
         public Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond) =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
 
-        public Task<PrismEngineStart> StartPrismViewerSessionAsync(string? restoreCheckpointId, double ticksPerSecond) =>
+        public Task<PrismEngineStart> StartPrismViewerSessionAsync(
+            string? restoreCheckpointId,
+            double ticksPerSecond,
+            int agentCount,
+            long seed) =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
 
         public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);

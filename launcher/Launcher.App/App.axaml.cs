@@ -69,6 +69,29 @@ public sealed class App : Avalonia.Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
+            // Garde-fous d'exécution (G6-06) : une erreur venue d'un fil de pool, d'une tâche
+            // abandonnée ou du fil d'interface est journalisée, jamais fatale. Sans eux, la
+            // moindre exception d'observation pendant un arrêt fermait la fenêtre et le
+            // Launcher avec elle. Un composant qui meurt ne tue ni les autres ni l'interface.
+            AppDomain.CurrentDomain.UnhandledException += (_, args) =>
+                _composition.Journal.Fail(
+                    "Unhandled",
+                    args.ExceptionObject is Exception failure
+                        ? failure.ToString()
+                        : "exception non gérée sans détail");
+            TaskScheduler.UnobservedTaskException += (_, args) =>
+            {
+                args.SetObserved();
+                _composition.Journal.Warn("UnobservedTask", args.Exception.GetBaseException().Message);
+            };
+            Dispatcher.UIThread.UnhandledException += (_, args) =>
+            {
+                args.Handled = true;
+                _composition.Journal.Fail(
+                    "UnhandledUi",
+                    args.Exception?.ToString() ?? "exception d'interface sans détail");
+            };
+
             var facade = _composition.Facade;
             var viewModel = new Presentation.ViewModel.MainWindowViewModel(facade);
             facade.CampaignProgressChanged += (_, progress) =>
@@ -155,9 +178,18 @@ public sealed class App : Avalonia.Application
             // La surface HTTP et les processus lancés sont libérés à la fermeture.
             desktop.ShutdownRequested += (_, _) =>
             {
-                analysis.Dispose();
-                consoles.Dispose();
-                _composition.Dispose();
+                // La fermeture libère ce qu'elle peut : un échec de libération ne doit pas
+                // empêcher la fermeture de la fenêtre (G6-06).
+                try
+                {
+                    analysis.Dispose();
+                    consoles.Dispose();
+                    _composition.Dispose();
+                }
+                catch (Exception exception)
+                {
+                    _composition.Journal.Fail("Shutdown", $"libération incomplète : {exception.Message}");
+                }
             };
         }
 

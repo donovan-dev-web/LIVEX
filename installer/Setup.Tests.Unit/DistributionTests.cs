@@ -23,9 +23,11 @@ public class DemoWorldTests
         var manifest = DemoWorld.CreateManifest();
         var mandatory = manifest.Components.Where(c => c.Mandatory).Select(c => c.Id).ToArray();
 
-        Assert.Equal(new[] { "launcher", "syne", "echos", "resources" }, mandatory);
+        // G6-01 : l'hôte PRISM et son pack de contenu sont obligatoires ; seul le viewer
+        // est facultatif.
+        Assert.Equal(new[] { "launcher", "syne", "echos", "prism-host", "prism-content", "resources" }, mandatory);
         Assert.Equal(
-            new[] { "prism-host", "prism-viewer", "prism-content" },
+            new[] { "prism-viewer" },
             manifest.Components.Where(c => !c.Mandatory).Select(c => c.Id));
     }
 
@@ -34,9 +36,9 @@ public class DemoWorldTests
     {
         var selection = DemoWorld.DefaultSelection();
 
-        Assert.DoesNotContain("prism-host", selection);
+        Assert.Contains("prism-host", selection);
         Assert.DoesNotContain("prism-viewer", selection);
-        Assert.DoesNotContain("prism-content", selection);
+        Assert.Contains("prism-content", selection);
         Assert.Equal(DemoWorld.CreateComponents().Where(c => c.Mandatory).Select(c => c.Id), selection);
     }
 
