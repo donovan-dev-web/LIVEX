@@ -3,7 +3,7 @@
 **Objet** : la table des matières proposée pour l'édition 2, avec l'objectif, la longueur cible, les sources et l'état de préparation de chaque chapitre.
 **Base** : `EDITION-2-CARTOGRAPHIE.md` et `EDITION-2-ANALYSE.md`.
 **Règle** : ce plan organise le travail. Il n'écrit aucun chapitre. La charte (`EDITION-2-CHARTE-D-ECRITURE.md`) est validée depuis le 12 décembre 2026, et ses trois décisions du § 16 sont appliquées ici.
-**Cible** : 28 chapitres, environ 108 000 mots, 4 liminaires, 9 annexes. L'édition 1 comptait 49 unités de chapitre pour 116 000 mots.
+**Cible** : 28 chapitres, environ 100 000 mots, 4 liminaires, 9 annexes. L'édition 1 comptait 49 unités de chapitre pour 116 000 mots.
 
 ---
 
@@ -28,6 +28,8 @@ Trois choix structurent le plan.
 
 ## 2. Table des matières proposée
 
+**Longueurs.** Le plancher est de 2 500 mots par chapitre, et la cible de 3 000 quand la matière existe (charte R49 à R54, décision du 12 décembre 2026). Aucun chapitre n'est gonflé pour atteindre un chiffre : 2 500 mots pleins valent mieux que 3 500 avec du souffle. Un chapitre qui dépasse 5 000 mots est deux chapitres.
+
 Légende des états :
 
 - **prêt** : le texte de l'édition 1 tient, avec des corrections ponctuelles.
@@ -51,32 +53,32 @@ Légende des états :
 | # | Chapitre | Objectif en une phrase | Longueur cible | Sources | État |
 | --: | :-- | :-- | --: | :-- | :-- |
 | 1 | La question qui exige un monde | Montrer pourquoi la question directrice ne se tranche pas en discutant, et pourquoi elle exige un objet construit. | 3 000 | `01-introduction.md`, `docs/presentation/VISION.md` | prêt |
-| 2 | Pourquoi les mondes scriptés ne peuvent pas répondre | Établir les quatre limites qui justifient le projet, et les sept principes qui en découlent. | 3 500 | `02-contexte-philosophie.md`, `03-fondements.md` (principes) | prêt |
-| 3 | Décomposer la question, terme à terme | Traduire chaque mot de la question en exigences testables, et dire ce qui est construit. | 3 500 | `02b-question-decomposee.md`, `docs/experiments/E1-COLONIES.md` | prêt |
-| 4 | Six lignées, six dettes | Situer le projet dans six traditions, et nommer ce que chacune lui a laissé, y compris ses limites. | 3 500 | `03-fondements.md` + `03b-concepts-references.md` (fusion), `16-bibliographie.md` | prêt, à fusionner |
-| 5 | La méthode : ne croire que ce qui se rejoue | Expliquer pourquoi le code prime, comment le déterminisme rend la comparaison possible, et ce qu'un test prouve. | 3 500 | `04-approche-methodologique.md`, `docs/CI_CD.md`, `docs/LIRE-UNE-MESURE.md`, `docs/RECETTE-LECTURE-A-FROID.md` | à réécrire (retirer les compteurs de tests) |
+| 2 | Pourquoi les mondes scriptés ne peuvent pas répondre | Établir les quatre limites qui justifient le projet, et les sept principes qui en découlent. | 3 000 | `02-contexte-philosophie.md`, `03-fondements.md` (principes) | prêt |
+| 3 | Décomposer la question, terme à terme | Traduire chaque mot de la question en exigences testables, et dire ce qui est construit. | 3 000 | `02b-question-decomposee.md`, `docs/experiments/E1-COLONIES.md` | prêt |
+| 4 | Six lignées, six dettes | Situer le projet dans six traditions, et nommer ce que chacune lui a laissé, y compris ses limites. | 3 000 | `03-fondements.md` + `03b-concepts-references.md` (fusion), `16-bibliographie.md` | prêt, à fusionner |
+| 5 | La méthode : ne croire que ce qui se rejoue | Expliquer pourquoi le code prime, comment le déterminisme rend la comparaison possible, et ce qu'un test prouve. | 3 000 | `04-approche-methodologique.md`, `docs/CI_CD.md`, `docs/LIRE-UNE-MESURE.md`, `docs/RECETTE-LECTURE-A-FROID.md` | à réécrire (retirer les compteurs de tests) |
 
 ### Partie II — Le monde et la décision (26 500 mots)
 
 | # | Chapitre | Objectif en une phrase | Longueur cible | Sources | État |
 | --: | :-- | :-- | --: | :-- | :-- |
-| 6 | Quatre responsabilités, quatre interdits | Montrer que la découpe du projet n'est pas une commodité d'ingénierie, mais une protection contre quatre tricheries. | 3 500 | `04b-projet-vision-architecture.md`, `edition-2/04b-projet-vision-architecture.md`, `docs/ARCHITECTURE.md`, `docs/prism/RESPONSIBILITIES.md` | brouillon |
-| 7 | Le monde et son métabolisme | Décrire un espace où les positions ont des conséquences, et distinguer le monde SYNE historique du monde PRISM actuel. | 4 000 | `05-syne/01-monde-et-moteur.md`, `docs/prism/WORLD_GENERATION.md`, `docs/prism/CONTENT_SPEC.md` | à réécrire |
-| 8 | La décision d'un agent, de la perception à l'action | Dérouler un calcul complet, chiffre par chiffre, jusqu'à l'action choisie. | 4 500 | `05-syne/02-agents-cognition.md`, `05-syne/11-perception-memoire-et-croyances.md`, `05-syne/12-la-formule-dutilite-et-le-risque.md`, `docs/syne/COGNITIVE_ARCHITECTURE.md` | prêt, à assembler |
+| 6 | Quatre responsabilités, quatre interdits | Montrer que la découpe du projet n'est pas une commodité d'ingénierie, mais une protection contre quatre tricheries. | 3 000 | `04b-projet-vision-architecture.md`, `edition-2/04b-projet-vision-architecture.md`, `docs/ARCHITECTURE.md`, `docs/prism/RESPONSIBILITIES.md` | brouillon |
+| 7 | Le monde et son métabolisme | Décrire un espace où les positions ont des conséquences, et distinguer le monde SYNE historique du monde PRISM actuel. | 3 000 | `05-syne/01-monde-et-moteur.md`, `docs/prism/WORLD_GENERATION.md`, `docs/prism/CONTENT_SPEC.md` | à réécrire |
+| 8 | La décision d'un agent, de la perception à l'action | Dérouler un calcul complet, chiffre par chiffre, jusqu'à l'action choisie. | 3 000 | `05-syne/02-agents-cognition.md`, `05-syne/11-perception-memoire-et-croyances.md`, `05-syne/12-la-formule-dutilite-et-le-risque.md`, `docs/syne/COGNITIVE_ARCHITECTURE.md` | prêt, à assembler |
 | 9 | Ce qui fait qu'un agent n'est pas un autre | Montrer comment huit traits et six besoins produisent des trajectoires singulières à partir de règles communes. | 3 000 | `05-syne/09-traits-et-temperaments.md`, `05-syne/10-besoins-seuils-et-derive.md` | prêt |
-| 10 | Groupes, confiance et communication | Décrire les structures collectives et la parole qui les relie, sans jamais les prescrire. | 4 000 | `05-syne/07-systemes-collectifs.md`, `05-syne/08-communication.md`, `docs/syne/SOCIAL_NETWORK.md`, `docs/reviews/REV-02`, `REV-44` | prêt, à fusionner |
-| 11 | La boucle, l'ordre causal et la reprise exacte | Montrer pourquoi l'ordre des étapes est ce qui rend la trajectoire reproductible, et comment un run reprend sans rupture. | 4 000 | `05-syne/03-boucle-simulation.md`, `05-syne/04-persistance.md`, `docs/syne/SIMULATION_LOOP.md`, `PERSISTENCE.md`, `TICK_QUANTITIES.md` | prêt, à fusionner |
-| 12 | Les contrats : ce que le monde dit aux autres | Décrire ce qu'un monde publie, sous quel contrat, et à quelles conditions ce contrat peut changer. | 3 500 | `05-syne/05-contrats.md`, `docs/syne/API_CONTRACTS.md`, `docs/prism/CONTRAT-VERSIONS.md` | à réécrire |
+| 10 | Groupes, confiance et communication | Décrire les structures collectives et la parole qui les relie, sans jamais les prescrire. | 3 000 | `05-syne/07-systemes-collectifs.md`, `05-syne/08-communication.md`, `docs/syne/SOCIAL_NETWORK.md`, `docs/reviews/REV-02`, `REV-44` | prêt, à fusionner |
+| 11 | La boucle, l'ordre causal et la reprise exacte | Montrer pourquoi l'ordre des étapes est ce qui rend la trajectoire reproductible, et comment un run reprend sans rupture. | 3 000 | `05-syne/03-boucle-simulation.md`, `05-syne/04-persistance.md`, `docs/syne/SIMULATION_LOOP.md`, `PERSISTENCE.md`, `TICK_QUANTITIES.md` | prêt, à fusionner |
+| 12 | Les contrats : ce que le monde dit aux autres | Décrire ce qu'un monde publie, sous quel contrat, et à quelles conditions ce contrat peut changer. | 3 000 | `05-syne/05-contrats.md`, `docs/syne/API_CONTRACTS.md`, `docs/prism/CONTRAT-VERSIONS.md` | à réécrire |
 
 ### Partie III — Simuler, observer, archiver (28 000 mots)
 
 | # | Chapitre | Objectif en une phrase | Longueur cible | Sources | État |
 | --: | :-- | :-- | --: | :-- | :-- |
-| 13 | PRISM V2 : le monde autoritaire | Décrire un monde physique qui appartient au moteur, et une cognition qui le reçoit par contrat. | 4 000 | `07-prism/05-prism-v2.md`, `edition-2/07-prism/05-prism-v2.md`, `docs/prism/ARCHITECTURE.md`, `API_CONTRACTS-2.0.0.md`, `DETERMINISM.md` | brouillon |
+| 13 | PRISM V2 : le monde autoritaire | Décrire un monde physique qui appartient au moteur, et une cognition qui le reçoit par contrat. | 3 000 | `07-prism/05-prism-v2.md`, `edition-2/07-prism/05-prism-v2.md`, `docs/prism/ARCHITECTURE.md`, `API_CONTRACTS-2.0.0.md`, `DETERMINISM.md` | brouillon |
 | 14 | Voir sans décider | Montrer que le rendu est un client, comment il se cadence, et ce qu'il ne peut pas faire. | 2 500 | `07-prism/04-flux-de-donnees-et-rendu.md`, `docs/prism/RENDERING_SPEC.md`, `docs/prism/G2-REPORT.md` | à réécrire |
-| 15 | Le monde en production | Raconter les territoires, le journal du monde, la chaîne de fabrication et la récolte de pierre comme contraintes qui se voient dans les décisions. | 3 500 | `docs/prism/CONTENT_SPEC.md`, `ASSETS.md`, `DETERMINISM.md`, `docs/reviews/REV-43-*`, `REV-44`, `REV-47` | à créer |
-| 16 | ECHOS : observer sans toucher | Montrer un observatoire qui mesure en aval, publie ses trous, et ne modifie jamais le monde. | 3 500 | `06-echos/01-architecture.md`, `06-echos/03-analyse-causale.md`, `06-echos/04-api.md`, `docs/echos/ARCHITECTURE.md`, `CAUSAL_ANALYSIS.md`, `LIMITATIONS.md` | à réécrire |
-| 17 | Les métriques et l'indice d'émergence | Décrire sept familles de métriques, un indice composite et sa provenance, en refusant d'en faire une preuve. | 5 000 | `06-echos/02-metriques.md`, `05`, `06`, `07`, `08`, `docs/echos/METRICS_SPEC.md`, `EMERGENCE_INDICATORS.md`, `DYNAMIC_VIABILITY_INDEX.md` | à réécrire (renommage, fusion du DVI) |
+| 15 | Le monde en production | Raconter les territoires, le journal du monde, la chaîne de fabrication et la récolte de pierre comme contraintes qui se voient dans les décisions. | 3 000 | `docs/prism/CONTENT_SPEC.md`, `ASSETS.md`, `DETERMINISM.md`, `docs/reviews/REV-43-*`, `REV-44`, `REV-47` | à créer |
+| 16 | ECHOS : observer sans toucher | Montrer un observatoire qui mesure en aval, publie ses trous, et ne modifie jamais le monde. | 3 000 | `06-echos/01-architecture.md`, `06-echos/03-analyse-causale.md`, `06-echos/04-api.md`, `docs/echos/ARCHITECTURE.md`, `CAUSAL_ANALYSIS.md`, `LIMITATIONS.md` | à réécrire |
+| 17 | Les métriques et l'indice d'émergence | Décrire sept familles de métriques, un indice composite et sa provenance, en refusant d'en faire une preuve. | 3 000 | `06-echos/02-metriques.md`, `05`, `06`, `07`, `08`, `docs/echos/METRICS_SPEC.md`, `EMERGENCE_INDICATORS.md`, `DYNAMIC_VIABILITY_INDEX.md` | à réécrire (renommage, fusion du DVI) |
 | 18 | Le Launcher : orchestrer sans relayer | Montrer comment deux générations de session sont pilotées, supervisées et arrêtées, sans passer sur le chemin des données. | 3 000 | `08-launcher/01-orchestration.md`, `03-observabilite-et-supervision.md`, `edition-2/08-launcher/01-orchestration.md`, `docs/launcher/ARCHITECTURE.md`, `OBSERVABILITY.md` | brouillon |
 | 19 | Sceller pour rejouer | Décrire le paquet `.livexp`, son manifeste, son scellement et ce qu'un paquet garantit. | 2 500 | `08-launcher/02-campagnes-livexp.md`, `04-paquet-flux-et-reseau.md`, `docs/launcher/PACKAGE_FORMAT.md`, `PACKAGING.md`, `NETWORK.md` | à réécrire |
 | 20 | Distribuer sans promettre | Décrire un installateur qui installe un état livré, refuse l'ambiguïté et ne promet rien. | 2 000 | `09-installer.md`, `09b-installer-exigences-et-parcours.md`, `docs/installer/SPECIFICATION.md`, `COMPONENTS.md`, `installer/build/components.json` | à réécrire (fusion des deux chapitres) |
@@ -86,7 +88,7 @@ Légende des états :
 
 | # | Chapitre | Objectif en une phrase | Longueur cible | Sources | État |
 | --: | :-- | :-- | --: | :-- | :-- |
-| 22 | Intégrer deux moteurs sans confondre leurs rôles | Décrire la boucle couplée réellement livrée, du contrat au write-back des croyances, et ce qui reste ouvert. | 3 500 | `10-integration-systeme.md`, `docs/ARCHITECTURE.md`, `docs/COMMUNICATION.md`, `docs/DEMARRER-V2.md` | à réécrire |
+| 22 | Intégrer deux moteurs sans confondre leurs rôles | Décrire la boucle couplée réellement livrée, du contrat au write-back des croyances, et ce qui reste ouvert. | 3 000 | `10-integration-systeme.md`, `docs/ARCHITECTURE.md`, `docs/COMMUNICATION.md`, `docs/DEMARRER-V2.md` | à réécrire |
 | 23 | Reproductibilité et déterminisme | Montrer comment une promesse de bit à bit est tenue, vérifiée, et rompue volontairement quand il le faut. | 3 000 | `11-reproductibilite-determinisme.md`, `docs/syne/DETERMINISM.md`, `docs/prism/G3-CONTRACT-REPORT.md`, `G5-R3-REPORT.md` | prêt |
 | 24 | Les campagnes comme enquêtes | Raconter six campagnes de mécanique comme des enquêtes, en publiant celles qui échouent. | 3 000 | `12-experimentation.md`, `docs/launcher/EXPERIMENTS.md`, `docs/echos/BENCHMARKS.md` | à réécrire (retirer les chiffres non datés) |
 | 25 | L'état réel des expériences | Dire, sans détour, que l'expérience scientifique n'a pas été conduite, et ce qui manque pour l'exécuter. | 3 000 | `docs/experiments/EXECUTER-UN-PROTOCOLE.md`, `E1` à `E7`, `docs/governance/PORTES-G0-G8.md` | à créer |
@@ -94,7 +96,7 @@ Légende des états :
 | 27 | Limites réelles | Rassembler les limites de simulation, de méthode, de couverture et de provenance, et les choix éthiques. | 3 000 | `14-limites-reelles.md`, `docs/ETAT-DES-MODULES.md`, `docs/echos/LIMITATIONS.md`, `docs/presentation/ETHICS_AND_SCOPE.md` | à réécrire (liste des chantiers périmée) |
 | 28 | La question, à nouveau | Conclure sur la question et sur la méthode, sans conclure sur un résultat qui n'existe pas. | 2 000 | `15-conclusion.md`, `docs/presentation/PROMESSES-ET-LIMITES.md` | à réécrire |
 
-**Total des chapitres : 92 000 mots.** Avec les liminaires (4 300), les neuf annexes (10 600) et la bibliographie (800), l'édition 2 vise **environ 108 000 mots**.
+**Total des chapitres : 84 000 mots.** Avec les liminaires (4 300), les neuf annexes (10 600) et la bibliographie (800), l'édition 2 vise **environ 100 000 mots**. Ce total est un plafond de prudence, pas un objectif à atteindre : quatre chapitres de la partie I s'arrêtent entre 2 526 et 2 628 mots, faute de matière vérifiée au-delà.
 
 ---
 
@@ -202,7 +204,7 @@ Ce qui attend un fait extérieur :
 
 - Il ne fixe pas le contenu des chapitres à créer. Le chapitre 15 (monde en production) et le chapitre 25 (état des expériences) ont un objectif et des sources, pas un plan détaillé : ce plan s'écrit au moment de la rédaction, avec le code sous les yeux.
 - Il ne rouvre pas les trois décisions du 12 décembre 2026 (charte § 16) : le « je », le constat au chapitre 25, neuf annexes. Les chapitres 12, 17 et 26 sont écrits sous ces contraintes, et non l'inverse.
-- Il ne promet pas que le volume final sera celui annoncé. Les cibles sont des garde-fous : un chapitre qui dépasse 5 000 mots est deux chapitres.
+- Il ne promet pas que le volume final sera celui annoncé. Les cibles sont des garde-fous : un chapitre qui dépasse 5 000 mots est deux chapitres, et un chapitre qui s'arrête à 2 500 mots pleins est un chapitre fini.
 
 ---
 
