@@ -739,3 +739,99 @@ Le 12 décembre 2026, Donovan a tranché les trois questions que la charte laiss
 ## 17. Ce qui reste ouvert après validation
 
 La charte ne dit pas quel chapitre raconte quoi. C'est le rôle du plan (`EDITION-2-PLAN.md`). Elle ne dit pas non plus quels faits sont vrais : c'est le rôle de la documentation du dépôt. Elle dit comment écrire, et comment ne pas mentir en écrivant.
+
+---
+
+## 18. Le livre imprimé
+
+**Ajout du 12 décembre 2026, décision du propriétaire.** La monographie est destinée au papier : elle sera rédigée, mise en page et imprimée comme un livre. Les règles suivantes découlent de cette destination, et elles s'appliquent à partir de maintenant. Elles ne remplacent pas les règles précédentes : elles les rendent vérifiables sur une page imprimée.
+
+La règle qui les résume : **le livre doit se tenir seul entre deux couvertures**. Ce qui vit à l'écran reste dans la documentation du dépôt.
+
+### R78. Format, marges et miroir de page
+
+Format livre de 15,6 × 23,4 cm, marges de 2,2 cm côté reliure, 1,8 cm côté extérieur, 2,0 cm en tête et 2,2 cm en pied. La marge de reliure est plus large parce que la couture mange la page. Aucun texte ne descend dans la marge.
+
+| Juste | Faux |
+| :-- | :-- |
+| Un bloc de texte de 11,6 cm de large, marge intérieure réservée à la reliure. | Un texte pleine page qui disparaît dans la couture. |
+
+### R79. Longueur de ligne tenable
+
+Entre 60 et 75 signes par ligne. Une ligne plus longue fatigue l'œil ; une ligne plus courte hache les phrases. Un tableau qui dépasse la largeur du miroir se coupe en deux tableaux ou passe en annexe.
+
+| Juste | Faux |
+| :-- | :-- |
+| Des paragraphes de 65 signes, sur une seule colonne. | Un tableau de neuf colonnes réduit à 6 points pour tenir en page. |
+
+### R80. Aucun renvoi qui n'existe qu'à l'écran
+
+Interdits dans le livre : « cliquez », « voir le lien ci-dessus », « ci-dessous en ligne », une adresse web présentée comme un bouton, et une référence qui suppose une infobulle. Un renvoi se fait par chapitre, section ou annexe.
+
+| Juste | Faux |
+| :-- | :-- |
+| Le détail du contrat figure à l'annexe A, section A.4. | Cliquez sur le lien du contrat pour voir les règles de compatibilité. |
+
+### R81. Les adresses de dépôt vivent dans l'annexe de provenance
+
+Un chemin de fichier n'apparaît que dans l'annexe I, en texte, jamais comme lien. Un livre imprimé ne peut pas suivre un lien ; il peut citer une adresse stable et sa date.
+
+| Juste | Faux |
+| :-- | :-- |
+| Annexe I. `docs/echos/METRICS_DICTIONARY.md`, consulté le 12 décembre 2026. | Voir https://… pour la liste des métriques. |
+
+### R82. Schémas lisibles en noir et blanc
+
+Un schéma doit rester lisible sans couleur : la couleur ne porte jamais un sens à elle seule. Traits différenciés par leur forme, libellés à 8 points au moins, épaisseur de trait à 0,5 point au moins, contraste suffisant pour une impression en niveaux de gris.
+
+| Juste | Faux |
+| :-- | :-- |
+| Trait plein pour une capacité livrée, trait pointillé pour une capacité incomplète, rappelés en légende. | Une différence de rouge et de vert pour distinguer deux flux. |
+
+### R83. Table des matières et pagination pensées pour le volume
+
+Table des matières à deux niveaux : parties et chapitres. Liminaires paginés en chiffres romains, corps en chiffres arabes à partir du chapitre 1. Chaque chapitre commence en page impaire. Aucune section ne s'ouvre en bas de page sans au moins trois lignes de texte derrière elle.
+
+| Juste | Faux |
+| :-- | :-- |
+| Chapitre 12 en page 187, section 12.1 en page 188. | Un titre de chapitre en dernière ligne d'une page, texte à la suivante. |
+
+### R84. Les notes ne dépendent d'aucune infobulle
+
+Pas de note conditionnée à un survol, pas d'infobulle, pas de note de bas de page (R67). Une précision qui ne tient pas dans la phrase devient un encadré typé et daté (R57), ou une entrée d'annexe. Une note qui exigerait un écran n'est pas une note.
+
+| Juste | Faux |
+| :-- | :-- |
+| **Avertissement de méthode.** Ce chiffre vient d'un profil localisé, non du profil global. | (i) Survolez l'icône pour lire la réserve. |
+
+### R85. Tableaux et unités sur papier
+
+Chaque colonne porte son unité et sa date (R65). Un tableau du corps ne dépasse pas sept lignes et trois colonnes utiles (R64) ; au-delà, il va en annexe. Une ligne de tableau ne se coupe pas entre deux pages : l'en-tête se répète.
+
+| Juste | Faux |
+| :-- | :-- |
+| Quatre lignes de comparaison, en-tête répété sur la page suivante. | Un tableau de dix-huit paramètres au milieu d'un chapitre, coupé par la reliure. |
+
+### R86. Le livre se comprend sans le dépôt
+
+Aucune phrase ne fait dépendre la compréhension d'un document non imprimé. Le dépôt sert à vérifier, pas à compléter. Un renvoi au dépôt est une provenance, jamais une condition de lecture.
+
+| Juste | Faux |
+| :-- | :-- |
+| Les règles de compatibilité sont données à l'annexe A ; le contrat du composant les détaille. | Les règles de compatibilité sont dans le fichier des contrats. |
+
+### R87. Épreuve sur page imprimée
+
+Avant livraison, le texte est relu sur une page imprimée, pas seulement à l'écran : coupures de mots, lignes veuves et orphelines, titres isolés, tableaux coupés, schémas illisibles en niveaux de gris. Une épreuve qui n'a pas été faite n'est pas une épreuve.
+
+| Juste | Faux |
+| :-- | :-- |
+| Épreuve du chapitre 17 sur papier, annotations sur les coupures fautives. | Relecture à l'écran, validation au format PDF. |
+
+### R88. Ce qui vit à l'écran reste au dépôt
+
+Tout ce qui dépend d'un écran — captures d'interface, liens, outils interactifs, valeurs de configuration — vit dans la documentation du dépôt et n'entre pas dans le livre. Une capture peut illustrer un état, avec sa version (R63) ; elle ne remplace jamais une phrase.
+
+| Juste | Faux |
+| :-- | :-- |
+| Le visualiseur affiche une carte du monde ; la légende dit ce qu'elle ne montre pas. | Une capture d'écran cliquable renvoyant à la démonstration en ligne. |
