@@ -14,7 +14,7 @@
 [![Contrat SYNE↔PRISM 1.0.0](https://img.shields.io/badge/Contrat%20SYNE%E2%86%94PRISM-1.0.0-f0a846?labelColor=090C16)](docs/prism/API_CONTRACTS.md)
 
 [![CI](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml)
-[![Tests projet : 2 164 réussis](https://img.shields.io/badge/Tests_projet-2164%20r%C3%A9ussis-orange)](docs/governance/LIVEX-CURRENT-STATUS.md#comptabilité-des-tests--total-projet)
+[![Tests projet : 2 178 au 29/11](https://img.shields.io/badge/Tests_projet-2_178%20au%2029%2F11-orange)](docs/governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests-du-dernier-relevé-archivé)
 [![Couverture ECHOS : 91,14 %](https://img.shields.io/badge/Couverture_ECHOS-91%2C14%25-blue)](docs/echos/README.md)
 
 **[Site web](https://donovan-dev-web.github.io/LIVEX/)** &nbsp;·&nbsp; **[Le projet](#le-projet)** &nbsp;·&nbsp; **[Installer](#installer-livex)** &nbsp;·&nbsp; **[Avancement](#avancement)** &nbsp;·&nbsp; **[Architecture](#architecture)** &nbsp;·&nbsp; **[Performances](#performances)** &nbsp;·&nbsp; **[Démarrage](#démarrage-rapide)** &nbsp;·&nbsp; **[Documentation](#documentation)** &nbsp;·&nbsp; **[Contribuer](#contribuer)**
@@ -53,9 +53,11 @@ Le moteur fait évoluer des entités autonomes dans un monde régi par des règl
 
 LIVEX **1.0.0** reste la release publique : SYNE y détient le monde et le projet Unreal PRISM/PRISM-LDK le représente. Le travail en cours construit **LIVEX 2.0**, dont PRISM V2 devient l’autorité physique : le monde, la matière et le temps quittent SYNE pour un hôte .NET headless, et SYNE ne conserve que la cognition. Les phases P0 à P9 ont livré leur socle — P9 est clôturée — et P11 est livrée ; P10 est livré côté ECHOS, Launcher et distribution, avec la recette d’installation encore à faire.
 
+Les compteurs ci-dessous datent du relevé indiqué. Le relevé courant est tenu dans [`docs/governance/CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) ; cette page ne le recopie pas.
+
 | Composant | Version du relevé | Tests au 15/11 | État |
 | :-- | :-- | :-- | :-- |
-| **SYNE** | `0.18.0` | **813/813** | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, **30,5 ms/tick** propre à SYNE). |
+| **SYNE** | `0.19.0` | **813/813** | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, **30,5 ms/tick** propre à SYNE). |
 | **PRISM V2** | `2.0.0-preview.1` | **525/525** | P0–P9 : socle livré (P9 clôturée), **P11 (viewer) livrée le 15/11** (PRISM-110 à 118) : rendu, inspecteur, sept calques, modes client/embarqué/rejeu, plan de contrôle. G3, G4 et G5 franchies ; **G1 ouverte, non bloquante**. |
 | **ECHOS** | `0.1.0` | **419** + 14 ignorés (91,14 %) | Ingestion du flux PRISM en production (`POST /ingest/prism`), analyse des runs V2 et comparaison par `contentHash`. |
 | **Launcher** | `0.1.0` | **236** + 4 cas dynamiques | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` à 5 composants valides. |
@@ -118,7 +120,7 @@ flowchart LR
 
 | Composant | Rôle | Responsabilité |
 |:--|:--|:--|
-| **SYNE**<br/><sub>*Systems & Emergent Network Engine* — `0.18.0`</sub> | Cognition multi-agents | Porte besoins, croyances, mémoire, relations, groupes et décisions ; émet des commandes et applique les observations PRISM. L’extraction du monde historique est achevée : `PrismWorldAdapter` est la seule implémentation de `IWorld`. Les agents accomplissent les chaînes sans plan scripté. |
+| **SYNE**<br/><sub>*Systems & Emergent Network Engine* — `0.19.0`</sub> | Cognition multi-agents | Porte besoins, croyances, mémoire, relations, groupes et décisions ; émet des commandes et applique les observations PRISM. L’extraction du monde historique est achevée : `PrismWorldAdapter` est la seule implémentation de `IWorld`. Les agents accomplissent les chaînes sans plan scripté. |
 | **ECHOS**<br/><sub>*Emergent Cognition & Holistic Observation System* — `0.1.0`</sub> | Observation et analyse | Ingère le flux PRISM en production, le persiste (schéma SQLite v9 + Parquet), rejoue les runs pour les métriques de ressources et de coopération, et nomme le premier tick de divergence entre deux runs. |
 | **PRISM**<br/><sub>*Perceptual Rendering & Interactive Simulation Module (V2)* — `2.0.0-preview.1`</sub> | Monde physique autoritaire | Simulation .NET headless : monde 2,5D, matière, actions, navigation, temps physique et structures, sous contrat `1.0.0`. Le viewer Silk.NET/OpenGL est facultatif et livré ; il ne fait jamais avancer le monde. |
 
@@ -139,7 +141,7 @@ Les applications communiquent par des interfaces réseau documentées, indépend
 - **Contrat SYNE↔PRISM `1.0.0`** : commandes SYNE→PRISM, observations et événements PRISM→SYNE, flux de lecture PRISM→ECHOS/viewer. R2 est validé sur 5 000 ticks répétés (`0bf833f4bcfc1e5e` × 3 hôtes) et R3 sur 100 agents × 5 000 ticks (`855fdc2e1387e8d3` × 2 passes).
 - **Flux de lecture** : WebSocket `/data/read` ; snapshots, deltas, entités et métriques, consommés par l’ingestion ECHOS et par le viewer, sans écriture dans le monde.
 - **Plan de contrôle** : préparation et cycle de vie du run côté hôte (`prepare`, `start`, `shutdown`) ; le viewer expose `POST /control/play|pause|stop|quit` et les relaie à l’hôte. Le plan de données de tick reste indépendant du transport.
-- **Contrats versionnés** : ils cadrent l’évolution des composants et la compatibilité des messages ; l’observabilité SYNE est en `0.6.0`.
+- **Contrats versionnés** : ils cadrent l’évolution des composants et la compatibilité des messages ; l’observabilité SYNE est en `0.9.0`.
 
 Cette séparation évite de coupler le moteur à une interface graphique ou à un système d’analyse particulier.
 
@@ -258,7 +260,7 @@ Les recettes complètes (hôte séparé, mode embarqué, SYNE + PRISM couplés, 
 
 ```text
 LIVEX/
-├── syne/                   # Moteur de cognition C#/.NET (0.18.0)
+├── syne/                   # Moteur de cognition C#/.NET (0.19.0)
 ├── echos/
 │   └── echos/              # API, analyse, ingestion et stockage (sans interface)
 ├── prism/                  # PRISM V2, simulation .NET headless
