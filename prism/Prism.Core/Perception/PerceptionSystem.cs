@@ -115,6 +115,14 @@ public readonly record struct PerceptionChange(
 public sealed record AgentMasteryEntry(string Category, int Permille);
 
 /// <summary>
+/// L'outil qu'un agent a réellement employé lors de sa dernière action réussie, et le tick de
+/// cette action (PRISM-147). Deux faits, rien de plus : pas d'historique, pas de compteur, pas de
+/// durée, pas d'agrégat. L'élément entier est omis tant qu'aucune action n'a réussi avec un outil,
+/// et il ne porte jamais un outil que le noyau n'a pas pris.
+/// </summary>
+public sealed record LastToolUseObservation(ushort ToolItemTypeId, long Tick);
+
+/// <summary>
 /// The agent's own state as the host knows it (PRISM-145). Every field the contract lists is
 /// filled from a live source: <see cref="OnPath"/> from the agent's move order, <see cref="Night"/>
 /// from the calendar, <see cref="Masteries"/> from the mastery system. <see cref="Masteries"/> is
@@ -130,7 +138,11 @@ public sealed record SelfObservation(
     bool OnPath = false,
     bool Night = false,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    IReadOnlyList<AgentMasteryEntry>? Masteries = null);
+    IReadOnlyList<AgentMasteryEntry>? Masteries = null,
+    // Renseigné dès qu'une action réussie a employé un outil, et omis jusque-là : l'absence de
+    // l'élément veut dire « aucune action réussie n'a encore pris d'outil », jamais « zéro ».
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    LastToolUseObservation? LastToolUse = null);
 
 public sealed record PerceptionFrame(
     IReadOnlyList<PerceptionChange> Changes,
@@ -297,7 +309,8 @@ public sealed class PerceptionSystem
         Func<ulong, AgentEngagement?>? engagements = null,
         bool onPath = false,
         bool night = false,
-        IReadOnlyList<AgentMasteryEntry>? masteries = null)
+        IReadOnlyList<AgentMasteryEntry>? masteries = null,
+        LastToolUseObservation? lastToolUse = null)
     {
         _diagnosticTick = tick;
         _engagements = engagements;
@@ -564,7 +577,8 @@ public sealed class PerceptionSystem
                 shelter?.FatigueRecoveryBonusPermille ?? 0,
                 onPath,
                 night,
-                masteries));
+                masteries,
+                lastToolUse));
         if (AllocProbe)
         {
             ProbeTailBytes += GC.GetAllocatedBytesForCurrentThread() - probeMark;

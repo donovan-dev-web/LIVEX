@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://livex.dev/schemas/prism/1.0.0/tick-request.schema.json",
+  "$id": "https://livex.dev/schemas/prism/1.2.0/tick-request.schema.json",
   "title": "PRISM tick request",
   "type": "object",
   "required": ["protocolVersion", "tick", "commands"],

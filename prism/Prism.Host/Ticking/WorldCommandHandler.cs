@@ -31,10 +31,14 @@ public sealed record CommandExecutionResult(
     bool Succeeded,
     string? ErrorCode,
     JsonElement Payload,
-    bool Deferred = false)
+    bool Deferred = false,
+    // L'outil qui a réellement servi à cette exécution, quand elle en a employé un
+    // (PRISM-147). Il ne passe pas par la charge utile : c'est un fait du monde, pas un
+    // accusé de réception, et un client 1.1.0 n'a rien à en faire.
+    ushort? ToolItemTypeId = null)
 {
-    public static CommandExecutionResult Success(JsonElement payload) =>
-        new(true, null, RequireObjectPayload(payload));
+    public static CommandExecutionResult Success(JsonElement payload, ushort? toolItemTypeId = null) =>
+        new(true, null, RequireObjectPayload(payload), ToolItemTypeId: toolItemTypeId);
 
     public static CommandExecutionResult Scheduled(JsonElement payload) =>
         new(true, null, RequireObjectPayload(payload), Deferred: true);

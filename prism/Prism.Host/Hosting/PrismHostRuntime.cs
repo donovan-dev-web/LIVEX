@@ -1464,7 +1464,14 @@ public sealed class PrismHostRuntime : IWorldHost
             handlers,
             durations: actionDurations,
             resolutions: deferredResolutions,
-            conflicts: conflicts);
+            conflicts: conflicts,
+            // PRISM-147 : l'outil de la dernière action réussie est retenu là où l'état de soi
+            // est construit. Le dispatch juge le succès (une fois), la vie de l'agent retient le
+            // fait, la perception le publie au tick suivant.
+            onToolUse: agentLifecycleSystem is null
+                ? null
+                : (agentId, toolItemTypeId, tick) =>
+                    agentLifecycleSystem.RecordSuccessfulToolUse(agentId, toolItemTypeId, tick));
         if (agentLifecycleSystem is not null)
         {
             // REV-58 : l'observation publie ce que fait un agent — l'action différée en vol, lue

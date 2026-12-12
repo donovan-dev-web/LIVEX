@@ -312,6 +312,60 @@ public sealed class PerceptionSystemTests
         Assert.Null(idle.Frame.Self.Masteries);
     }
 
+    [Fact]
+    public void LastToolUseIsOmittedUntilAToolActionSucceedsAndThenPublished()
+    {
+        var world = CreateFlatWorld(4, 1);
+        var lifecycle = new AgentLifecycleSystem(
+            world,
+            new MovementRules(new HashSet<ushort> { 1 }, new HashSet<ushort>()),
+            CreateRules(),
+            new PerceptionSettings(NearRadius: 0, MidRadiusRegions: 0, MaximumObservedPerAgent: 8));
+        lifecycle.Incarnate(7, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
+        var options = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+
+        var before = Assert.Single(lifecycle.ObserveAgents(tick: 0));
+        Assert.Null(before.Frame.Self.LastToolUse);
+        Assert.DoesNotContain(
+            "\"lastToolUse\"",
+            JsonSerializer.Serialize(before.Frame.Self, options),
+            StringComparison.Ordinal);
+
+        lifecycle.RecordSuccessfulToolUse(7, 12, 3);
+
+        var after = Assert.Single(lifecycle.ObserveAgents(tick: 4));
+        Assert.Equal(new LastToolUseObservation(12, 3), after.Frame.Self.LastToolUse);
+        Assert.Contains(
+            "\"lastToolUse\":{\"toolItemTypeId\":12,\"tick\":3}",
+            JsonSerializer.Serialize(after.Frame.Self, options),
+            StringComparison.Ordinal);
+
+        // Le fait ne se périme pas tout seul : un tick qui passe ne change ni l'outil ni son tick,
+        // et une réussite plus récente remplace la précédente — il n'y a pas d'historique.
+        var later = Assert.Single(lifecycle.ObserveAgents(tick: 40));
+        Assert.Equal(new LastToolUseObservation(12, 3), later.Frame.Self.LastToolUse);
+
+        lifecycle.RecordSuccessfulToolUse(7, 14, 41);
+        var replaced = Assert.Single(lifecycle.ObserveAgents(tick: 41));
+        Assert.Equal(new LastToolUseObservation(14, 41), replaced.Frame.Self.LastToolUse);
+    }
+
+    [Fact]
+    public void LastToolUseSurvivesACheckpoint()
+    {
+        var world = CreateFlatWorld(4, 1);
+        var rules = new MovementRules(new HashSet<ushort> { 1 }, new HashSet<ushort>());
+        var lifecycle = new AgentLifecycleSystem(world, rules);
+        lifecycle.Incarnate(7, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
+        lifecycle.RecordSuccessfulToolUse(7, 12, 42);
+
+        var restored = new AgentLifecycleSystem(world, rules);
+        restored.RestoreState(lifecycle.CaptureState());
+
+        Assert.True(restored.TryGetAgent(7, out var agent));
+        Assert.Equal(new LastToolUseObservation(12, 42), agent!.LastToolUse);
+    }
+
     private static AgentBody Incarnate(AgentRegistry registry, WorldGrid world, int x, int y, ulong id)
     {
         var movement = new MovementGraph(

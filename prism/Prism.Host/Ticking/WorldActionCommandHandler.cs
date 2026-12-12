@@ -245,7 +245,7 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
             result.DurationTicks,
             result.Produced,
             result.BrokenToolItemTypeId,
-        });
+        }, result.ToolItemTypeId);
     }
 
     private CommandExecutionResult Place(CommandEnvelope command)
@@ -282,7 +282,7 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
             result.DurationTicks,
             result.Produced,
             result.BrokenToolItemTypeId,
-        });
+        }, result.ToolItemTypeId);
     }
 
     public CommandExecutionResult ResolveDeferred(CommandEnvelope command, WorldTickContext context)
@@ -406,7 +406,7 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
             result.DurationTicks,
             result.Produced,
             result.BrokenToolItemTypeId,
-        });
+        }, result.ToolItemTypeId);
     }
 
     private CommandExecutionResult Till(CommandEnvelope command, bool allowDefer)
@@ -449,7 +449,7 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
             result.DurationTicks,
             result.Produced,
             result.BrokenToolItemTypeId,
-        });
+        }, result.ToolItemTypeId);
     }
 
     private CommandExecutionResult Plant(CommandEnvelope command, bool allowDefer)
@@ -505,7 +505,7 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
             result.DurationTicks,
             result.Produced,
             result.BrokenToolItemTypeId,
-        });
+        }, result.ToolItemTypeId);
     }
 
     private CommandExecutionResult Harvest(CommandEnvelope command, bool allowDefer)
@@ -550,7 +550,7 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
             result.DurationTicks,
             result.Produced,
             result.BrokenToolItemTypeId,
-        });
+        }, result.ToolItemTypeId);
     }
 
     private CommandExecutionResult Consume(
@@ -854,9 +854,15 @@ public sealed class WorldActionCommandHandler : IWorldCommandHandler
             payload));
     }
 
-    private static CommandExecutionResult ToResult<T>(bool succeeded, string? errorCode, T result) =>
+    private static CommandExecutionResult ToResult<T>(
+        bool succeeded,
+        string? errorCode,
+        T result,
+        ushort? toolItemTypeId = null) =>
         succeeded
-            ? CommandExecutionResult.Success(JsonSerializer.SerializeToElement(result, ProtocolJson.Options))
+            ? CommandExecutionResult.Success(
+                JsonSerializer.SerializeToElement(result, ProtocolJson.Options),
+                toolItemTypeId)
             : CommandExecutionResult.Failure(errorCode ?? "action_failed");
 
     private static bool TryReadCoordinate(JsonElement payload, out BlockCoordinate coordinate)

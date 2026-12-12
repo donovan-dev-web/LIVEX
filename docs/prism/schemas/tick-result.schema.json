@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://livex.dev/schemas/prism/1.0.0/tick-result.schema.json",
+  "$id": "https://livex.dev/schemas/prism/1.2.0/tick-result.schema.json",
   "title": "PRISM tick result",
   "type": "object",
   "required": ["protocolVersion", "tick", "observations", "events"],

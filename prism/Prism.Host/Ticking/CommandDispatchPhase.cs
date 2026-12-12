@@ -15,6 +15,7 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
     private readonly ActionDurationTracker? _durations;
     private readonly DeferredActionResolutions? _resolutions;
     private readonly ConflictTraces? _conflicts;
+    private readonly Action<ulong, ushort, long>? _onToolUse;
     private readonly SortedDictionary<ulong, PendingAction> _pending = [];
 
     public CommandDispatchPhase(
@@ -22,7 +23,8 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
         CommandIdempotencyWindow<CommandExecutionResult>? idempotencyWindow = null,
         ActionDurationTracker? durations = null,
         DeferredActionResolutions? resolutions = null,
-        ConflictTraces? conflicts = null)
+        ConflictTraces? conflicts = null,
+        Action<ulong, ushort, long>? onToolUse = null)
     {
         ArgumentNullException.ThrowIfNull(handlers);
         var handlerMap = new Dictionary<string, IWorldCommandHandler>(StringComparer.Ordinal);
@@ -41,6 +43,7 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
         _durations = durations;
         _resolutions = resolutions;
         _conflicts = conflicts;
+        _onToolUse = onToolUse;
         ReceivePhase = new CommandReceivePhase(_idempotencyWindow, CreateFingerprint);
     }
 
@@ -188,6 +191,8 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
                     new { cancelled = true },
                     ProtocolJson.Options));
             }
+
+            RecordToolUse(command, result);
 
             if (claimGroups is not null &&
                 result.Succeeded &&
@@ -351,9 +356,31 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
             var result = _handlers.TryGetValue(pending.Kind, out var handler)
                 ? handler.ResolveDeferred(command, context)
                 : CommandExecutionResult.Failure("unknown_command");
+            RecordToolUse(command, result);
             _resolutions?.Record(pending.CommandId, result);
             context.AddEvent(CreateEvent(command, context.Tick, result));
         }
+    }
+
+    /// <summary>
+    /// Publie l'outil d'une action réussie (PRISM-147), depuis le seul endroit du code qui décide
+    /// qu'une commande a réussi : le résultat rendu par le handler, ici. Trois conditions, une
+    /// définition : <see cref="CommandExecutionResult.Succeeded"/> vrai, <see cref="CommandExecutionResult.Deferred"/>
+    /// faux (une action planifiée n'a encore rien fait), et un outil nommé — une action à mains
+    /// nues a réussi sans outil, elle n'en publie donc aucun. Aucun état n'est créé ailleurs, et
+    /// rien ici ne lit la commande pour en deviner le succès.
+    /// </summary>
+    private void RecordToolUse(CommandEnvelope command, CommandExecutionResult result)
+    {
+        if (_onToolUse is null ||
+            !result.Succeeded ||
+            result.Deferred ||
+            result.ToolItemTypeId is not { } toolItemTypeId)
+        {
+            return;
+        }
+
+        _onToolUse(command.AgentId, toolItemTypeId, command.Tick);
     }
 
     private static readonly string[] ClaimedCellProperties =

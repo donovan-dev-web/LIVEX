@@ -656,6 +656,13 @@ public sealed class AgentBody
     /// </summary>
     public long MoveBudgetMilli { get; internal set; }
 
+    /// <summary>
+    /// L'outil de la dernière action réussie de cet agent, et le tick de cette action
+    /// (PRISM-147). Nul tant qu'aucune action réussie n'a pris d'outil. Il entre dans le
+    /// checkpoint : une reprise doit publier le même état de soi que le run continu.
+    /// </summary>
+    public Perception.LastToolUseObservation? LastToolUse { get; internal set; }
+
     internal void CreditMoveBudget(long amount, long cap) =>
         MoveBudgetMilli = Math.Min(cap, checked(MoveBudgetMilli + amount));
 

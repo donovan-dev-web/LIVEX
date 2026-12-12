@@ -8,8 +8,12 @@ public readonly record struct ProtocolVersion(int Major, int Minor, int Patch)
     /// 1.1.0 (REV-58) : l'entrée d'agent d'une observation porte un champ facultatif
     /// <c>engagement</c> — l'action en cours et sa cible. Champ additif, omis quand il est nul :
     /// un lecteur 1.0.0 ignore ce qu'il ne connaît pas.
+    /// 1.1.0 (PRISM-145) : l'état de soi gagne <c>onPath</c>, <c>night</c> et <c>masteries</c>.
+    /// 1.2.0 (PRISM-147) : l'état de soi gagne <c>lastToolUse</c> — l'outil de la dernière action
+    /// réussie et son tick, omis tant qu'aucune action réussie n'a pris d'outil. Additif : un
+    /// lecteur 1.1.0 ignore l'élément.
     /// </remarks>
-    public static ProtocolVersion Current { get; } = new(1, 1, 0);
+    public static ProtocolVersion Current { get; } = new(1, 2, 0);
 
     public bool IsCompatibleWith(ProtocolVersion supported) =>
         Major == supported.Major;

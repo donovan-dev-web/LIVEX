@@ -187,7 +187,9 @@ public sealed record CraftingActionResult(
     string? ErrorCode,
     int DurationTicks,
     IReadOnlyList<AgentItemStack> Produced,
-    ushort? BrokenToolItemTypeId = null)
+    ushort? BrokenToolItemTypeId = null,
+    // L'outil de la recette, quand elle en exige un (PRISM-147).
+    ushort? ToolItemTypeId = null)
 {
     public static CraftingActionResult Failure(string errorCode) =>
         new(false, errorCode, 0, []);
@@ -334,7 +336,8 @@ public static class CraftingSystem
             null,
             duration,
             Array.AsReadOnly(outputs),
-            brokenToolItemTypeId);
+            brokenToolItemTypeId,
+            recipe.ToolItemTypeId);
     }
 
     public static int GetCraftingDuration(

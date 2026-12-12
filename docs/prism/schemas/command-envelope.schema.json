@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://livex.dev/schemas/prism/1.0.0/command-envelope.schema.json",
+  "$id": "https://livex.dev/schemas/prism/1.2.0/command-envelope.schema.json",
   "title": "PRISM command envelope",
   "type": "object",
   "required": ["protocolVersion", "tick", "commandId", "agentId", "kind", "payload"],

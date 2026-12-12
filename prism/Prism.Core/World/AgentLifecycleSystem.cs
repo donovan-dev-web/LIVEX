@@ -27,7 +27,7 @@ public sealed record MoveOrderStatus(
 
 public sealed class AgentLifecycleSystem
 {
-    private const int CheckpointVersion = 3;
+    private const int CheckpointVersion = 4;
 
     /// <summary>Pas le plus cher (diagonal hors chemin) : plafond d'un pas (REV-39).</summary>
     private const int MaximumStepCost = 1414;
@@ -257,6 +257,19 @@ public sealed class AgentLifecycleSystem
 
     public bool TryGetAgent(ulong agentId, out AgentBody? agent) =>
         _agents.TryGet(agentId, out agent);
+
+    /// <summary>
+    /// Enregistre l'outil d'une action réussie (PRISM-147). Appelée depuis l'unique endroit qui
+    /// juge le succès (le dispatch des commandes) ; elle ne juge rien et ne décide rien : elle
+    /// retient un fait. Un agent inconnu est ignoré — un refus de commande le signale déjà.
+    /// </summary>
+    public void RecordSuccessfulToolUse(ulong agentId, ushort toolItemTypeId, long tick)
+    {
+        if (_agents.TryGet(agentId, out var agent) && agent is not null)
+        {
+            agent.LastToolUse = new LastToolUseObservation(toolItemTypeId, tick);
+        }
+    }
 
     public bool HasPerceivedBlock(ulong agentId, BlockCoordinate position) =>
         _perception.HasPerceivedBlock(agentId, position);
@@ -1171,7 +1184,8 @@ public sealed class AgentLifecycleSystem
                     ? null
                     : masteriesByAgent.TryGetValue(agent.AgentId, out var agentMasteries)
                         ? agentMasteries
-                        : Array.Empty<AgentMasteryEntry>());
+                        : Array.Empty<AgentMasteryEntry>(),
+                agent.LastToolUse);
 
             if (PerceptionSystem.AllocProbe)
             {
@@ -1448,7 +1462,9 @@ public sealed class AgentLifecycleSystem
                     agent.Position,
                     agent.Profile,
                     agent.Inventory.CaptureSlots(),
-                    agent.MoveBudgetMilli))
+                    agent.MoveBudgetMilli,
+                    agent.LastToolUse?.ToolItemTypeId,
+                    agent.LastToolUse?.Tick))
                 .ToArray(),
             _groundItems.Snapshot().ToArray(),
             _groundItems.NextId,
@@ -1484,8 +1500,9 @@ public sealed class AgentLifecycleSystem
         {
             throw new InvalidDataException(
                 $"Agent lifecycle checkpoint version {checkpoint.Version} is not supported: " +
-                $"version {CheckpointVersion} is required because the movement budget is now part " +
-                "of the state (REV-39). Replay the run from its start instead of resuming it.");
+                $"version {CheckpointVersion} is required because the movement budget (REV-39) and " +
+                "the last successful tool use (PRISM-147) are now part of the state. " +
+                "Replay the run from its start instead of resuming it.");
         }
 
         if (checkpoint.SolidMaterials is null ||
@@ -1539,6 +1556,10 @@ public sealed class AgentLifecycleSystem
 
             agent.Inventory.RestoreSlots(entry.InventorySlots);
             agent.MoveBudgetMilli = entry.MoveBudgetMilli;
+            agent.LastToolUse = entry.LastToolItemTypeId is { } restoredTool &&
+                                entry.LastToolUseTick is { } restoredTick
+                ? new LastToolUseObservation(restoredTool, restoredTick)
+                : null;
         }
 
         var groundItems = new GroundItemStore();
@@ -1652,7 +1673,9 @@ public sealed class AgentLifecycleSystem
         AgentPosition Position,
         AgentBodyProfile Profile,
         AgentItemStack?[] InventorySlots,
-        long MoveBudgetMilli);
+        long MoveBudgetMilli,
+        ushort? LastToolItemTypeId = null,
+        long? LastToolUseTick = null);
 
     private sealed record PerceptionMaterialCheckpoint(
         ushort MaterialId,

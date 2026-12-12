@@ -105,6 +105,44 @@ public sealed class ToolChainHostTests
                 pack.Registries.Items.GetId("stone_pickaxe"),
                 stack.GetProperty("itemTypeId").GetUInt16());
             Assert.Equal(1, stack.GetProperty("quantity").GetInt32());
+
+            // PRISM-147 : la pioche est maintenant portée. Le minage suivant l'emploie, et l'état
+            // de soi du tick de résolution nomme l'outil — la même trame que celle que SYNE reçoit.
+            using var mineWithToolPayload = JsonDocument.Parse(JsonSerializer.Serialize(
+                new { target = workbench },
+                ProtocolJson.Options));
+            TickResult? resolutionTick = null;
+            EventEnvelope AdvanceAndRemember(Func<EventEnvelope, bool> predicate, int maxTicks = 200)
+            {
+                for (var attempt = 0; attempt < maxTicks; attempt++)
+                {
+                    var advanced = Step();
+                    resolutionTick = advanced;
+                    if (advanced.Events.FirstOrDefault(predicate) is { } match)
+                    {
+                        return match;
+                    }
+                }
+
+                throw new InvalidOperationException("The expected event never arrived.");
+            }
+
+            Step(Command("mine-with-pickaxe", "Miner", mineWithToolPayload.RootElement));
+            _ = AdvanceAndRemember(static entry =>
+                entry.Kind == "action_completed" &&
+                entry.Payload.GetProperty("commandId").GetString() == "mine-with-pickaxe");
+
+            var selfWithTool = resolutionTick!.Observations
+                .Where(envelope => envelope.AgentId == 42)
+                .Select(envelope => envelope.Self)
+                .FirstOrDefault(self => self.ValueKind == JsonValueKind.Object &&
+                                        self.TryGetProperty("lastToolUse", out _));
+            Assert.Equal(JsonValueKind.Object, selfWithTool.ValueKind);
+            var toolUse = selfWithTool.GetProperty("lastToolUse");
+            Assert.Equal(
+                pack.Registries.Items.GetId("stone_pickaxe"),
+                toolUse.GetProperty("toolItemTypeId").GetUInt16());
+            Assert.Equal(tick - 1, toolUse.GetProperty("tick").GetInt64());
         }
         finally
         {

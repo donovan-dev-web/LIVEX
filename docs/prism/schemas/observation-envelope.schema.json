@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://livex.dev/schemas/prism/1.1.0/observation-envelope.schema.json",
+  "$id": "https://livex.dev/schemas/prism/1.2.0/observation-envelope.schema.json",
   "title": "PRISM observation envelope",
   "type": "object",
   "required": ["protocolVersion", "tick", "agentId", "changes", "self"],
@@ -34,6 +34,16 @@
             },
             "additionalProperties": false
           }
+        },
+        "lastToolUse": {
+          "description": "Outil employé par la dernière action réussie, et tick de cette action (1.2.0, PRISM-147). Élément entier omis tant qu'aucune action réussie n'a pris d'outil : jamais un zéro, jamais un objet vide.",
+          "type": "object",
+          "required": ["toolItemTypeId", "tick"],
+          "properties": {
+            "toolItemTypeId": { "type": "integer", "minimum": 0 },
+            "tick": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": true

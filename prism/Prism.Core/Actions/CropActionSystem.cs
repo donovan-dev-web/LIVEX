@@ -97,7 +97,9 @@ public sealed record CropActionResult(
     string? ErrorCode,
     int DurationTicks,
     IReadOnlyList<AgentItemStack> Produced,
-    ushort? BrokenToolItemTypeId = null)
+    ushort? BrokenToolItemTypeId = null,
+    // La houe du labour, quand la règle en exige une (PRISM-147).
+    ushort? ToolItemTypeId = null)
 {
     public static CropActionResult Failure(string errorCode) =>
         new(false, errorCode, 0, []);
@@ -157,7 +159,7 @@ public static class CropActionSystem
         ushort? brokenToolItemTypeId = hoeItem is { } item && ToolWearSystem.Apply(agent, item, ledger)
             ? item.ItemTypeId
             : null;
-        return new CropActionResult(true, null, 1, [], brokenToolItemTypeId);
+        return new CropActionResult(true, null, 1, [], brokenToolItemTypeId, hoeItem?.ItemTypeId);
     }
 
     public static CropActionResult Plant(

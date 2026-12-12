@@ -29,6 +29,8 @@ public sealed class BlockActionSystemTests
             targetPerceived: true);
 
         Assert.True(result.Succeeded);
+        // PRISM-147 : une action à mains nues réussit sans outil, donc n'en publie aucun.
+        Assert.Null(result.ToolItemTypeId);
         Assert.Equal(20, result.DurationTicks);
         Assert.Equal(new AgentItemStack(10, 3, 10), Assert.Single(result.Produced));
         Assert.Equal(3, agent.Inventory.Count(10));
@@ -156,6 +158,8 @@ public sealed class BlockActionSystemTests
             world, agent, new GroundItemStore(), rules, ledger, 42, 0, target, targetPerceived: true);
 
         Assert.True(first.Succeeded);
+        // PRISM-147 : l'outil qui a réellement servi est nommé, même quand il survit au travail.
+        Assert.Equal((ushort)20, first.ToolItemTypeId);
         Assert.Null(first.BrokenToolItemTypeId);
         Assert.Equal(1, Assert.Single(agent.Inventory.Snapshot(), stack => stack.ItemTypeId == 20).DurabilityRemaining);
 

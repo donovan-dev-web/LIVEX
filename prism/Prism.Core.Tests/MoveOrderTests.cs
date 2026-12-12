@@ -187,18 +187,20 @@ public sealed class MoveOrderTests
     }
 
     [Fact]
-    public void RestoreRefusesACheckpointWithoutTheMovementBudget()
+    public void RestoreRefusesAnOlderCheckpointVersion()
     {
+        // La v3 (budget de déplacement) et la v4 (dernier outil employé) changent l'état de soi
+        // publié : une reprise sur une version plus ancienne mentirait sur ce que l'agent a fait.
         var world = CreateFlatWorld(2, 1);
         var lifecycle = CreateLifecycle(world);
         lifecycle.Incarnate(7, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
         var text = System.Text.Encoding.UTF8.GetString(lifecycle.CaptureState())
-            .Replace("\"version\":3", "\"version\":2", StringComparison.Ordinal);
+            .Replace("\"version\":4", "\"version\":3", StringComparison.Ordinal);
 
         var restored = CreateLifecycle(world);
         var error = Assert.Throws<InvalidDataException>(() =>
             restored.RestoreState(System.Text.Encoding.UTF8.GetBytes(text)));
-        Assert.Contains("version 3 is required", error.Message, StringComparison.Ordinal);
+        Assert.Contains("version 4 is required", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -111,7 +111,10 @@ public sealed record BlockActionResult(
     string? ErrorCode,
     int DurationTicks,
     IReadOnlyList<AgentItemStack> Produced,
-    ushort? BrokenToolItemTypeId = null)
+    ushort? BrokenToolItemTypeId = null,
+    // L'outil qui a réellement servi, quand l'action en a employé un (PRISM-147). Nul pour une
+    // action à mains nues : le noyau ne publie jamais un outil qu'il n'a pas pris.
+    ushort? ToolItemTypeId = null)
 {
     public bool Succeeded => Status == BlockActionStatus.Succeeded;
 
@@ -308,7 +311,8 @@ public static class BlockActionSystem
             null,
             duration,
             Array.AsReadOnly(stacks.ToArray()),
-            brokenToolItemTypeId);
+            brokenToolItemTypeId,
+            tool.ToolTier > 0 ? tool.ItemTypeId : null);
     }
 
     public static BlockActionResult Place(
