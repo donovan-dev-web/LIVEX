@@ -9,6 +9,8 @@
 
 ## 1. Trois numéros, une seule page
 
+**Cette page est la seule autorité sur la version du contrat SYNE↔PRISM.** Une autre page qui donne un numéro différent se trompe et se corrige ici.
+
 Le contrat SYNE↔PRISM porte trois numéros différents à la fois. Cette page les sépare, ligne par ligne. Quand une autre page donne un numéro, c'est celui-ci qui fait foi.
 
 | Version | Ce qu'elle couvre | Où elle est écrite | En vigueur ? |
@@ -23,7 +25,7 @@ Le contrat SYNE↔PRISM porte trois numéros différents à la fois. Cette page 
 
 Cette dette a un seul ticket : **PRISM-144** (`docs/prism/ISSUES.md`), « Aligner la version du fil sur le contrat `1.1.0` ». Critère écrit : `ProtocolVersion.Current` et les tests de compatibilité passent à `1.1.0` dans le même changement.
 
-Aucun autre ticket ne traite l'alignement des versions du contrat. Si un troisième numéro apparaît un jour, cette page et PRISM-144 sont les deux endroits à mettre à jour.
+Aucun autre ticket ne traite l'alignement des versions du contrat. Un ajout de champ ne bumpe pas `ProtocolVersion.Current` tout seul : PRISM-144 est un changement unique, qui passe le fil à `1.1.0` avec ses tests de compatibilité. Si un troisième numéro apparaît un jour, cette page et PRISM-144 sont les deux endroits à mettre à jour.
 
 ## 3. Règle pour une addition
 

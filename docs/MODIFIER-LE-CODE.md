@@ -98,7 +98,7 @@ dotnet test syne/Simulation.Core.Tests -c Release --filter "FullyQualifiedName~C
 
 ### 6. Effet attendu sur les empreintes
 
-Aucun si le défaut reproduit l'ancien comportement. Ré-épinglage si la nouvelle valeur par défaut change une décision d'agent : les trajectoires changent, donc les empreintes de run changent.
+Aucun si le défaut reproduit l'ancien comportement. Ré-épinglage si la nouvelle valeur par défaut change une décision d'agent : les trajectoires changent, donc les empreintes de run changent. Où : `syne/Simulation.Console.Tests/CoupledFingerprintTests.cs` pour l'empreinte couplée, `prism/Prism.Bots.Tests/DeterministicCampaignTests.cs` et `prism/Prism.Bots.Tests/R1CampaignTests.cs` pour les dorées de campagne ; la cause s'écrit dans `docs/prism/DETERMINISM.md`.
 
 ---
 
@@ -183,8 +183,11 @@ Publier une information de plus dans le flux d'observation, pour qu'un consommat
 | 6 | `prism/Prism.Core/Perception/PerceptionSystem.cs` | Si le champ entre dans l'observation de soi : c'est le système qui produit l'état perçu par l'agent (position, inventaire, abri, site d'abri, bonus de récupération). Un champ ajouté ici change ce que l'agent croit de lui-même |
 | 7 | Le consommateur côté SYNE | `syne/Simulation.Core/Cognition/CognitionPipeline.Observation.cs` mappe l'observation vers les croyances. C'est ici que le champ entre dans la cognition |
 | 8 | Le consommateur côté viewer | `prism/Prism.Viewer/ViewerEntityStore.cs:176` pour un événement affiché |
-| 9 | `prism/Prism.Contracts/ProtocolVersion.cs:7` | Bump de version selon la règle de `docs/prism/API_CONTRACTS.md` : ajout de champ facultatif = MINOR |
+| 9 | `prism/Prism.Contracts/ProtocolVersion.cs:7` | **Ne pas bumper ici.** La version du contrat a une seule autorité : `docs/prism/CONTRAT-VERSIONS.md`. Un ajout de champ facultatif est un changement MINOR du document ; l'alignement du fil (`ProtocolVersion.Current`) se fait **dans le même changement que PRISM-144**, jamais champ par champ |
 | 10 | `docs/prism/API_CONTRACTS.md` | La section concernée, la version, la date, la ligne du journal des changements du contrat |
+| 11 | `echos/echos/api/app.py` | Ingestion : la route `POST /ingest/prism` doit accepter et stocker le champ. Sans cette étape, le champ circule et meurt |
+| 12 | `docs/echos/METRICS_DICTIONARY.md` | Décrire la métrique : libellé, unité, plage, fenêtre, provenance. Une métrique non décrite n'est pas exposée par le catalogue |
+| 13 | `docs/echos/API_REST.md` | Si le champ ouvre une route ou un écran d'analyse, la documenter |
 
 ### 4. Points de vigilance
 
@@ -192,6 +195,7 @@ Publier une information de plus dans le flux d'observation, pour qu'un consommat
 - **Une commande sans schéma casse la matrice.** `prism/Prism.Contracts/CommandKinds.cs` porte le commentaire : la liste est partagée par le dispatch, le schéma publié et les tests. Ajouter un kind sans son cas de matrice fait échouer `CommandMatrixContractTests`.
 - **L'observation de soi est déjà incomplète.** Le contrat décrit un état de soi à neuf clés ; le host en émet cinq (`position`, `inventory`, `sheltered`, `shelterSiteId`, `fatigueRecoveryBonusPermille`). Les autres sont suivies par PRISM-145. Ajouter un champ ici, c'est toucher au même endroit que cette dette : vérifie si ton champ est l'un des quatre manquants avant d'en créer un.
 - **Le viewer n'est pas la source.** Il affiche ce que le host publie ; ne pas y calculer une valeur absente du flux.
+- **Un champ non ingéré casse la chaîne en silence.** Publier, consommer et afficher ne suffit pas : si ECHOS n'ingère pas le champ et ne le décrit pas dans son dictionnaire, aucune analyse ne le verra. Le run aura l'air complet, et la mesure manquera. C'est l'oubli le plus coûteux de cette recette.
 - **Un champ dérivé côté consommateur est un calcul caché.** Si SYNE doit déduire la valeur, ce n'est plus une observation : c'est une règle de cognition, à documenter comme telle.
 
 ### 5. Les tests à relancer
@@ -275,7 +279,7 @@ dotnet test prism/Prism.Core.Tests -c Release
 
 - `docs/prism/WORLD_GENERATION.md` : la couche concernée.
 - `docs/prism/CONFIGURATION.md` : clé réelle, ou constante calculée.
-- `docs/prism/G2-REPORT.md` : les empreintes publiées de la porte G2, si le pack minimal change.
+- `docs/prism/G2-REPORT.md` **ne se réécrit pas**. Si le pack minimal change, un nouveau rapport daté (modèle : `docs/prism/G2-RECALAGE-2026-12-12.md`) est créé, et l'ancien reçoit un pointeur.
 - `CHANGELOG.md`.
 
 ### 6. Effet attendu sur les empreintes

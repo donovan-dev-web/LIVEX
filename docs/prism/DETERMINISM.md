@@ -66,6 +66,8 @@ Les empreintes sont publiées dans `checksum` (flux de lecture) et consignées d
 - **Run doré** : un run de bots de 5 000 ticks (seeds `12345`, `424242`, `999`, les seeds déjà utilisées pour la calibration SYNE) ; empreintes aux ticks 500, 1000, … figées.
 - Toute altération volontaire impose `MINOR` au minimum, la mise à jour de `worldGenVersion` ou `engineVersion`, et le **re-calage assumé** des empreintes dorées dans la même PR (même règle que SYNE).
 
+**Où s'écrit un recalage.** La règle complète vit dans un seul endroit : [`../governance/PORTES-G0-G8.md`](../governance/PORTES-G0-G8.md) § 3bis, appliquée par la recette R6 de [`../MODIFIER-LE-CODE.md`](../MODIFIER-LE-CODE.md). Une empreinte nouvelle s'écrit dans le test qui l'épingle et dans la table datée de ce document ; un rapport daté n'est jamais réécrit, il est remplacé par un rapport plus récent. Toucher au pack `prism/content/minimal` oblige à recaler les trois empreintes de monde de `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs`.
+
 ## 6. Vérifications
 
 | Test | Contenu |

@@ -152,7 +152,7 @@ Cette séparation évite de coupler le moteur à une interface graphique ou à u
 - **Autorités explicites** : PRISM est l’autorité de l’espace, de la matière et du temps physique ; SYNE est l’autorité de la cognition ; ECHOS et le viewer observent sans modifier le run.
 - **Interfaces explicites et versionnées** : des contrats documentés facilitent l’intégration, les tests et l’évolution du système.
 
-L’architecture et les contrats sont détaillés dans la [documentation technique](docs/ARCHITECTURE.md) et la [spécification des échanges inter-composants](docs/COMMUNICATION.md). Le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md) décrit l’intégration V2 ; le [relevé de release V1](docs/governance/LIVEX-STATUS.md) conserve ses versions et compteurs. Le badge de couverture décrit les rapports disponibles, sans présenter la mesure partielle comme la couverture globale complète.
+L’architecture et les contrats sont détaillés dans la [documentation technique](docs/ARCHITECTURE.md) et la [spécification des échanges inter-composants](docs/COMMUNICATION.md). Le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md) décrit l’intégration V2 ; le [relevé de release V1](docs/ARCHIVES.md) conserve ses versions et compteurs. Le badge de couverture décrit les rapports disponibles, sans présenter la mesure partielle comme la couverture globale complète.
 
 <a id="garanties-preuves-et-limites"></a>
 <img src="docs/assets/h-garanties.svg" alt="Garanties, preuves et limites" width="100%" />

@@ -41,7 +41,7 @@ P11 est livrée : l'inspecteur lit le magasin live (`Tab` parcourt les identifia
 
 **Validation différée à la demande du propriétaire :** aucun benchmark/performance ni validation graphique Windows/Linux n'est exécuté pendant cette étape ; la matrice CI continue toutefois d'exécuter les suites sous les deux systèmes. Les suites fonctionnelles locales restent exécutées.
 
-Le choix de géométrie 2.5D et le transport de référence sont décidés par ADR-011/012. Selon la priorité donnée par le propriétaire, l'implémentation fonctionnelle des phases P2–P5 avance en parallèle de G1 : les budgets détaillés et les optimisations seront réévalués sur l'intégration PRISM/SYNE. G1 n'est pas considérée franchie et reste un jalon de validation avant l'intégration complète.
+Le choix de géométrie 2.5D et le transport de référence sont décidés par ADR-011/012. Selon la priorité donnée par le propriétaire, l'implémentation fonctionnelle des phases P2–P5 avance en parallèle de G1 : les budgets détaillés et les optimisations seront réévalués sur l'intégration PRISM/SYNE. G1 n'est pas considérée franchie : c'est une porte de **performance de l'hôte**, pas une condition d'intégration. L'intégration couplée existe déjà (R2, R3, sessions V2 depuis le 15 novembre 2026).
 
 ## 2. Position dans la feuille de route du projet
 
@@ -112,7 +112,7 @@ Après la porte G3, trois voies avancent **en parallèle** : *monde* (P8), *cogn
 ### P1 — Spikes et benchmarks
 **Objectif** : identifier les risques de performance et de transport sans retarder les fondations de production.
 **Travaux** : prototypes jetables (colonnes 2.5D + générateur de surface) ; B1…B6 ; comparaison WebSocket/embarqué et compression des régions ; spike Silk.NET (fenêtre, une région maillée) ; spike planificateur (B7, côté SYNE). La baseline reste indicative à 250 ms/tick (+25 % par rapport à l'hypothèse initiale), avec une marge de 10 ms. B1 (81,2 ms/1 000 routes) et B2 (32,7 ms de calcul, 34,8 ms d'encodage) cadrent les coûts isolés. B4 montre qu'un snapshot synthétique complet est trop coûteux (p95 93,67 ms/tick), mais le contrat est différentiel ; aucune optimisation supplémentaire n'est lancée avant la mesure sur l'intégration PRISM/SYNE. Les résultats servent de repères et G1 reste ouverte.
-**Sortie** : G1 avant la validation d'intégration complète ; P2 peut avancer en parallèle selon la priorité du propriétaire. Le code de prototype est **jeté** ou réécrit proprement.
+**Sortie** : G1 reste ouverte comme porte de performance, sans bloquer l'intégration déjà livrée ; P2 peut avancer en parallèle selon la priorité du propriétaire. Le code de prototype est **jeté** ou réécrit proprement.
 
 ### P2 — Noyau du monde
 **Travaux** : registres d'identifiants stables ; compilateur/validateur de contenu ; pack minimal ; colonnes et régions 2.5D ; `Mix64`, flux nommés, `xoshiro256**` ; empreintes ; roue temporelle ; registre d'audit ; analyseur de dépendances et de flottants. PRISM-020/023/024/025/026/027 sont implémentées et testées. PRISM-021 valide les références et contraintes principales du schéma, y compris les paramètres de calibrage, les tags hiérarchiques et les drops conditionnels ; les dépendances entre packs et les extensions post-V2 restent hors du compilateur courant. PRISM-022 est implémentée avec un pack v0 et un test de progression amorçable. Les seuils de performance restent à revisiter sur le tick intégré.

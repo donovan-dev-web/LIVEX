@@ -315,7 +315,7 @@ alentours du tick 300, c'est mesuré et documenté (ADR-016).
 | `communication.maxSendsPerTick` | 1 | Annexe H, ADR-016 | Cap d'émission (envois + relais) par entité et par tick |
 | `communication.maxReceivesPerTick` | 1 | Annexe H, ADR-016 | Cap de réception traitée par tick |
 | `communication.incomprehensionRate` | 0.05 | Annexe H | Probabilité d'incompréhension (tirage déterministe) |
-| `communication.trustDecay` | 0.9 | n°10 | Décroissance de confiance par tick sans interaction |
+| `communication.trustDecay` | 0.9 | n°10 | **Non lue** : le pipeline de confiance utilise `agents.trust.decayFactorPerTick` (`syne/Simulation.Core/Configuration/TrustSettings.cs:16`, défaut 0.9). Clé à retirer ou à brancher — voir `docs/ETAT-DES-MODULES.md` |
 | `communication.hopConfidenceDecay` | 0.9 | n°10 | Dégradation de confiance par hop (× 0.9) |
 | `communication.sendEnergyCost` | 0 (B1) | n°9, ADR-016 | Coût d'émission d'une pulsation (SYNE-052) — **neutre** depuis B1 : à ~0,2 envoi/agent/tick l'envoi coûtait ~0,12 énergie/tick, soit 4× le coût de déplacement recalibré |
 | `communication.sendEnergyPayloadFactor` | 0 (B1) | n°9, ADR-016 | Coût d'émission par caractère de payload |
@@ -323,7 +323,7 @@ alentours du tick 300, c'est mesuré et documenté (ADR-016).
 | `communication.receiveEnergyPayloadFactor` | 0 (B1) | n°9, ADR-016 | Coût de réception par caractère de payload |
 
 > `transmissionRange` défaut **50** depuis REV-39 (10 décembre 2026) : le contrat écrit
-> (`AGENT_INTERFACE.md` §6, `API_CONTRACTS-2.0.0.md` §9) annonce 50 blocs, le code s'aligne sur le
+> (`../prism/AGENT_INTERFACE.md` §6, `../prism/API_CONTRACTS-2.0.0.md` §9) annonce 50 blocs, le code s'aligne sur le
 > texte. Historique : 20 u. au prototype (les pulsations du scénario défaut n'atteignaient aucune
 > entité, SYNE-060), puis 55 u. au jalon ph6 — valeur remplacée par 50. Validation en
 > **bornes indépendantes** : `transmissionRange` ∈ [1, 70] et `agents.perception.radius` ∈ [20, 70]

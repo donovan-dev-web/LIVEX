@@ -150,6 +150,8 @@ Trois règles :
 2. **Un rapport daté se remplace, il ne se réécrit pas.** Si les valeurs d'un rapport de porte ne valent plus, un nouveau rapport daté est créé — par exemple [`../prism/G2-RECALAGE-2026-12-12.md`](../prism/G2-RECALAGE-2026-12-12.md) — et l'ancien reçoit un pointeur en tête. Ses chiffres restent ceux de sa date.
 3. **Un recalage sans cause écrite est un effacement.** Re-épingler une dorée sans dire quel changement l'a déplacée vide le garde-fou de son sens.
 
+**La règle en une phrase, pour trancher les autres pages.** Toucher au pack `prism/content/minimal`, y compris son `params.json`, change le `contentHash` et **oblige** à recaler les trois empreintes de monde épinglées dans `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs` ; toucher à un autre pack ne touche pas ces trois-là. Un rapport daté ne se réécrit jamais : un nouveau rapport le remplace et l'ancien reçoit un pointeur. [`../MODIFIER-LE-CODE.md`](../MODIFIER-LE-CODE.md) recette R6 applique cette règle ; aucune autre page ne la reformule.
+
 Ce qui ne se fait jamais : modifier un chiffre dans un rapport daté, recopier une empreinte dans une page qui n'est pas le test ou `DETERMINISM.md`, recaler une dorée pour faire passer une suite rouge sans nommer la cause.
 
 ## 4. Sources
