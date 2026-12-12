@@ -567,7 +567,7 @@ Dernier dossier de l'audit. Mêmes quatre questions, même verdict de fichier.
 | Launcher | 18 | 3 |
 | Installer | 10 | 3 |
 | Gouvernance, ADR transverses, expériences | 33 | 5 |
-| **Total** | **157** | **87** |
+| **Total** | **157** | **66** |
 
 L'audit est terminé. Tous les dossiers demandés ont leur section.
 
