@@ -415,12 +415,14 @@ Cible : 3 500. En dessous, le chapitre est une page de documentation. Au-dessus,
 | :-- | :-- |
 | Chapitre de 3 400 mots, six sections. | Chapitre de 561 mots (installateur, édition 1) : c'est une page de documentation, pas un chapitre. |
 
-### R50. Une section fait 300 à 900 mots
-Huit sections au plus par chapitre. Une section qui dépasse 1 200 mots se coupe.
+### R50. Le découpage suit l'argument, pas un compte
+Une section porte une idée et va jusqu'au bout de cette idée. Le nombre de sections n'est pas plafonné : il suit ce que le chapitre démontre. Une section qui devient trop longue pour être lue d'un trait se coupe, à l'endroit où l'argument change de question. Ordre de grandeur, sans valeur imposée : la plupart des sections du livre tiennent entre 150 et 500 mots, et quelques-unes tiennent en un paragraphe.
 
 | Juste | Faux |
 | :-- | :-- |
-| Six sections de 500 mots en moyenne. | Une section unique de 3 000 mots, découpée en paragraphes non titrés. |
+| Un chapitre de 2 650 mots en huit sections, dont trois de moins de 200 mots : chaque section porte une étape de la démonstration. | Un chapitre coupé en huit sections égales, dont deux séparent une idée de sa conséquence pour équilibrer les longueurs. |
+
+**Correction du 12 décembre 2026.** Cette règle portait deux plafonds qui ne pouvaient pas être vrais ensemble : 900 mots dans son titre, 1 200 dans son texte. Elle imposait aussi huit sections au plus. Le livre l'a démentie : 116 sections sur 225 font moins de 300 mots, et un chapitre de 2 650 mots coupé en huit sections donne 330 mots de moyenne. Une longueur de section ne peut pas tenir sur un livre dont les sections suivent l'argument. La règle est remplacée, pas corrigée : le découpage suit le raisonnement, et le nombre de sections n'est pas plafonné.
 
 ### R51. Un paragraphe fait trois à six phrases
 Un paragraphe, une idée. Les paragraphes de dix phrases se coupent.
