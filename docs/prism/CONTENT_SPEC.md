@@ -283,6 +283,12 @@ indépendant par `id` (des champs distincts peuvent occuper la même case); si l
 fournit pas assez de cases libres, la préparation échoue. La
 fraîcheur initiale utilise `shelfLifeTicks` de l'objet et commence au tick zéro. Les piles
 entrent dans l'état des objets au sol et dans le stock initial du ledger de conservation.
+**La zone suit les agents (REV-80).** Quand la génération produit des sites d'apparition, l'aire
+d'un champ est **recentrée** sur leur moyenne (même largeur et même hauteur, bornée au monde) : un
+monde qui déplace les sites — mares, relief — déplace aussi la réserve de départ. Aucun tirage
+nouveau n'est introduit : le flux par `id` et le nombre de piles ne changent pas. Les cases en eau
+restent exclues, comme avant (override non-air à `surfaceZ + 1`).
+
 La configuration appartient au `contentHash`; cette capacité ne constitue pas un profil
 E1/E2 prêt à lancer et ne lance aucune campagne.
 

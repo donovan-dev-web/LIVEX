@@ -171,6 +171,17 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// tenue de la soif → 0.25.0 (REV-80, 12 décembre 2026) : **altération volontaire
+    /// de trajectoire**. (1) Une recherche d'eau **balaie une région crue** : quatre points
+    /// par région (aux quarts et trois quarts), un point atteint entre dans la mémoire des
+    /// prospections (`MindState.SearchedPoints`, bornée, transitoire) et n'est plus visé —
+    /// une mare qu'on n'a pas vue n'est pas crue connue. (2) Un refus `source_not_found`
+    /// retire la croyance du gisement, **même avant** la case d'approche (renverse la
+    /// restriction REV-43). (3) Les piles de galettes sont posées **après** la sélection des
+    /// sites d'apparition et recentrées sur eux. (4) La quantité d'une acquisition est la
+    /// place **libre** de l'inventaire. `stateChecksum` et `--disable salience` restent
+    /// inchangés.
+    ///
     /// accès à l'eau et débit → 0.24.0 (REV-79, 12 décembre 2026) : **altération
     /// volontaire de trajectoire**. (1) La recherche d'eau vise la **région crue** qui porte le
     /// bit `drinkable` du masque de région (information reçue, publiée par PRISM) au lieu d'une

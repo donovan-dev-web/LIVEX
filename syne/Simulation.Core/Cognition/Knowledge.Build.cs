@@ -118,6 +118,18 @@ public static partial class KnowledgeBuilder
             FillFromMemory(mind, self, currentTick, interactionRadius, ref food, ref water, ref landmark, ref atFood, ref atWater);
         }
 
+        // REV-80 : manger ce qu'on porte est un **fait certain**, pas une croyance.
+        // Sans cela `AtFoodSource` tombait faux dès qu'on quittait le gisement, `Eat`
+        // n'avait aucune confiance épistémique et perdait toujours contre `SeekFood` :
+        // l'agent remplissait son sac puis réclamait encore à manger sur des piles qu'il
+        // ne pouvait plus prendre (mesuré graine 7 : 918 refus `capacity_reached`, 13
+        // galettes en main, faim 96, 35 consommations en 2 000 ticks). Loi : un besoin
+        // servi par un stock porté n'est pas une recherche.
+        if (mind.Inventory is { } pack && pack.Amount(World.ResourceKind.Food) > 0.0)
+        {
+            atFood = true;
+        }
+
         return new CognitionKnowledge(food, water, peer, landmark, atFood, atWater);
     }
 

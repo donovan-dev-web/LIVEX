@@ -75,6 +75,59 @@ public sealed class MindState
 
     public Relationships Trust { get; }
 
+    /// <summary>
+    /// Points de prospection <b>effectivement atteints</b> (REV-80), par besoin : ce que
+    /// l'agent a déjà regardé, avec le tick. Une mare qu'il n'a pas encore vue n'est donc
+    /// jamais crue connue : la mémoire de région dit « il y a de l'eau par ici », ces
+    /// points disent « j'y suis allé et je n'ai rien vu ». Liste bornée et ordonnée par
+    /// tick (éviction du plus ancien), sans PRNG : deux exécutions balaient les mêmes
+    /// points dans le même ordre. <b>Transitoire</b> : perdue à la reprise d'un
+    /// checkpoint, comme `Carried` — la prochaine décision rebalaie, sans décision
+    /// fausse entre les deux.
+    /// </summary>
+    public IReadOnlyList<SearchedPoint> SearchedPoints => _searchedPoints;
+
+    private readonly List<SearchedPoint> _searchedPoints = [];
+
+    /// <summary>Nombre maximal de points de prospection retenus par entité.</summary>
+    public const int MaximumSearchedPoints = 64;
+
+    /// <summary>
+    /// Enregistre un point de prospection atteint. Sans effet si un point du même besoin
+    /// est déjà mémorisé à moins de <paramref name="tolerance"/> unités (le balayage ne
+    /// répète pas le même endroit).
+    /// </summary>
+    internal void RecordSearchedPoint(DesireKind kind, World.Position position, ulong tick, double tolerance)
+    {
+        foreach (SearchedPoint known in _searchedPoints)
+        {
+            if (known.Kind == kind && known.Position.DistanceTo(position) <= tolerance)
+            {
+                return;
+            }
+        }
+
+        _searchedPoints.Add(new SearchedPoint(kind, position, tick));
+        while (_searchedPoints.Count > MaximumSearchedPoints)
+        {
+            _searchedPoints.RemoveAt(0);
+        }
+    }
+
+    /// <summary>Vrai si un point de prospection de ce besoin est mémorisé à cette distance ou moins.</summary>
+    internal bool HasSearchedNear(DesireKind kind, World.Position position, double tolerance)
+    {
+        foreach (SearchedPoint known in _searchedPoints)
+        {
+            if (known.Kind == kind && known.Position.DistanceTo(position) <= tolerance)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     /// <summary>État de communication (files sortante/entrante, relais — SYNE-050 → 054).</summary>
     public CommunicationState Communication { get; }
 
@@ -501,3 +554,9 @@ public sealed class MindState
         DecisionStateThisTick = record.State;
     }
 }
+
+/// <summary>
+/// Point de prospection atteint (REV-80) : le besoin, la position exacte où l'agent
+/// s'est arrêté et le tick. C'est le fait « j'ai regardé là », pas une croyance.
+/// </summary>
+public readonly record struct SearchedPoint(DesireKind Kind, World.Position Position, ulong Tick);

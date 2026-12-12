@@ -6,10 +6,18 @@ public static class InitialGroundResourceGenerator
 {
     private const string RandomStreamPrefix = "world.initial-resources";
 
+    /// <summary>
+    /// Pose les piles déclarées. Quand des sites d'apparition sont fournis (REV-80), la
+    /// zone de chaque ressource est <b>recentrée</b> sur leur moyenne : le monde (mares,
+    /// relief) déplace les sites, et la réserve de départ suit les agents là où ils
+    /// apparaissent. La zone garde sa taille ; elle est seulement décalée et bornée au
+    /// monde. Aucun tirage nouveau : le flux aléatoire par ressource est inchangé.
+    /// </summary>
     public static IReadOnlyList<InitialGroundItemSpawn> Generate(
         WorldGrid world,
         ulong seed,
-        IReadOnlyList<InitialGroundResourceDefinition> resources)
+        IReadOnlyList<InitialGroundResourceDefinition> resources,
+        IReadOnlyList<BlockCoordinate>? spawnSites = null)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(resources);
@@ -29,10 +37,28 @@ public static class InitialGroundResourceGenerator
                 throw new InvalidDataException($"Initial resource id '{resource.Id}' is duplicated.");
             }
 
-            var candidates = new List<BlockCoordinate>();
-            for (var y = resource.Y; y < resource.Y + resource.Height; y++)
+            int areaX = resource.X;
+            int areaY = resource.Y;
+            if (spawnSites is { Count: > 0 })
             {
-                for (var x = resource.X; x < resource.X + resource.Width; x++)
+                long sumX = 0;
+                long sumY = 0;
+                foreach (BlockCoordinate site in spawnSites)
+                {
+                    sumX += site.X;
+                    sumY += site.Y;
+                }
+
+                int meanX = (int)(sumX / spawnSites.Count);
+                int meanY = (int)(sumY / spawnSites.Count);
+                areaX = Math.Clamp(meanX - (resource.Width / 2), 0, world.Width - resource.Width);
+                areaY = Math.Clamp(meanY - (resource.Height / 2), 0, world.Height - resource.Height);
+            }
+
+            var candidates = new List<BlockCoordinate>();
+            for (var y = areaY; y < areaY + resource.Height; y++)
+            {
+                for (var x = areaX; x < areaX + resource.Width; x++)
                 {
                     var position = new BlockCoordinate(x, y, world.GetSurfaceColumn(x, y).SurfaceZ + 1);
                     if (position.Z < world.VerticalSize &&

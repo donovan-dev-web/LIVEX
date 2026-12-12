@@ -1483,22 +1483,21 @@ public static class Program
                                      .Where(pair => string.Equals(pair.Value.CommandId, macroCommandId, StringComparison.Ordinal))
                                      .ToList())
                         {
-                            // REV-43 sépare deux causes : (a) l'agent n'était pas sur la case
-                            // d'approche ; (b) il y était et ne perçoit rien. Seule (b) dit que le
-                            // gisement n'est plus là — en (a), la croyance reste vraie, c'est le
-                            // déplacement qui a échoué. Réviser dans le cas (a) supprimait des
-                            // piles réelles (mesuré : 34 → 23 consommations).
-                            bool onApproachCell =
-                                hintCell is { } hint &&
-                                selfFeet.TryGetValue(done, out PrismBlockPosition feetNow) &&
-                                feetNow.X == hint.X &&
-                                feetNow.Y == hint.Y;
+                            // `source_not_found` veut dire « l'hôte ne perçoit aucune source
+                            // autour de l'indice » : le gisement cru n'est pas là. REV-43
+                            // ne retirait la croyance que si l'agent était sur la case
+                            // d'approche ; REV-80 retire la distinction — un refus avant le
+                            // déplacement dit la même chose que le refus sur place, et le
+                            // garder faisait revenir l'agent sur une pile vidée en boucle
+                            // (mesuré REV-79 : 76 `source_not_found`, débit coupé à t≈1 000).
+                            // Réversible : la condition de position est retirée, pas la règle.
                             if (string.Equals(reason, "source_not_found", StringComparison.Ordinal) &&
-                                label is not null &&
-                                onApproachCell)
+                                label is not null)
                             {
                                 loop?.Cognition.DiscardNodeBelief(done, label);
                             }
+
+                            _ = hintCell;
 
                             // Cycle de vie d'une acquisition (REV-79) : la commande est
                             // **dépensée** quand l'hôte publie son issue. Garder son

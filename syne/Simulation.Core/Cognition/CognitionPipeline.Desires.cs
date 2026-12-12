@@ -1,4 +1,4 @@
-﻿// SPDX-FileCopyrightText: 2026 Donovan Chartrain
+// SPDX-FileCopyrightText: 2026 Donovan Chartrain
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // Projet : LIVEX (SYNE)
@@ -108,7 +108,24 @@ public sealed partial class CognitionPipeline
     {
         if (mind.Intention is { } held &&
             held.Kind == kind &&
-            held.Target is { } previous &&
+            held.Target is { } arrived &&
+            string.Equals(arrived.TargetType, "point", StringComparison.Ordinal) &&
+            self.DistanceTo(arrived.Position) <= _options.Resources.InteractionRadius)
+        {
+            // Le point est **atteint** (REV-80) : c'est un fait, pas une croyance. Il entre
+            // dans la liste des points balayés pour que la recherche suivante ne
+            // repasse pas au même endroit — une mare qu'on n'a pas encore vue n'est
+            // jamais crue connue.
+            mind.RecordSearchedPoint(
+                kind,
+                arrived.Position,
+                currentTick,
+                _options.Resources.InteractionRadius);
+        }
+
+        if (mind.Intention is { } pursued &&
+            pursued.Kind == kind &&
+            pursued.Target is { } previous &&
             string.Equals(previous.TargetType, "point", StringComparison.Ordinal) &&
             self.DistanceTo(previous.Position) > _options.Resources.InteractionRadius)
         {
@@ -177,20 +194,21 @@ public sealed partial class CognitionPipeline
             return null;
         }
 
-        // Le chunk où l'agent se tient déjà est le seul à ne pas être une destination :
-        // s'il porte le bit buvable, l'agent est **dans** la région d'eau et doit la
-        // balayer sur place (le pas de recherche locale s'en charge). L'envoyer vers un
-        // autre chunk d'eau le faisait sortir de la région qu'il venait d'atteindre.
-        int ownX = (int)Math.Floor(self.X / regionSize);
-        int ownY = (int)Math.Floor(self.Y / regionSize);
-        if (mind.Spatial.TryGet(ownX, ownY, out SpatialChunkMemory own) &&
-            (own.TagMask & tagMask) != 0)
-        {
-            return null;
-        }
-
-        SpatialChunkMemory? best = null;
-        double bestDistance = double.MaxValue;
+        // Balayage d'une région crue (REV-80) : le masque dit « de l'eau par ici »,
+        // il ne dit pas où. Une mare du pack est un disque de rayon 2 (5 × 5 blocs) ;
+        // la parcourir demande des points espacés d'une demi-région — quatre points
+        // aux quarts et trois quarts de la région, donc à 8 blocs au plus d'un bord.
+        // Depuis l'un d'eux, une mare de la région est à moins de 16 blocs : la
+        // perception de contact la voit. Le pas suit la taille d'une mare, pas celle
+        // du chunk.
+        double quarter = regionSize * 0.25;
+        double tolerance = regionSize * 0.25;
+        GoalTarget? nearest = null;
+        double nearestDistance = double.MaxValue;
+        int nearestChunkX = 0;
+        int nearestChunkY = 0;
+        int nearestQuarter = 0;
+        double nearestConfidence = 0.0;
         foreach (SpatialChunkMemory chunk in mind.Spatial.Chunks)
         {
             if ((chunk.TagMask & tagMask) == 0)
@@ -198,45 +216,60 @@ public sealed partial class CognitionPipeline
                 continue;
             }
 
-            var center = new World.Position(
-                (chunk.ChunkX + 0.5) * regionSize,
-                (chunk.ChunkY + 0.5) * regionSize);
-            double distance = self.DistanceTo(center);
-
-            bool better = best is null ||
-                          distance < bestDistance ||
-                          (distance == bestDistance && chunk.Confidence > best.Confidence) ||
-                          (distance == bestDistance && chunk.Confidence == best.Confidence &&
-                           (chunk.ChunkX < best.ChunkX ||
-                            (chunk.ChunkX == best.ChunkX && chunk.ChunkY < best.ChunkY)));
-            if (!better)
+            for (int index = 0; index < 4; index++)
             {
-                continue;
+                var point = new World.Position(
+                    chunk.ChunkX * regionSize + quarter + (index % 2 == 1 ? regionSize * 0.5 : 0.0),
+                    chunk.ChunkY * regionSize + quarter + (index >= 2 ? regionSize * 0.5 : 0.0));
+                if (mind.HasSearchedNear(DesireKind.SeekWater, point, tolerance))
+                {
+                    continue;
+                }
+
+                double distance = self.DistanceTo(point);
+                if (distance <= _options.Resources.InteractionRadius)
+                {
+                    // Déjà sur place : ce point est balayé sans déplacement.
+                    mind.RecordSearchedPoint(
+                        DesireKind.SeekWater,
+                        point,
+                        currentTick,
+                        _options.Resources.InteractionRadius);
+                    continue;
+                }
+
+                // Ordre total : distance, puis coordonnées du chunk, puis quart. Deux
+                // exécutions balaient donc les mêmes points dans le même ordre.
+                bool better = nearest is null ||
+                              distance < nearestDistance ||
+                              (distance == nearestDistance && chunk.ChunkX < nearestChunkX) ||
+                              (distance == nearestDistance && chunk.ChunkX == nearestChunkX &&
+                               chunk.ChunkY < nearestChunkY) ||
+                              (distance == nearestDistance && chunk.ChunkX == nearestChunkX &&
+                               chunk.ChunkY == nearestChunkY && index < nearestQuarter);
+                if (!better)
+                {
+                    continue;
+                }
+
+                nearest = new GoalTarget(
+                    "point",
+                    SplitMix64.Avalanche(
+                        ((ulong)(uint)chunk.ChunkX << 32) | (uint)chunk.ChunkY),
+                    string.Concat("search-", DesireKind.SeekWater),
+                    World.Position.Clamp(point, _world.Size),
+                    currentTick,
+                    chunk.Confidence);
+                nearestDistance = distance;
+                nearestChunkX = chunk.ChunkX;
+                nearestChunkY = chunk.ChunkY;
+                nearestQuarter = index;
+                nearestConfidence = chunk.Confidence;
             }
-
-            best = chunk;
-            bestDistance = distance;
         }
 
-        if (best is null)
-        {
-            return null;
-        }
-
-        ulong targetId = SplitMix64.Avalanche(
-            ((ulong)(uint)best.ChunkX << 32) | (uint)best.ChunkY);
-        var destination = World.Position.Clamp(
-            new World.Position(
-                (best.ChunkX + 0.5) * regionSize,
-                (best.ChunkY + 0.5) * regionSize),
-            _world.Size);
-        return new GoalTarget(
-            "point",
-            targetId,
-            string.Concat("search-", DesireKind.SeekWater),
-            destination,
-            currentTick,
-            best.Confidence);
+        _ = nearestConfidence;
+        return nearest;
     }
 
     /// <summary>

@@ -35,6 +35,26 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
   `SeekWater` (17 292 contre 2 279 décisions), et `source_not_found` monte à 76 (pile vidée non
   dédiscréditée hors case d'approche). Rapport : `docs/reviews/REV-79-EAU-ACCES-ET-DEBIT-2026-12-12.md`.
 
+### Added — **tenir la soif (REV-80, 12 décembre 2026)** — engineVersion 0.25.0
+
+- **La recherche d'eau produit une croyance.** Une région crue porteuse d'eau est balayée par
+  **quatre points** (quarts et trois quarts, 8 blocs d'écart) et non par son centre : une mare de
+  rayon 2 n'est pas forcément visible du centre du chunk. Un point **effectivement atteint** entre
+  dans `MindState.SearchedPoints` (64 maximum, transitoire) et n'est plus visé.
+- **Un refus `source_not_found` retire la croyance dans tous les cas** (renverse la restriction
+  REV-43 « seulement sur la case d'approche ») : l'hôte dit qu'il ne perçoit aucune source autour de
+  l'indice. Mesure graine 7 : `source_not_found` 54 → 30, refus durables 44 → 17.
+- **Manger ce qu'on porte est un fait certain.** `AtFoodSource` est vrai dès que l'inventaire porte
+  de la nourriture, donc `Eat` obtient la confiance pleine et ne perd plus contre `SeekFood`. C'était
+  le blocage principal du run : 918 refus `capacity_reached`, 35 consommations, faim et soif à 100.
+  Après : 0 refus, 102 consommations, faim minimale ≈ 30, soif **toujours** à 100 (voir rapport).
+- **Runs couplés, 2 000 ticks, trois graines.** Graine 7 : empreinte `204c572236adbe09` (deux passes
+  identiques), **0 décision `Drink`**, soif critique du tick 143 à la fin, aucune croyance d'eau.
+  Graines 11 et 23 : `da41dcc2d81f8c0b` et `728069441fe57287`, **1 077 et 841 décisions `Drink`**, soif
+  ramenée à 20–60. La soif est donc **tenue là où le monde expose des sources accessibles** (342 et
+  1 054 gisements buvables) et ne l'est pas sur la graine 7 (262 gisements, tous de rive haute).
+  Rapport : `docs/reviews/REV-80-TENIR-LA-SOIF-2026-12-12.md`. Tout est réversible (§6 du rapport).
+
 ### Added — **recherche motivée et survie (REV-78, 12 décembre 2026)** — engineVersion 0.23.0
 
 - **Un besoin sans source connue produit une recherche.** La poursuite reste candidate et le

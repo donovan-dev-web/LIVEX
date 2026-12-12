@@ -54,7 +54,10 @@ public sealed class R1CampaignTests
         // 12 décembre 2026 (REV-79) : `world.ponds` — les agents de la campagne croisent les
         // mares, l'empreinte octets bouge par construction. Re-mesurée une fois, l'audit de
         // matière reste vert. Ancienne valeur du 12 décembre (REV-76/77) : fb3a7f3b4c9d5de2.
-        Assert.Equal("666dc12481831f5d", first.Run.FingerprintHex);
+        // 12 décembre 2026 (REV-80) : les piles de départ suivent les sites d'apparition,
+        // donc la campagne croise d'autres piles ; audit de matière toujours vert.
+        // Ancienne valeur du 12 décembre (REV-79) : 666dc12481831f5d.
+        Assert.Equal("9caa1ae9ceb79bb8", first.Run.FingerprintHex);
         Assert.Equal(R1Campaign.Chains.Count, first.Agents.Count);
         Assert.Contains(first.Agents, agent => agent.Chain == "tools");
         Assert.Contains(first.Agents, agent => agent.Chain == "agriculture");

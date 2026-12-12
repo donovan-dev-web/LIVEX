@@ -57,8 +57,10 @@ Les clés réellement lisibles dans un `params.json` sont dans [`CONFIGURATION.m
 | 7 | **Sites d'apparition** | Cases de départ choisies en plaine, à portée d'eau, de bois et de roche | `spawnMinSpacing`, `spawnCandidates` |
 | 8 | **Ressources initiales** | Piles d'objets configurées par `initialResources` dans `params.json`, placées sur des cases libres au sol | `id`, `item`, `quantity`, `count`, `area` |
 
-La couche 8 utilise un flux dérivé de la seed et de l'identifiant unique du champ, afin qu'un
-champ ajouté ne décale pas les placements des autres. Les positions et piles sont exposées
+La couche 8 est posée **après** la couche 7 : l'aire d'un champ est recentrée sur la moyenne des
+sites d'apparition (même taille, bornée au monde), pour que la réserve suive les agents là où le
+monde les place (REV-80). Elle utilise un flux dérivé de la seed et de l'identifiant unique du
+champ, afin qu'un champ ajouté ne décale pas les placements des autres. Les positions et piles sont exposées
 dans l'instantané du monde par PRISM et persistent dans les checkpoints. Elles sont incluses
 dans le stock initial du ledger de conservation, et non comptées comme une production par
 les agents. Le `WorldHash` historique porte sur le terrain et ses métadonnées; la provenance

@@ -76,10 +76,12 @@ portée, la perception de contact en fait une croyance, et le masque de région 
 
 - **Mémoire** : stocke les expériences passées ; décroissance exponentielle de la salience (seuil d'oubli 0.01 ; capacité 1000 avec éviction du moins saillant ; decay par type 0.01/0.005/0.002). Ne représente pas le monde « tel qu'il est » mais « tel que perçu » (décision n°11, SYNE-013).
 - **Croyance de source** : elle naît d'une **observation directe** (bloc ou objet perçu) ou d'un
-  **message** reçu, jamais d'une déduction de distance. Une observation négative (`source_not_found`
-  alors que l'agent est sur la case d'approche) **retire** la croyance (`DiscardNodeBelief`).
+  **message** reçu, jamais d'une déduction de distance. Une observation négative (`source_not_found`)
+  **retire** la croyance (`DiscardNodeBelief`), que l'agent soit ou non sur la case d'approche
+  (REV-80 : la distinction de REV-43 laissait revenir l'agent sur une pile vidée — 76 refus et le
+  débit coupé à t≈1 000, mesuré REV-79).
 - **Mémoire spatiale** : un masque de tags par région, avec confiance et oubli. La recherche
-  d'eau la consulte : le chunk cru le plus proche qui porte le bit `drinkable` devient la
+  d'eau la consulte : la région crue la plus proche qui porte le bit `drinkable` devient la
   destination (son centre), à la place du pas aveugle. Le chunk où l'agent se tient est écarté
   — il y est déjà et n'y voit pas d'eau.
 - **Croyances** : interprétation du monde. Révision continue (décision n°12, SYNE-014) :
@@ -98,9 +100,16 @@ portée, la perception de contact en fait une croyance, et le masque de région 
 - Priorité : `goal.priority = need_level × success_probability × urgency_factor`.
 - **Toute intention a une exécution possible** : une poursuite a une destination, une action sociale a un pair cru. Sans l'un ou l'autre, elle n'est pas candidate — une intention inexécutable qui gagne fige l'agent (mesuré : `Socialize@-` à chaque tick, faim et soif 100).
 - **Recherche motivée** : un besoin déclenché sans source connue produit **sa propre poursuite** (`SeekFood`/`SeekWater`) et non une exploration. Le pipeline l'ancre sur un **point de prospection** : un pas de 8 blocs (le rayon dans lequel l'hôte cherche une source autour de l'indice — `AcquisitionHintRadius` ; un pas de 25 blocs demandait un A* refusé par le budget de nœuds, mesuré), direction déterministe tirée de (identité, tick, besoin), aucun tirage du PRNG. Le point est conservé tant qu'il est devant (destination persistante), remplacé quand il est atteint, et la recherche est **abandonnée** si le monde refuse la destination (`path_not_found`). Sa valeur suit la même formule : bénéfice du besoin, confiance épistémique neutre (aucune cible crue) — elle vaut donc moins qu'une source connue, sans constante ajoutée.
+  **Elle balaie une région, pas un point (REV-80)** : quand une région est *crue* porteuse d'eau
+  (masque `drinkable`), la recherche la couvre par **quatre points** — aux quarts et trois quarts de
+  la région, 8 blocs d'écart — au lieu de viser son centre : une mare de rayon 2 n'est pas
+  forcément visible du centre. Chaque point **effectivement atteint** (distance ≤ rayon
+  d'interaction) est enregistré comme prospection (`MindState.SearchedPoints`, 64 maximum,
+  transitoire) et n'est plus visé ; un point non atteint reste visé. La région n'est donc plus
+  « connue » par sa seule mention dans le masque : ce qu'on n'a pas vu n'est pas cru connu.
 - **Repère d'exploration** : le gisement cru **le plus ancien** (par tick d'observation, puis libellé), pas le plus lointain — viser le plus lointain était un biais de comportement qui poussait l'agent vers le bord de la carte.
-- **Révision négative (REV-77)** : un refus `source_not_found` retire la croyance du gisement visé (`DiscardNodeBelief`) **seulement si l'agent était sur la case d'approche** — sinon c'est le déplacement qui a échoué, la croyance reste vraie. La mémoire datée n'est pas touchée. Un nœud vide ne redevient pas une cible.
-- **Actions terminales (SYNE-042)** : faim/soif déclenchées → SeekFood/SeekWater résolus en **Eat/Drink** si la réserve globale correspondante est disponible (sinon poursuite de la quête), évalués à chaque délibération. Genèse des désirs : `DesireFactory` itère l'ordre canonique des besoins, saute `Idle`/`Eat`/`Drink` (résolus), écarte les classes déjà actives. Eat/Drink sont exécutés atomiquement par `ActionExecutor` (une action par entité par tick) et consomment la réserve (DATA_MODEL §8.1).
+- **Révision négative (REV-80, renverse REV-77)** : un refus `source_not_found` retire la croyance du gisement visé (`DiscardNodeBelief`) **dans tous les cas**, y compris avant d'atteindre la case d'approche : l'hôte dit qu'il ne perçoit aucune source autour de l'indice, ce qui est la même information qu'un refus sur place. Maintenir la distinction faisait revenir l'agent sur une pile vidée en boucle (mesuré REV-79 : 76 refus, débit coupé à t≈1 000 ; après, 30 refus et les cibles écartées tombent). La mémoire datée n'est pas touchée. Un nœud vide ne redevient pas une cible.
+- **Actions terminales (SYNE-042)** : faim/soif déclenchées → SeekFood/SeekWater résolus en **Eat/Drink** si la réserve globale correspondante est disponible (sinon poursuite de la quête), évalués à chaque délibération. **Manger ce qu'on porte est un fait certain (REV-80)** : `AtFoodSource` est vrai dès que l'inventaire porte de la nourriture, donc `Eat` reçoit la confiance épistémique pleine et cesse de perdre contre `SeekFood`. Sans cette loi, un agent couple remplissait son sac, puis réclamait encore à manger sur des piles qu'il ne pouvait plus prendre (mesuré graine 7 : 918 refus `capacity_reached`, 13 galettes en main, faim 96, 35 consommations en 2 000 ticks). Après : 0 refus, 102 consommations, faim minimale ≈ 30. Genèse des désirs : `DesireFactory` itère l'ordre canonique des besoins, saute `Idle`/`Eat`/`Drink` (résolus), écarte les classes déjà actives. Eat/Drink sont exécutés atomiquement par `ActionExecutor` (une action par entité par tick) et consomment la réserve (DATA_MODEL §8.1).
 
 ## 6. Décision par utilité
 
@@ -131,7 +140,7 @@ portée, la perception de contact en fait une croyance, et le masque de région 
    **dépensée** : l'empreinte de dédoublonnage `(agent, kind)` est effacée, donc la reprise sur
    la même pile est immédiate. La répétition est bornée par la fin de la macro et par la mémoire
    de refus, jamais par une durée choisie ;
-4. un refus `source_not_found` sur la case d'approche retire la croyance du gisement (§4).
+4. un refus `source_not_found` retire la croyance du gisement, avant comme sur la case d'approche (§4).
 
 Sans la règle 3, la reprise attendait 30 ticks après chaque macro (10 043 commandes
 « non réémises » sur 2 000 ticks, mesuré REV-78) ; sans la règle 2, une macro rendait un seul

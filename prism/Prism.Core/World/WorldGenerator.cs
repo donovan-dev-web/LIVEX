@@ -137,10 +137,13 @@ public static class WorldGenerator
                     config.StoneOutcrops)
                 : 0;
 
+            // REV-80 : les piles de départ sont posées après la sélection des sites
+            // d'apparition, et recentrées sur eux.
             var initialGroundItems = InitialGroundResourceGenerator.Generate(
                 surface.Grid,
                 seed,
-                config.InitialResources ?? []);
+                config.InitialResources ?? [],
+                spawnSites);
             var metadataHash = WorldGridHasher.ComputeWorldHash(
                 surface.Grid,
                 config.WorldGenVersion,
