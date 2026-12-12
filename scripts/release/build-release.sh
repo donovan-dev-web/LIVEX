@@ -112,8 +112,6 @@ if (( ! SKIP_COMPONENTS )); then
     "$VENV_PY" -m pip install --upgrade pip
     "$VENV_PY" -m pip install -r "$TARGET/requirements.txt"
 
-    step "Staging de SYNE-Mock"
-    copy_filtered "$ROOT/syne-mock" "$STAGING/syne-mock" node_modules .git test
 fi
 
 # Les actifs externes (PRISM, LDK) peuvent être absents d'un poste de build :

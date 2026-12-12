@@ -39,9 +39,13 @@ export const PROJECT_STATE = {
     comments: 54456,
     blank: 33441,
   },
+  /**
+   * Suites re-basées le 12 décembre 2026 après le retrait de l'émulateur Node (51 cas) :
+   * total et réussis recalculés, composants restants inchangés.
+   */
   tests: {
-    total: 2184,
-    passed: 2164,
+    total: 2133,
+    passed: 2113,
     ignored: 16,
     failed: 0,
     /** Cas Launcher conditionnels à LIVEX_SYNE_PUBLISHED_ROOT, rapportés en échec par VSTest. */
@@ -52,7 +56,6 @@ export const PROJECT_STATE = {
       { name: 'ECHOS (Python)', value: 419 },
       { name: 'Launcher', value: 236 },
       { name: 'Installateur', value: 120 },
-      { name: 'syne-mock', value: 51 },
     ],
   },
   coverage: {

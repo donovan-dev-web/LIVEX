@@ -15,7 +15,6 @@ Composants mesurés :
 - ``syne``      : moteur seul (``--headless``), débit t/s + pic RSS.
 - ``echos``     : ingestion d'un run archivé (``POST /ingest/run``) puis
                   analyse (``POST /analysis/run``) : temps et pic RSS.
-- ``syne-mock`` : émission de ticks via l'API de contrôle, débit t/s + RSS.
 
 Scénarios mesurés (pile complète) :
 
@@ -51,7 +50,6 @@ PUBLISHED_SYNE = (
 )
 ECHOS_PYTHON = ROOT / "echos" / ".venv" / "Scripts" / "python.exe"
 ECHOS_DIR = ROOT / "echos"
-MOCK_DIR = ROOT / "syne-mock"
 
 
 # --------------------------------------------------------------------------- #
@@ -393,50 +391,6 @@ def bench_echos_ingest(workdir: Path, entities: int, ticks: int, seed: int, time
 
 
 # --------------------------------------------------------------------------- #
-# Composant syne-mock (émission de ticks)
-# --------------------------------------------------------------------------- #
-
-
-def bench_syne_mock(entities: int, ticks: int, timeout: float) -> dict:
-    """Démarre le mock, lance un run, mesure le débit d'émission de ticks.
-
-    ``ticksPerSecond`` est poussé très haut : la cadence demandée devient un
-    plancher, et le mock émet alors aussi vite qu'il peut — c'est sa capacité
-    d'émission qu'on mesure, pas un pacing.
-    """
-    control_port, data_port = 5320, 5321
-    if _port_busy(control_port):
-        raise RuntimeError(f"port {control_port} occupé")
-    command = [
-        "node", "src/cli.js", "--config", "config_prism.json",
-        "--control-port", str(control_port), "--data-port", str(data_port), "--no-tick-log",
-    ]
-    process = subprocess.Popen(command, cwd=MOCK_DIR, stdout=subprocess.DEVNULL,
-                               stderr=subprocess.DEVNULL)
-    try:
-        _wait_for(f"http://127.0.0.1:{control_port}/api/control/status",
-                  lambda v: "state" in v, timeout)
-        _post(f"http://127.0.0.1:{control_port}/api/control/prepare",
-              {"seed": 42, "ticksPerSecond": 100000})
-        _post(f"http://127.0.0.1:{control_port}/api/control/ready",
-              {"worldVersion": "1.1"})
-        started = time.perf_counter()
-        _post(f"http://127.0.0.1:{control_port}/api/control/start",
-              {"seed": 42, "maxTicks": ticks})
-        _wait_for(f"http://127.0.0.1:{control_port}/api/control/status",
-                  lambda v: v.get("state") == "finished", timeout, interval=0.005)
-        elapsed = time.perf_counter() - started
-        peak = _peak_rss_kb(process)
-    finally:
-        _stop(process)
-    return {
-        "component": "syne-mock", "agents": entities, "ticks": ticks,
-        "wall_s": round(elapsed, 3), "peak_rss_kb": peak,
-        "tps": round(ticks / elapsed, 1) if elapsed > 0 else None,
-    }
-
-
-# --------------------------------------------------------------------------- #
 # Orchestration
 # --------------------------------------------------------------------------- #
 
@@ -448,7 +402,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=300.0)
     parser.add_argument("--quick", action="store_true")
     parser.add_argument(
-        "--only", choices=["syne", "echos", "mock", "syne+echos"], action="append",
+        "--only", choices=["syne", "echos", "syne+echos"], action="append",
         help="limite à un composant/scénario (répétable)",
     )
     args = parser.parse_args(argv)
@@ -475,14 +429,6 @@ def main(argv: list[str] | None = None) -> int:
                 row = bench_syne(config_cache, entities, ticks, seed, args.timeout)
                 results.append(row)
                 print(f"[SYNE] {row['entities']} entités · {row['tps']} t/s · "
-                      f"RSS {row['peak_rss_kb'] / 1024:.0f} Mo", flush=True)
-
-    if want("mock"):
-        for agents in (100,):
-            for run_ticks in (200,):
-                row = bench_syne_mock(agents, run_ticks, args.timeout)
-                results.append(row)
-                print(f"[MOCK] {row['agents']} agents · {row['tps']} t/s · "
                       f"RSS {row['peak_rss_kb'] / 1024:.0f} Mo", flush=True)
 
     if want("echos"):

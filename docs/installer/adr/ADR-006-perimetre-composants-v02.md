@@ -29,16 +29,18 @@ Le mainteneur a confirmé cette lecture :
 - **seuls Launcher, SYNE et ECHOS sont obligatoires** ;
 - **PRISM est un composant de base**, **coché par défaut** et désactivable, dont
   la désactivation déclenche l'avertissement ;
-- **PRISM-LDK**, la **documentation hors ligne** et **SYNE-Mock** sont les
-  modules facultatifs, acquis depuis les releases GitHub.
+- **PRISM-LDK** et la **documentation hors ligne** sont les modules
+  facultatifs, acquis depuis les releases GitHub ; **SYNE-Mock**, module
+  facultatif à la date de cette décision, a été retiré du produit le
+  12 décembre 2026.
 
 Deux erreurs de la rédaction précédente sont donc corrigées :
 
 1. PRISM n'est pas un projet à compiler par l'utilisateur : c'est une
    **application packagée** pour Windows et Linux, livrée avec la distribution.
 2. PRISM n'est pas un module téléchargé : il est **embarqué**, car c'est le
-   composant de base qui porte le rendu ; seuls le LDK, la documentation et le
-   mock sont acquis à la demande.
+   composant de base qui porte le rendu ; seuls le LDK et la documentation sont
+   acquis à la demande.
 
 ## Décision
 
@@ -49,7 +51,7 @@ Deux erreurs de la rédaction précédente sont donc corrigées :
 | **Obligatoire** | Launcher, SYNE, ECHOS | verrouillé | charge utile de la distribution | aucun |
 | **Support obligatoire** | contrats, ressources | verrouillé | charge utile | aucun |
 | **Base** | **PRISM** | **coché par défaut**, désactivable ; désactivation avertie | charge utile de la distribution | aucun |
-| **Module facultatif** | PRISM-LDK, documentation hors ligne, SYNE-Mock | décoché par défaut | actif de la release, ou charge utile du profil `full` | requis, sauf profil `full` |
+| **Module facultatif** | PRISM-LDK, documentation hors ligne | décoché par défaut | actif de la release, ou charge utile du profil `full` | requis, sauf profil `full` |
 
 Les contrats et les ressources ne sont pas des composants au sens produit : ce
 sont des éléments de support, installés avec les trois obligatoires et non
@@ -89,23 +91,18 @@ Conséquences :
 - si PRISM expose un jour un contrat de service, il pourra être détecté sans
   changer l'installateur ; ce n'est pas une condition de la V0.2.
 
-### 4. Les trois modules facultatifs
+### 4. Les modules facultatifs
 
 | Module | Nature | Installation | Runtime requis sur le poste |
 | :-- | :-- | :-- | :-- |
 | **PRISM-LDK** | archive **ZIP** du plugin `PrismLdk` | `plugins/prism-ldk/PrismLdk-<version>.zip`, conservée intacte | Unreal Engine, dans le **projet hôte** de l'utilisateur |
 | **Documentation hors ligne** | archive ZIP de documents Markdown | `docs/` | aucun |
-| **SYNE-Mock** | archive ZIP du mock **et de son runtime Node** | `components/syne-mock/` | aucun |
 
 Règles :
 
 - **PRISM-LDK** n'est jamais installé « dans » un projet Unreal par
   l'installateur : il dépose l'archive, l'utilisateur choisit le projet hôte.
   L'archive doit être **bit à bit** celle de la release.
-- **SYNE-Mock** possède un `component.json` (`runtime: script`, contrôle HTTP
-  5181, WebSocket 5180) : il est détectable et entre en conflit de ports avec
-  SYNE. Les deux ne s'exécutent jamais ensemble ; l'installateur ne démarre ni
-  l'un ni l'autre. Une archive sans runtime Node ne doit pas être publiée.
 - **La documentation** ne doit plus être copiée dans la publication du Launcher
   (`Launcher.App.csproj`) : sinon le module facultatif serait toujours présent.
   Le Launcher doit fonctionner sans `docs/` (issue dédiée).
@@ -126,8 +123,7 @@ distribution ; il n'a pas de cas « indisponible ».
 ├── components/
 │   ├── syne/                         # obligatoire
 │   ├── echos/                        # obligatoire
-│   ├── prism/                        # base, coché par défaut
-│   └── syne-mock/                    # module facultatif
+│   └── prism/                        # base, coché par défaut
 ├── plugins/
 │   └── prism-ldk/
 │       └── PrismLdk-<version>.zip    # module facultatif
@@ -159,10 +155,9 @@ présence dans les installateurs (ADR-010) :
 | PRISM | `prism-1.0.0-<rid>.<ext>` | `components/prism/` |
 | PRISM-LDK | `prism-ldk-1.0.0.zip` | archive du plugin, bit à bit |
 | Documentation | `livex-docs-1.0.0.zip` | documents Markdown |
-| SYNE-Mock | `syne-mock-0.1.0-<rid>.<ext>` | `components/syne-mock/` + runtime Node |
 
-Ces archives servent un usage manuel et avancé ; seuls le LDK, la documentation
-et SYNE-Mock sont consommés par l'installateur. PRISM est donc livré **en deux
+Ces archives servent un usage manuel et avancé ; seuls le LDK et la
+documentation sont consommés par l'installateur. PRISM est donc livré **en deux
 formes** : dans la charge utile des installateurs, et comme archive individuelle
 produite hors CI (même contenu, même empreinte).
 
@@ -172,7 +167,7 @@ produite hors CI (même contenu, même empreinte).
 
 - La hiérarchie correspond au produit et à l'avertissement de la base : PRISM
   fait partie de l'installation de référence, sans être imposé.
-- Le socle et PRISM s'installent **sans réseau** ; seuls les trois modules
+- Le socle et PRISM s'installent **sans réseau** ; seuls les modules
   facultatifs demandent une connexion, et le profil `full` la supprime.
 - Aucune promesse d'interface sans artefact : la disponibilité d'un module est
   une donnée du manifeste, vérifiée par un test.
@@ -224,7 +219,6 @@ produite hors CI (même contenu, même empreinte).
   Composants et au récapitulatif ; installation réussie sans `components/prism/`.
 - PRISM-LDK coché seul n'installe pas PRISM désactivé ; PRISM coché seul
   n'installe pas le LDK ; l'archive du LDK est identique bit à bit à l'actif.
-- SYNE-Mock installé possède son runtime et démarre sans Node système.
 - Une release sans actif LDK affiche le module indisponible, sans case, avec la
   raison, et n'empêche pas l'installation.
 
@@ -242,3 +236,4 @@ autonome, ou si un module facultatif rejoint la base.
 | 21 octobre 2026 | Révision | PRISM est un **composant de base embarqué** ; seuls Launcher, SYNE et ECHOS sont obligatoires ; le LDK, la documentation et SYNE-Mock sont les modules téléchargés |
 | 21 octobre 2026 | Révision | PRISM est **coché par défaut** et désactivable ; le décocher affiche l'avertissement §3.3. Écart assumé par rapport à la case « désactivé par défaut » de la base |
 | 29 octobre 2026 | §7 ajouté | Plan V1 (ADR-010) : publication individuelle des composants ; PRISM livré en deux formes, même contenu et même empreinte |
+| 12 décembre 2026 | Révision | `syne-mock` est supprimé du produit : il quitte les modules facultatifs, l'arborescence installée et les archives publiées. Les mentions antérieures de ce module décrivent l'état du 21 octobre 2026 |

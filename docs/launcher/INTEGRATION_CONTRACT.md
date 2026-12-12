@@ -28,7 +28,6 @@ contrat ne crée aucune dépendance.
 > mais le parcours paquet complet n'est pas accepté. ECHOS expose les trois
 > routes headless du §10.1 contre sa base analytique ; le Launcher prépare
 > `experiment.json`, mais la chaîne d'ingestion reste à valider.
-> `syne-mock` reste une émulation de développement non scientifique.
 > `prism/component.json` déclare le host PRISM V2 et son flux de lecture
 > `/data/read`, et il satisfait désormais les vérifications §11.1 (`type`
 > `immersion`, `contributesTo` `immersion`, capacités `snapshotStream` et
@@ -123,11 +122,10 @@ Indispensables pour l'exécution autonome, donc pour les campagnes.
 > et arrêt propre. Ce n'est donc pas encore une intégration de campagne
 > acceptée. Voir les portes **P2** et **J2A**.
 
-Les adaptateurs Linux livrés pour ECHOS et `syne-mock` acceptent les arguments
-communs du Launcher. ECHOS mappe `--control-port` vers `ECHOS_PORT` ;
-`syne-mock` transmet le port de son endpoint WebSocket via `launchArgument:
-"--data-port"` dans `component.json`. Ces adaptations de service ne déclarent
-pas SYNE conforme au mode batch décrit ci-dessus.
+L'adaptateur Linux livré pour ECHOS accepte les arguments communs du Launcher :
+ECHOS mappe `--control-port` vers `ECHOS_PORT`. Aucun autre composant ne déclare
+d'adaptateur de service, ce qui ne rend pas SYNE conforme au mode batch décrit
+ci-dessus.
 
 ## 4. Codes de sortie
 

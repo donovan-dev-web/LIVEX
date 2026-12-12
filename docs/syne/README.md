@@ -28,12 +28,10 @@ L'extraction du monde historique de SYNE vers PRISM est achevée :
 est l'unique implémentation de `IWorld`. Les deux modes — V1 autonome et V2
 couplé — restent distingués dans les descriptions et les résultats.
 
-Le répertoire séparé [`syne-mock`](../../syne-mock/) à la racine contient un
-serveur Node.js destiné au développement et aux tests des clients V1 sans lancer
-SYNE. Il simule une partie des contrats et flux utiles à cette intégration ;
-ce n'est ni le moteur réel ni une référence d'équivalence algorithmique. Pour
-les résultats et garanties du moteur, la source de vérité est l'implémentation
-.NET de `syne` et les contrats décrits ici.
+Le serveur Node.js `syne-mock`, qui simulait une partie des contrats et flux
+pour développer les clients V1 sans lancer SYNE, a été retiré le 12 décembre
+2026. La source de vérité reste l'implémentation .NET de `syne` et les contrats
+décrits ici.
 
 ## Lancement
 

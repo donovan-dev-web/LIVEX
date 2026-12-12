@@ -167,8 +167,8 @@ restent acceptées et validées, mais ne pilotent pas l'initialisation; utiliser
 
 (Annexe H.2) Ces ports sont des valeurs par défaut configurables, non des
 constantes d'intégration. `--serve` active aussi le flux WebSocket ; utiliser
-`--observe-port` pour le configurer. Ces options concernent le moteur .NET :
-le mock séparé `syne-mock` dispose de sa propre configuration.
+`--observe-port` pour le configurer. Ces options concernent le moteur .NET, seul
+émetteur depuis le retrait de `syne-mock` (12 décembre 2026).
 
 ## 5. Configuration par espèce (Monographie §3.12.5)
 

@@ -83,7 +83,7 @@ DATED_LINE = re.compile(
 LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 CODE_SPAN = re.compile(r"`([^`\n]+)`")
 COUNTER = re.compile(
-    r"\b(PRISM|SYNE|ECHOS|Launcher|Installateur|syne-mock)\b[^\n]{0,24}?\b\d{1,4}\s*/\s*\d{1,4}\b", re.I
+    r"\b(PRISM|SYNE|ECHOS|Launcher|Installateur)\b[^\n]{0,24}?\b\d{1,4}\s*/\s*\d{1,4}\b", re.I
 )
 CONTRACT = re.compile(r"contrat[^\n]{0,60}?`?[12]\.\d\.\d`?", re.I)
 GATE_ON = re.compile(

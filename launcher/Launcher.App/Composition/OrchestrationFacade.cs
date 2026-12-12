@@ -30,7 +30,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     private const string SessionTokenPrefix = "lxt-";
     private const int RecentLogCount = 30;
     private static readonly string[] KnownComponents =
-        ["syne", "syne-mock", "echos", "prism", "prism-host", "prism-viewer"];
+        ["syne", "echos", "prism", "prism-host", "prism-viewer"];
 
     private readonly OrchestrationService _orchestration;
     private readonly IProcessManager _processes;
@@ -549,13 +549,10 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     /// <summary>Moteur que le mode PRISM peut piloter : l'installation active détectée, SYNE réel de préférence.</summary>
     private string? ResolvePilotableEngineId()
     {
-        foreach (var engineId in new[] { "syne", "syne-mock" })
+        var engine = _orchestration.Registry.GetActiveInstallation("syne");
+        if (engine is { ManifestValid: true } && IsLaunchable(engine))
         {
-            var installation = _orchestration.Registry.GetActiveInstallation(engineId);
-            if (installation is { ManifestValid: true } && IsLaunchable(installation))
-            {
-                return engineId;
-            }
+            return "syne";
         }
 
         return null;
@@ -1021,18 +1018,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
                 return $"{DisplayName(componentId)} est déjà démarré";
             }
 
-            var alternativeId = componentId switch
-            {
-                "syne" => "syne-mock",
-                "syne-mock" => "syne",
-                _ => null,
-            };
-            if (alternativeId is not null
-                && (_managed.ContainsKey(alternativeId) || _starting.Contains(alternativeId)))
-            {
-                _starting.Remove(componentId);
-                return $"{DisplayName(alternativeId)} est déjà démarré : SYNE réel et émulé ne peuvent pas fonctionner simultanément";
-            }
         }
 
         try
@@ -1614,7 +1599,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     private static string DisplayName(string componentId) => componentId switch
     {
         "syne" => "SYNE",
-        "syne-mock" => "SYNE — mock",
         "echos" => "ECHOS",
         "prism" => "PRISM",
         "prism-host" => "PRISM — hôte",
@@ -1625,7 +1609,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     private static string SubtitleOf(string componentId) => componentId switch
     {
         "syne" => "Moteur de simulation multi-agents",
-        "syne-mock" => "Moteur de simulation simulé pour le développement",
         "echos" => "Analyse et observation des mondes simulés",
         "prism" => "Immersion dans le monde simulé",
         "prism-host" => "Hôte headless du monde simulé",
@@ -1636,7 +1619,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     private static string TechnologyOf(string componentId) => componentId switch
     {
         "syne" => ".NET 10 — Simulation.Console",
-        "syne-mock" => "Mock SYNE — exécution de développement",
         "echos" => "Python — API REST",
         "prism" => "Unreal Engine — PRISM-LDK",
         "prism-host" => ".NET 10 — Prism.Host",
@@ -1647,7 +1629,6 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     private static string DescriptionOf(string componentId) => componentId switch
     {
         "syne" => "Fait vivre des entités autonomes dans un monde déterministe, tick après tick.",
-        "syne-mock" => "Remplace SYNE pour tester l'orchestration sans moteur de production.",
         "echos" => "Collecte les flux de simulation et produit analyses et rapports d'émergence.",
         "prism" => "Rend le monde en immersion. Non implémenté — verrouillé au jalon G7 (ADR-006).",
         "prism-host" => "Prépare le monde, avance les ticks et publie le flux de lecture.",

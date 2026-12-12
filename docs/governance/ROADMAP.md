@@ -129,6 +129,7 @@ Les lots de cette section suivent la convention `S1`, `S2`… déjà employée ;
 - **Disparaît** : le dossier `syne-mock/` (29 fichiers), son `component.json`, son entrée `installer/build/components.json`, le staging de `build-release.sh` et `build-release.ps1`, les deux lectures de version de `check_versions.py`, les 3 jobs CI et la détection de changements associée, le mode « Émulé » de SYNE dans l'interface et les libellés « mock » de `OrchestrationFacade`, les 65 fichiers de documentation et 18 fichiers de site qui le présentent comme un composant livré.
 - **Migre** : les 8 cas Launcher qui s'appuient sur le mock passent aux stubs SYNE déjà présents dans la solution (matrice `launcher/V1-CAPABILITY-MATRIX.md`, ligne « Launcher + stubs ») ; le test ECHOS `test_syne_mock_integration.py` est supprimé, son objet étant couvert par `test_prism_stream_wiring.py` et `test_prism_ingestion.py` ; l'article `syne-mock-parite-et-tests-clients` devient un article historique daté ou disparaît.
 - **Tests** : 53 cas npm supprimés ; 1 cas ECHOS supprimé ; 8 cas Launcher réécrits ; 1 cas installateur retiré.
+- **État (12 décembre 2026) : exécuté.** Le dossier et ses fichiers, l'entrée `installer/build/components.json`, le staging de `build-release.sh` et `build-release.ps1`, les deux lectures de `check_versions.py`, les 3 jobs CI et la sortie `syne_mock` sont retirés. Le Launcher perd le sélecteur de moteur : `SyneEngineModes`, `SelectedSyneEngineMode`, les libellés « mock » et la règle d'exclusivité SYNE réel/émulé disparaissent, le profil Développement démarre `syne` + `echos`, et `Prism.Bots` reste le remplaçant du développement de PRISM sans SYNE. Les cas Launcher et installateur qui s'appuyaient sur le mock sont réécrits ou retirés.
 - **Critère** : plus aucune occurrence active de `syne-mock` hors documents historiques datés ; CI à 12 jobs ; suites Launcher, ECHOS et installateur vertes sans les cas retirés ; `livex-launcher --check` ne détecte plus le composant ; l'installateur ne propose plus le module ; total projet redaté dans `LIVEX-CURRENT-STATUS.md`.
 
 #### S2 — Retrait de PRISM Unreal et de PRISM-LDK
@@ -188,7 +189,7 @@ Les lots de cette section suivent la convention `S1`, `S2`… déjà employée ;
 ### 8.4 Ordre d'exécution
 
 1. **S7** (rapport UI/UX, sans modification) lancé avant S3.
-2. **S1** : retrait de `syne-mock`, avec ses tests.
+2. **S1** : retrait de `syne-mock`, avec ses tests — **fait le 12 décembre 2026**.
 3. **S2** : retrait d'Unreal et du LDK, avec la suppression de `stash@{0}` (D2) et la preuve de son contenu.
 4. **S3** : un module PRISM, deux composants, deux modes de démarrage (D3, D5), selon le rapport S7.
 5. **S4** : manifestes, profils `core` et `full`, chaîne de release (D4).

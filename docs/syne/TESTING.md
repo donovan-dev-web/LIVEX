@@ -86,7 +86,7 @@ Au relevé du **15 novembre 2026**, la suite exécutée compte **813 tests réus
 - Les tests du plugin PRISM-LDK (`PrismLdk`) et du projet Unreal PRISM V1 sont
   hors périmètre SYNE ; voir leurs projets respectifs. Les tests de l'adaptateur
   V2 (`PrismObservationMapperTests`, `PrismCoupledRunnerTests`) appartiennent à
-  la suite SYNE. Le moteur et `syne-mock` ont des suites distinctes : les tests
-  du mock valident ses contrats simulés, pas l'équivalence de ses algorithmes
-  avec SYNE.
+  la suite SYNE. La suite de `syne-mock` a disparu avec le module (12 décembre
+  2026) : elle validait les contrats simulés du mock, jamais l'équivalence de ses
+  algorithmes avec SYNE.
 | Livres (SYNE-121) | Coût d’écriture débité, tick poinçonné, lecteurs distincts, mutation tracée, désactivation par défaut, snapshot et reprise, événements console `world.book_written`/`world.book_read` — `SimulationLoopTests`, `ObservabilityTerritoryTests` | `dotnet test --filter "FullyQualifiedName~Books"` |

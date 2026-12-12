@@ -27,7 +27,6 @@ public sealed class MainWindowViewModel : ObservableObject
     private readonly IOrchestrationFacade _orchestration;
     private string _selectedNavId = NavAccueilId;
     private string _selectedMode = "Standard";
-    private string _selectedSyneEngineMode = "Réel";
     private string _selectedProfile = WellKnownProfiles.SimulationSeule;
     private string _profileStatus = string.Empty;
     private ProfileResolution? _profileResolution;
@@ -153,7 +152,6 @@ public sealed class MainWindowViewModel : ObservableObject
                     group.Key switch
                     {
                         "syne" => "SYNE — moteur réel",
-                        "syne-mock" => "SYNE — émulation",
                         _ => group.First().Name,
                     },
                     group.ToArray(),
@@ -284,7 +282,7 @@ public sealed class MainWindowViewModel : ObservableObject
         var runtimeComponentId = row?.RuntimeComponentId;
         if (string.IsNullOrWhiteSpace(runtimeComponentId))
         {
-            runtimeComponentId = componentId == "syne" ? SelectedSyneComponentId : componentId;
+            runtimeComponentId = componentId;
         }
 
         _lifecycle?.Invoke(runtimeComponentId, row is null || !row.IsRunning);
@@ -302,15 +300,6 @@ public sealed class MainWindowViewModel : ObservableObject
             if (SetProperty(ref _selectedMode, value))
             {
                 OnPropertyChanged(nameof(ModeLabel));
-                if (value is "Console" or "Standard")
-                {
-                    SetSyneEngineMode("Réel", refresh: false);
-                }
-                else if (value == "Développement")
-                {
-                    SetSyneEngineMode("Émulé", refresh: false);
-                }
-                OnPropertyChanged(nameof(CanChooseSyneEngineMode));
 
                 SelectedProfile = value switch
                 {
@@ -339,34 +328,6 @@ public sealed class MainWindowViewModel : ObservableObject
 
     /// <summary>Composants configurables du mode Personnaliser.</summary>
     public IReadOnlyList<CustomComponentSelectionViewModel> CustomComponents { get; }
-    /// <summary>Modes disponibles pour l'unique rôle SYNE : moteur réel ou émulation.</summary>
-    public IReadOnlyList<string> SyneEngineModes { get; } = ["Réel", "Émulé"];
-
-    /// <summary>Variante SYNE ciblée quand aucun moteur n'est déjà actif.</summary>
-    public string SelectedSyneEngineMode
-    {
-        get => _selectedSyneEngineMode;
-        set
-        {
-            if (SelectedMode == "Développement" && value != "Émulé")
-            {
-                return;
-            }
-
-            if (SetSyneEngineMode(value, refresh: false))
-            {
-                ResolveSelectedProfile();
-                RefreshFromRegistry();
-            }
-        }
-    }
-
-    /// <summary>Le profil Développement impose l'émulateur ; les autres modes permettent le choix.</summary>
-    public bool CanChooseSyneEngineMode => SelectedMode != "Développement";
-
-    private string SelectedSyneComponentId =>
-        SelectedMode == "Développement" || SelectedSyneEngineMode == "Émulé" ? "syne-mock" : "syne";
-
     /// <summary>Installations disponibles et sélection active par composant.</summary>
     public ObservableCollection<ComponentInstallationSelectionViewModel> ComponentInstallations { get; }
 
@@ -876,21 +837,6 @@ public sealed class MainWindowViewModel : ObservableObject
         ResolveSelectedProfile();
     }
 
-    private bool SetSyneEngineMode(string value, bool refresh)
-    {
-        if (value is not ("Réel" or "Émulé") || !SetProperty(ref _selectedSyneEngineMode, value, nameof(SelectedSyneEngineMode)))
-        {
-            return false;
-        }
-
-        if (refresh)
-        {
-            RefreshFromRegistry();
-        }
-
-        return true;
-    }
-
     /// <summary>Branche l'orchestration réelle du profil (l'application réalise l'action).</summary>
     public void SetProfileLifecycleHandler(Func<IReadOnlyList<string>, bool, Task>? handler) => _profileLifecycle = handler;
 
@@ -906,7 +852,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
         var selectedComponents = SelectedMode == "Personnaliser"
             ? CustomComponents.Where(component => component.IsSelected)
-                .Select(component => component.Id == "syne" ? SelectedSyneComponentId : component.Id)
+                .Select(component => component.Id)
                 .ToArray()
             : Array.Empty<string>();
         _profileResolution = _orchestration.ResolveProfile(SelectedProfile, session, selectedComponents);
@@ -925,8 +871,7 @@ public sealed class MainWindowViewModel : ObservableObject
 
     private static string DisplayProfileComponent(string componentId) => componentId switch
     {
-        "syne" => "SYNE (réel)",
-        "syne-mock" => "SYNE (émulé)",
+                "syne" => "SYNE (réel)",
         "echos" => "ECHOS",
         "prism" => "PRISM",
         _ => componentId,
@@ -1061,11 +1006,11 @@ public sealed class MainWindowViewModel : ObservableObject
     {
         var rows = new List<ComponentRowViewModel>();
         var snapshot = _orchestration.SnapshotComponents();
-        var syneRows = snapshot.Where(row => row.Id is "syne" or "syne-mock").ToArray();
+        var syneRows = snapshot.Where(row => row.Id == "syne").ToArray();
         if (syneRows.Length > 0)
         {
             var engine = syneRows.FirstOrDefault(row => row.IsRunning)
-                ?? syneRows.FirstOrDefault(row => row.Id == SelectedSyneComponentId)
+                ?? syneRows.FirstOrDefault()
                 ?? syneRows[0];
             var engineRow = new ComponentRowViewModel
             {
@@ -1074,7 +1019,7 @@ public sealed class MainWindowViewModel : ObservableObject
                 InstanceId = engine.InstanceId,
                 Name = "SYNE",
                 Version = engine.Version,
-                Subtitle = engine.Id == "syne-mock" ? "Moteur — émulation" : "Moteur — réel",
+                Subtitle = "Moteur — réel",
                 Technology = engine.Technology,
                 Description = "Moteur de simulation multi-agents.",
                 Accent = engine.Accent,
@@ -1084,7 +1029,7 @@ public sealed class MainWindowViewModel : ObservableObject
             rows.Add(engineRow);
         }
 
-        foreach (var row in snapshot.Where(row => row.Id is not ("syne" or "syne-mock")))
+        foreach (var row in snapshot.Where(row => row.Id != "syne"))
         {
             rows.Add(row);
         }

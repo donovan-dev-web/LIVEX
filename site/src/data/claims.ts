@@ -23,7 +23,7 @@ export const CLAIMS: Claim[] = [
   {
     id: 'tests',
     statement:
-      'Au 19 octobre 2026, les suites locales totalisent 1 372 cas : 1 356 réussis, 0 échec (SYNE 695, ECHOS 397, syne-mock 53, Launcher 227).',
+      'Au 19 octobre 2026, les suites locales totalisent 1 319 cas hors émulateur retiré le 12 décembre 2026 : 1 303 réussis, 0 échec (SYNE 695, ECHOS 397, Launcher 227).',
     status: 'vérifiée',
     source: 'docs/governance/LIVEX-STATUS.md §1 et §5',
     date: '2026-10-19',
@@ -61,7 +61,7 @@ export const CLAIMS: Claim[] = [
   {
     id: 'tests-2026-11-15',
     statement:
-      'Au 15 novembre 2026, les suites locales totalisent 2 184 cas collectés : 2 164 réussis, 16 ignorés, 0 échec (PRISM 525, SYNE 813, ECHOS 419, Launcher 236, Installateur 120, syne-mock 51 ; 4 cas Launcher dynamiques).',
+      'Au 15 novembre 2026, les suites locales totalisent 2 133 cas collectés hors émulateur retiré le 12 décembre 2026 : 2 113 réussis, 16 ignorés, 0 échec (PRISM 525, SYNE 813, ECHOS 419, Launcher 236, Installateur 120 ; 4 cas Launcher dynamiques).',
     status: 'vérifiée',
     source: 'docs/governance/LIVEX-CURRENT-STATUS.md §2',
     date: '2026-11-15',

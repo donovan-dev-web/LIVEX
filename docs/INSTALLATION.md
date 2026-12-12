@@ -22,7 +22,7 @@
 > décrivent donc pas l'arbre de travail : voir
 > [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md).
 
-LIVEX **1.0.0** est également disponible en installateurs Windows et Linux dans la [release publique](https://github.com/donovan-dev-web/LIVEX/releases/tag/livex-v1.0.0). Pour installer la version publiée, suivez le [guide utilisateur de l'installateur](installer/GUIDE-UTILISATEUR.md). Ce guide-ci décrit le démarrage local depuis les sources de **SYNE**, **ECHOS**, `syne-mock` et du **Launcher**.
+LIVEX **1.0.0** est également disponible en installateurs Windows et Linux dans la [release publique](https://github.com/donovan-dev-web/LIVEX/releases/tag/livex-v1.0.0). Pour installer la version publiée, suivez le [guide utilisateur de l'installateur](installer/GUIDE-UTILISATEUR.md). Ce guide-ci décrit le démarrage local depuis les sources de **SYNE**, **ECHOS** et du **Launcher**.
 
 > **Deux versions PRISM coexistent dans la documentation.** PRISM V1/PRISM-LDK
 > est le projet Unreal historique de la release 1.0.0. PRISM V2 est une
@@ -61,33 +61,6 @@ par leur manifeste. Une installation incomplète se voit dans `--check` et dans
 la liste des composants, pas au moment du lancement. Les exigences du système
 graphique et les recettes sans Launcher sont décrites dans
 [`docs/prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md).
-
-## Développer l'intégration V1 avec `syne-mock`
-
-Pour avancer sur l'intégration Unreal sans démarrer le moteur .NET complet,
-lancez le serveur Node.js de simulation du contrat :
-
-```bash
-cd syne-mock
-npm ci
-npm start -- config_example.json  # monde de référence du moteur
-```
-
-Le mock écoute par défaut sur `127.0.0.1:5181` (HTTP de contrôle) et
-`127.0.0.1:5180` (WebSocket), avec 50 agents et un maximum de 400 ticks par
-défaut. Ses ports et le scénario sont configurables dans le JSON — un
-`config_example.json` livre le monde de référence du moteur (500 × 500 unités,
-cellule 10, 10 TPS, 60 s simulées par tick, 50 agents — convention ADR-013 :
-1 unité = 1 bloc = 1 m), et un chemin de fichier introuvable arrête le démarrage
-au lieu de retomber sur les défauts. Le profil `prism` que le mock miroitait
-a été retiré : PRISM est autoritaire sur la géométrie de son monde. Consultez
-[`../syne-mock/README.md`](../syne-mock/README.md) pour les routes, événements,
-options et commandes de validation.
-
-Le mock est un outil d'intégration : il simule le cycle de contrôle, le monde
-initial et les snapshots, mais simplifie plusieurs comportements du vrai SYNE
-(notamment la délibération et le pathfinding). Il ne doit pas servir à produire
-des résultats scientifiques ni remplacer les tests avec le vrai moteur.
 
 ## Développer PRISM V2
 
@@ -407,8 +380,6 @@ préalable avec `dotnet build syne/Syne.sln --configuration Release` ou lancez
 |:--|:--|:--|
 | SYNE WebSocket | `127.0.0.1:5180` | Snapshots et événements du run piloté par l’UI. |
 | SYNE HTTP | `127.0.0.1:5181` | Contrôle du serveur SYNE et démarrage des runs. |
-| syne-mock WebSocket | `127.0.0.1:5180` par défaut | Initialisation du monde, snapshots globaux et événements ; lancé séparément de SYNE. |
-| syne-mock HTTP | `127.0.0.1:5181` par défaut | Cycle de contrôle ; lancé séparément de SYNE. |
 | API ECHOS | `127.0.0.1:5000` | Runs, métriques, analyses et relais de contrôle (API seule, aucune page). |
 | Fenêtre d’analyse du Launcher | — | Fenêtre native consommant l’API ECHOS ; aucun port propre. |
 
@@ -440,6 +411,6 @@ cd launcher && dotnet test Launcher.Tests.Unit
 
 - [Architecture globale](ARCHITECTURE.md) · [Contrats inter-composants](COMMUNICATION.md)
 - [Portail de documentation](README.md) · [Guide SYNE](../syne/README.md) · [Guide ECHOS](../echos/README.md)
-- [Guide PRISM / Unreal](prism/README.md) · [Guide syne-mock](../syne-mock/README.md)
+- [Guide PRISM / Unreal](prism/README.md)
 - [Feuille de route](governance/ROADMAP.md) · [Feuille de route PRISM](prism/ROADMAP.md)
 - [Gitflow](governance/GITFLOW.md) · [Contribuer](../CONTRIBUTING.md)

@@ -133,25 +133,6 @@
       "installRoot": "components/prism-content"
     },
     {
-      "id": "syne-mock",
-      "version": "0.1.0",
-      "mandatory": false,
-      "optional": true,
-      "external": null,
-      "nameFr": "SYNE-Mock",
-      "nameEn": "SYNE-Mock",
-      "descriptionFr": "Émulateur de contrats",
-      "descriptionEn": "Contract emulator",
-      "license": "GPL-3.0-or-later",
-      "requires": [],
-      "installRoot": "components/syne-mock",
-      "manifest": "syne-mock/component.json",
-      "executables": {
-        "win-x64": "src/cli.js",
-        "linux-x64": "src/cli.js"
-      }
-    },
-    {
       "id": "resources",
       "version": "1.0.0",
       "mandatory": true,

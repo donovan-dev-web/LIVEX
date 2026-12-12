@@ -118,13 +118,14 @@ SYNE autonomes ; le contrat V2 est défini dans la documentation PRISM.
 - `.NET` SDK 10.0.400 (pinné sur `global.json`, band `latestFeature`) — Monographie §7.1, [HÉRITÉ].
 - Aucune utilisation de `System.Random` (interdite — §3.6.3) : PRNG **xoshiro256\*\*** + **splitmix64** (ADR-006, ADR-012).
 
-## 7. Mock d'intégration du plugin
+## 7. Ancien mock d'intégration du plugin (retiré)
 
-Le répertoire séparé `../../syne-mock/` à la racine du dépôt contient un serveur
-Node.js qui simule certains contrats et flux pour développer/tester
-PRISM-LDK (`PrismLdk`) sans démarrer SYNE. Il n'est ni le moteur réel ni une référence
-d'équivalence algorithmique. Seuls les contrats documentés et implémentés par
-le moteur .NET font autorité pour les règles et résultats de simulation.
+Le répertoire `syne-mock/` contenait un serveur Node.js qui simulait certains
+contrats et flux pour développer/tester PRISM-LDK (`PrismLdk`) sans démarrer
+SYNE. Il a été retiré le 12 décembre 2026 : il n'était ni le moteur réel ni une
+référence d'équivalence algorithmique, et aucun projet de PRISM actuel ne
+l'importait. Seuls les contrats documentés et implémentés par le moteur .NET
+font autorité pour les règles et résultats de simulation.
 
 ## 8. Budget temps & fréquences (repère)
 

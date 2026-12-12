@@ -85,25 +85,11 @@ public sealed class OrchestrationService
                 return resolution;
         }
 
-        if (requested.Contains("syne", StringComparer.Ordinal)
-            && requested.Contains("syne-mock", StringComparer.Ordinal))
-        {
-            resolution.Problems.Add("SYNE réel et SYNE émulé sont exclusifs : un seul moteur peut être sélectionné");
-            return resolution;
-        }
-
-        var usesMockEngine = requested.Contains("syne-mock", StringComparer.Ordinal);
-
         // Complétion : ajoute les dépendances obligatoires non sélectionnées.
         foreach (var componentId in requested.ToList())
         {
             foreach (var required in ComponentDependencies.RequiredBy(componentId))
             {
-                if (required == "syne" && usesMockEngine)
-                {
-                    continue;
-                }
-
                 if (!requested.Contains(required))
                 {
                     requested.Insert(0, required);
@@ -117,7 +103,7 @@ public sealed class OrchestrationService
         // soit parce que l'appelant autorise les stubs sur une session Développement, soit parce
         // que l'opérateur a explicitement choisi l'émulation. Les deux conditions sont distinctes :
         // sans parenthèses, « && » l'emporterait sur « || » par simple priorité d'opérateur.
-        if ((allowStubs && sessionKind == SessionKind.Developpement) || usesMockEngine)
+        if (allowStubs && sessionKind == SessionKind.Developpement)
         {
             resolution.StubsAllowed = true;
         }
@@ -227,7 +213,7 @@ public sealed class OrchestrationService
     private static readonly string[] ImmersionV2Components = ["prism-host", "prism-viewer", "syne"];
 
     /// <summary>Composants du type Développement.</summary>
-    private static readonly string[] DevelopmentComponents = ["syne-mock", "echos"];
+    private static readonly string[] DevelopmentComponents = ["syne", "echos"];
 
     /// <summary>
     /// Ordonne le démarrage : un composant démarre après ceux qu'il requiert et après

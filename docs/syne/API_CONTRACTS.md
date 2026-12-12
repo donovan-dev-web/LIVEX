@@ -19,10 +19,11 @@ couplage actuel mappe les observations PRISM vers la cognition SYNE ; il ne
 transforme pas les anciens snapshots SYNE en source de vérité du monde V2.
 Toute évolution est gérée par `../../VERSIONING.md`.
 
-Le service séparé `../../syne-mock/` simule une partie de ces contrats et flux
-pour développer le plugin sans démarrer le moteur. Il facilite l'intégration,
-mais n'est ni SYNE ni une référence d'équivalence algorithmique ; il ne définit
-pas les résultats attendus de la simulation réelle.
+Le service séparé `syne-mock`, qui simulait une partie de ces contrats et flux
+pour développer le plugin sans démarrer le moteur, a été retiré le 12 décembre
+2026. Les contrats sont désormais validés contre le moteur .NET et par la suite
+de tests de PRISM ; pour développer PRISM sans SYNE, le remplaçant est
+`Prism.Bots` (`../prism/TESTING.md` §8).
 
 ## 2. Contrat temps réel — WebSocket (5180 par défaut)
 

@@ -159,7 +159,7 @@ soi est **déjà publié** et lu depuis l'étape 3b.
 | **Launcher** | PRISM headless devient un composant **requis** de toute session (et non seulement du mode Immersion) ; ADR-006 du Launcher (verrou) à réviser ; manifeste PRISM conforme au schéma v1 ; empreinte du pack de contenu ajoutée au format de paquet `.livexp` et à la reproductibilité | `docs/launcher/INTEGRATION_CONTRACT.md` §11, `COMPONENTS.md`, `PACKAGE_FORMAT.md`, `ADR-005/006` |
 | **Installateur** | Les paquets PRISM Windows/Linux (Unreal) sont remplacés par des publications .NET autonomes (host + viewer) ; la production « hors CI » d'Unreal (ADR-010 de l'installateur) disparaît | `docs/installer/COMPONENTS.md`, `adr/ADR-010` |
 | **Gouvernance** | Phases 4 et 5 de `docs/governance/ROADMAP.md` ; `VERSIONING.md` (tag `prism-v2.0.0`) ; `THIRD-PARTY-NOTICES.md` ; `LIVEX-CURRENT-STATUS.md` | racine et `docs/governance/*` |
-| **syne-mock** | Le mock Node.js de SYNE perd son objet (il servait à PRISM-LDK). Remplacé par `Prism.Bots` ; à retirer ou à réorienter | `syne-mock/`, `docs/prism/TESTING.md` |
+| **syne-mock** | Retiré le 12 décembre 2026 : le mock Node.js de SYNE servait à PRISM-LDK et PRISM actuel ne l'importait pas. Remplaçant pour développer PRISM seul : `Prism.Bots` | `docs/prism/TESTING.md` §8 |
 
 ## 6. Calendrier d'extraction
 

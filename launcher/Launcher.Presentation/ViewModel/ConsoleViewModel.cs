@@ -65,7 +65,7 @@ public sealed class ConsoleViewModel : ObservableObject
         ActionCommand = new RelayCommand<string>(ExecuteAction);
     }
 
-    /// <summary>Identifiant d'instance supervisée (« echos-0001 », « syne-mock-0002 »).</summary>
+    /// <summary>Identifiant d'instance supervisée (« echos-0001 », « syne-0002 »).</summary>
     public string InstanceId { get; }
 
     /// <summary>Titre de la fenêtre : composant et instance.</summary>

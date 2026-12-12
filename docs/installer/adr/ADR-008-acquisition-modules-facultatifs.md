@@ -18,18 +18,17 @@ périmètre réel :
 
 - le **socle de base** — Launcher, SYNE, ECHOS, **PRISM** et les éléments de
   support — est embarqué et s'installe **sans réseau** ;
-- les **modules facultatifs** — PRISM-LDK, documentation hors ligne,
-  SYNE-Mock — sont des archives **téléchargées depuis les releases GitHub**
+- les **modules facultatifs** — PRISM-LDK, documentation hors ligne — sont des
+  archives **téléchargées depuis les releases GitHub**
   par l'installateur, lorsque l'utilisateur les sélectionne.
 
 PRISM est un composant de base : il est donc dans la distribution, coché par
 défaut et désactivable (ADR-006). Trois raisons justifient que les modules, eux,
 restent séparés :
 
-1. ils ont leurs propres cycles de publication (plugin Unreal, documentation,
-   mock) et n'ont pas à bloquer la sortie du socle ;
-2. ils ne servent pas à tous les utilisateurs : le LDK exige un projet Unreal,
-   le mock est un outil de développement ;
+1. ils ont leurs propres cycles de publication (plugin Unreal, documentation)
+   et n'ont pas à bloquer la sortie du socle ;
+2. ils ne servent pas à tous les utilisateurs : le LDK exige un projet Unreal ;
 3. leur poids et leurs mises à jour ne doivent pas alourdir chaque distribution
    du socle.
 
@@ -47,12 +46,12 @@ qui conserve les garanties d'intégrité de l'ADR-007.
 
 | Profil | Contenu | Réseau | Usage |
 | :-- | :-- | :-- | :-- |
-| **`core`** (défaut) | socle (Launcher, SYNE, ECHOS, PRISM, support) ; les trois modules facultatifs sont décrits avec leur URL de release | requis pour un module facultatif | installation courante |
-| **`full`** | socle + les trois archives facultatives de la plateforme | **aucun** | poste isolé, installation hors ligne complète |
+| **`core`** (défaut) | socle (Launcher, SYNE, ECHOS, PRISM, support) ; les deux modules facultatifs sont décrits avec leur URL de release | requis pour un module facultatif | installation courante |
+| **`full`** | socle + les deux archives facultatives de la plateforme | **aucun** | poste isolé, installation hors ligne complète |
 
 Le profil est porté par `distribution.json.profile`. PRISM est présent dans les
 deux profils : c'est un composant de base. Un profil `full` n'est publié que si
-les trois archives existent pour la plateforme ; une archive manquante fait
+les deux archives existent pour la plateforme ; une archive manquante fait
 échouer le build.
 
 ### 2. Le manifeste décrit les actifs, l'installateur ne devine rien
@@ -173,8 +172,8 @@ jour silencieuse.
 
 - Le socle, **PRISM compris**, reste strictement hors ligne et testable sans
   réseau.
-- L'utilisateur ne paie le poids du LDK, de la documentation ou du mock que s'il
-  les choisit.
+- L'utilisateur ne paie le poids du LDK ou de la documentation que s'il les
+  choisit.
 - Une variante `full` couvre les postes isolés, sans changer le code.
 - Les empreintes des actifs distants sont couvertes par la signature du
   manifeste : la chaîne de confiance ne se dégrade pas.
@@ -207,7 +206,7 @@ jour silencieuse.
 
 - **Tout embarquer dans une distribution unique** : simple, hors ligne par
   construction ; conservé comme profil `full` uniquement, pour ne pas imposer le
-  LDK, la documentation et le mock à tous.
+  LDK et la documentation à tous.
 - **Télécharger PRISM aussi** : rejeté ; PRISM est un composant de base, il doit
   être disponible sans réseau (ADR-006).
 - **Télécharger via l'API GitHub** : permet de résoudre « la dernière version » ;
@@ -231,7 +230,7 @@ jour silencieuse.
 - Empreinte modifiée : refus, message de sécurité, aucune écriture.
 - Archive locale fournie pour un module coché : acceptée si l'empreinte
   correspond, refusée sinon.
-- Profil `full` : installation complète sans réseau, PRISM et les trois modules.
+- Profil `full` : installation complète sans réseau, PRISM et les deux modules.
 - Ajout ultérieur d'un module : résolu par le cache ou par le manifeste conservé,
   sans réseau si l'actif est en cache.
 
@@ -248,3 +247,4 @@ devient nécessaire, ou si un module facultatif rejoint la base.
 | 21 octobre 2026 | Révision | PRISM est un composant de base embarqué ; l'acquisition ne concerne que PRISM-LDK, la documentation et SYNE-Mock |
 | 29 octobre 2026 | §2 : URL sur le tag `livex-v` courant, y compris pour les actifs recopiés d'une release d'entrées | Plan V1 (ADR-010) : un installateur ne consulte qu'une seule release, celle de sa distribution |
 | 29 octobre 2026 | §2 et §4 : « manifeste signé » remplacé par « manifeste de distribution » ; vérification de signature retirée | Plan V1 (D3) : aucune signature cryptographique du manifeste en V1, les empreintes sont couvertes par `SHA256SUMS` et les attestations |
+| 12 décembre 2026 | `syne-mock` retiré de la liste des modules facultatifs | Le module est supprimé du produit ; il ne reste que PRISM-LDK et la documentation |

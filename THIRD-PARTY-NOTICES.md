@@ -12,7 +12,7 @@ dont les droits ne relèvent pas du projet. Il ne remplace pas les textes de
 licence des éditeurs, qui restent seuls opposables.
 
 Le code propre à LIVEX couvert par la GPL est celui de **PRISM V2**, **SYNE**,
-**ECHOS**, du **Launcher**, de **syne-mock** et du **site vitrine** : il est
+**ECHOS**, du **Launcher** et du **site vitrine** : il est
 distribué sous GNU GPL v3.0 ou ultérieure (`GPL-3.0-or-later`, voir `LICENSE`
 et `NOTICE`). Les dépendances listées ci-dessous sont compatibles avec la
 GPLv3 : MIT et BSD-3-Clause sont compatibles ; Apache-2.0 est compatible avec
@@ -92,14 +92,6 @@ binaire doit embarquer l'ensemble des notices correspondantes.
 | pytest | >=8.3,<9.0 | MIT |
 | pytest-cov | >=5.0,<6.0 | MIT |
 | flake8 | >=7.1,<8.0 | MIT |
-
-### syne-mock (Node.js)
-
-| Paquet | Version | Licence |
-| :-- | :-- | :-- |
-| ws | ^8.18.0 | MIT |
-| eslint | ^10.13.0 | MIT |
-| prettier | ^3.9.10 | MIT |
 
 ### Site vitrine (Astro)
 

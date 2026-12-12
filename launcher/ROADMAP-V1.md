@@ -1,7 +1,7 @@
 # Roadmap d’achèvement du Launcher V1
 
-**Périmètre :** Launcher LIVEX et intégrations nécessaires avec SYNE, ECHOS,
-`syne-mock` et PRISM  
+**Périmètre :** Launcher LIVEX et intégrations nécessaires avec SYNE, ECHOS et
+PRISM  
 **Référence d’état :** branche `develop`, commit `90f06463` (2 octobre 2026)  
 **Ordre :** jalons ordonnés par dépendance, sans dates calendaires  
 **Référence fonctionnelle :** `../docs/launcher` ; cette roadmap décrit
@@ -13,10 +13,9 @@ Cette feuille de route transforme les écarts actuels en travaux réalisables et
 en critères de sortie vérifiables. Elle sépare :
 
 - **Transverse** : contrat, orchestration, sécurité, UI, tests et livraison ;
-- **SYNE** : moteur réel, unique autorité de simulation ;
+- **SYNE** : moteur réel, unique autorité de simulation et seule variante du rôle
+  (l'émulateur `syne-mock` a été retiré le 12 décembre 2026) ;
 - **ECHOS** : ingestion, analyse, API et interface d’observation ;
-- **SYNE mock** : émulation de transport pour le développement, pas un second
-  moteur scientifique ;
 - **PRISM** : rendu Unreal, intégration facultative tant qu’il ne satisfait pas
   son contrat.
 
@@ -38,15 +37,14 @@ contre le contrat réel clôt les tâches d’intégration correspondantes.
 - [x] Le Launcher détecte les composants par manifeste, gère profils,
   processus, sondes de santé et état d’orchestration.
 - [x] Les quatre modes et les neuf écrans principaux sont présents.
-- [x] SYNE réel et `syne-mock` sont présentés comme deux variantes exclusives du
-  **même rôle SYNE** ; l’interface affiche trois rôles : SYNE, ECHOS et PRISM.
+- [x] Le rôle SYNE n’a qu’une variante, le moteur réel ; l’interface affiche
+  trois rôles : SYNE, ECHOS et PRISM.
 - [x] L’ajout d’installations détectées, le choix de l’installation active et
   les journaux de session et de processus contenus dans un paquet sont
   implémentés.
 - [x] Les campagnes séquentielles, la dérivation de graines, l’annulation, le
   scellement et la reprise sont testés contre les composants simulés.
-- [x] ECHOS et `syne-mock` ont des adaptations Linux de cycle de vie
-  supervisables. Cela ne rend pas leurs capacités disponibles sous Windows ;
+- [x] ECHOS a une adaptation Linux de cycle de vie supervisable. Cela ne rend pas leurs capacités disponibles sous Windows ;
   SYNE réel est accepté sous Linux depuis une copie du publish.
 - [x] Les suites récentes exécutées sur cette révision comptent 86 tests
   unitaires, 7 d’intégration et 20 end-to-end Launcher, dont un parcours
@@ -241,27 +239,19 @@ Reste ouvert : l’acceptation sur un service ECHOS réel pilotée depuis
 l’interface du Launcher plutôt que depuis le backend (J3). La validation de
 l’installation ECHOS Linux est faite (§10.3 du contrat, 08/10/2026).
 
-#### 2C — `syne-mock`
+#### 2C — `syne-mock` (retiré le 12 décembre 2026)
 
-- [x] Maintenir le mock comme implémentation de développement du rôle SYNE,
-  mutuellement exclusive avec SYNE réel ; conserver sa déclaration Linux
-  seulement tant qu’aucun runtime Windows n’est livré et testé.
-- [x] Compléter sa suite contractuelle de démarrage, readiness, ports,
-  arrêt authentifié, signaux et nettoyage des processus/sockets.
-- [x] Déclarer explicitement qu’il n’est ni scientifiquement équivalent à SYNE,
-  ni compatible avec les campagnes réelles, ni source de résultats à comparer
-  au moteur réel.
-- [ ] Si l’exécution de campagnes de démonstration avec le mock est retenue,
-  ajouter un exécuteur distinct ou une capacité explicite, avec paquets
-  étiquetés « simulation émulée » ; ne pas le laisser apparaître comme un run
-  SYNE réel. Cette capacité ne bloque pas la V1 scientifique.
-
-**État J2C :** le manifeste reste Linux et n’annonce aucune capacité batch de
-campagne ; la documentation qualifie le mock d’émulation de développement
-mutuellement exclusive, sans équivalence scientifique. Les tests de service
-couvrent readiness, ports attribués, conflit de ports, arrêt authentifié avec
-fermeture du WebSocket, SIGINT et SIGTERM. `npm test` passe avec 46 tests.
-La sélection exclusive SYNE réel/émulé demeure testée par le Launcher (J0).
+- L’émulateur Node de SYNE a été supprimé du dépôt, du Launcher et de
+  l’installateur : le rôle SYNE n’a plus qu’une variante, le moteur réel. Le
+  développement sans le moteur de production est porté par `Prism.Bots` et par
+  les doubles de test de PRISM (voir `../docs/prism/TESTING.md` §8) ; aucune
+  campagne émulée n’est plus proposée.
+- La suite contractuelle du mock (démarrage, readiness, ports, arrêt
+  authentifié, signaux, nettoyage des processus et sockets, 46 tests) est
+  perdue avec lui ; l’ingestion ECHOS reste couverte par les tests
+  d’ingestion Python.
+- Cette section est conservée comme histoire : elle décrit un travail terminé en
+  2026 puis annulé par la suppression du composant.
 J2C est terminé ; la partie technique de J2A et de J2B est désormais couverte,
 la validation d'installation ECHOS (versions/OS) étant close le 08/10/2026
 (INTEGRATION_CONTRACT §10.3), J2 est clos.
@@ -362,9 +352,8 @@ J3. Le travail de présentation peut commencer avant J3 avec des données de tes
   ou UI) et les prérequis ; rendre leur choix explicite dans Personnaliser,
   sans proposer de variante absente ou incompatible.
 - [ ] Dans les quatre modes, garantir que profils et sélections sont cohérents :
-  Console sans PRISM, Standard par défaut, Développement impose l’émulation,
-  Personnaliser choisit une installation par rôle ; SYNE réel et mock ne sont
-  jamais simultanés.
+  Console sans PRISM, Standard par défaut, Développement démarre SYNE réel et
+  ECHOS, Personnaliser choisit une installation par rôle.
 - [ ] Montrer dans Configuration l’installation/version, les capacités
   disponibles, l’OS supporté, les fichiers manquants et les raisons précises
   d’indisponibilité ; revérifier les manifestes quand une installation change.
@@ -388,8 +377,8 @@ J3. Le travail de présentation peut commencer avant J3 avec des données de tes
 
 #### Monitoring, Logs et Documentation
 
-- [ ] Afficher les trois rôles seulement et regrouper le statut réel/émulé sous
-  SYNE ; montrer la variante sélectionnée, le PID et la cause d’indisponibilité.
+- [ ] Afficher les trois rôles seulement ; montrer le PID et la cause
+  d’indisponibilité de chacun.
 - [ ] Séparer métriques système (CPU, mémoire, stockage) des métriques de
   composant et des métriques de flux ; afficher « non fourni » si aucun
   endpoint/collecteur ne les expose.
@@ -435,8 +424,8 @@ n’est présentée comme démarrable.
 
 #### Transverse — tests et CI
 
-- [ ] Ajouter une suite de contract-tests réutilisable pour SYNE, ECHOS et
-  `syne-mock`, avec tests d’acceptation séparés des tests de composants.
+- [ ] Ajouter une suite de contract-tests réutilisable pour SYNE et ECHOS,
+  avec tests d’acceptation séparés des tests de composants.
 - [ ] Compléter les scénarios end-to-end réels : session minimale, campagne
   nominale, arrêt/reprise, composant manquant/incompatible, échec d’analyse,
   paquet corrompu et conflit de port.
@@ -474,12 +463,12 @@ composant installable ; la fabrication de paquets peut commencer plus tôt.
 - [ ] Vérifier mise à jour, conservation des paquets, échec à mi-installation,
   premier démarrage et lancement d’un profil disponible sur une machine propre.
 
-#### SYNE / ECHOS / `syne-mock`
+#### SYNE / ECHOS
 
 - [ ] Publier pour chaque composant un manifeste aligné sur les plateformes
   effectivement construites et acceptées.
 - [ ] Fournir les prérequis et étapes d’installation (runtime .NET, Python et
-  dépendances, Node si requis) ou des distributions autonomes vérifiées.
+  dépendances) ou des distributions autonomes vérifiées.
 - [ ] Confirmer qu’une installation sans composant démarre le Launcher et
   expose les absences comme diagnostic, sans faire échouer l’application.
 
@@ -522,7 +511,7 @@ J0 Cible V1 et critères
  └─ J1 Contrats communs
      ├─ J2A SYNE réel ─┐
      ├─ J2B ECHOS réel ├─ J3 Campagne et session réelle de bout en bout
-     └─ J2C SYNE mock ┘             │
+     └───────────────┘             │
                                     ├─ J4 UI et parcours réels
                                     └─ J5 Fiabilité, sécurité et CI
                                          └─ J6 Installation et publication
@@ -553,8 +542,8 @@ campagnes réelles** uniquement si :
   de distribution.
 
 Le **mode Immersion PRISM** ne peut être annoncé comme livré qu’après la porte
-PRISM. Les campagnes emulées avec `syne-mock`, si ajoutées, restent des
-scénarios de développement et ne remplacent jamais l’acceptation SYNE réel.
+PRISM. Aucune campagne émulée n’est proposée : toute campagne est exécutée par
+le moteur SYNE réel.
 
 ## 7. Documents de référence et synchronisation
 

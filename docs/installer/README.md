@@ -13,7 +13,7 @@ sur un poste de travail : **Launcher**, **SYNE**, **ECHOS**, leurs contrats et
 leurs ressources — le **socle obligatoire**, installé **hors ligne** — ainsi que
 **PRISM**, **composant facultatif** livré dans la même distribution et coché par défaut, puis,
 si l'utilisateur les choisit, les **modules facultatifs** : **PRISM-LDK** (plugin
-Unreal en ZIP), la **documentation hors ligne** et **SYNE-Mock**. Il fonctionne
+Unreal en ZIP) et la **documentation hors ligne**. Il fonctionne
 **sans privilèges administrateur** et ne touche jamais aux résultats de recherche
 sans demande explicite.
 
@@ -28,7 +28,7 @@ sans demande explicite.
 | Fonction | Détail |
 | :-- | :-- |
 | **Installer** | assistant guidé en français et en anglais, huit étapes, sélection des composants |
-| **Acquérir** | modules facultatifs (LDK, documentation, SYNE-Mock) téléchargés depuis la release GitHub et vérifiés par empreinte, ou embarqués dans la variante `full` |
+| **Acquérir** | modules facultatifs (LDK, documentation) téléchargés depuis la release GitHub et vérifiés par empreinte, ou embarqués dans la variante `full` |
 | **Choisir les chemins** | répertoire logiciel et espace de travail séparés, validés avant écriture |
 | **Vérifier** | empreinte SHA-256 de chaque fichier, forme du manifeste, droits, espace disque ; la confiance V1 repose sur ces empreintes, le `SHA256SUMS` publié et les attestations GitHub, pas sur une signature du manifeste (ADR-007 §3 bis) |
 | **Enregistrer** | installation par utilisateur, détection au lancement suivant, entrée système |
@@ -84,10 +84,9 @@ spécification, l'architecture et les ADR.
 | PRISM | **composant facultatif** (`mandatory: false`), proposé coché par défaut | `distribution.json` (`payload/`, `components/prism/`) |
 | PRISM-LDK | module facultatif, décoché | actif `prism-ldk-<version>.zip`, `plugins/prism-ldk/` |
 | Documentation hors ligne | module facultatif, décoché | actif `livex-docs-<version>.zip`, `docs/` |
-| SYNE-Mock | module facultatif, décoché | actif `syne-mock-<version>.zip`, `components/syne-mock/` |
 
 Les contrats et schémas ne sont pas un composant : ils vivent dans `docs/` et `launcher/contracts/`, hors de `installer/build/components.json`. **Seuls Launcher, SYNE et ECHOS sont obligatoires.** PRISM est déclaré facultatif au manifeste (`installer/build/components.json`) : il est embarqué dans la distribution et **proposé coché par défaut**, et le décocher affiche
-l'avertissement prévu par la base (§3.3). Les **trois modules facultatifs** sont
+l'avertissement prévu par la base (§3.3). Les **deux modules facultatifs** sont
 acquis depuis les actifs de la release GitHub (profil `core`), ou embarqués dans
 la variante `full`. Un module dont l'actif n'est pas publié pour la plateforme
 est affiché **indisponible**, avec sa raison, jamais comme une case sans effet.
@@ -115,7 +114,7 @@ l'installateur embarque un **monde fictif** :
 | Activation | `livex-setup --demo`, ou bascule « Mode démonstration » sur l'écran d'accueil ; activé automatiquement si aucune `distribution.json` n'accompagne l'exécutable |
 | Scénarios | `--demo-scenario fresh` (défaut), `existing`, `prism` (PRISM indisponible), `failure` (échec en cours d'écriture) |
 | Garantie | `DryRun` strict : aucune écriture disque, aucun téléchargement, aucun raccourci, aucune clé de registre, aucun fichier de journal |
-| Contenu | distribution imaginaire complète (socle, PRISM coché par défaut, LDK / documentation / SYNE-Mock en actifs, tailles et empreintes fictives mais déterministes), inventaire et installation existante de démonstration |
+| Contenu | distribution imaginaire complète (socle, PRISM coché par défaut, LDK / documentation en actifs, tailles et empreintes fictives mais déterministes), inventaire et installation existante de démonstration |
 | Plan | le plan réel est calculé puis rejoué action par action ; récapitulatif et progression sont ceux du produit |
 | Périmètre | installation, maintenance (mise à jour, réparation, gestion des composants, espace de travail) et désinstallation (portées logiciel / configuration / espace de travail) |
 | Commandes | `--demo`, `--demo-scenario`, `--check --demo` ; le reste des options est décrit dans [`COMMANDES.md`](COMMANDES.md) |
@@ -185,7 +184,7 @@ répertoire n'est créé pendant le parcours complet.
 | Runtimes | .NET self-contained, CPython embarqué pour ECHOS | [ADR-003](adr/ADR-003-dependances-embarquees.md) |
 | Données | racine de données, `settings.json`, espace de travail choisi | [ADR-004](adr/ADR-004-racine-de-donnees-et-espace-de-travail.md) |
 | Cycle de vie | enregistrement HKCU/XDG, inventaire, réparation | [ADR-005](adr/ADR-005-enregistrement-et-cycle-de-vie.md) |
-| Composants | socle et PRISM embarqués ; LDK, docs et SYNE-Mock facultatifs, actifs de release | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
+| Composants | socle et PRISM embarqués ; LDK et docs facultatifs, actifs de release | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
 | Confiance | empreintes SHA-256, `SHA256SUMS`, attestations GitHub, Authenticode conditionnel | [ADR-007](adr/ADR-007-manifeste-de-distribution-et-confiance.md) |
 | Acquisition | profil `core` (téléchargement explicite) ou `full` (hors ligne complet) | [ADR-008](adr/ADR-008-acquisition-modules-facultatifs.md) |
 | Association `.livexp` | ouverture des paquets de campagne par le Launcher, en HKCU/XDG | [ADR-009](adr/ADR-009-association-fichiers-livexp.md) |
@@ -201,7 +200,7 @@ répertoire n'est créé pendant le parcours complet.
 | **Résultats de recherche** | paquets `.livexp`, archives scellées, sessions, base d'analyse |
 | **Distribution** | dossier téléchargé : `livex-setup`, `payload/`, manifeste, signatures |
 | **Composant de base** | PRISM : embarqué, coché par défaut, désactivable ; sa désactivation est avertie |
-| **Module facultatif** | composant décoché par défaut : PRISM-LDK, documentation, SYNE-Mock |
+| **Module facultatif** | composant décoché par défaut : PRISM-LDK, documentation |
 | **Actif de release** | archive attachée à une release GitHub, vérifiée par taille et SHA-256 |
 | **Profil** | `core` (socle seul, modules à la demande) ou `full` (tout embarqué) |
 | **Maintenance** | mise à jour, réparation, ajout/retrait de composant, désinstallation |

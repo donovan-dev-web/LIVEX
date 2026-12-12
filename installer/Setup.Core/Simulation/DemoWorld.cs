@@ -169,14 +169,7 @@ public static class DemoWorld
                 "Documentation complète consultable sans connexion Internet.",
                 "Full documentation, readable without an Internet connection.",
                 "GPL-3.0-or-later", Array.Empty<string>(), Array.Empty<FileEntry>(),
-                ReleaseAsset("livex-docs-0.2.0.zip", 9_437_184)),
-
-            new("syne-mock", Version, false,
-                "SYNE-Mock", "SYNE-Mock",
-                "Émulateur de SYNE pour le développement et les tests, avec runtime Node portable.",
-                "SYNE emulator for development and testing, with a portable Node runtime.",
-                "GPL-3.0-or-later", Array.Empty<string>(), Array.Empty<FileEntry>(),
-                ReleaseAsset("syne-mock-0.2.0.zip", 31_457_280))
+                ReleaseAsset("livex-docs-0.2.0.zip", 9_437_184))
         };
     }
 

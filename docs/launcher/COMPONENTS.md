@@ -9,8 +9,8 @@
 > **Cible contractuelle et état du code :** les exemples de ce document
 > décrivent principalement le modèle Launcher V1 ; ils ne certifient pas la
 > conformité V2 des composants.
-> À la référence du 2 octobre 2026, SYNE réel, ECHOS headless et `syne-mock`
-> fournissent chacun un manifeste limité à Linux. Le batch SYNE ne connaît que
+> À la référence du 2 octobre 2026, SYNE réel et ECHOS headless fournissent
+> chacun un manifeste limité à Linux. Le batch SYNE ne connaît que
 > `reference` et son intégration au collecteur de paquets n'est pas acceptée ;
 > les opérations d'analyse ECHOS lisent des runs déjà présents dans la base
 > analytique, dont le flux d'ingestion depuis le Launcher n'est pas validé.
@@ -19,8 +19,8 @@
 > V2 (hôte préparé → SYNE en attente → viewer, pilotée en Play/Pause/Stop/Quit)
 > est opérationnelle depuis le 15 novembre 2026. Le cycle de paquet V2 reste
 > ouvert.
-> Le mock remplace le rôle SYNE en mode développement V1, il n'est pas un
-> quatrième rôle. Voir la
+> SYNE est l'unique moteur du rôle SYNE : il n'y a plus de variante émulée.
+> Voir la
 > [matrice des capacités](../../launcher/V1-CAPABILITY-MATRIX.md) pour l'état
 > observé et les critères d'acceptation.
 

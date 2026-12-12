@@ -37,13 +37,14 @@ SYNE doit rester un instrument mesurable et rejouable :
 - la perception des entités reste locale/partielle, tandis que l'observabilité externe peut exposer des snapshots globaux du monde (`world_initialized`, puis `snapshot` par tick) ;
 - ensembles de tests étendus, dont la couverture est publiée avec sa date.
 
-## 5. Outil de développement du plugin
+## 5. Développement sans le moteur
 
-[`syne-mock`](../../syne-mock/) est un service séparé, à la racine du dépôt,
-qui simule certains contrats et flux SYNE afin de développer et tester
-PRISM-LDK (`PrismLdk`) sans lancer le moteur .NET. Il ne constitue ni l'implémentation
-de SYNE ni une référence d'équivalence algorithmique : les comportements et
-trajectoires du mock ne garantissent pas la parité avec le moteur autoritaire.
+Le service séparé `syne-mock`, qui simulait certains contrats et flux SYNE pour
+développer PRISM-LDK (`PrismLdk`) sans lancer le moteur .NET, a été retiré le
+12 décembre 2026 : il ne constituait ni l'implémentation de SYNE ni une référence
+d'équivalence algorithmique. Pour développer PRISM seul, le remplaçant est le
+projet `Prism.Bots` (voir `../prism/TESTING.md` §8) ; la validation de couplage
+reste faite contre le moteur réel.
 
 ## 6. Références
 

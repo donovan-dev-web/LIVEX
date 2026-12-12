@@ -69,7 +69,6 @@ flowchart LR
     ECHOS -->|"HTTP contrôle"| CTL((Contrôle SYNE))
     PRISM -->|"HTTP contrôle"| CTL
     CTL --> SYNE
-    MOCK["syne-mock (Node.js)"] -. "émulation locale du protocole" .-> PRISM
     EA[API REST ECHOS] --> ECHOS
 ```
 
@@ -144,16 +143,7 @@ Endpoints principaux (prototype) :
 
 Voir `echos/API_REST.md` pour le détail V0.1 (révise stack Python/FastAPI locale).
 
-## 7. Mock SYNE pour le développement PRISM
-
-[`../syne-mock/`](../syne-mock/README.md) est un serveur Node.js local qui expose des
-routes HTTP et un WebSocket compatibles avec le flux d'intégration documenté.
-Il permet de développer les connexions, structures Blueprint, événements et
-cycle de vie d'Unreal sans lancer le moteur complet. Il n'est pas la source du
-contrat ni une implémentation de référence des algorithmes de SYNE : ses
-décisions, le déplacement et les systèmes sociaux sont simplifiés.
-
-## 8. Compatibilité ascendante
+## 7. Compatibilité ascendante
 
 - Règle V0.1 : les consumers (ECHOS/PRISM) doivent tolérer les champs **ajoutés** (`MINOR`). Tout retrait ou changement de sens d'un champ = `MAJOR` (cf. `../VERSIONING.md`).
 - `world_initialized`, les structures de snapshot global et les événements sont des **contrats versionnés**. La documentation SYNE décrit les versions et schémas courants.

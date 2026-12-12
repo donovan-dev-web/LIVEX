@@ -30,8 +30,8 @@ Le besoin réel dépasse l'assistant standard :
 6. **Cycle de vie complet** : installation, mise à jour en place, réparation,
    ajout/retrait de composant, désinstallation à trois portées.
 
-Le dépôt est mono-chaîne .NET 10 (Launcher, SYNE), Python (ECHOS) et Node
-(`syne-mock`) ; sa CI (`.github/workflows/ci.yml`) teste déjà Windows et Linux,
+Le dépôt est mono-chaîne .NET 10 (Launcher, SYNE) et Python (ECHOS) ; sa CI
+(`.github/workflows/ci.yml`) teste déjà Windows et Linux,
 et ses conventions de test sont xUnit (`launcher/Launcher.Tests.*`). Aucun code
 C++/Qt n'est présent, et aucun outil Qt n'est installé par la CI.
 
@@ -151,3 +151,4 @@ maintenance de l'assistant dépasse celui d'un framework standard.
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 21 octobre 2026 | Création | Remplace la technologie « envisagée » de la spécification de base |
+| 12 décembre 2026 | Révision | Le module `syne-mock` (Node) est supprimé du produit : la chaîne ne compte plus que .NET et Python |

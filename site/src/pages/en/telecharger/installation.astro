@@ -10,7 +10,7 @@ import { PROJECT_STATE_EN } from '../../../data/release';
 <BaseLayout
   lang="en"
   title="LIVEX — Installation guide: run the stack from source"
-  description="Install LIVEX from source: prerequisites (.NET, Python, Node.js), a command to start the SYNE and ECHOS stack, local ports and tests."
+  description="Install LIVEX from source: prerequisites (.NET, Python), a command to start the SYNE and ECHOS stack, local ports and tests."
 >
   <PageHeader
     lang="en"
@@ -34,13 +34,12 @@ import { PROJECT_STATE_EN } from '../../../data/release';
           <tbody>
             <tr><td>.NET SDK</td><td>10.0.4xx</td><td>SYNE engine</td></tr>
             <tr><td>Python</td><td>3.11+</td><td>ECHOS (observation, API)</td></tr>
-            <tr><td>Node.js</td><td>20+</td><td>syne-mock (integration)</td></tr>
             <tr><td>Unreal Engine</td><td>5.8</td><td>PRISM V1 and the historical PRISM-LDK plugin</td></tr>
             <tr><td>curl</td><td>—</td><td>Availability checks</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="cc"><p>Three tools are enough for the full stack: .NET SDK, Python and Node.js. Unreal Engine is
+      <div class="cc"><p>Two tools are enough for the full stack: .NET SDK and Python. Unreal Engine is
         only required to run PRISM V1; PRISM V2 is a .NET host (<code>prism/Prism.sln</code>).</p></div>
     </div>
   </section>
@@ -63,20 +62,7 @@ import { PROJECT_STATE_EN } from '../../../data/release';
 
   <section class="block">
     <div class="w">
-      <div class="sh"><b>12.3</b> Without the full engine</div>
-      <h2>The mock for integration.</h2>
-      <p>To advance Unreal integration without starting SYNE:</p>
-      <pre><code>cd syne-mock
-npm ci
-npm start -- config_example.json</code></pre>
-      <p class="mu">The mock follows the SYNE observability contract, but simplifies deliberation and pathfinding: it
-        serves integration tests, not scientific results.</p>
-    </div>
-  </section>
-
-  <section class="block">
-    <div class="w">
-      <div class="sh"><b>12.4</b> Local ports</div>
+      <div class="sh"><b>12.3</b> Local ports</div>
       <h2>Everything stays local.</h2>
       <div class="ov">
         <table class="tb">
@@ -85,18 +71,17 @@ npm start -- config_example.json</code></pre>
             <tr><td>SYNE WebSocket</td><td><code>127.0.0.1:5180</code></td><td>Snapshots and events from a controlled run.</td></tr>
             <tr><td>SYNE HTTP</td><td><code>127.0.0.1:5181</code></td><td>Control of the server and starting runs.</td></tr>
             <tr><td>ECHOS API</td><td><code>127.0.0.1:5000</code></td><td>Runs, metrics and analyses (API only).</td></tr>
-            <tr><td>syne-mock</td><td><code>127.0.0.1:5180/5181</code></td><td>Integration server (launched separately).</td></tr>
           </tbody>
         </table>
       </div>
-      <div class="cc"><p>No service is exposed outside your machine: all four addresses above point to
+      <div class="cc"><p>No service is exposed outside your machine: all three addresses above point to
         <code>127.0.0.1</code>.</p></div>
     </div>
   </section>
 
   <section class="block">
     <div class="w">
-      <div class="sh"><b>12.5</b> Tests</div>
+      <div class="sh"><b>12.4</b> Tests</div>
       <h2>Check that everything works.</h2>
       <pre><code># SYNE
 cd syne &amp;&amp; dotnet test Syne.sln --configuration Release
@@ -110,7 +95,7 @@ cd prism &amp;&amp; dotnet test Prism.sln --configuration Release
 # Launcher
 cd launcher &amp;&amp; dotnet test Launcher.Tests.Unit</code></pre>
       <p><StatusBadge status="experimental" lang="en" /> Measured on {PROJECT_STATE_EN.observedDate}: <strong>0
-        failures</strong> across these suites (2,164 passing, 16 ignored). The paths remain indicative and follow the development
+        failures</strong> across these suites (2,113 passing, 16 ignored). The paths remain indicative and follow the development
         repository.</p>
       <p style="margin-top:18px"><a class="bt" href="https://github.com/donovan-dev-web/LIVEX/blob/main/docs/INSTALLATION.md" rel="noopener">Full installation guide ↗</a></p>
     </div>

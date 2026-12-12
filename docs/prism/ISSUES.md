@@ -352,7 +352,7 @@ Ces issues conditionnent les runs à 1 000 agents (R4, PRISM-122) ; R3 à 100 ag
 
 > **Note de numérotation ECHOS.** La série `ECHOS-100…103` est déjà utilisée dans [`../echos/ISSUES.md`](../echos/ISSUES.md) pour le packaging bureau livré. Les tickets d'intégration V2 PRISM↔ECHOS sont donc renumérotés `ECHOS-120…123` (intégration) et `ECHOS-130` (ablations), et repris sous ces identifiants dans le backlog ECHOS.
 >
-> **Retiré du backlog** : `PRISM-039`, `PRISM-046` et `PRISM-057` (benchmarks synthétiques déjà couverts par B6/B9 et par les runs réels), `PRISM-053` (pathfinding hiérarchique non câblé, sans gain démontré face aux échecs rejoués), `MOCK-200` (`syne-mock` reste un outil de test utile, 51 réussis, 2 ignorés — aucune réorientation n'est justifiée).
+> **Retiré du backlog** : `PRISM-039`, `PRISM-046` et `PRISM-057` (benchmarks synthétiques déjà couverts par B6/B9 et par les runs réels), `PRISM-053` (pathfinding hiérarchique non câblé, sans gain démontré face aux échecs rejoués), `MOCK-200` (`syne-mock` restait alors un outil de test utile, 51 réussis, 2 ignorés — le module a été supprimé du dépôt le 12 décembre 2026).
 
 ## 5. Cartographie portes ↔ issues
 

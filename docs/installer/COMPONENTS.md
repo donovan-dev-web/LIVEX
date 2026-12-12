@@ -14,7 +14,7 @@ Ce document dit, pour chaque composant que l'installateur pose sur la machine : 
 
 Les identifiants et les versions ci-dessous **recopient** `installer/build/components.json`. En cas d'écart, le fichier fait foi et cette page est fausse.
 
-## 2. Les dix composants
+## 2. Les neuf composants
 
 | Identifiant | Version | Statut | Dossier installé | Artefact |
 | :-- | :-- | :-- | :-- | :-- |
@@ -26,7 +26,6 @@ Les identifiants et les versions ci-dessous **recopient** `installer/build/compo
 | `prism-host` | 2.0.0-preview.1 | facultatif, requiert `prism-content` | `components/prism-host` | `bin/prism-host.exe` / `bin/prism-host` |
 | `prism-viewer` | 2.0.0-preview.1 | facultatif, requiert `prism-host` | `components/prism-viewer` | `bin/Prism.Viewer.exe` / `bin/Prism.Viewer` |
 | `prism-content` | 0.1.0 | facultatif | `components/prism-content` | pack de contenu minimal |
-| `syne-mock` | 0.1.0 | facultatif | `components/syne-mock` | `src/cli.js`, runtime Node requis |
 | `resources` | 1.0.0 | obligatoire | `assets` | icônes et ressources partagées |
 
 ## 3. Dépendances entre composants

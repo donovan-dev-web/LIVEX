@@ -110,7 +110,6 @@ public sealed class ConsoleWindowHost : IDisposable
     {
         var name = instanceId switch
         {
-            _ when instanceId.StartsWith("syne-mock", StringComparison.Ordinal) => "SYNE (émulé)",
             _ when instanceId.StartsWith("syne", StringComparison.Ordinal) => "SYNE",
             _ when instanceId.StartsWith("echos", StringComparison.Ordinal) => "ECHOS",
             _ when instanceId.StartsWith("prism", StringComparison.Ordinal) => "PRISM",

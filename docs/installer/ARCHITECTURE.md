@@ -28,7 +28,7 @@ justifiées dans les [ADR](adr/README.md).
                                      │
                  ┌───────────────────┴─────────────────────┐
                  │  Actifs de release (modules facultatifs) │
-                 │  GitHub Releases : LDK, docs, mock       │
+                 │  GitHub Releases : LDK, docs            │
                  └───────────────────┬─────────────────────┘
                                      │ HTTPS, empreinte vérifiée
                                      ▼
@@ -210,7 +210,6 @@ d'alignement V1 : ils ne sont pas encore dans le dépôt.
 │   │   ├── echos-launcher[.cmd]
 │   │   ├── runtime/              # CPython embarqué
 │   │   └── site-packages/
-│   ├── syne-mock/                # facultatif, archive + runtime Node
 │   └── prism/                    # facultatif, application packagée
 ├── plugins/
 │   └── prism-ldk/
@@ -416,7 +415,7 @@ l'inventaire et de la portée choisie :
 
 | Portée | Actions |
 | :-- | :-- |
-| **A** | supprimer fichiers inventoriés (y compris `components/prism/`, `components/syne-mock/`, `plugins/`, `.livex-distribution.json`), raccourcis, `.desktop`, enregistrement, entrée système |
+| **A** | supprimer fichiers inventoriés (y compris `components/prism/`, `plugins/`, `.livex-distribution.json`), raccourcis, `.desktop`, enregistrement, entrée système |
 | **B** | A + supprimer `settings.json` et `cache/` (dont `cache/downloads/`) |
 | **C** | B + supprimer l'espace de travail confirmé |
 | **C + extension** | C + supprimer `packages/`, `archives/`, `sessions/`, `echos/` après seconde confirmation |
@@ -459,7 +458,6 @@ cette évolution est portée par une issue distincte côté Launcher.
 | `echos` | CPython 3.12 autonome + `site-packages` figés | `components/echos/runtime/` et `site-packages/` |
 | `prism` (**base, coché par défaut**) | build packagée du projet PRISM, par RID | `components/prism/` |
 | `prism-ldk` (facultatif) | archive ZIP du plugin `PrismLdk` | `plugins/prism-ldk/PrismLdk-<version>.zip` |
-| `syne-mock` (facultatif) | archive ZIP + runtime Node portable | `components/syne-mock/` |
 | docs (facultatif) | archive ZIP des documents | `docs/` |
 
 Le build vérifie pour chaque RID que : aucun fichier ne manque, aucun binaire

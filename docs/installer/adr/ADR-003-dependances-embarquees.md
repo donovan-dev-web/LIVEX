@@ -20,7 +20,6 @@ réels ». Cette vérification a été faite sur le dépôt :
 | Launcher | .NET 10 (`net10.0`), Avalonia 11 | `dotnet publish` framework-dependent, sans RID ; la CI ne publie pas le Launcher | doit être publié **self-contained** par RID |
 | SYNE | .NET 10 (`net10.0`) | CI : `-r win-x64` **sans** `--self-contained true` | doit être publié self-contained |
 | ECHOS | **Python ≥ 3.11** (`echos/pyproject.toml`) + fastapi, uvicorn, pydantic, httpx, websockets, pyarrow | `echos-launcher` cherche un venv local, sinon `python` système | un Python système n'est pas une hypothèse acceptable |
-| `syne-mock` | **Node 20+**, `src/cli.js` | npm | module facultatif : l'archive publiée doit embarquer son runtime Node (ADR-006, ADR-008) |
 | PRISM | **application packagée** par plateforme, construite depuis le projet PRISM | charge utile de la distribution | composant de base coché par défaut et désactivable : aucune dépendance à Unreal Engine sur le poste (ADR-006) |
 | PRISM-LDK | plugin Unreal (`PrismLdk`), C++ | archive ZIP | module facultatif : exige Unreal Engine dans le **projet hôte**, jamais sur le poste par l'installateur (ADR-006) |
 
@@ -87,8 +86,8 @@ Le profil `core` contient tout le socle : Launcher, SYNE, ECHOS, **PRISM**,
 contrats, ressources et build PRISM s'installent **sans aucune requête réseau**.
 Aucune dépendance externe n'est téléchargée à l'installation.
 
-Les **trois modules facultatifs** (PRISM-LDK, documentation hors ligne,
-SYNE-Mock) suivent une règle distincte, définie par l'ADR-006 et l'ADR-008 : ils
+Les **deux modules facultatifs** (PRISM-LDK, documentation hors ligne)
+suivent une règle distincte, définie par l'ADR-006 et l'ADR-008 : ils
 sont acquis depuis les actifs de la release GitHub, uniquement lorsque
 l'utilisateur les sélectionne, et vérifiés par l'empreinte signée du manifeste.
 Le profil `full` les embarque pour les postes sans réseau.
@@ -171,3 +170,4 @@ distributions cibles cessent de fournir libicu.
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 21 octobre 2026 | Création | Vérification des besoins réels des composants |
+| 12 décembre 2026 | Révision | `syne-mock`, seul composant Node, est supprimé du produit ; le runtime Node n'a plus à être embarqué |

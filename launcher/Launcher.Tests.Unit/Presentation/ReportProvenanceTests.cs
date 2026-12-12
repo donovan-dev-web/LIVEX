@@ -474,7 +474,7 @@ public sealed class ReportProvenanceTests : IDisposable
         viewModel.SelectedMode = "Personnaliser";
         viewModel.CustomComponents.Single(component => component.Id == "echos").IsSelected = true;
         Assert.Equal(WellKnownProfiles.Personnalise, facade.LastProfileId);
-        Assert.Equal(["syne-mock", "echos"], facade.LastExtraComponents);
+        Assert.Equal(["syne", "echos"], facade.LastExtraComponents);
     }
 
     [Fact]
@@ -493,21 +493,19 @@ public sealed class ReportProvenanceTests : IDisposable
     }
 
     [Fact]
-    public void Personnaliser_propose_un_seul_composant_syne_avec_choix_de_moteur()
+    public void Personnaliser_propose_un_seul_composant_syne()
     {
         var facade = new FakeOrchestrationFacade();
         var viewModel = new MainWindowViewModel(facade)
         {
             SelectedMode = "Personnaliser",
         };
-        viewModel.SelectedSyneEngineMode = "Émulé";
 
         Assert.Equal(["syne", "echos", "prism"], viewModel.CustomComponents.Select(component => component.Id));
-        Assert.Equal(["syne-mock"], facade.LastExtraComponents);
     }
 
     [Fact]
-    public void Dashboard_etat_systeme_regroupent_syne_reel_et_emule()
+    public void Dashboard_etat_systeme_n_affiche_que_le_moteur_reel()
     {
         var facade = new FakeOrchestrationFacade
         {
@@ -521,52 +519,21 @@ public sealed class ReportProvenanceTests : IDisposable
                     Accent = "#1fa8e8",
                     IsAvailable = true,
                 },
-                new ComponentRowViewModel
-                {
-                    Id = "syne-mock",
-                    Name = "SYNE — mock",
-                    Version = "0.1.0",
-                    Accent = "#1fa8e8",
-                    IsAvailable = true,
-                },
                 new ComponentRowViewModel { Id = "echos", Name = "ECHOS" },
                 new ComponentRowViewModel { Id = "prism", Name = "PRISM" },
             ],
         };
-        facade.ComponentSnapshot[1].Update("Prêt", "émulateur actif", 1234);
+        facade.ComponentSnapshot[0].Update("Prêt", "moteur actif", 1234);
         var viewModel = new MainWindowViewModel(facade);
 
         viewModel.RefreshFromRegistry();
 
         Assert.Equal(["syne", "echos", "prism"], viewModel.Components.Select(component => component.Id));
         var syne = viewModel.Components[0];
-        Assert.Equal("syne-mock", syne.RuntimeComponentId);
-        Assert.Equal("Moteur — émulation", syne.Subtitle);
+        Assert.Equal("syne", syne.RuntimeComponentId);
+        Assert.Equal("Moteur — réel", syne.Subtitle);
         Assert.Equal("Prêt", syne.StateLabel);
         Assert.Equal(1234, syne.ProcessId);
-    }
-
-    [Fact]
-    public void Carte_syne_demarre_la_variante_emule_selectionnee()
-    {
-        var facade = new FakeOrchestrationFacade
-        {
-            ComponentSnapshot =
-            [
-                new ComponentRowViewModel { Id = "syne", IsAvailable = true },
-                new ComponentRowViewModel { Id = "syne-mock", IsAvailable = true },
-            ],
-        };
-        var viewModel = new MainWindowViewModel(facade)
-        {
-            SelectedMode = "Personnaliser",
-            SelectedSyneEngineMode = "Émulé",
-        };
-        viewModel.SetLifecycleHandler((componentId, start) => facade.ToggleComponentAsync(componentId, start));
-
-        viewModel.ToggleComponentCommand.Execute("syne");
-
-        Assert.Equal(("syne-mock", true), Assert.Single(facade.ToggleCalls));
     }
 
     [Fact]

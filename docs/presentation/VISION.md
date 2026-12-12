@@ -63,10 +63,9 @@ cognition et reçoit les observations PRISM. La boucle couplée est reproductibl
 (R2, 5 000 ticks) et l'extraction du monde SYNE est achevée. Le viewer V2 est
 facultatif et son lancement live reste à raccorder.
 
-Le dépôt inclut aussi `../../syne-mock/`, un serveur Node.js de développement
-pour les contrats V1. Il simule les échanges et une partie du comportement,
-mais ne remplace pas SYNE et ne garantit pas des décisions ou trajectoires
-équivalentes. Les campagnes PRISM V2 utilisent `Prism.Bots`.
+Le module `syne-mock`, un serveur Node.js de développement pour les contrats V1,
+a été retiré le 12 décembre 2026. Les campagnes PRISM V2 utilisent `Prism.Bots`,
+et la validation de couplage utilise SYNE réel.
 
 ## 4. L'ambition scientifique et culturelle
 

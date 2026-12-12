@@ -61,7 +61,7 @@ Le versionnement est déclenché par les évènements suivants :
 
 ## 7. Règles d'incrément en pratique
 
-- Le projet est en pré-1.0 pour les composants : `MAJOR` reste à `0` pour SYNE, ECHOS, Launcher et syne-mock.
+- Le projet est en pré-1.0 pour les composants : `MAJOR` reste à `0` pour SYNE, ECHOS et Launcher.
 - Le jalon transverse `livex-v1.0.0` a été publié : le passage à 1.0 est un jalon global, les composants gardent leur SemVer propre.
 - Toute libération composant visible publiquement incrémente au minimum `PATCH`.
 - Le numéro global `livex-v` n'est pas posé à chaque incrément composant : il est réservé aux releases assemblées.
@@ -83,7 +83,6 @@ Le versionnement est déclenché par les évènements suivants :
 | **ECHOS** (paquet Python) | **0.1.0** | Version du paquet `echos` (`echos/echos/__init__.py`) — pré-1.0, sans lien automatique avec le schéma de stockage |
 | ECHOS (stockage/calibration) | schéma SQLite **v6** (donnée de la release V1) | Migration additive `mean_food`/`mean_water`, rapport de calibration par run avec bloc `viability` |
 | **Launcher** | **0.1.0** | `launcher/Directory.Build.props` (`<Version>`) — statut produit V1 (`launcher/ROADMAP-V1.md`) ; manifeste `.livexp` versionné à part (`Launcher.Protocol`) |
-| **syne-mock** | **0.1.0** | `syne-mock/package.json` ; contrats SYNE `0.5.0` / monde `1.1` |
 | **PRISM / PRISM-LDK** | **1.0.0** | PRISM packagé Windows/Linux ; plugin Unreal `PrismLdk` 1.0.0 |
 | **Installateur** | **1.0.0** | Installateur publié pour Windows et Linux |
 | Présentation d'ECHOS | **retirée** (oct. 2026) | `echos-ui` supprimé (ADR-007) : la fenêtre d'analyse du Launcher consomme `outcome`/`extinctionTick` et `/api/compare?light=1` |

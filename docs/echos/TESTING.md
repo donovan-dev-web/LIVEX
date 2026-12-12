@@ -14,7 +14,7 @@ Garantir la **correction et la stabilité des métriques**. Objectif de couvertu
 
 Dernier résultat d'exécution consigné, le **15/11/2026** : **433 cas** (419 réussis,
 14 ignorés, 0 échec), couverture **91,14 %** (`pytest-cov`). Les tests d'intégration
-SYNE et `syne-mock` sont compris parmi les 14 ignorés. Voir l'inventaire
+SYNE sont compris parmi les 14 ignorés. Voir l'inventaire
 global dans [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md#comptabilité-des-tests--total-projet).
 
 ## 2. Référence validée dans le prototype V1 (Annexe §4.9.2)
@@ -365,26 +365,12 @@ parseur, l'ingestion et la persistance côté ECHOS seulement ; ils ne valident
 pas le producteur PRISM ni son intégration en run supervisé. Voir
 `../prism/TESTING.md` pour les tests du host.
 
-### 4.6 Intégration `syne-mock` → ECHOS
+### 4.6 Intégration `syne-mock` → ECHOS (retirée)
 
-`test_syne_mock_integration.py` rejoue exactement le même trajet — contrôle
-HTTP, flux WebSocket, `storage.consume` (SQLite + Parquet), API REST et
-calibration — mais contre `syne-mock` (Node) au lieu du moteur .NET. Le mock
-parle le même contrat, ce qui rend ECHOS testable à chaque PR sans build .NET.
-
-L'invariant que ce test verrouille est l'**ordre des trames** : ECHOS refuse un
-flux dont un événement précède le premier snapshot ou dont le `tick` ne
-correspond pas au snapshot courant (`ingestion/stream.aligned_ticks`, cf.
-`API_CONTRACTS.md` §2). `syne-mock` diffuse donc `snapshot` puis `tick_summary`
-puis les événements du tick, comme `ObservabilityTickEmitter` côté SYNE.
-
-Le test est activé par `LIVEX_MOCK_E2E=1` (`npm ci` dans `syne-mock` requis) et
-exécuté par le job CI `Intégration mock → ECHOS` quand `syne-mock` ou `echos`
-change. Pour travailler sur ECHOS avec le mock, il suffit de pointer
-`SYNE_OBSERVABILITY_URL` et `SYNE_CONTROL_URL` sur les ports du mock (5180 /
-5181 par défaut) — voir `../../syne-mock/README.md`.
-
-Limites assumées : le mock publie `beliefs[]` et `trust[]` vides et ne produit
-aucune mort, donc les moteurs cognitifs et sociaux d'ECHOS tournent sur des
-données dégénérées. Le test valide le **contrat et la chaîne d'ingestion**, pas
-la qualité d'une simulation.
+`test_syne_mock_integration.py` rejouait le trajet de §4.5 contre `syne-mock`
+(Node) au lieu du moteur .NET, ce qui rendait ECHOS testable à chaque PR sans
+build .NET. Le test et le module ont été **retirés le 12 décembre 2026**.
+L'invariant d'**ordre des trames** qu'il verrouillait (`ingestion/stream.
+aligned_ticks`, cf. `API_CONTRACTS.md` §2) reste couvert par les tests
+d'ingestion du contrat (`test_ingestion_states_contract.py`) et par §4.5 contre
+le moteur réel ; le job CI `Intégration mock → ECHOS` n'existe plus.

@@ -100,14 +100,6 @@ La première ligne ne décrit pas la limite du projet : la V2 est l'architecture
 - **Persistance transactionnelle** : atomique, versionnée, vérifiable (checksum).
 - **Intégration Unreal** : code C++ du plugin limité à l'interopérabilité et aux types exposés ; privilégier les fonctionnalités natives et Blueprint. Les décisions de simulation restent exclusivement dans SYNE.
 
-### 4.1 Mock d'intégration
-
-`../../syne-mock/` existe pour réduire le coût d'itération sur l'intégration de
-PRISM-LDK dans PRISM et vérifier les contrats sans démarrer le moteur complet.
-C'est un outil de développement, pas un substitut à SYNE : les règles de
-décision, le mouvement et les systèmes sociaux y sont simplifiés. Les résultats du mock ne doivent
-pas être présentés comme des résultats de simulation du moteur réel.
-
 ## 5. Éthique
 
 ### 5.1 Questions soulevées

@@ -89,8 +89,7 @@ Livrables :
 - publications self-contained : `livex-launcher`, `syne` ;
 - ECHOS avec CPython 3.12 et dépendances figées ;
 - **charge utile de base** : build **PRISM packagée** par RID (`payload/`) ;
-- **actifs facultatifs** : archive ZIP du LDK, archive de documentation,
-  archive SYNE-Mock avec runtime Node ;
+- **actifs facultatifs** : archive ZIP du LDK, archive de documentation ;
 - `installer/build/build_distribution.py` et `distribution.json` canonique,
   profils `core` et `full`, blocs `acquisition` ;
 - entrées externes épinglées (`external-inputs.json`) et vérification par le

@@ -384,25 +384,14 @@ public sealed class OrchestrationServiceTests
     }
 
     [Fact]
-    public void Profil_developpement_remplace_syne_par_le_mock()
+    public void Profil_developpement_demarre_le_moteur_reel_et_echos()
     {
-        var resolution = BuildService(Valid("syne-mock", "SYNE mock"), Valid("echos", "ECHOS"))
+        var resolution = BuildService(Valid("syne", "SYNE"), Valid("echos", "ECHOS"))
             .ResolveProfile(WellKnownProfiles.Developpement, SessionKind.Developpement, allowStubs: true);
 
         Assert.True(resolution.Satisfiable, string.Join(" ; ", resolution.Problems));
-        Assert.Equal(["syne-mock", "echos"], resolution.StartupOrder);
+        Assert.Equal(["syne", "echos"], resolution.StartupOrder);
         Assert.True(resolution.StubsAllowed);
-    }
-
-    [Fact]
-    public void Profil_refuse_syne_reel_et_emule_simultanement()
-    {
-        var resolution = BuildService(Valid("syne", "SYNE"), Valid("syne-mock", "SYNE mock"))
-            .ResolveProfile(WellKnownProfiles.Personnalise, extraComponents: ["syne", "syne-mock"]);
-
-        Assert.False(resolution.Satisfiable);
-        Assert.Empty(resolution.StartupOrder);
-        Assert.Contains(resolution.Problems, problem => problem.Contains("sont exclusifs", StringComparison.Ordinal));
     }
 
     [Fact]

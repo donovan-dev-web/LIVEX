@@ -27,7 +27,7 @@ Merci de **rechercher d'abord une issue existante** avant d'en ouvrir une
 nouvelle, et d'indiquer dans votre message :
 
 - la version concernée (cf. [`VERSIONING.md`](VERSIONING.md)) ;
-- le composant (SYNE, ECHOS, PRISM, Launcher, syne-mock) ;
+- le composant (SYNE, ECHOS, PRISM, Launcher) ;
 - les étapes pour reproduire le problème, si pertinent.
 
 ## Contact direct
@@ -40,7 +40,5 @@ demande professionnelle), utilisez la page contact du portfolio :
 
 - **résultats scientifiques** : les observations d'un run sont des données à
   analyser, pas des preuves (voir [`docs/presentation/VISION.md`](docs/presentation/VISION.md)) ;
-- **`syne-mock`** : outil de développement des contrats, non équivalent à SYNE
-  et impropre à toute validation scientifique (voir [`syne-mock/README.md`](syne-mock/README.md)) ;
 - **support utilisateur de production** : LIVEX est en V0.1, stade de
   recherche ; il n'existe pas de canal de support garanti.

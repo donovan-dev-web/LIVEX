@@ -60,9 +60,8 @@ Les compteurs ci-dessous datent du relevé indiqué. Le relevé courant est tenu
 | **SYNE** | `0.19.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, **30,5 ms/tick** propre à SYNE). |
 | **PRISM V2** | `2.0.0-preview.1` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P0–P9 : socle livré (P9 clôturée), **P11 (viewer) livrée le 15/11** (PRISM-110 à 118) : rendu, inspecteur, sept calques, modes client/embarqué/rejeu, plan de contrôle. G3, G4 et G5 franchies ; **G1 ouverte, non bloquante**. |
 | **ECHOS** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Ingestion du flux PRISM en production (`POST /ingest/prism`), analyse des runs V2 et comparaison par `contentHash`. |
-| **Launcher** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` à 5 composants valides. |
+| **Launcher** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` diagnostique l'environnement et les composants détectés sans interface. |
 | **Installateur** | `1.0.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Distribue la V1 ; `prism-host`, `prism-viewer` et le pack de contenu sont publiés et déclarés facultatifs dans `installer/build/components.json`. |
-| **syne-mock** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Émulateur Node.js des contrats V1, outil de test hors produit livré. |
 
 **Ce qui reste, au 12 décembre 2026**
 
@@ -131,7 +130,6 @@ La description détaillée des responsabilités est tenue dans [`docs/ARCHITECTU
 | Outil | Rôle | Responsabilité |
 |:--|:--|:--|
 | **Launcher** | Orchestration | Application Avalonia : démarre et supervise SYNE, PRISM, ECHOS et le Viewer dans l’ordre déclaré, présente journaux et analyses, propose les modes **Hôte** et **Viewer** et vérifie l’installation avec `--check`. |
-| **syne-mock** | Test d’intégration V1 | Serveur Node.js des contrats hérités ; les campagnes PRISM V2 utilisent les bots déterministes `Prism.Bots`. |
 | **Installateur LIVEX** | Distribution et maintenance | Distribue la release V1 (Windows/Linux, variantes `core` et `full`) et publie désormais les artefacts V2 (`prism-host`, `prism-viewer`, pack de contenu) comme composants facultatifs. |
 
 ### Communication entre les composants
@@ -274,7 +272,6 @@ LIVEX/
 │   ├── Prism.Viewer/       # Viewer Silk.NET/OpenGL facultatif
 │   ├── assets/             # Atlas, palettes et police du viewer
 │   └── Prism.sln
-├── syne-mock/              # Serveur Node.js de test des contrats SYNE
 ├── launcher/               # Orchestrateur Avalonia, paquets et tests du Launcher
 ├── installer/              # Installateur Windows/Linux et composants distribués
 ├── site/                   # Site vitrine Astro (FR/EN)

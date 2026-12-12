@@ -56,8 +56,6 @@ def main() -> int:
     report["echos/component.json"] = read_json(ROOT / "echos" / "component.json").get("version", "?")
     report["echos/__init__.py"] = get_init_version(ROOT / "echos" / "echos" / "__init__.py")
     report["launcher/Directory.Build.props"] = get_props_version(ROOT / "launcher" / "Directory.Build.props")
-    report["syne-mock/package.json"] = get_package_version(ROOT / "syne-mock" / "package.json")
-    report["syne-mock/component.json"] = read_json(ROOT / "syne-mock" / "component.json").get("version", "?")
     report["prism LDK .uplugin VersionName"] = get_uplugin_version(
         ROOT / "prism" / "LDK" / "Plugins" / "PrismLdk" / "PrismLdk.uplugin"
     )

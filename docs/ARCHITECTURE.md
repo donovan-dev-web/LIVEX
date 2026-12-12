@@ -34,7 +34,6 @@ flowchart TB
         LUI[Fenêtres natives : consoles de logs + fenêtre d'analyse]
     end
     INSTALLER["Installateur LIVEX<br/>Windows et Linux — installation et maintenance"]
-    MOCK["syne-mock<br/>serveur Node.js de développement"]
     SYNE <-->|"Contrat 1.0.0 cible : commandes, observations, événements"| HOST
     HOST -->|"flux de lecture"| ECHOS
     HOST --> VIEW
@@ -82,13 +81,7 @@ Source : Monographie Partie 5.
 
 Voir `prism/ARCHITECTURE.md`.
 
-### 2.4 syne-mock — serveur de simulation de contrat V1
-
-- **Rôle** : serveur Node.js autonome pour développer et tester l'intégration PRISM sans lancer le moteur SYNE complet.
-- **Couverture** : cycle de contrôle, initialisation du monde, messages WebSocket, snapshots globaux, événements et scénario configurable (par défaut 50 agents, jusqu'à 400 ticks).
-- **Limite** : ce n'est pas SYNE, ne remplace ni ses tests ni sa validation scientifique et n'en reproduit pas fidèlement les algorithmes. Les décisions sociales et le pathfinding notamment sont simplifiés ; voir `../syne-mock/README.md`.
-
-### 2.5 Installateur LIVEX
+### 2.4 Installateur LIVEX
 
 L'installateur 1.0.0 est le composant de distribution livré avec la release
 publique `livex-v1.0.0` pour Windows x64 et Linux x64. Il installe le socle et
@@ -121,7 +114,6 @@ des schémas et du cycle de préparation est dans
 | PRISM V2 | Implémentation .NET en cours ; noyau headless, host et viewer facultatif présents. |
 | PRISM V1 / PRISM-LDK | Projet et plugin Unreal livrés dans la release 1.0.0 ; référence historique V1. |
 | SYNE ↔ PRISM V2 | Contrat indépendant du transport ; aucun partage d'assemblies nécessaire. |
-| `syne-mock` | Émulateur de contrat V1 ; `Prism.Bots` fournit les campagnes déterministes V2. |
 
 Règle V1 : les clients présentaient les données de SYNE sans en devenir
 propriétaires. En V2, PRISM est propriétaire de l'état physique, SYNE de
@@ -150,7 +142,6 @@ LIVEX/
 ├── syne/                  # Moteur de simulation (C#/.NET)
 ├── echos/                 # Observation & analyse (Python/FastAPI, API seule)
 ├── prism/                 # PRISM V2 .NET ; PRISM V1 Unreal gardée en historique
-├── syne-mock/             # Serveur Node.js de simulation du contrat SYNE
 ├── launcher/              # Orchestrateur de la pile (Avalonia)
 ├── docs/                  # Documentation technique
 │   ├── presentation/      # Vision, FAQ, glossaire, éthique

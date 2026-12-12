@@ -18,9 +18,9 @@ abstract: >-
   par des règles explicites ; le système observe les comportements collectifs
   émergents sans les imposer. La pile comprend le moteur de simulation SYNE
   (.NET), l'observatoire d'analyse ECHOS (FastAPI), le projet Unreal PRISM avec
-  son plugin PRISM-LDK, l'orchestrateur Launcher (Avalonia) et le serveur de
-  test syne-mock (Node.js).  Résultats déterministes et reproductibles par graine. La licence
-  GPL-3.0-or-later couvre SYNE, ECHOS, le Launcher, syne-mock et le site
+  son plugin PRISM-LDK et l'orchestrateur Launcher (Avalonia). Résultats
+  déterministes et reproductibles par graine. La licence
+  GPL-3.0-or-later couvre SYNE, ECHOS, le Launcher et le site
   vitrine ; le projet Unreal PRISM reste soumis aux conditions d'Epic Games
   et n'est pas couvert par la GPL.
 keywords:

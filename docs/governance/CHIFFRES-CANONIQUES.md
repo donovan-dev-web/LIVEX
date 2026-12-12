@@ -24,7 +24,6 @@ Lecture du 12 décembre 2026. Ces valeurs changent avec une version, pas avec un
 | Contrat SYNE↔PRISM | fil `1.2.0`, document `1.2.0`, proposition `2.0.0` | `docs/prism/CONTRAT-VERSIONS.md` (seule autorité) | `grep -n 'ProtocolVersion.Current' prism/Prism.Contracts/ProtocolVersion.cs` | 12 décembre 2026 |
 | ECHOS | `0.1.0` | `echos/component.json` | `grep -m1 '"version"' echos/component.json` | 12 décembre 2026 |
 | Launcher | `0.1.0` | `launcher/Directory.Build.props` | `grep -n '<Version>' launcher/Directory.Build.props` | 12 décembre 2026 |
-| syne-mock | `0.1.0` | `syne-mock/package.json` | `grep -m1 '"version"' syne-mock/package.json` | 12 décembre 2026 |
 | Schéma SQLite ECHOS | `v6`, donnée de la release V1 | `VERSIONING.md` §8 | `grep -n 'schéma SQLite' VERSIONING.md` | 12 décembre 2026 |
 | Format `run_id` | `run-<seed>-<12hex>` | `VERSIONING.md` §8 | `grep -n 'run_id' VERSIONING.md` | 12 décembre 2026 |
 
@@ -57,4 +56,4 @@ Performance, empreintes et compteurs de monde : ils attendent la clôture de la 
 
 ## Sources
 
-`syne/component.json`, `syne/Simulation.Core/Observability/ObservabilityContract.cs`, `prism/component.json`, `echos/component.json`, `launcher/Directory.Build.props`, `syne-mock/package.json`, `VERSIONING.md`, `docs/echos/README.md`, et les solutions `prism/Prism.sln`, `syne/Syne.sln`, `launcher/Launcher.sln`, `installer/Setup.sln`.
+`syne/component.json`, `syne/Simulation.Core/Observability/ObservabilityContract.cs`, `prism/component.json`, `echos/component.json`, `launcher/Directory.Build.props`, `VERSIONING.md`, `docs/echos/README.md`, et les solutions `prism/Prism.sln`, `syne/Syne.sln`, `launcher/Launcher.sln`, `installer/Setup.sln`.

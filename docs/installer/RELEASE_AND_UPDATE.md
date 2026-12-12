@@ -31,7 +31,6 @@ des artefacts.
 | **SYNE** | `0.17.0` | `syne/component.json` |
 | **ECHOS** | `0.1.0` | `echos/component.json` |
 | **Launcher** | `0.1.0` | `launcher/Directory.Build.props` |
-| **SYNE-Mock** | `0.1.0` | `syne-mock/component.json` |
 
 Le passage à `1.0.0` est un jalon **transverse** : les composants gardent leur
 SemVer propre. Une release ne publie que des composants dont les versions sont
@@ -58,7 +57,7 @@ composants sont consignées dans les notes de release.
 | Installateurs | `livex-1.0.0-win-x64-core.zip`, `livex-1.0.0-win-x64-full.zip`, `livex-1.0.0-linux-x64-core.tar.gz`, `livex-1.0.0-linux-x64-full.tar.gz` | CI |
 | Composants | `launcher-0.1.0-<rid>.<ext>`, `syne-0.17.0-<rid>.<ext>`, `echos-0.1.0-<rid>.<ext>` | CI |
 | PRISM | `prism-1.0.0-win-x64.zip`, `prism-1.0.0-linux-x64.tar.gz` | entrée externe, recopiée |
-| Modules | `prism-ldk-1.0.0.zip`, `livex-docs-1.0.0.zip`, `syne-mock-0.1.0-<rid>.<ext>` | LDK : entrée externe ; docs et mock : CI |
+| Modules | `prism-ldk-1.0.0.zip`, `livex-docs-1.0.0.zip` | LDK : entrée externe ; docs : CI |
 | PRISM V2 (facultatif) | `prism-host-2.0.0-preview.1-<rid>.zip`, `prism-viewer-2.0.0-preview.1-<rid>.zip`, `prism-content-0.1.0-<rid>.zip` | `scripts/release/publish_prism_v2.py` puis CI (`build_distribution.py` mesure taille et SHA-256) |
 | Intégrité | `SHA256SUMS` couvrant tous les assets ; attestations GitHub de provenance | CI |
 
@@ -77,7 +76,7 @@ livex-1.0.0-<rid>-<profil>/
 Contenu d'une archive de composant : exactement le sous-arbre installé
 (`components/syne/…`, `components/echos/…`, `components/prism/…`, racine pour le
 Launcher), décompressable à la racine d'une installation. Ces archives servent à
-un usage manuel et avancé ; seuls LDK, docs et mock sont consommés par
+un usage manuel et avancé ; seuls LDK et docs sont consommés par
 l'installateur.
 
 ### 3.2 Release d'entrées `prism-v1.0.0`
@@ -116,8 +115,7 @@ prism-ldk-1.0.0.zip        # copie bit à bit de prism/LDK_Package/PrismLdk.zip
 1. geler les versions des composants (manifeste de build)
 2. publier self-contained : livex-launcher, syne
 3. assembler ECHOS : CPython 3.12 + site-packages figés
-4. produire les actifs facultatifs : archive de documentation, archive SYNE-Mock
-   + runtime Node
+4. produire les actifs facultatifs : archive de documentation
 4 bis. publier les composants V2 de PRISM : `prism-host`, `prism-viewer` et le
    pack de contenu par `scripts/release/publish_prism_v2.py` (`dotnet publish`
    autonome par RID, versions vérifiées contre `installer/build/components.json`).

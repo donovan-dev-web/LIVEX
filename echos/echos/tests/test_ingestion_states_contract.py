@@ -28,10 +28,9 @@ Les quatre états, tels qu'un consommateur doit pouvoir les distinguer :
 4. **trou** — le tick lui-même n'a jamais été ingéré : compté par
    ``gaps_detected`` et publié par ``missing_ticks`` / ``completeness``.
 
-Ces tests ne dépendent ni de .NET ni du mock SYNE : ils vérifient le contrat
-d'ingestion, pas un émetteur particulier. Les tirages contre le vrai moteur
-restent portés par ``test_syne_echos_integration.py`` (``LIVEX_SYNE_E2E=1``) et
-``test_syne_mock_integration.py`` (``LIVEX_MOCK_E2E=1``).
+Ces tests ne dépendent ni de .NET ni d'un émetteur particulier : ils vérifient
+le contrat d'ingestion. Les tirages contre le vrai moteur restent portés par
+``test_syne_echos_integration.py`` (``LIVEX_SYNE_E2E=1``).
 """
 
 from __future__ import annotations

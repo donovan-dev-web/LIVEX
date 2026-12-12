@@ -33,8 +33,6 @@ Règles d'interprétation importantes :
   historique.
 - Les statuts (« expérimental », « en préparation », « socle implémenté ») sont factuels : ne
   pas présenter PRISM V2 comme un produit jouable ni SYNE/ECHOS comme distribués publiquement.
-- `syne-mock` est un serveur de développement pour tester les contrats ; il ne remplace pas SYNE
-  et ne produit pas de résultats scientifiques valides.
 - En cas de divergence entre ce fichier et le contrat d'un composant, la documentation détaillée
   et l'implémentation testée du composant priment.
 
@@ -116,10 +114,6 @@ Composants transverses :
   variantes `core` et `full`) : installation, modules facultatifs, mise à jour, réparation et
   désinstallation. Pour la V2, `prism-host`, `prism-viewer` et le pack sont publiés par la chaîne
   de release (win-x64, linux-x64) ; la recette INSTALLER-200 sur machine propre reste à consigner.
-- **syne-mock** : serveur Node.js de développement, hérité de la V1, pour tester les contrats et
-  l'intégration PRISM sans démarrer le moteur complet. Émule le transport et une partie du
-  comportement ; ne reproduit pas les décisions, le pathfinding ni tous les systèmes sociaux de
-  SYNE.
 
 ## PRISM V2 : le monde physique autoritaire
 
@@ -182,7 +176,7 @@ Discipline de lecture commune aux clients (V1 comme V2) :
 - PRISM : 2.0.0 en préparation (préversion interne `2.0.0-preview.1`, hôte de monde .NET
   headless), socle P0–P11 livré, non publié.
 - Launcher : 0.1.0, application de bureau Avalonia, modes Hôte et Viewer.
-- Suites locales au 15 novembre 2026 : 2 164 réussis, 16 ignorés, 0 échec (2 184 cas collectés).
+- Suites locales au 15 novembre 2026, hors émulateur retiré le 12 décembre 2026 : 2 113 réussis, 16 ignorés, 0 échec (2 133 cas collectés).
 - Installateur : 1.0.0, livré avec la release.
 - PRISM V1 (projet Unreal + plugin PRISM-LDK 0.1.0) : livré dans la release 1.0.0, conservé
   comme référence historique.
@@ -251,7 +245,6 @@ restent exacts pour cette version, pas pour l'état courant du dépôt.
 - [SYNE : un moteur décisionnel déterministe pour l'émergence](https://donovan-dev-web.github.io/LIVEX/actualites/syne-moteur-decisionnel-deterministe/)
 - [Reproductibilité et déterminisme au cœur de LIVEX](https://donovan-dev-web.github.io/LIVEX/actualites/reproductibilite-et-determinisme-au-coeur-de-livex/)
 - [Contrat d'observabilité 0.5.0 et description de monde 1.1](https://donovan-dev-web.github.io/LIVEX/actualites/contrat-observabilite-0-5-0-et-description-de-monde-1-1/)
-- [syne-mock : parité et tests clients](https://donovan-dev-web.github.io/LIVEX/actualites/syne-mock-parite-et-tests-clients/)
 - [ECHOS : observation, analyse et calibration rigoureuses](https://donovan-dev-web.github.io/LIVEX/actualites/echos-observation-analyse-et-calibration/)
 - [ECHOS : observation, viabilité et provenance](https://donovan-dev-web.github.io/LIVEX/actualites/echos-observation-viabilite-et-provenance/)
 - [PRISM 1.0.0 : rendu et PRISM-LDK](https://donovan-dev-web.github.io/LIVEX/actualites/prism-1-0-0-rendu-et-prism-ldk/)

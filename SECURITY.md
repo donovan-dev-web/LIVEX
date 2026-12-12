@@ -18,10 +18,8 @@ LIVEX est un **projet de recherche en simulation multi-agents**. Les services et
 | WebSocket SYNE (données) | 5180 | local uniquement (`127.0.0.1`) |
 | HTTP SYNE (contrôle) | 5181 | local uniquement |
 | HTTP ECHOS (API REST) | 5000 | local uniquement |
-| syne-mock HTTP control | 5181 par défaut | localhost par défaut ; config JSON |
-| syne-mock WebSocket | 5180 par défaut | localhost par défaut ; config JSON |
 
-**Règle** : aucun binding réseau ouvert sur l'extérieur sans décision explicite. Les serveurs de développement, dont le mock, ne constituent pas des services sécurisés pour exposition publique. En cas d'ouverture, ajouter authentification, validation des entrées et durcissement avant publication.
+**Règle** : aucun binding réseau ouvert sur l'extérieur sans décision explicite. Les serveurs de développement ne constituent pas des services sécurisés pour exposition publique. En cas d'ouverture, ajouter authentification, validation des entrées et durcissement avant publication.
 
 ## 3. Signalement de vulnérabilités
 

@@ -74,7 +74,6 @@ Le rôle de chaque composant est décrit une seule fois, dans [ARCHITECTURE.md](
 - [PRISM](prism/README.md) — le monde physique.
 - [Launcher](launcher/README.md) — l'orchestrateur de la pile.
 - [Installateur](installer/README.md) — l'installation et la maintenance.
-- [syne-mock](../syne-mock/README.md) — l'outil de développement, hors pile.
 
 ## Site vitrine
 
@@ -123,10 +122,6 @@ reste la photographie de la release V1 au 31 octobre.
   `1.0.0` gelé.
 - Les contrats V1 de SYNE restent applicables à la release 1.0.0 et aux
   documents explicitement historiques.
-- `../syne-mock/` émule le transport et une partie du comportement pour permettre
-  l'intégration V1 sans lancer le moteur complet. Il ne reproduit pas
-  fidèlement les décisions, le pathfinding ni tous les systèmes sociaux de
-  SYNE. Il ne doit pas servir à produire ou valider des résultats scientifiques.
 - En cas de divergence entre un document général et le contrat du composant,
   la documentation détaillée et l'implémentation testée du composant priment.
 

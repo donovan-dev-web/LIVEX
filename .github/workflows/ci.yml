@@ -31,7 +31,6 @@ jobs:
     outputs:
       syne: ${{ steps.diff.outputs.syne }}
       echos: ${{ steps.diff.outputs.echos }}
-      syne_mock: ${{ steps.diff.outputs.syne_mock }}
       launcher: ${{ steps.diff.outputs.launcher }}
       prism: ${{ steps.diff.outputs.prism }}
     steps:
@@ -42,7 +41,7 @@ jobs:
         run: |
           BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
           if [ -z "$BASE" ]; then BASE="develop"; fi
-          for comp in syne echos syne-mock launcher prism; do
+          for comp in syne echos launcher prism; do
             count=$(git diff --name-only "$BASE...HEAD" -- "$comp/" 2>/dev/null | wc -l | tr -d ' ')
             key=$(echo "$comp" | tr '-' '_')
             if [ "$count" -gt 0 ]; then echo "$key=true" >> "$GITHUB_OUTPUT"; else echo "$key=false" >> "$GITHUB_OUTPUT"; fi
@@ -76,7 +75,7 @@ jobs:
   component-manifests:
     name: Validation des manifests composants
     needs: [changes, repo-check]
-    if: needs.changes.outputs.syne == 'true' || needs.changes.outputs.echos == 'true' || needs.changes.outputs.syne_mock == 'true' || needs.changes.outputs.launcher == 'true'
+    if: needs.changes.outputs.syne == 'true' || needs.changes.outputs.echos == 'true' || needs.changes.outputs.launcher == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -213,71 +212,6 @@ jobs:
           LIVEX_SYNE_E2E: "1"
         working-directory: echos
         run: python -m pytest echos/tests/test_syne_echos_integration.py echos/tests/test_batch_ingestion.py -q --no-cov
-
-  # ---------------------------------------------------------------------
-  # SYNE-MOCK - contrat de developpement des mocks Unreal (Node)
-  # ---------------------------------------------------------------------
-  syne-mock-node:
-    name: Tests (SYNE-MOCK Node)
-    needs: [changes, repo-check]
-    if: needs.changes.outputs.syne_mock == 'true'
-    runs-on: ubuntu-latest
-    # Garde-fou : la suite doit rester un test unitaire court. Un run qui traine
-    # signale une fuite de descripteurs, pas un test lent.
-    timeout-minutes: 5
-    defaults:
-      run:
-        working-directory: syne-mock
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: syne-mock/package-lock.json
-      - name: Install
-        run: npm ci
-      - name: Tests
-        run: npm test
-
-  # ---------------------------------------------------------------------
-  # SYNE-MOCK - le contrat du mock doit rester consommable par ECHOS.
-  # Couvre l'ordre des trames (snapshot avant les evenements du tick), que
-  # ECHOS refuse sinon via `ingestion.stream.aligned_ticks`.
-  # ---------------------------------------------------------------------
-  syne-mock-echos-integration:
-    name: Intégration mock → ECHOS
-    needs: [changes, repo-check]
-    if: needs.changes.outputs.syne_mock == 'true' || needs.changes.outputs.echos == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: syne-mock/package-lock.json
-      - name: Install syne-mock
-        working-directory: syne-mock
-        run: npm ci
-      - uses: actions/setup-python@v5
-        with:
-          python-version: ${{ env.PYTHON_VERSION }}
-      - name: Install ECHOS
-        working-directory: echos
-        run: |
-          python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
-      - name: Mock WebSocket → ECHOS storage and API
-        env:
-          LIVEX_MOCK_E2E: "1"
-        working-directory: echos
-        run: python -m pytest echos/tests/test_syne_mock_integration.py -q --no-cov
-
-  # ---------------------------------------------------------------------
-  # LAUNCHER - .NET (build + tests unitaires, intégration et bout en bout)
-  # ---------------------------------------------------------------------
   launcher-dotnet:
     name: Build & tests (Launcher .NET)
     needs: [changes, repo-check]
@@ -384,36 +318,6 @@ jobs:
         run: python -m flake8 echos
       - name: Tests pytest
         run: python -m pytest -q
-
-  # ---------------------------------------------------------------------
-  # SYNE-MOCK — Node sur Windows
-  # ---------------------------------------------------------------------
-  syne-mock-node-windows:
-    name: Tests (SYNE-MOCK Node, Windows)
-    needs: [changes, repo-check]
-    if: needs.changes.outputs.syne_mock == 'true'
-    runs-on: windows-latest
-    # Même garde-fou que Linux : la suite doit rester un test unitaire court.
-    timeout-minutes: 5
-    defaults:
-      run:
-        working-directory: syne-mock
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: npm
-          cache-dependency-path: syne-mock/package-lock.json
-      - name: Install
-        run: npm ci
-      - name: Tests
-        run: npm test
-
-  # ---------------------------------------------------------------------
-  # LAUNCHER — .NET sur Windows (build + tests unitaires, intégration et
-  # bout en bout contre SYNE publié et ECHOS réel — étape 5)
-  # ---------------------------------------------------------------------
   launcher-dotnet-windows:
     name: Build & tests (Launcher .NET, Windows)
     needs: [changes, repo-check]

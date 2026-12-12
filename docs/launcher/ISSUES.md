@@ -82,13 +82,13 @@ documentation : une acceptation réelle reste nécessaire.
 Leurs contreparties sont les portes **P1 à P5** de `ROADMAP.md`, et les spikes
 **S1 à S8**.
 
-Les adaptateurs de service Linux ECHOS et `syne-mock` réduisent les écarts de
-démarrage et d'arrêt, mais ne remplacent pas une intégration bout en bout du
+L'adaptateur de service Linux ECHOS réduit les écarts de démarrage et d'arrêt,
+mais ne remplace pas une intégration bout en bout du
 pipeline scientifique. **O-32 ne signifie plus qu'aucun code Linux ECHOS
 n'existe** : ECHOS et son UI disposent de builds Linux/Windows, et le Launcher
 a un adaptateur de service Linux. La porte reste ouverte pour valider une
 installation complète et son parcours d'acceptation avec le Launcher ; les
-manifestes Launcher actuels ne déclarent que Linux pour ECHOS et le mock. Les
+manifestes Launcher actuels ne déclarent que Linux pour ECHOS. Les
 écarts O-38, O-39 et O-41 sont partiellement résolus côté SYNE ; la valeur par
 défaut du scénario est maintenant compatible, mais la validation des choix et
 l'acceptation d'installation restent ouvertes. L'API réelle ECHOS implémente

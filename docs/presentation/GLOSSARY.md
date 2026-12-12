@@ -222,9 +222,6 @@ Forme collective durable : institutions, rôles reconnus, règles partagées. **
 ### SYNE
 Systems & Emergent Network Engine. En V1 autonome, moteur de simulation qui possède le monde ; dans le couplage V2, moteur cognitif qui échange commandes et observations avec PRISM. L'extraction de ses anciens systèmes de monde est achevée : `Simulation.Core` ne contient plus de classes de monde. (Monographie §2.3.1)
 
-### syne-mock
-Serveur Node.js de développement qui émule une partie du protocole et du cycle de simulation de SYNE pour tester les clients, en particulier le plugin Unreal. Ses algorithmes sont simplifiés ; il n'est pas le moteur de simulation et ses résultats ne sont pas interchangeables avec ceux de SYNE.
-
 ### LIVEX Development Kit (LDK)
 Nom complet du plugin PRISM-LDK de la V1. LDK ne désigne pas le projet complet : celui-ci est LIVEX. Le plugin et l'hôte Unreal sont conservés comme historique de la V1 ; PRISM V2 est documentée dans `docs/prism/`.
 

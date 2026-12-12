@@ -77,9 +77,9 @@ Trois zones toujours visibles : sidebar à gauche, contenu au centre, colonne d'
 
 La colonne d'état est toujours visible : l'état de la pile ne demande jamais une navigation.
 
-### 3.1 Les trois rôles, et l'émulateur
+### 3.1 Les trois rôles
 
-La pile affiche trois rôles : SYNE, ECHOS, PRISM. `syne-mock` est détecté comme une installation distincte, mais il n'est pas une quatrième carte : c'est le mode « Émulé » du rôle SYNE. L'état du système regroupe le moteur réel et son émulateur sous une seule ligne SYNE ; les deux ne peuvent pas tourner ensemble.
+La pile affiche trois rôles : SYNE, ECHOS, PRISM. SYNE n'a qu'une variante, le moteur réel : l'état du système lui consacre une seule ligne.
 
 La maquette ne comporte ni barre de composants ni barre de campagne dédiées : ces informations sont portées par la colonne d'état et par la section COMPOSANTS du contenu.
 
@@ -89,14 +89,14 @@ La maquette ne comporte ni barre de composants ni barre de campagne dédiées : 
 
 | Mode | Profil demandé | Comportement et limites |
 | :-- | :-- | :-- |
-| **Console** | Expérience (`syne` + `echos`) | Runs sans PRISM. La campagne tourne en arrière-plan de l'interface. Le scénario batch `reference` est sélectionné par défaut ; le pipeline de données vers ECHOS reste à valider. Adaptateurs headless ECHOS et syne-mock disponibles sous Linux. |
-| **Standard** | Simulation seule par défaut | SYNE réel par défaut ; « Émulé » se choisit dans Configuration. Démarrage manuel des composants ou choix d'un profil. |
-| **Développement** | SYNE émulé + `echos` | Impose l'émulation de SYNE et démarre les services Linux déclarés par manifeste, dont le contrôle HTTP et le WebSocket du mock. L'émulateur n'est pas un exécuteur de campagne `.livexp` compatible avec `ProcessRunExecutor`. |
-| **Personnaliser** | Sélection explicite | Sélection des rôles par composant ; SYNE est une seule option avec « Réel / Émulé ». Les installations valides restent détectables et sélectionnables dans Configuration. |
+| **Console** | Expérience (`syne` + `echos`) | Runs sans PRISM. La campagne tourne en arrière-plan de l'interface. Le scénario batch `reference` est sélectionné par défaut ; le pipeline de données vers ECHOS reste à valider. Adaptateur headless ECHOS disponible sous Linux. |
+| **Standard** | Simulation seule par défaut | SYNE réel. Démarrage manuel des composants ou choix d'un profil. |
+| **Développement** | `syne` + `echos` | Démarre le moteur réel et ECHOS avec les services Linux déclarés par manifeste. Une campagne développeur reste soumise aux portes d'intégration de SYNE. |
+| **Personnaliser** | Sélection explicite | Sélection des rôles par composant ; SYNE est une seule option. Les installations valides restent détectables et sélectionnables dans Configuration. |
 
 Les manifestes réels du dépôt sont des adaptateurs Linux ; les exécutables Windows ne sont pas empaquetés. Le bouton « Ajouter un dossier de composant » inspecte `component.json`, refuse un manifeste invalide, une exécution absente ou un type inconnu, puis enregistre le dossier dans `~/.livex/components.registry`. L'installation active est mémorisée dans `~/.livex/active-components.json`.
 
-La résolution affiche les composants manquants et refuse un profil non satisfaisable. L'intégration bout en bout est vérifiée avec les stubs du Launcher : cela ne prouve pas que SYNE, ECHOS ou `syne-mock` réels respectent le contrat. Voir `INTEGRATION_CONTRACT.md` et `ISSUES.md`.
+La résolution affiche les composants manquants et refuse un profil non satisfaisable. L'intégration bout en bout est vérifiée avec les stubs du Launcher : cela ne prouve pas que SYNE ou ECHOS réels respectent le contrat. Voir `INTEGRATION_CONTRACT.md` et `ISSUES.md`.
 
 ### 4.1 Campagnes et rapports
 
@@ -440,7 +440,6 @@ Le prototype est fidèle sur la structure — trois colonnes, gouttières, 85/48
 ## 13. Points restés ouverts
 
 - **Écrans non spécifiés.** Huit écrans sur neuf n'ont pas de coordonnées pixel. Monitoring et Documentation n'en ont aucune dans la maquette historique.
-- **Variantes de composants.** SYNE réel/émulé est sélectionnable ; les manifestes réels ne déclarent pas de variantes UI/headless.
 - **Panneau de mesures.** Forme et visibilité par défaut non tranchées. Voir `OBSERVABILITY.md` §10.
 - **Journaux.** La navigation unifiée vers les journaux `stdout`/`stderr` de chaque run reste à spécifier.
 - **Échelle de densité.** Aucun budget de lignes par vue n'est fixé.

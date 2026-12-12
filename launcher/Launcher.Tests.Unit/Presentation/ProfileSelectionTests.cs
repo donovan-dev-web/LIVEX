@@ -175,10 +175,10 @@ public sealed class ProfileSelectionTests
     }
 
     [Fact]
-    public void Monitoring_agrege_les_composants_du_profil_actif_notamment_le_mock()
+    public void Monitoring_agrege_les_composants_du_profil_actif()
     {
         var facade = new ScriptedProfileFacade();
-        facade.Script(WellKnownProfiles.Developpement, Satisfiable("syne-mock", "echos"));
+        facade.Script(WellKnownProfiles.Developpement, Satisfiable("syne", "echos"));
         var viewModel = new MainWindowViewModel(facade)
         {
             SelectedMode = "Développement",
@@ -186,7 +186,7 @@ public sealed class ProfileSelectionTests
 
         viewModel.RefreshFromRegistry();
 
-        Assert.Equal(["syne-mock", "echos"], facade.LastRequiredComponents);
+        Assert.Equal(["syne", "echos"], facade.LastRequiredComponents);
     }
 
     private static ProfileResolution Satisfiable(params string[] startupOrder)

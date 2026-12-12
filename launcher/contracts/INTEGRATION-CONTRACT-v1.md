@@ -13,7 +13,7 @@ La spécification cible plus détaillée reste dans
 [`../../docs/launcher/INTEGRATION_CONTRACT.md`](../../docs/launcher/INTEGRATION_CONTRACT.md).
 
 > **État au 3 octobre 2026 :** la version de schéma 1 est implémentée par le
-> Launcher. SYNE réel, ECHOS headless et `syne-mock` ont maintenant chacun un
+> Launcher. SYNE réel et ECHOS headless ont maintenant chacun un
 > manifeste Linux. Le batch `reference` de SYNE et les routes d'analyse ECHOS
 > existent. Le Launcher prépare l'agrégat ECHOS en produisant un
 > `experiment.json`, mais l'ingestion SYNE→ECHOS et l'acceptation réelle des
@@ -175,13 +175,10 @@ chemins, l'ingestion d'un run archivé étant **préalable** à son analyse.
   l’orchestration générique.
 - Le protocole de flux `snapshot`/`event` a sa version séparée et doit être
   accepté indépendamment du protocole de contrôle.
-- Le mock SYNE valide l’intégration de transport et ne valide ni le résultat
-  scientifique, ni la reproductibilité du moteur réel.
 
 Les manifestes concrets v1 présents dans le dépôt sont
-[`../../syne/component.json`](../../syne/component.json),
-[`../../echos/component.json`](../../echos/component.json) et
-[`../../syne-mock/component.json`](../../syne-mock/component.json). Le manifeste SYNE
+[`../../syne/component.json`](../../syne/component.json) et
+[`../../echos/component.json`](../../echos/component.json). Le manifeste SYNE
 ne déclare que Linux et un batch `reference`; le test d’acceptation Launcher
 valide une campagne depuis une copie isolée du publish Linux et son archivage
 dans `.livexp`, sans prouver la compatibilité d’autres scénarios ni OS.

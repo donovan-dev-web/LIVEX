@@ -27,7 +27,6 @@ public class DemoWorldTests
         Assert.Contains(manifest.Components, c => c.Id == "prism");
         Assert.Contains(manifest.Components, c => c.Id == "prism-ldk");
         Assert.Contains(manifest.Components, c => c.Id == "docs");
-        Assert.Contains(manifest.Components, c => c.Id == "syne-mock");
     }
 
     [Fact]

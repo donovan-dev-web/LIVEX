@@ -927,11 +927,7 @@
             <Border Classes="panel" Padding="16" IsVisible="{Binding SelectedNavId, Converter={x:Static vm:StringConverters.NavEquals}, ConverterParameter=configuration}">
               <StackPanel Spacing="12">
                 <TextBlock Text="CONFIGURATION" Classes="panel-title"/>
-                <TextBlock Text="Moteur SYNE :" Classes="body"/>
-                <ComboBox ItemsSource="{Binding SyneEngineModes}" SelectedItem="{Binding SelectedSyneEngineMode}"
-                          IsEnabled="{Binding CanChooseSyneEngineMode}" Width="240" CornerRadius="8"/>
-                <TextBlock Text="Le moteur réel et son émulateur occupent le même rôle ; un seul peut être actif à la fois." Classes="small" TextWrapping="Wrap"/>
-                <TextBlock Text="Installations et versions détectées :" Classes="body" Margin="0,8,0,0"/>
+                <TextBlock Text="Installations et versions détectées :" Classes="body"/>
                 <ItemsControl ItemsSource="{Binding ComponentInstallations}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ComponentInstallationSelectionViewModel">

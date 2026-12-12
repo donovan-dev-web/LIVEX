@@ -189,7 +189,7 @@ public sealed class CampaignEndToEndTests : IDisposable
         {
             composition.DetectComponents();
 
-            foreach (var componentId in new[] { "syne", "syne-mock", "echos", "prism" })
+            foreach (var componentId in new[] { "syne", "echos", "prism" })
             {
                 Assert.All(
                     composition.Orchestration.Registry.GetInstallations(componentId),

@@ -28,7 +28,7 @@ Engine n'est nécessaire pour l'installation décrite ici.
 - **aucun accès Internet pour le socle** : Launcher, SYNE, ECHOS et PRISM
   s'installent hors ligne ;
 - une connexion Internet **seulement si vous cochez un module facultatif**
-  (PRISM-LDK, documentation, SYNE-Mock), sauf si vous utilisez la variante
+  (PRISM-LDK, documentation), sauf si vous utilisez la variante
   complète `full`, qui embarque les actifs facultatifs. Le chargement depuis
   une archive locale et les options `--offline-assets` / `--no-network` ne
   sont pas encore reliés au moteur d'installation.
@@ -37,7 +37,6 @@ Engine n'est nécessaire pour l'installation décrite ici.
 
 - .NET ;
 - Python ;
-- Node.js (même pour SYNE-Mock : son archive embarque son runtime) ;
 - Unreal Engine, sauf si vous voulez utiliser **PRISM-LDK** : il se copie alors
   dans un projet Unreal que vous possédez déjà. PRISM seul n'en a pas besoin.
 
@@ -83,14 +82,13 @@ La procédure est reprise dans `SECURITY.md`.
    écran.
 5. **Composants** : le Launcher, SYNE et ECHOS sont inclus et ne peuvent pas
    être décochés. **PRISM** est un composant de base, **coché par défaut** ; les
-   trois modules facultatifs sont proposés **décochés par défaut** :
+   deux modules facultatifs sont proposés **décochés par défaut** :
    - **PRISM** — déjà présent dans la distribution :
      l'application de rendu et d'interaction, packagée pour votre système ;
      elle ne demande pas Unreal Engine ;
    - **PRISM-LDK** — le plugin pour un projet Unreal Engine que vous possédez ;
      il est déposé sous forme d'archive, prête à copier ;
-   - **Documentation hors ligne** — les documents consultables sans réseau ;
-   - **SYNE-Mock** — l'émulateur du moteur pour le développement.
+   - **Documentation hors ligne** — les documents consultables sans réseau.
    Si PRISM n'est pas coché, l'assistant précise que le rendu et l'interaction
    3D ne seront pas disponibles ; vous pouvez continuer. Un module absent de la
    version publiée apparaît comme **indisponible**, avec la raison, sans case.
@@ -115,16 +113,16 @@ Deux paquets d'installation sont publiés pour chaque système :
 | Profil | Contenu | Réseau |
 | :-- | :-- | :-- |
 | **`core`** (défaut) | Launcher, SYNE, ECHOS, PRISM et leurs supports ; les modules facultatifs sont proposés au téléchargement | requis pour un module coché |
-| **`full`** | les mêmes composants **et** les trois archives facultatives | aucun |
+| **`full`** | les mêmes composants **et** les deux archives facultatives | aucun |
 
 Choisissez `full` sur un poste isolé ; `core` suffit si vous avez Internet au
 moment d'installer un module.
 
 Chaque composant est aussi publié séparément (`livex-launcher`, `syne`,
-`echos`, `prism`, `prism-ldk`, `livex-docs`, `syne-mock`), sous forme d'archive
+`echos`, `prism`, `prism-ldk`, `livex-docs`), sous forme d'archive
 décompressable à la racine d'une installation. C'est un usage **manuel et
-avancé** : l'installateur reste la voie normale, et seule l'archive du LDK, de
-la documentation ou de SYNE-Mock est lue par lui.
+avancé** : l'installateur reste la voie normale, et seule l'archive du LDK ou
+de la documentation est lue par lui.
 
 ### Si l'installation échoue
 
@@ -153,7 +151,7 @@ correspondante donne la cause.
 | Logiciel | répertoire choisi à l'installation |
 | Préférences | `<racine de données>/settings.json` |
 | Espace de travail | dossier choisi à l'installation |
-| Modules facultatifs | `<répertoire logiciel>/components/prism/`, `components/syne-mock/`, `plugins/prism-ldk/`, `docs/` |
+| Modules facultatifs | `<répertoire logiciel>/components/prism/`, `plugins/prism-ldk/`, `docs/` |
 | Téléchargements en cache | `<racine de données>/cache/downloads/` |
 | Paquets `.livexp` | `<racine de données>/packages/` |
 | Archives scellées | `<racine de données>/archives/` |
@@ -193,7 +191,7 @@ composant.
 ## 9. Ajouter ou retirer PRISM ou un module facultatif
 
 Lancez `livex-setup`, choisissez **Gérer les composants**, puis cochez ou
-décochez PRISM, PRISM-LDK, la documentation ou SYNE-Mock. Les composants
+décochez PRISM, PRISM-LDK ou la documentation. Les composants
 obligatoires ne sont pas modifiables. Cocher PRISM ne demande aucun
 téléchargement : il vient de la distribution déjà téléchargée.
 
@@ -220,7 +218,7 @@ Trois choix vous sont proposés :
 | **C — Le logiciel, la configuration et l'espace de travail** | B + le dossier d'expériences, après confirmation | paquets, archives, journaux |
 
 L'option A supprime aussi **PRISM** et les modules facultatifs installés
-(PRISM-LDK, documentation, SYNE-Mock) et conserve le cache de téléchargement ;
+(PRISM-LDK, documentation) et conserve le cache de téléchargement ;
 l'option B supprime également ce cache.
 
 L'option C affiche le chemin exact et le contenu avant de supprimer. Elle

@@ -21,8 +21,8 @@ l'ordre « publier hors CI, épingler, consommer » ne les concerne pas.
 ## Contexte
 
 La release V1 publie, en plus des installateurs, les composants individuellement :
-`syne`, `echos`, `launcher`, `prism`, et les modules `prism-ldk`, `livex-docs`,
-`syne-mock`. Or deux de ces artefacts ne peuvent pas être produits par la CI :
+`syne`, `echos`, `launcher`, `prism`, et les modules `prism-ldk` et
+`livex-docs`. Or deux de ces artefacts ne peuvent pas être produits par la CI :
 
 - **PRISM packagé** (Windows et Linux, plus de 400 Mo par plateforme) exige
   Unreal Engine ; aucun runner de la CI n'en dispose (`docs/CI_CD.md`).
@@ -88,10 +88,9 @@ les installateurs :
 | PRISM | `prism-1.0.0-<rid>.<ext>` | sous-arbre `components/prism/` |
 | PRISM-LDK | `prism-ldk-1.0.0.zip` | archive du plugin, bit à bit |
 | Documentation | `livex-docs-1.0.0.zip` | documents Markdown |
-| SYNE-Mock | `syne-mock-0.1.0-<rid>.<ext>` | `components/syne-mock/` avec runtime Node |
 
-Ces archives servent à un usage manuel et avancé ; seuls le LDK, la
-documentation et SYNE-Mock sont consommés par l'installateur. Un fichier présent
+Ces archives servent à un usage manuel et avancé ; seuls le LDK et la
+documentation sont consommés par l'installateur. Un fichier présent
 à la fois dans un installateur et dans une archive de composant a la **même
 empreinte** : les archives sont déterministes (entrées triées, horodatages
 `SOURCE_DATE_EPOCH`, permissions normalisées).
@@ -167,3 +166,4 @@ ou si la release Windows seule est décidée (amendement D5).
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 29 octobre 2026 | Création | Plan d'alignement V1 : production hors CI des entrées PRISM, publication des composants individuels (numéroté 010, ADR-009 étant l'association `.livexp`) |
+| 12 décembre 2026 | `syne-mock` retiré de la liste des archives publiées | Le module est supprimé du produit |

@@ -20,7 +20,7 @@ lieu naturel d'une arborescence de composants cohérente.
 > **État d'implémentation :** ce document spécifie la cible de packaging ; il
 > ne signifie pas que les installateurs Launcher ou tous les composants sont
 > déjà distribués selon cette arborescence. À la référence du
-> 2 octobre 2026, ECHOS et `syne-mock` fournissent un manifeste Launcher Linux,
+> 2 octobre 2026, ECHOS fournit un manifeste Launcher Linux,
 > SYNE réel et PRISM n'en fournissent pas de compatible, et les installateurs
 > Launcher Windows/Linux restent à produire et tester. Le statut par plateforme
 > est détaillé dans la

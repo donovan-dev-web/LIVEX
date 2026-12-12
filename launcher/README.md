@@ -201,7 +201,7 @@ de données (`PACKAGING.md` §2.2).
   et le pilotage d'analyse d'ECHOS (`AnalyzeRun`, `AnalyzeExperiment`, `GenerateReport`)
   la porte **P3** : les campagnes et les rapports sont validés contre les stubs tant
   qu'elles ne sont pas confirmées.
-- Compatibilité avec les composants réels codés (`../syne/`, `../echos/`, `../syne-mock/`) : les
+- Compatibilité avec les composants réels codés (`../syne/`, `../echos/`) : les
   trois livrent désormais leur `component.json` (Linux **et** Windows) et leur contrat
   batch/supervisé ; SYNE (J2A) et les opérations d'analyse ECHOS (J2B) sont acceptés, et
   le parcours J3 de bout en bout contre les composants réels est acquis (08/10/2026,

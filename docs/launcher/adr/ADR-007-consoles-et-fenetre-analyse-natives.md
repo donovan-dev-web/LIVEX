@@ -54,8 +54,10 @@ dans des fenêtres natives.**
   la lecture ; au débordement, c'est la fin du flux qui est retenue.
 - Chaque instance supervisée dispose d'une **fenêtre console native** (Avalonia) :
   elle s'ouvre **automatiquement au démarrage** du composant et à la demande
-  depuis les cartes et le Monitoring. Le choix réel ou émulé de SYNE se lit dans
+  depuis les cartes et le Monitoring. Le choix réel ou émulé de SYNE se lisait dans
   le titre : une console « SYNE » ou « SYNE (émulé) », selon le moteur démarré.
+  **Mise à jour (12 décembre 2026)** : `syne-mock` est supprimé, le titre est
+  toujours « SYNE » et cette distinction n'existe plus.
 - La console **n'interprète rien** : horodatage, canal, texte. `stderr` est
   coloré, les canaux sont filtrables, la lecture est mise en pause sans perte.
 

@@ -105,15 +105,7 @@ if (-not $SkipComponents) {
         if ($LASTEXITCODE -ne 0) { throw "Installation des dépendances ECHOS en échec" }
     }
 
-    Invoke-Step "Staging de SYNE-Mock" {
-        $target = Join-Path $Staging "syne-mock"
-        if (Test-Path $target) { Remove-Item -LiteralPath $target -Recurse -Force }
-        New-Item -ItemType Directory -Force -Path $target | Out-Null
-        $exclude = @("node_modules", ".git", "test")
-        Get-ChildItem -LiteralPath (Join-Path $Root "syne-mock") -Force |
-            Where-Object { $exclude -notcontains $_.Name } |
-            ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force }
-    }
+    
 }
 
 # Les actifs externes (PRISM, LDK) peuvent être absents d'un poste de build :

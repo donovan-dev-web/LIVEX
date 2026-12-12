@@ -112,24 +112,24 @@ Autres règles :
 - Pas d'import circulaire, pas d'`import *`.
 - Les scripts exécutables commencent par `#!/usr/bin/env python3`.
 
-## 7. JavaScript — `../syne-mock/`
+## 7. JavaScript — `../site/`
 
 Standard de référence : **style Airbnb/Standard épuré**, formaté manuellement cohérent (pas de linter configuré aujourd'hui — la cohérence du code existant fait foi).
 
 | Élément | Convention | Exemple |
 | :-- | :-- | :-- |
-| Fichier / dossier | `kebab-case.js` | `agent-decision-service.js` |
+| Fichier / dossier | `kebab-case.mjs` (ou `.cjs` en CommonJS) | `check-links.mjs` |
 | Fonction | `camelCase`, verbe à l'infinitif | `createSeededRandom()` |
 | Variable locale / paramètre | `camelCase` | `numericSeed` |
 | Constante module | `SCREAMING_SNAKE_CASE` | `MASK_64` |
 | Constructeur / classe | `PascalCase` | `WorldGenerator` |
 | Export | nommé, `camelCase` | `module.exports = { createSeededRandom };` |
-| Test | `test/*.test.js`, cas descriptifs | `test/stream-order.test.js` |
+| Test | script de vérification, cas descriptifs | `../site/scripts/check-links.mjs` |
 
 Autres règles :
 
 - Chaînes avec **apostrophes simples** (`'texte'`), sauf échappement (`'n\'est pas'`).
-- Modules **CommonJS** (`require` / `module.exports`) — pas de conversion `import/export` de vive force.
+- Modules **ESM** (`import` / `export`) : le `package.json` du site déclare `"type": "module"` ; les rares fichiers `.cjs` gardent `require` / `module.exports`.
 - Pas de `var` ; `const` par défaut, `let` seulement si réaffectation.
 - `undefined` ne se teste jamais avec `==` ; `null`/`undefined` se distinguent par `===`.
 - JSDoc obligatoire sur toute fonction exportée (voir §9).
@@ -259,14 +259,13 @@ Les conventions ci-dessus sont **opposables en revue** (`../CONTRIBUTING.md` §1
 
 - C# : `dotnet format` + analyseurs SDK (`CI_CD.md` §3).
 - Python : `black` + `flake8` (`../echos/pyproject.toml`).
-- JavaScript : `npm test --prefix syne-mock` ; la cohérence de style est vérifiée en revue.
+- JavaScript : `npm run check:links` et `npm run check:text` dans `../site/` ; la cohérence de style est vérifiée en revue.
 - Markdown : liens relatifs valides, en-tête métadonnées présent, table de mise à jour à jour.
 
 ---
 
 ## Points restés ouverts dans ce document
 
-- [x] Activer un linter JS (ESLint/Prettier) sur `../syne-mock/` pour automatiser la partie §7 (`CI_CD.md`). (18/10/2026)
 - [ ] Confirmer la longueur de ligne C# (120) dans `.editorconfig` pour refléter la règle choisie.
 
 ---
