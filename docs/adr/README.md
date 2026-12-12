@@ -2,17 +2,19 @@
 
 **Composant** : LIVEX (général)
 **Statut** : index à jour
-**Dernière mise à jour** : 12 octobre 2026
+**Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : `../NAMING_CONVENTIONS.md`, `0000-template.md`
 
 Ce dossier regroupe les ADR **transverses**, qui engagent plusieurs composants
 (transport, socle de cognition, boucles de second ordre). Les ADR propres à un
 composant restent dans `docs/<composant>/adr/`.
 
-**Filtre V0.1** (plan de refonte de la documentation) : seuls les ADR
-`Accepted` décrivant un choix **réellement implémenté et toujours en vigueur**
-sont conservés. Les ADR reportés ou sans implémentation ne sont pas recopiés ici
-(Ils restent dans l'historique Git).
+**Périmètre.** Les ADR 003 et 004 portent sur le transport V1 et restent la
+référence de ce transport. Les ADR 005 à 009 portent sur la **cognition SYNE**
+(primitives d'action, inventaire, raisonnement moyens-fins, reconsidération,
+engagements) : ils restent **actifs** et ne sont pas un historique V0.1. Les ADR
+reportés ou sans implémentation ne sont pas recopiés ici (ils restent dans
+l'historique Git).
 
 ## ADR transverses
 

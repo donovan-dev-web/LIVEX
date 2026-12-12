@@ -44,7 +44,8 @@ PRISM V2 est **l'autorité du monde** : un monde voxel borné, déterministe, pi
 | [`CONTENT_SPEC.md`](CONTENT_SPEC.md) | Format des fichiers de données, contenu minimal, paramètres de calibrage |
 | [`SYSTEMS_SPEC.md`](SYSTEMS_SPEC.md) | Chaînes de production, structures, chantiers, propriété, coopération |
 | [`AGENT_INTERFACE.md`](AGENT_INTERFACE.md) | Impact sur les agents BDI : croyances, planification, macro-actions, savoir des recettes |
-| [`API_CONTRACTS.md`](API_CONTRACTS.md) | Contrat d'interface SYNE↔PRISM et flux de lecture |
+| [`API_CONTRACTS.md`](API_CONTRACTS.md) | Contrat d'interface SYNE↔PRISM et flux de lecture — **version en vigueur** |
+| [`API_CONTRACTS-2.0.0.md`](API_CONTRACTS-2.0.0.md) | Proposition de contrat `2.0.0` — **non en vigueur** ; la version gelée reste la référence |
 | [`DETERMINISM.md`](DETERMINISM.md) | Arithmétique entière, flux de hasard, empreintes, vérifications |
 | [`PERSISTENCE.md`](PERSISTENCE.md) | Points de reprise, format des chunks, reprise bit-à-bit |
 | [`CONFIGURATION.md`](CONFIGURATION.md) | Clés de configuration et profils |
