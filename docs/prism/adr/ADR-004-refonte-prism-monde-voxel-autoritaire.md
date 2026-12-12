@@ -1,10 +1,12 @@
 # ADR-004 : Refonte de PRISM — monde voxel autoritaire, SYNE allégé
 
 **Composant** : PRISM
-**Statut** : [Proposed]
+**Statut** : [Accepted — géométrie précisée par ADR-011]
 **Dernière mise à jour** : 1er novembre 2026
 **Dépend de** : ADR-002 (Superseded), ADR-003 (Superseded), `../../syne/adr/ADR-001-separation.md`, `../../launcher/adr/ADR-002-modes-analyse-et-immersion-de-poids-egal.md`
 **Source Monographie** : —
+
+**Preuve d'application (12 décembre 2026)** : monde autoritaire dans `prism/Prism.Host/Ticking/WorldTickPhase.cs:3-16` (douze phases), déplacement dans `prism/Prism.Core/World/MovementGraph.cs`, hasard dans `prism/Prism.Core/Determinism/DeterministicRandom.cs:5`. La géométrie voxel est précisée par ADR-011 (colonnes 2.5D, Accepted).
 
 ---
 

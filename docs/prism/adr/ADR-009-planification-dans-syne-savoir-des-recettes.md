@@ -1,10 +1,12 @@
 # ADR-009 : Planification dans SYNE (GOAP/HTN) et savoir des recettes
 
 **Composant** : PRISM (impact SYNE)
-**Statut** : [Proposed]
+**Statut** : [Accepted]
 **Dernière mise à jour** : 1er novembre 2026
 **Dépend de** : ADR-004, ADR-008, `../../syne/COGNITIVE_ARCHITECTURE.md`, `../../syne/adr/ADR-018-realignement-cognition-active.md`
 **Source Monographie** : —
+
+**Preuve d'application (12 décembre 2026)** : planificateur SYNE dans `syne/Simulation.Core/Cognition/CognitionPipeline.Planning.cs`, réglage `agents.planner` dans `syne/Simulation.Core/Configuration/SimulationOptionsValidator.cs:606`, savoir des recettes dans `syne/Simulation.Core/Configuration/KnowledgeSettings.cs:12`. Réserve : la variante « riche » n'est appliquée qu'en partie (livres lus), la découverte par essai n'est pas livrée.
 
 ---
 

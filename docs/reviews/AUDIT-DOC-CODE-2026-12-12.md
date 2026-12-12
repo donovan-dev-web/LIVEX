@@ -276,7 +276,7 @@ ADR-015 montre le modèle inverse et il est correct : statut `[Superseded]`, mot
 ## 22. À supprimer, à archiver
 
 - **À supprimer** : aucun document entier dans cette liste. Chacun porte au moins une information juste et utile.
-- **À archiver derrière un bandeau** : la §3 « Fiches détaillées » de `ASSETS.md` (production graphique) et la §6 « Ordre de production conseillé ». Les assets sont livrés (`prism/assets/` avec `textures/`, `fonts/`, `config/`) ; la liste de production n'a plus de valeur vivante.
+- **À archiver derrière un bandeau** : *annulé le 12 décembre 2026* — la règle R1 (§24) interdit les bandeaux d'historique dans la documentation vivante. La §3 « Fiches détaillées » et la §6 « Ordre de production conseillé » de `ASSETS.md` seront **supprimées** à la réécriture, avec une entrée au `CHANGELOG.md`.
 - **À réécrire avant de garder** : `CONFIGURATION.md` (clés fantômes), `PERFORMANCE.md` (mesures absentes), `ASSETS.md` (inventaire du livré).
 
 ## 23. Bilan de cette seconde passe PRISM
@@ -288,3 +288,75 @@ ADR-015 montre le modèle inverse et il est correct : statut `[Superseded]`, mot
 La réponse à Q4 est la plus faible du dossier. Trois documents seulement disent précisément quel fichier modifier : `ASSETS.md` §5, `PACKAGING.md` et `RESPONSIBILITIES.md`. Les autres nomment des classes sans chemin, ce qui oblige à chercher — exactement ce que le critère interdit.
 
 Le cas `CONFIGURATION.md` est le plus dangereux : il est court, il a l'air opérationnel, il donne un bloc JSON à copier, et la moitié des clés ne sont lues par personne. Un développeur qui suit ce document configure dans le vide et croit le faire.
+---
+
+## 24. Deux règles de rédaction adoptées le 12 décembre 2026
+
+**R1 — pas de bandeau d'historique dans la documentation vivante.** L'historique vit dans `CHANGELOG.md` et `VERSIONING.md`. Un élément dépassé se retire. Il ne reste que s'il explique une notion technique actuelle, et alors il l'explique sans se raconter comme un vestige. Les fichiers entièrement historiques vont en archive et un index d'archive les liste.
+
+Conséquence sur `ASSETS.md` §3 « Fiches détaillées » et §6 « Ordre de production conseillé » : **pas de bandeau**. Ces deux sections seront supprimées au moment de la réécriture, avec une entrée au `CHANGELOG.md`. La phrase du §22 qui proposait un archivage est annulée par cette règle.
+
+**R2 — un ADR « Proposed » que le code applique passe en « Accepted »**, et l'ADR cite le fichier et la ligne qui l'applique. Si la preuve ne montre qu'une partie de la décision, le statut ne change pas et l'audit le dit.
+
+**R3 — chaque classe, fichier ou clé citée porte son chemin.** Cette règle vient de la question 4 : la plupart des documents nomment des classes sans dire où elles vivent. Elle s'applique à toute réécriture, et d'abord aux trois documents signalés (`CONFIGURATION`, `PERFORMANCE`, `ASSETS`).
+
+## 25. Application de R2 aux six ADR PRISM
+
+| ADR | Nouveau statut | Preuve citée dans l'ADR | Décision |
+| :-- | :-- | :-- | :-- |
+| ADR-004 | `[Accepted — géométrie précisée par ADR-011]` | `prism/Prism.Host/Ticking/WorldTickPhase.cs:3-16`, `prism/Prism.Core/World/MovementGraph.cs`, `DeterministicRandom.cs:5` | acceptée |
+| ADR-005 | `[Accepted]` | `prism/Prism.Viewer/Prism.Viewer.csproj:12-13`, `prism/Prism.Host/Program.cs:64` | acceptée |
+| ADR-007 | `[Accepted]` | `DeterministicRandom.cs:7` et `:34`, `RandomStreamNames.cs:5-13`, `Xoshiro256StarStar.cs` | acceptée |
+| ADR-008 | `[Accepted]` | `ContractMessages.cs:50`, `IWorldHost.cs:3`, contrat `1.0.0` gelé | acceptée |
+| ADR-009 | `[Accepted]` | `CognitionPipeline.Planning.cs`, `SimulationOptionsValidator.cs:606`, `KnowledgeSettings.cs:12` | acceptée, avec réserve écrite : variante « riche » partielle (livres lus, découverte par essai non livrée) |
+| ADR-010 | `[Proposed]` inchangé | — | **partielle** : la conservation est en place (`prism/Prism.Core/Accounting/MatterLedger.cs:46-47`), les gabarits aussi, mais la propriété `infinite` d'une source d'eau n'existe nulle part : `grep -rn "infinite" prism/content prism/Prism.Content` ne renvoie rien. Le propriétaire tranche |
+
+## 26. Dossier `docs/syne/` — les vingt documents
+
+Légende : **Q1** état réel, **Q2** vision, **Q3** fonctionnement sans le code, **Q4** quoi modifier, où et comment.
+
+| Document | Q1 | Q2 | Q3 | Q4 | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `README.md` (82 l.) | Oui : rôle, lancement, interfaces | Non | Oui : dépendances, interfaces, commandes | Oui : commande de lancement complète | **garder** |
+| `ARCHITECTURE.md` (144 l.) | Partiel : pas de statut de livraison daté | Non | Oui : sous-systèmes, scheduler, LOD | Oui : §4 donne l'organisation du code par couche | **garder** |
+| `API_CONTRACTS.md` (355 l.) | Non : décrit `0.8.0` quand le code est en `0.9.0` (voir §12) | Non | Oui : snapshot, événements, contrôle | Partiel : pas de chemin de fichier par champ | **réécrire** |
+| `COGNITIVE_ARCHITECTURE.md` (107 l.) | Partiel | Non | Oui : BDI, pipeline, perception, mémoire | Oui : fichiers de cognition nommés | **garder** |
+| `COMMUNICATION_PROTOCOL.md` (139 l.) | Partiel | Non | Oui : sept types, modèle, diffusion, relais | Oui : classes et réglages cités | **garder** |
+| `CONFIGURATION.md` (580 l.) | Oui : clés réelles, validateur présent | Non | Oui : priorité, profils, effets | Oui : `SimulationOptionsValidator.cs`, `TrustSettings.cs`, `KnowledgeSettings.cs` | **garder** |
+| `DATA_MODEL.md` (206 l.) | Oui | Non | Oui : monde, entité, observations | Oui : types et fichiers | **garder** |
+| `DETERMINISM.md` (170 l.) | Oui : quatre piliers, PRNG, empreintes | Non | Oui : `xoshiro256**`, sérialisation RNG | Oui : où sont les flux et ce qui casse une empreinte | **garder** |
+| `ISSUES.md` (215 l.) | Oui : backlog daté | Non | Non, et ce n'est pas son rôle | Non | **garder** comme registre de tickets |
+| `PERFORMANCE.md` (202 l.) | Partiel : budget à 1 000 entités présenté sans mesure datée en tête | Non | Oui : quatre stratégies | Partiel | **réécrire** |
+| `PERSISTENCE.md` (133 l.) | Oui : migration V1→V2, état RNG | Non | Oui : 11 tables vérifiées, reprise exacte | Oui : `CREATE TABLE` et fichiers cités | **garder** |
+| `ROADMAP.md` (92 l.) | Oui : phases et jalons | Oui | Non | Non | **garder** |
+| `SIMULATION_LOOP.md` (98 l.) | Partiel | Non | Oui : tick, quinze étapes, fréquences, LOD | Oui : ordre et fichiers de boucle | **garder** |
+| `SOCIAL_NETWORK.md` (115 l.) | Oui | Non | Oui : cohésion, LOD, leader | Oui : classes de groupes | **garder** |
+| `SYNTHESIS_SPECS.md` (125 l.) | Oui | Oui | Partiel : recoupe `ARCHITECTURE` et `SYSTEMS_SPEC` | Non | **fusionner** dans `ARCHITECTURE.md` — c'est une synthèse, pas une spec |
+| `SYSTEMS_SPEC.md` (161 l.) | Oui | Non | Oui : monde, ressources, systèmes | Oui | **garder** |
+| `TESTING.md` (93 l.) | Faux sur un point : « Moq — isolation des dépendances » | Non | Oui : périmètre par système, tests de déterminisme | Partiel | **réécrire** |
+| `TICK_QUANTITIES.md` (111 l.) | Oui : classement A/B/C daté, statut `PROPOSITION` | Non | Oui : ce qui suit `dt` et ce qui reste en ticks | Oui | **garder** — le statut de proposition est honnête |
+| `VISION.md` (59 l.) | Oui : rôle, principes, ambition | Oui | Non, et ce n'est pas son rôle | Non | **garder** — renvoie au cadrage |
+| `CHANGELOG.md` (566 l.) | Oui | Non | Non | Non | **garder** — c'est le lieu de l'historique (R1) ; statut `[DRAFT]` à passer `[STABLE]` |
+
+## 27. Écarts trouvés dans `docs/syne/`
+
+| # | Document | Ligne | Constat | Preuve | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| Y1 | `TESTING.md` | 18 | « Moq — isolation des dépendances » | `grep -rn "Moq\|NSubstitute" --include=*.csproj syne` : aucun paquet | `faux` |
+| Y2 | `API_CONTRACTS.md` | 5 | Version `0.9.0` absente du document | `ObservabilityContract.cs:63` | `périmé` (déjà consigné §12) |
+| Y3 | `SYNTHESIS_SPECS.md` | 11-125 | Reprend des décisions déjà portées par `ARCHITECTURE.md` et `SYSTEMS_SPEC.md` | Comparaison des sections 2 et 3 | `incomplet` (doublon) |
+| Y4 | `PERFORMANCE.md` | 25 | Budget de tick sans mesure datée en tête | `ROADMAP.md:4` donne les mesures | `incomplet` |
+
+## 28. ADR SYNE : statuts
+
+**Aucun ADR SYNE n'est en « Proposed ».** Sur 17 ADR : 11 portent « Historique — décision acceptée à l'époque » (001, 002, 006 à 011, 013, 014), un porte « Historique — précisée par ADR-017 » (005) et cinq portent « Acceptée » (015 à 019). R2 ne change donc rien ici.
+
+Ces ADR « Historique » restent leur propre trace : un ADR est un enregistrement de décision, pas un document vivant. R1 ne les vise pas. L'index d'archive demandé par R1 reste à créer ; il n'existe pas encore.
+
+## 29. Bilan du dossier SYNE
+
+**20 documents audités, 20 verdicts : 16 `garder`, 3 `réécrire` (`API_CONTRACTS`, `TESTING`, `PERFORMANCE`), 1 `fusionner` (`SYNTHESIS_SPECS`), 0 `supprimer`.**
+
+**4 écarts** : 1 `faux`, 1 `périmé` (déjà consigné), 2 `incomplet`.
+
+Le dossier SYNE est plus sain que PRISM : les chemins de fichiers sont souvent donnés, le validateur de configuration existe, et les ADR sont datés avec leurs motifs. Le défaut récurrent reste le même que dans PRISM : une même erreur de paquet (`Moq`) recopiée dans trois documents, et des mesures qui vivent dans le ROADMAP au lieu d'être en tête du document de performance.

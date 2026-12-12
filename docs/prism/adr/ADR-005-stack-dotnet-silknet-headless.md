@@ -1,10 +1,12 @@
 # ADR-005 : Stack .NET, rendu Silk.NET OpenGL, noyau headless
 
 **Composant** : PRISM
-**Statut** : [Proposed]
+**Statut** : [Accepted]
 **Dernière mise à jour** : 1er novembre 2026
 **Dépend de** : ADR-004, `../../syne/adr/ADR-006-prng-reproductible.md`
 **Source Monographie** : —
+
+**Preuve d'application (12 décembre 2026)** : `prism/Prism.Viewer/Prism.Viewer.csproj:12-13` (`Silk.NET.GLFW`, `Silk.NET.Input` 2.22.0) ; host headless par défaut, `prism/Prism.Host/Program.cs:64`.
 
 ---
 
