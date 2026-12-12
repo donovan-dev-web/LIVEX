@@ -223,3 +223,68 @@ La CI n'est pas modifiée dans ce lot.
 Le motif du dossier n'est plus la recopie : c'est le **statut qui n'a pas suivi le travail**. Six ADR sont marqués « proposés » et décrivent le code en service. Le contrat d'observabilité est daté de novembre et décrit `0.8.0` quand le code est en `0.9.0`. Deux documents disent qu'une chose manque : le `--connect` du viewer est livré, la compression ne l'est pas.
 
 Le cas le plus grave reste celui demandé : **un champ promis que personne n'émet**. Ici, c'est l'état de soi de l'observation (§5.1), et un consommateur peut coder dessus.
+---
+
+## 19. Les treize documents PRISM restants — quatre questions et verdict de fichier
+
+Critère appliqué : un développeur qui ne connaît pas LIVEX doit comprendre l'état réel, la vision, le fonctionnement, et savoir quoi modifier sans ouvrir le code. Une information ancienne qui pollue un document vivant doit partir ou passer derrière un bandeau.
+
+Légende des colonnes : **Q1** état réel, **Q2** vision et objectifs, **Q3** fonctionnement sans le code, **Q4** quoi modifier, où et comment.
+
+| Document | Q1 état réel | Q2 vision | Q3 fonctionnement | Q4 quoi modifier | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| `AGENT_INTERFACE.md` (126 l.) | Oui : statut du 15 novembre, adaptation cognitive livrée, contrat 1.0.0 gelé | Non : aucun objectif, aucun renvoi | Oui : croyances, désirs, planification, macro-actions, groupes | Partiel : nomme `PrismObservationMapper` et `CognitionPipeline.ApplyExternalObservations`, sans chemin de fichier | **garder** — sa place est dans `docs/syne/`, il décrit SYNE |
+| `ARCHITECTURE.md` (131 l.) | Oui, sauf le statut « P12/P13 à faire » alors que le ROADMAP les dit reportées | Oui : renvoie à `VISION.md` | Oui : arborescence des sept projets, flux host/viewer | Oui : une ligne par projet, rôle de chacun | **garder** — corriger le statut P12/P13 |
+| `ASSETS.md` (371 l.) | Partiel : « ce qui existe, ce qui est à produire », mais 300 lignes de fiches de production | Non | Oui : chargement, repli procédural, formats | Oui : §5 donne le fichier de code et la constante à modifier | **réécrire** en inventaire du livré ; **archiver** les fiches de production |
+| `CONFIGURATION.md` (71 l.) | Non : spécification du 2 novembre, clés qui n'existent pas | Non | Non : décrit des clés que le code ne lit pas | Trompeur : dit exactement quoi éditer, et ces clés ne sont lues nulle part | **réécrire** |
+| `CONTENT_SPEC.md` (306 l.) | Oui : compilateur et pack minimal livrés | Non | Oui : organisation d'un pack, fiches, cinq chaînes | Oui : où poser les fichiers, ce que le compilateur valide | **garder** |
+| `DATA_MODEL.md` (143 l.) | Partiel : modèle 2.5D décidé et décrit, sans statut de livraison | Non | Oui : bloc, régions, colonnes et surcharges, piles, agents | Oui : types et fichiers du noyau | **garder** |
+| `DETERMINISM.md` (110 l.) | Oui : cinq piliers, empreintes, tests | Non | Oui : flux de hasard, empreintes, runs dorés | Oui : où ajouter un tirage et comment ne pas casser une empreinte | **garder** |
+| `PACKAGING.md` (118 l.) | Oui : hôte, viewer et pack publiés, recette machine propre ouverte | Non | Oui : contenu d'un paquet, `component.json`, résolution par le Launcher | Oui : `prism/scripts/publish.sh`, `scripts/release/publish_prism_v2.py` | **garder** |
+| `PERFORMANCE.md` (230 l.) | Non : budgets présentés comme cible, sans les mesures du 15 et du 29 novembre en tête | Non | Oui : budget par phase, techniques, mémoire, rendu | Partiel : dit quoi optimiser, pas où en est l'écart | **réécrire** — mettre les mesures et le verdict G1/L6 en tête |
+| `RESPONSIBILITIES.md` (179 l.) | Oui : extraction datée, R3 bornée par le coût du tick | Non | Oui : tableau de répartition et « ce que PRISM ne fait jamais » | Oui : fichiers à retirer, plan par étapes | **garder** — corriger la phrase absolue du §4 |
+| `SYSTEMS_SPEC.md` (112 l.) | Oui : ledger et socle des actions/conteneurs implémentés | Non | Oui : chaînes de production, structures, chantiers, coopération | Partiel : décrit les systèmes, nomme peu les fichiers | **garder** |
+| `VISION.md` (82 l.) | Oui : statut P0–P11 daté | Oui : problème, objectifs, principes, périmètre, questions de recherche | Non, et ce n'est pas son rôle | Non, et ce n'est pas son rôle | **garder** — document de cadrage |
+| `MANUAL_RUN.md` (214 l.) | Oui : vérifié le 15 novembre, commandes testées | Non, hors sujet | Oui : chaque commande et son effet | Oui : chemins, drapeaux, prérequis | **garder** — modèle du genre |
+
+## 20. Écarts trouvés dans ces treize documents
+
+| # | Document | Ligne | Constat | Preuve | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| S1 | `ARCHITECTURE.md` | 3 | Statut « P12/P13 À FAIRE » | `ROADMAP.md:36` : « P12–P13 reportées après l'implémentation complète » | `ambigu` |
+| S2 | `CONFIGURATION.md` | 21-38 | Clés `genMaxAttempts`, `borderWidth`, `structureWear`, `transferMaxDistance` : documentées, jamais lues | `grep -rn` sur `prism/` et `configs/` : aucune occurrence hors markdown | `faux` |
+| S3 | `CONFIGURATION.md` | 38 | Ports `5182`, `5183`, `5184` | Aucune occurrence de ces nombres dans `prism/` ; `prism/component.json` ne déclare aucun numéro de port | `faux` |
+| S4 | `RESPONSIBILITIES.md` | 50 | « `Simulation.Core` ne contient plus aucune classe de monde » | `ls syne/Simulation.Core/World` : `Obstacle.cs`, `Season.cs`, `Territory.cs`, `ResourceStocks.cs`, `SpatialGrid.cs`, `LineOfSight.cs` ; le paragraphe précise ensuite que `WorldSize`, `WorldDescription` et `Position` restent | `ambigu` |
+| S5 | `ASSETS.md` | 13 | Cite la capture `tmp/prism-captures/assets-final.png` | Dossier absent du dépôt ; le document dit lui-même (l. 306) que `tmp/` n'est pas versionné : la preuve annoncée n'est pas consultable par un lecteur | `incomplet` |
+| S6 | `PERFORMANCE.md` | 11-18 | Budgets 50 ms et 250 ms par tick, sans état mesuré | `ROADMAP.md:4` : 431,5 ms/tick à 100 agents et 850 ms à 1 000 agents le 15 novembre ; 1 116 ms à 1 000 agents le 29 novembre | `incomplet` |
+
+## 21. Les six ADR « Proposed » : la preuve pour le propriétaire
+
+Statut inchangé, comme demandé. Le propriétaire tranchera l'acceptation ; voici la trace.
+
+| ADR | Décision | Fichier de code qui l'applique | Ligne ou repère |
+| :-- | :-- | :-- | :-- |
+| ADR-004 | PRISM devient autorité du monde ; SYNE ne porte plus que les agents | `prism/Prism.Host/Ticking/WorldTickPhase.cs` ; `prism/Prism.Core/World/MovementGraph.cs` | douze phases du tick monde, l. 3-16 ; graphe de déplacement 2.5D |
+| ADR-005 | Stack .NET, Silk.NET, headless | `prism/Prism.Viewer/Prism.Viewer.csproj` | `Silk.NET.GLFW` et `Silk.NET.Input` 2.22.0, l. 12-13 |
+| ADR-007 | Déterminisme entier, flux de hasard explicites | `prism/Prism.Core/Determinism/Xoshiro256StarStar.cs` | générateur entier, seule source de hasard du noyau |
+| ADR-008 | Contrat SYNE↔PRISM par macro-actions | `prism/Prism.Contracts/ContractMessages.cs` ; `prism/Prism.Contracts/CommandPayloadValidator.cs` | enveloppes d'observation l. 50 ; validation des charges l. 10 |
+| ADR-009 | Planification dans SYNE, savoir des recettes côté SYNE | `syne/Simulation.Core/Cognition/CognitionPipeline.Planning.cs` | planificateur SYNE, activé par `agents.planner` |
+| ADR-010 | Eau statique, gabarits, conservation | `prism/Prism.Core/World/WaterBodyGenerator.cs` ; `prism/Prism.Content/ContentPackCompiler.cs` | génération d'eau ; compilation des gabarits |
+
+ADR-015 montre le modèle inverse et il est correct : statut `[Superseded]`, motif daté, lien vers la mesure qui a retiré la décision.
+
+## 22. À supprimer, à archiver
+
+- **À supprimer** : aucun document entier dans cette liste. Chacun porte au moins une information juste et utile.
+- **À archiver derrière un bandeau** : la §3 « Fiches détaillées » de `ASSETS.md` (production graphique) et la §6 « Ordre de production conseillé ». Les assets sont livrés (`prism/assets/` avec `textures/`, `fonts/`, `config/`) ; la liste de production n'a plus de valeur vivante.
+- **À réécrire avant de garder** : `CONFIGURATION.md` (clés fantômes), `PERFORMANCE.md` (mesures absentes), `ASSETS.md` (inventaire du livré).
+
+## 23. Bilan de cette seconde passe PRISM
+
+**13 documents audités, 13 verdicts : 10 `garder`, 3 `réécrire` (dont un avec archivage partiel), 0 `supprimer`.**
+
+**6 écarts** : 2 `faux`, 2 `incomplet`, 2 `ambigu`.
+
+La réponse à Q4 est la plus faible du dossier. Trois documents seulement disent précisément quel fichier modifier : `ASSETS.md` §5, `PACKAGING.md` et `RESPONSIBILITIES.md`. Les autres nomment des classes sans chemin, ce qui oblige à chercher — exactement ce que le critère interdit.
+
+Le cas `CONFIGURATION.md` est le plus dangereux : il est court, il a l'air opérationnel, il donne un bloc JSON à copier, et la moitié des clés ne sont lues par personne. Un développeur qui suit ce document configure dans le vide et croit le faire.
