@@ -16,7 +16,7 @@ python scripts/g6-viewer-session.py --duration 300 --ticks-per-second 20 --agent
 
 Durée mesurée de bout en bout : **674 secondes**, dont **649,5 s** de viewer vivant (12:03:58Z → 12:15:12Z). Le script construit les trois binaires Release, démarre l'hôte PRISM, un viewer branché sur son flux, un pilote couplé SYNE, prend trois captures, arrête tout et écrit `proof.json`. Il rend 0 quand il n'y a ni erreur ni processus restant.
 
-La durée demandée est un **plancher**, pas une promesse : `--duration 300 --ticks-per-second 20` demande 6 000 ticks, et le monde n'en tient que ~9,2 par seconde réelle sur cette machine. La session tient donc **dix minutes et demie de plus que les cinq minutes de G6**, ce qui est le sens de la consigne.
+La durée demandée est un **plancher**, pas une promesse : `--duration 300 --ticks-per-second 20` demande 6 000 ticks, et le monde n'en tient que ~9,2 par seconde réelle sur cette machine. Le viewer est donc resté ouvert **649,5 secondes**, plus du double des cinq minutes que demande G6.
 
 ## 2. Ce que la session a produit
 
