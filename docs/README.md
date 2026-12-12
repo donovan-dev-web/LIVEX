@@ -19,6 +19,7 @@ historiques conservées pour leur valeur d'archive.
 | Vérifier une version ou un relevé | [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md) |
 | Contribuer | [`../CONTRIBUTING.md`](../CONTRIBUTING.md), [`NAMING_CONVENTIONS.md`](NAMING_CONVENTIONS.md) |
 | **Modifier le code** | **[`MODIFIER-LE-CODE.md`](MODIFIER-LE-CODE.md)** — six recettes : clé SYNE, clé PRISM, observation, monde, capacité, mesure |
+| Connaître les versions d'un contrat | [`prism/CONTRAT-VERSIONS.md`](prism/CONTRAT-VERSIONS.md) — les trois numéros, ce qu'ils couvrent, lequel est en vigueur |
 
 ## Structure
 

@@ -22,6 +22,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / PRISM — un seul profil de simulation (`reference`)** : le profil `prism` (256 × 256, cellule 16, 6 TPS, 5 s/tick, décor en disques) est retiré du moteur, du CLI (`--simulation`), du Launcher et de `syne-mock`. PRISM n'est plus un monde Unreal mais un module du projet : la géométrie de son monde est lue dans l'instantané PRISM (ADR-013), donc un profil dédié ne dupliquait plus qu'une calibration SYNE (et ralentissait les désirs). Le mode couplé résout le profil de référence ; l'échelle temporelle reste réglable par `simulation.simulatedSecondsPerTick`.
 
 ### Documentation
+- **Lot 10 de correction documentaire** : README ramené à un état daté et court (G2 franchie le 29 novembre,
+  levier PRISM-143 retiré, renvoi au statut canonique) ; comptes de tests retirés du tableau et des badges,
+  renvoi vers `CHIFFRES-CANONIQUES.md` ; nouvelle page `docs/prism/CONTRAT-VERSIONS.md` (trois numéros, PRISM-144
+  seule dette) ; nouveau rapport daté `docs/prism/G2-RECALAGE-2026-12-12.md` avec les empreintes lues dans le
+  test ; règle « où vit une empreinte » dans `MODIFIER-LE-CODE.md` et `PORTES-G0-G8.md` ; `contentHash` et
+  observation de soi ajoutés aux recettes R4 et R3 ; « quatre empreintes » corrigé en six dans
+  `WORLD_GENERATION.md` ; composant « Contrats » retiré de la distribution de l'installateur et annexe de
+  feuille de route corrigée sur les installateurs livrés.
 - **Nouveau guide `docs/MODIFIER-LE-CODE.md`** : six recettes de modification (clé SYNE, clé PRISM,
   observation, paramètre du monde, capacité d'agent, correction de mesure). Chaque recette donne les
   fichiers dans l'ordre de la chaîne réelle, les points de vigilance, les commandes de test, ce qui suit

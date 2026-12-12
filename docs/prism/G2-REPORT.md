@@ -3,6 +3,8 @@
 **Composant** : PRISM
 **Porte** : G2 — « Le monde généré est-il reproductible et jouable ? »
 **Lot** : L5 du [`plan d'implémentation du 15 novembre 2026`](../governance/IMPLEMENTATION-PLAN-2026-11-15.md)
+> **Valeurs déplacées depuis.** Les empreintes de ce rapport valent pour le 29 novembre 2026. Deux correctifs de décembre les ont déplacées ; les valeurs courantes sont dans [`G2-RECALAGE-2026-12-12.md`](G2-RECALAGE-2026-12-12.md). Ce rapport n'est pas réécrit.
+
 **Statut** : **franchie** — trois graines épinglées, génération reproductible, jouabilité vérifiée
 **Matériel / build** : Windows x64, .NET SDK 10.0.404, configuration `Release`, pack minimal `256 × 256 × 64`, contenu `4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F`
 

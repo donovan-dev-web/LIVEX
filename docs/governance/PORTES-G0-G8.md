@@ -130,6 +130,26 @@ Décision du propriétaire : **G0 à G8 sont les portes du projet PRISM**, celle
 
 ---
 
+## 3bis. Où vit une empreinte, et quand un rapport est remplacé
+
+Une empreinte est une valeur épinglée. Elle vit dans un test, jamais dans une page de récit.
+
+| Nature | Fichier de vérité |
+| :-- | :-- |
+| Empreinte de monde, pack minimal | `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs:17-19` |
+| Empreinte de monde, graines synthétiques `WorldGenVersion 1` | `prism/Prism.Core.Tests/DeterministicCoreTests.cs` |
+| Empreinte de campagne, niveau octets | `prism/Prism.Bots.Tests/DeterministicCampaignTests.cs`, `prism/Prism.Bots.Tests/R1CampaignTests.cs` |
+| Empreinte couplée SYNE↔PRISM | `syne/Simulation.Console.Tests/CoupledFingerprintTests.cs` |
+| Historique des valeurs et de leurs causes | `../prism/DETERMINISM.md`, table datée |
+
+Trois règles :
+
+1. **Une empreinte nouvelle s'écrit dans le test et dans `DETERMINISM.md`**, avec sa date et sa cause. Nulle part ailleurs.
+2. **Un rapport daté se remplace, il ne se réécrit pas.** Si les valeurs d'un rapport de porte ne valent plus, un nouveau rapport daté est créé — par exemple [`../prism/G2-RECALAGE-2026-12-12.md`](../prism/G2-RECALAGE-2026-12-12.md) — et l'ancien reçoit un pointeur en tête. Ses chiffres restent ceux de sa date.
+3. **Un recalage sans cause écrite est un effacement.** Re-épingler une dorée sans dire quel changement l'a déplacée vide le garde-fou de son sens.
+
+Ce qui ne se fait jamais : modifier un chiffre dans un rapport daté, recopier une empreinte dans une page qui n'est pas le test ou `DETERMINISM.md`, recaler une dorée pour faire passer une suite rouge sans nommer la cause.
+
 ## 4. Sources
 
 - [`../prism/ROADMAP.md`](../prism/ROADMAP.md) — phases, critères, état des portes, risques.

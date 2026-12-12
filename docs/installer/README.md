@@ -79,14 +79,14 @@ spécification, l'architecture et les ADR.
 | Launcher | obligatoire | `distribution.json`, contrôlée contre `component.json` si présent |
 | SYNE | obligatoire | `distribution.json`, contrôlée contre `syne/component.json` |
 | ECHOS | obligatoire | `distribution.json`, contrôlée contre `echos/component.json` |
-| Contrats | support obligatoire, non décochable | `distribution.json` (`launcher/contracts/`) |
+
 | Ressources | support obligatoire, non décochable | `distribution.json` (`assets/`) |
 | PRISM | **composant facultatif** (`mandatory: false`), proposé coché par défaut | `distribution.json` (`payload/`, `components/prism/`) |
 | PRISM-LDK | module facultatif, décoché | actif `prism-ldk-<version>.zip`, `plugins/prism-ldk/` |
 | Documentation hors ligne | module facultatif, décoché | actif `livex-docs-<version>.zip`, `docs/` |
 | SYNE-Mock | module facultatif, décoché | actif `syne-mock-<version>.zip`, `components/syne-mock/` |
 
-**Seuls Launcher, SYNE et ECHOS sont obligatoires.** PRISM est déclaré facultatif au manifeste (`installer/build/components.json`) : il est embarqué dans la distribution et **proposé coché par défaut**, et le décocher affiche
+Les contrats et schémas ne sont pas un composant : ils vivent dans `docs/` et `launcher/contracts/`, hors de `installer/build/components.json`. **Seuls Launcher, SYNE et ECHOS sont obligatoires.** PRISM est déclaré facultatif au manifeste (`installer/build/components.json`) : il est embarqué dans la distribution et **proposé coché par défaut**, et le décocher affiche
 l'avertissement prévu par la base (§3.3). Les **trois modules facultatifs** sont
 acquis depuis les actifs de la release GitHub (profil `core`), ou embarqués dans
 la variante `full`. Un module dont l'actif n'est pas publié pour la plateforme

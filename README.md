@@ -14,8 +14,8 @@
 [![Contrat SYNE↔PRISM 1.0.0](https://img.shields.io/badge/Contrat%20SYNE%E2%86%94PRISM-1.0.0-f0a846?labelColor=090C16)](docs/prism/API_CONTRACTS.md)
 
 [![CI](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml)
-[![Tests projet : 2 178 au 29/11](https://img.shields.io/badge/Tests_projet-2_178%20au%2029%2F11-orange)](docs/governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests-du-dernier-relevé-archivé)
-[![Couverture ECHOS : 91,14 %](https://img.shields.io/badge/Couverture_ECHOS-91%2C14%25-blue)](docs/echos/README.md)
+[![Tests projet : voir CHIFFRES](https://img.shields.io/badge/Tests_projet-voir%20CHIFFRES-orange)](docs/governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests)
+[![Couverture ECHOS : voir CHIFFRES](https://img.shields.io/badge/Couverture_ECHOS-voir%20CHIFFRES-blue)](docs/governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests)
 
 **[Site web](https://donovan-dev-web.github.io/LIVEX/)** &nbsp;·&nbsp; **[Le projet](#le-projet)** &nbsp;·&nbsp; **[Installer](#installer-livex)** &nbsp;·&nbsp; **[Avancement](#avancement)** &nbsp;·&nbsp; **[Architecture](#architecture)** &nbsp;·&nbsp; **[Performances](#performances)** &nbsp;·&nbsp; **[Démarrage](#démarrage-rapide)** &nbsp;·&nbsp; **[Documentation](#documentation)** &nbsp;·&nbsp; **[Contribuer](#contribuer)**
 
@@ -57,20 +57,20 @@ Les compteurs ci-dessous datent du relevé indiqué. Le relevé courant est tenu
 
 | Composant | Version du relevé | Tests au 15/11 | État |
 | :-- | :-- | :-- | :-- |
-| **SYNE** | `0.19.0` | **813/813** | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, **30,5 ms/tick** propre à SYNE). |
-| **PRISM V2** | `2.0.0-preview.1` | **525/525** | P0–P9 : socle livré (P9 clôturée), **P11 (viewer) livrée le 15/11** (PRISM-110 à 118) : rendu, inspecteur, sept calques, modes client/embarqué/rejeu, plan de contrôle. G3, G4 et G5 franchies ; **G1 ouverte, non bloquante**. |
-| **ECHOS** | `0.1.0` | **419** + 14 ignorés (91,14 %) | Ingestion du flux PRISM en production (`POST /ingest/prism`), analyse des runs V2 et comparaison par `contentHash`. |
-| **Launcher** | `0.1.0` | **236** + 4 cas dynamiques | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` à 5 composants valides. |
-| **Installateur** | `1.0.0` | **120/120** | Distribue la V1 ; `prism-host`, `prism-viewer` et le pack de contenu sont publiés et déclarés facultatifs dans `installer/build/components.json`. |
-| **syne-mock** | `0.1.0` | **51** + 2 ignorés | Émulateur Node.js des contrats V1, outil de test hors produit livré. |
+| **SYNE** | `0.19.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, **30,5 ms/tick** propre à SYNE). |
+| **PRISM V2** | `2.0.0-preview.1` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P0–P9 : socle livré (P9 clôturée), **P11 (viewer) livrée le 15/11** (PRISM-110 à 118) : rendu, inspecteur, sept calques, modes client/embarqué/rejeu, plan de contrôle. G3, G4 et G5 franchies ; **G1 ouverte, non bloquante**. |
+| **ECHOS** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Ingestion du flux PRISM en production (`POST /ingest/prism`), analyse des runs V2 et comparaison par `contentHash`. |
+| **Launcher** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` à 5 composants valides. |
+| **Installateur** | `1.0.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Distribue la V1 ; `prism-host`, `prism-viewer` et le pack de contenu sont publiés et déclarés facultatifs dans `installer/build/components.json`. |
+| **syne-mock** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Émulateur Node.js des contrats V1, outil de test hors produit livré. |
 
-**Ce qui reste avant LIVEX 2.0**
+**Ce qui reste, au 12 décembre 2026**
 
-- **Clore P11** : produire le relevé **B8** publiable sous Windows et valider le rendu sous Linux (fenêtre réelle). Le code, le manifeste, les tests et la chaîne gatée sont livrés.
-- **G6** : consigner une session réelle datée (Launcher → SYNE + PRISM + ECHOS + Viewer) et mener la recette **INSTALLER-200** sur machine propre.
-- **G2** : épingler une empreinte de monde `WorldGenVersion 2` et publier le rapport daté ; la comparaison Windows/Linux est déjà exécutée par la CI.
-- **G1** : ramener le tick de l’hôte sous budget — **431,5 ms/tick à 100 agents**, dont **ApplyWrites 404,7 ms (94 %)** ; le levier identifié est la suppression des recherches de chemin rejouées (PRISM-143), pas la parallélisation de la perception.
-- **G7–G8** : calibrage, ablations et candidate de livraison, reportés après l’implémentation complète.
+- **G1, ouverte et non bloquante** : le tick de l'hôte reste au-dessus du budget. Le levier « suppression des recherches de chemin rejouées » (PRISM-143) a été **retiré** après mesure : le champ de distance par classe coûte environ 36 ms par classe et n'atteint pas le critère. Le profil du 29 novembre déplace le goulot vers la perception, les macros et le pathfinding. Voir [`docs/prism/L6-REPORT.md`](docs/prism/L6-REPORT.md).
+- **G2, franchie le 29 novembre 2026** : trois empreintes de monde `WorldGenVersion 2` épinglées sur le pack minimal, rapport daté [`docs/prism/G2-REPORT.md`](docs/prism/G2-REPORT.md). Deux recalages de décembre ont déplacé les valeurs : elles vivent dans `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs` et le recalage est consigné dans [`docs/prism/G2-RECALAGE-2026-12-12.md`](docs/prism/G2-RECALAGE-2026-12-12.md).
+- **G6, ouverte** : une preuve datée de session réelle et la recette d'installation sur machine propre (INSTALLER-200) manquent encore.
+- **P11** : code, manifeste et tests livrés ; relevé B8 et validation graphique Linux différés.
+- **G7 et G8** : reportées après l'implémentation complète.
 
 Le détail par composant, les commandes et les écarts sont tenus dans le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md), le [plan d’implémentation](docs/governance/IMPLEMENTATION-PLAN-2026-11-15.md) et le [checkup PRISM du 15 novembre](docs/governance/PRISM-CHECKUP-2026-11-15.md).
 
@@ -301,7 +301,7 @@ LIVEX/
 
 | Lire… | Pour… |
 |:--|:--|
-| [Statut transversal — 15/11/2026](docs/governance/LIVEX-CURRENT-STATUS.md) | Voir l’état réel par composant, les compteurs de tests et les portes ouvertes. |
+| [Statut transversal — relevé du 29 novembre 2026](docs/governance/LIVEX-CURRENT-STATUS.md) | Voir l’état réel par composant, les compteurs de tests et les portes ouvertes. |
 | [Plan d’implémentation](docs/governance/IMPLEMENTATION-PLAN-2026-11-15.md) · [checkup PRISM](docs/governance/PRISM-CHECKUP-2026-11-15.md) | Suivre les lots restants, leurs dépendances et les preuves attendues. |
 | [Site web](https://donovan-dev-web.github.io/LIVEX/) | Parcourir la présentation, le glossaire, la technique et le journal du projet. |
 | [Vision](docs/presentation/VISION.md) | Comprendre les objectifs, le périmètre et les limites. |

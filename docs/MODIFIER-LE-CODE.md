@@ -57,6 +57,18 @@ Régler un nouveau paramètre du moteur SYNE dans un fichier JSON, avec une born
 - **Deux noms pour un même objet existent déjà.** `agents.traits` porte `aggressiveness`, `agents.traitRanges` porte `aggression` : voir `docs/syne/CONFIGURATION.md` § 3. Vérifie le nom attendu avant d'en inventer un troisième.
 - **Le validateur contrôle la valeur, pas l'orthographe de la clé** (`SimulationOptionsValidator.cs:77`). Un nom de trait faux passe la validation de valeur et échoue plus tard.
 
+### 3bis. Ce qui rend la clé active
+
+Une clé n'existe que si elle est dans la classe de settings. Le fichier JSON ne crée rien : il écrase une valeur qui a déjà un défaut.
+
+| Situation | Effet réel |
+| :-- | :-- |
+| Clé dans `<Section>Settings.cs`, absente de `configs/simulation/full.json` | La clé est active avec son défaut. Aucun utilisateur ne la voit, aucun exemple ne la montre |
+| Clé dans `configs/simulation/full.json`, absente de la classe | **Le chargement échoue** : `UnmappedMemberHandling.Disallow` (`syne/Simulation.Core/Configuration/ConfigLoader.cs:30`) |
+| Clé dans la classe, dans `configs/simulation/full.json`, sans règle de validation | La clé est active et accepte n'importe quelle valeur |
+
+Donc l'ordre est : la classe d'abord, `configs/simulation/full.json` ensuite, le validateur avec. Une clé ajoutée au modèle et laissée hors de `configs/simulation/full.json` ne change pas le comportement du produit, mais elle reste invisible : c'est le piège à éviter, pas une sécurité.
+
 ### 4. Les tests à relancer
 
 ```bash
@@ -155,15 +167,17 @@ Publier une information de plus dans le flux d'observation, pour qu'un consommat
 | 3 | `prism/Prism.Contracts/ObservationEnvelopeConverter.cs` | Écrire et relire le champ dans l'enveloppe |
 | 4 | L'émetteur, dans `prism/Prism.Host/Ticking/` | Le motif existant est `MacroActionTickPhase.cs:363` pour `macro_step_completed`, `:129` pour `macro_stalled` |
 | 5 | `prism/Prism.Host/Hosting/PrismHostRuntime.cs:722` | Le dispatch refuse une commande absente de `CommandKinds.All` : la liste et le dispatch doivent rester d'accord |
-| 6 | Le consommateur côté SYNE | `syne/Simulation.Core/Cognition/CognitionPipeline.Observation.cs` mappe l'observation vers les croyances. C'est ici que le champ entre dans la cognition |
-| 7 | Le consommateur côté viewer | `prism/Prism.Viewer/ViewerEntityStore.cs:176` pour un événement affiché |
-| 8 | `prism/Prism.Contracts/ProtocolVersion.cs:7` | Bump de version selon la règle de `docs/prism/API_CONTRACTS.md` : ajout de champ facultatif = MINOR |
-| 9 | `docs/prism/API_CONTRACTS.md` | La section concernée, la version, la date, la ligne du journal des changements du contrat |
+| 6 | `prism/Prism.Core/Perception/PerceptionSystem.cs` | Si le champ entre dans l'observation de soi : c'est le système qui produit l'état perçu par l'agent (position, inventaire, abri, site d'abri, bonus de récupération). Un champ ajouté ici change ce que l'agent croit de lui-même |
+| 7 | Le consommateur côté SYNE | `syne/Simulation.Core/Cognition/CognitionPipeline.Observation.cs` mappe l'observation vers les croyances. C'est ici que le champ entre dans la cognition |
+| 8 | Le consommateur côté viewer | `prism/Prism.Viewer/ViewerEntityStore.cs:176` pour un événement affiché |
+| 9 | `prism/Prism.Contracts/ProtocolVersion.cs:7` | Bump de version selon la règle de `docs/prism/API_CONTRACTS.md` : ajout de champ facultatif = MINOR |
+| 10 | `docs/prism/API_CONTRACTS.md` | La section concernée, la version, la date, la ligne du journal des changements du contrat |
 
 ### 4. Points de vigilance
 
 - **Le fil et le document ne sont pas au même numéro.** `ProtocolVersion.Current` vaut `1.0.0`, le document est en `1.1.0` : c'est PRISM-144, encore ouverte. Ne pas empiler un troisième numéro.
 - **Une commande sans schéma casse la matrice.** `prism/Prism.Contracts/CommandKinds.cs` porte le commentaire : la liste est partagée par le dispatch, le schéma publié et les tests. Ajouter un kind sans son cas de matrice fait échouer `CommandMatrixContractTests`.
+- **L'observation de soi est déjà incomplète.** Le contrat décrit un état de soi à neuf clés ; le host en émet cinq (`position`, `inventory`, `sheltered`, `shelterSiteId`, `fatigueRecoveryBonusPermille`). Les autres sont suivies par PRISM-145. Ajouter un champ ici, c'est toucher au même endroit que cette dette : vérifie si ton champ est l'un des quatre manquants avant d'en créer un.
 - **Le viewer n'est pas la source.** Il affiche ce que le host publie ; ne pas y calculer une valeur absente du flux.
 - **Un champ dérivé côté consommateur est un calcul caché.** Si SYNE doit déduire la valeur, ce n'est plus une observation : c'est une règle de cognition, à documenter comme telle.
 
@@ -215,6 +229,24 @@ Changer la forme du monde : relief, eau, filons, apparition, roche.
 - **Trois familles de valeurs se ressemblent.** Une clé de pack (`world.stoneOutcrops`), une constante calculée (`baseZ`, `seaLevelZ`, `borderWidth`) et une valeur de matériau (tag `ore` pour les filons) : ne pas documenter l'une pour l'autre.
 - **Le pack minimal est épinglé.** Les empreintes de `WorldGenVersion 2` sont figées sur `prism/content/minimal` ; un changement de ce pack demande un ré-épinglage assumé, pas une mise à jour silencieuse.
 - **Le test d'empreinte est la preuve.** Un changement de génération sans ré-épinglage laisse la suite rouge : c'est le comportement voulu.
+
+### 3bis. Le `contentHash` et les dorées
+
+Le pack est résumé par un `contentHash`, calculé au chargement (`prism/Prism.Content/ContentPackCompiler.cs`). Ce hash entre dans l'identité du monde et dans les paquets `.livexp`.
+
+| Ce que tu touches | Effet sur le `contentHash` |
+| :-- | :-- |
+| `prism/content/minimal/params.json`, ou le fichier du même nom dans un autre pack | Nouveau hash : le hash couvre les paramètres |
+| Matériaux, objets, recettes, gabarits, croissance, effets, tags | Nouveau hash |
+| Code de génération seul, pack inchangé | Hash inchangé ; les empreintes de monde peuvent quand même bouger |
+
+Interdits :
+
+- recaler une dorée **sans écrire la cause** dans le même changement ;
+- faire passer une suite rouge en changeant l'empreinte attendue, sans nommer le pack ou le code qui l'a déplacée ;
+- recopier un `contentHash` d'un rapport dans le code : la valeur de vérité est celle que produit le compilateur, et les tests la comparent.
+
+Les valeurs courantes du pack minimal et les empreintes de monde vivent dans `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs:17-19` et dans `docs/prism/DETERMINISM.md`. Le recalage de décembre est consigné dans `docs/prism/G2-RECALAGE-2026-12-12.md`.
 
 ### 4. Les tests à relancer
 
@@ -309,6 +341,22 @@ Une mesure est fausse, une porte a été franchie sur une preuve erronée, ou un
 | 4 | `docs/governance/CHIFFRES-CANONIQUES.md` | Seulement si la valeur est une valeur canonique. Les comptes de tests ne s'y écrivent plus : § 3 donne la commande et la date |
 | 5 | `docs/prism/PERFORMANCE.md` ou `docs/syne/PERFORMANCE.md` | La ligne de mesure datée, avec périmètre et source |
 | 6 | `CHANGELOG.md` | Une ligne : ce qui était faux, ce qui est corrigé, la date |
+
+### 2bis. Où écrire une empreinte nouvelle
+
+Une empreinte ne s'écrit ni dans un récit, ni dans un rapport ancien. Trois emplacements, pas quatre.
+
+| Nature | Fichier |
+| :-- | :-- |
+| Empreinte de monde, pack minimal | `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs:17-19` |
+| Empreinte de monde, graines synthétiques `WorldGenVersion 1` | `prism/Prism.Core.Tests/DeterministicCoreTests.cs` |
+| Empreinte de campagne, niveau octets | `prism/Prism.Bots.Tests/DeterministicCampaignTests.cs`, `prism/Prism.Bots.Tests/R1CampaignTests.cs` |
+| Empreinte couplée SYNE↔PRISM | `syne/Simulation.Console.Tests/CoupledFingerprintTests.cs` |
+| Cause et historique | `docs/prism/DETERMINISM.md`, une ligne datée par changement |
+
+**Quand un rapport est remplacé par un nouveau.** Un rapport de porte est vrai à sa date. Si un correctif déplace ses valeurs, on crée un rapport daté qui le remplace — modèle : `docs/prism/G2-RECALAGE-2026-12-12.md` — et on ajoute un pointeur en tête de l'ancien. On ne change pas les chiffres de l'ancien.
+
+**Ce qui ne se fait jamais.** Modifier un chiffre dans un rapport daté ; recopier une empreinte dans une page de documentation ; recaler une dorée sans cause nommée ; supprimer un rapport devenu faux.
 
 ### 3. Ce qui ne se réécrit jamais
 
