@@ -98,9 +98,10 @@ livex-setup --check
 PREFLIGHT_OK
 ```
 
-En monde fictif (`--check --demo`), `writable`, `process` et `prerequisites`
-sont `[Simulated]` et `payload` affiche `[Info] Aucune charge utile (simulation)` :
-aucun contrôle réel n'a été effectué.
+Sans `distribution.json` à côté de l'exécutable, `--check` ne simule rien : il
+valide le manifeste livré du dépôt (`installer/build/components.json`, embarqué)
+et recoupe chaque composant avec son propre manifeste. `--demo` n'a aucun effet
+sur `--check` : le monde fictif sert l'assistant, jamais la validation.
 
 | Situation | Sortie |
 | :-- | :-- |
@@ -219,8 +220,8 @@ deux raisons différentes :
   n'a pas besoin de `distribution.json`, une désinstallation ne restaure rien :
   elle s'appuie sur l'enregistrement et l'inventaire de l'installation présente.
 
-Seul `--check --demo` reste autorisé, et il annonce explicitement qu'aucun
-contrôle réel n'a été effectué.
+`--check` reste autorisé sans distribution : il porte alors sur le manifeste
+livré, et il le dit dans sa sortie (`manifest: 7 composants`).
 
 ## 7. Fichier de réponses de `--unattended`
 
@@ -244,7 +245,7 @@ Exemple complet :
   "installDir": "C:/Users/alice/AppData/Local/Programs/LIVEX",
   "workspaceDir": "D:/LIVEX/workspace",
   "dataRoot": "D:/LIVEX/data",
-  "components": ["launcher", "syne", "echos", "contracts", "resources", "prism"],
+  "components": ["launcher", "syne", "echos", "prism-host", "prism-viewer", "prism-content", "resources"],
   "acceptLicense": true,
   "desktopShortcut": true,
   "launchAfterInstall": false

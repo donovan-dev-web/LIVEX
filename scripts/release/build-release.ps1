@@ -53,7 +53,7 @@ function Publish-DotNet([string]$Project, [string]$Output) {
     dotnet publish $Project -c Release -r $Rid --self-contained true -o $Output
 }
 
-New-Item -ItemType Directory -Force -Path $Staging, $DistInputs | Out-Null
+New-Item -ItemType Directory -Force -Path $Staging | Out-Null
 
 if (-not $SkipComponents) {
     Invoke-Step "Publication du Launcher" {
