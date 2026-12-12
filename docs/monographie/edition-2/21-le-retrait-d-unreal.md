@@ -14,7 +14,7 @@ Le chapitre 13 a décrit la réponse : un hôte sans fenêtre détient le monde,
 
 ## 21.2 La décision et son raisonnement
 
-La décision est datée et signée : 12 décembre 2026, décision du propriétaire, consignée avec son guide d'exécution (`docs/reviews/REV-64-RETRAIT-UNREAL-LDK-2026-12-12.md`, et `docs/governance/ROADMAP.md` § 8).
+La décision est datée et signée : 12 décembre 2026, décision du propriétaire, consignée avec son guide d'exécution (`docs/reviews/REV-64-RETRAIT-UNREAL-LDK-2026-12-12.md`, et `docs/governance/ROADMAP.md` § 8). Deux autres pièces portent le même fait : la section 5 de `docs/prism/RESPONSIBILITIES.md`, qui décrit la répartition des responsabilités après le retrait, et l'entrée du `CHANGELOG.md` datée du 12 décembre 2026, qui consigne le retrait au même titre qu'un changement de version.
 
 Le raisonnement tient en trois constats, que le document de retrait reprend. Premièrement, la V2 est un hôte .NET autonome : elle n'a plus besoin d'un moteur tiers sur le poste. Deuxièmement, un composant sans lecteur est un résidu : les archives externes n'étaient plus lues par personne, et un fichier qui décrit des archives que rien ne lit est une dette déguisée en documentation. Troisièmement, une mention vivante d'un composant retiré est un mensonge par omission : un lecteur qui trouve « Unreal » dans une page d'installation croit devoir installer Unreal.
 
