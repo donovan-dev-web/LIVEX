@@ -65,6 +65,8 @@ Chaîne de traçabilité : `Action ← Intention ← Objectif ← Besoin ← Cro
 - Objectifs générés depuis les besoins non satisfaits (seuils par défaut : **50/50/70**/0.5/0.7/0.3 — faim/soif dès **≥ 50**, repos > 70, décision n°4 ; configurables `needs.*TriggerThreshold`).
 - Filtrage de faisabilité (capacité, cible croyue accessible, taux de succès > 0, pas d'échec récent en mémoire).
 - Priorité : `goal.priority = need_level × success_probability × urgency_factor`.
+- **Poursuite = destination (REV-77)** : `SeekFood`, `SeekWater`, `SecureFood` sans cible croyue ne sont ni générés ni retenus comme objectifs actifs — sans destination, la poursuite n'est pas exécutable et, à forte utilité, elle affamait l'agent (1 000 décisions `SeekFood` sans cible sur les 200 derniers ticks du run REV-76, agent immobile, faim à 100). `Explore` reste permise sans cible : c'est de la prospection, pas une poursuite de lieu.
+- **Révision négative (REV-77)** : un refus `source_not_found` retire la croyance du gisement visé (`DiscardNodeBelief`) **seulement si l'agent était sur la case d'approche** — sinon c'est le déplacement qui a échoué, la croyance reste vraie. La mémoire datée n'est pas touchée. Un nœud vide ne redevient pas une cible.
 - **Actions terminales (SYNE-042)** : faim/soif déclenchées → SeekFood/SeekWater résolus en **Eat/Drink** si la réserve globale correspondante est disponible (sinon poursuite de la quête), évalués à chaque délibération. Genèse des désirs : `DesireFactory` itère l'ordre canonique des besoins, saute `Idle`/`Eat`/`Drink` (résolus), écarte les classes déjà actives. Eat/Drink sont exécutés atomiquement par `ActionExecutor` (une action par entité par tick) et consomment la réserve (DATA_MODEL §8.1).
 
 ## 6. Décision par utilité

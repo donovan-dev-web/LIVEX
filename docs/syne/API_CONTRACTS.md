@@ -133,7 +133,7 @@ client de corréler le pilotage et le flux.
 Exemple (format condensé) :
 
 ```json
-{ "type": "snapshot", "version": "0.10.0", "engineVersion": "0.21.0", "runId": "run-12345",
+{ "type": "snapshot", "version": "0.10.0", "engineVersion": "0.22.0", "runId": "run-12345",
   "tick": 5010, "simulatedTimeMinutes": 5010, "simulatedTimeSeconds": 300600, "aliveCount": 98, "season": "spring", "seasonIndex": 0,
   "agents": [ { "id": "1", "species": "Entité A", "position": {"x": 53.0, "y": 76.5},
                 "energy": 60, "hunger": 30, "thirst": 40,
@@ -158,7 +158,7 @@ Exemple (format condensé) :
 > `agents[].id` est sérialisé comme chaîne décimale par SYNE ; `currentIntention` est l'objectif
 > courant et `currentAction` l'action atomique exécutée au tick. Les deux peuvent être `Idle`.
 > `runId` = `run-<seed>` ;
-> `engineVersion` = `0.21.0` (survie par défaut en mode couplé, REV-76 ; 0.20.0 = pile complète par défaut, REV-73). Les champs `season`/`seasonIndex`
+> `engineVersion` = `0.22.0` (suivi de chemin du mode couplé, REV-77 ; 0.21.0 = survie par défaut en mode couplé, REV-76 ; 0.20.0 = pile complète par défaut, REV-73). Les champs `season`/`seasonIndex`
 > (SYNE-072) donnent la saison courante (nom camelCase + index 0..3, déterministe depuis le tick).
 > Le champ `territories[]` (SYNE-073, présent seulement si `world.territories.enabled`) liste les
 > zones « points de survie » suivies `{id, x, y, radius, members[]}` : la **présence**

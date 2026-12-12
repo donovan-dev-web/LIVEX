@@ -125,6 +125,25 @@ public sealed partial class CognitionPipeline
     }
 
     /// <summary>
+    /// Révision <b>négative</b> d'une croyance de gisement (REV-77) : le monde a
+    /// refusé une acquisition en <c>source_not_found</c>, donc rien n'est perçu à
+    /// l'endroit cru. Le fait est retiré au lieu d'être laissé à décroître — sans
+    /// cela, la croyance encore saillante redevient la cible à la prochaine
+    /// décision et l'agent redemande le même gisement vide (mesuré : le même nœud
+    /// redemandé toutes les 300 ticks, cinq refus). La mémoire n'est pas touchée :
+    /// elle porte un souvenir daté, pas une croyance courante.
+    /// </summary>
+    public bool DiscardNodeBelief(ulong entityId, string label)
+    {
+        if (string.IsNullOrWhiteSpace(label) || !_minds.TryGetValue(entityId, out MindState? mind))
+        {
+            return false;
+        }
+
+        return mind.Beliefs.Discard(string.Concat("node-", label), KnowledgeBuilder.NodeStatePredicate);
+    }
+
+    /// <summary>
     /// Applique l'<b>inventaire observé</b> d'une entité (SYNE-223) : la seule
     /// source honnête de « ce que je porte » en mode couplé. Remplace l'état
     /// précédent au lieu de le fusionner — une pile consommée doit disparaître.

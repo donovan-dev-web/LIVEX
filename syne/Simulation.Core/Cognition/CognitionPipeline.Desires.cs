@@ -221,9 +221,14 @@ public sealed partial class CognitionPipeline
                 : _catalog.IsViable(DesireKind.Drink, _stocks) || CanConsumeFromStock(mind, DesireKind.Drink),
             _ => true,
         };
-        bool targetKnown = knowledge is null ||
-                           intention.Target is not { } aimed ||
-                           TargetStillKnown(aimed, knowledge.Value);
+        // Une poursuite de besoin sans cible n'est pas poursuivable (REV-77) : elle
+        // ne peut produire aucun déplacement, et sa forte utilité l'emporterait sur
+        // toute exploration. Le cas mesuré : `SeekFood` gardé comme objectif actif
+        // après la disparition du gisement, faim à 100, agent immobile pendant
+        // 1 360 ticks. L'exploration sans cible reste valide : c'est la prospection.
+        bool targetKnown = intention.Target is { } aimed
+            ? knowledge is null || TargetStillKnown(aimed, knowledge.Value)
+            : intention.Kind is not (DesireKind.SeekFood or DesireKind.SeekWater or DesireKind.SecureFood);
 
         return (stillNeeded || (recent && !IsTerminal(intention.Kind))) && viable && targetKnown ? [intention] : [];
     }

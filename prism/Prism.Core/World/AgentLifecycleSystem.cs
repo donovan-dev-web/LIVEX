@@ -770,6 +770,36 @@ public sealed class AgentLifecycleSystem
     public bool CancelMoveOrder(ulong agentId) => _moveOrders.Remove(agentId);
 
     /// <summary>
+    /// Annule l'ordre de déplacement en vol d'un agent et rend son état, pour que
+    /// l'appelant publie une issue plutôt que de le perdre en silence (REV-77).
+    /// </summary>
+    /// <remarks>
+    /// Un agent n'a qu'<b>un</b> corps et donc qu'une autorité de déplacement : une
+    /// macro-action qui démarre annule la marche en cours. Sans cela, la marche et
+    /// la macro déplaçaient le même agent, et l'ordre de marche cassait au tick
+    /// suivant (`path_interrupted`).
+    /// </remarks>
+    public bool TryCancelMoveOrder(
+        ulong agentId,
+        out string commandId,
+        out BlockCoordinate target,
+        out int stepsRemaining)
+    {
+        commandId = string.Empty;
+        target = default;
+        stepsRemaining = 0;
+        if (!_moveOrders.Remove(agentId, out MoveOrderState? order))
+        {
+            return false;
+        }
+
+        commandId = order.CommandId;
+        target = order.Target;
+        stepsRemaining = order.Steps.Length - order.NextStep;
+        return true;
+    }
+
+    /// <summary>
     /// Engagement d'un agent, lu aux deux sources existantes (REV-58) : l'action différée en vol
     /// d'abord, puis l'ordre de déplacement que ce système exécute. Aucun état n'est créé ici.
     /// </summary>

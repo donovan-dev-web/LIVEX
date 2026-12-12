@@ -14,9 +14,13 @@ public sealed class WorldV2FingerprintTests
     // changé le pack, donc le hash, et cinq blocs de pierre sont désormais posés en surcharge
     // près de la zone d'apparition. Anciennes valeurs du 10 décembre 2026 :
     // 5 736 469 057 491 437 186 / 8 854 212 592 826 731 653 / 12 819 276 740 778 726 720.
-    private const ulong Seed12345Hash = 4_944_269_235_643_745_336UL;
-    private const ulong Seed424242Hash = 610_198_352_612_439_893UL;
-    private const ulong Seed999Hash = 4_159_988_830_176_041_141UL;
+    // 12 décembre 2026 (REV-77) : le pack minimal porte `initialResources` (80 piles de 8
+    // galettes, REV-76). L'empreinte de monde dépend du `contentHash` du pack : elle est
+    // re-mesurée ici, deux runs identiques. Anciennes valeurs (REV-43) :
+    // 4 944 269 235 643 745 336 / 610 198 352 612 439 893 / 4 159 988 830 176 041 141.
+    private const ulong Seed12345Hash = 13_022_077_028_325_251_179UL;
+    private const ulong Seed424242Hash = 16_024_789_307_129_025_158UL;
+    private const ulong Seed999Hash = 49_827_160_773_889_158UL;
 
     [Fact]
     public void MinimalPackGeneratesWorldGenVersion2()

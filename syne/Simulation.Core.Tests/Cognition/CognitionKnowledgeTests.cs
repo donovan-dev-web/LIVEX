@@ -104,6 +104,44 @@ public class CognitionKnowledgeTests
     }
 
     [Fact]
+    public void HungryAgentWithoutAKnownSource_GetsNoUnexecutablePursuit()
+    {
+        // REV-77 : sans destination, une poursuite de besoin n'est pas exécutable. La
+        // générer quand même la rendait éligible à l'utilité maximale et figeait
+        // l'agent (1 000 décisions SeekFood sans cible, faim à 100, run REV-76).
+        SimulationOptions options = Options();
+        var catalog = new ActionCatalog(options.Agents.Actions);
+        var stocks = new ResourceStocks(options.Resources);
+        MindState mind = IgnorantAgent(options);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+
+        IReadOnlyList<Goal> goals = DesireFactory.Generate(mind.Needs, 10, [], catalog, stocks, knowledge);
+
+        Assert.DoesNotContain(goals, goal => goal.Kind is DesireKind.SeekFood or DesireKind.SeekWater or DesireKind.SecureFood);
+        Assert.Contains(goals, goal => goal.Kind == DesireKind.Explore);
+    }
+
+    [Fact]
+    public void DiscardedNodeBelief_RemovesTheTarget_WithoutTouchingMemory()
+    {
+        // REV-77 : `source_not_found` dit « rien de perçu là ». La croyance est retirée
+        // (révision négative) ; sans cela, elle redevient la cible au tour suivant.
+        SimulationOptions options = Options();
+        MindState mind = IgnorantAgent(options);
+        BelieveNode(mind, options, "resource-food-1", Self.X, Self.Y, amount: 100.0, tick: 9);
+        CognitionKnowledge before = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        Assert.NotNull(before.TargetFor(DesireKind.SeekFood));
+
+        Assert.True(mind.Beliefs.Discard(
+            "node-resource-food-1",
+            KnowledgeBuilder.NodeStatePredicate));
+        CognitionKnowledge after = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+
+        Assert.Null(after.TargetFor(DesireKind.SeekFood));
+        Assert.False(mind.Beliefs.Discard("node-resource-food-1", KnowledgeBuilder.NodeStatePredicate));
+    }
+
+    [Fact]
     public void BelievedSourceAtHand_ProducesTheTerminalAction_FromTheSameNeeds()
     {
         SimulationOptions options = Options();

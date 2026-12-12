@@ -157,9 +157,25 @@ public static class DesireFactory
             }
 
             DesireKind candidate = ResolveTerminal(kind, catalog, stocks, knowledge, inventory);
+            GoalTarget? target = knowledge?.TargetFor(candidate);
+
+            // Modèle localisé : une poursuite de besoin est un déplacement vers un
+            // lieu ; sans destination, elle n'est pas exécutable (REV-77). Sans ce
+            // garde-fou, la faim produisait un `SeekFood` sans cible, à utilité
+            // maximale, que rien ne pouvait exécuter : l'agent restait immobile, faim
+            // à 100, alors que des piles existaient (1 000 décisions `SeekFood` sans
+            // cible sur les 200 derniers ticks du run REV-76). L'exploration reste
+            // permise sans cible : c'est la prospection, pas une poursuite de lieu.
+            if (knowledge is not null &&
+                candidate is DesireKind.SeekFood or DesireKind.SeekWater or DesireKind.SecureFood &&
+                target is null)
+            {
+                continue;
+            }
+
             if (!active.Contains(candidate) && generated.Add(candidate))
             {
-                goals.Add(new Goal(candidate, tick, knowledge?.TargetFor(candidate)));
+                goals.Add(new Goal(candidate, tick, target));
             }
         }
 

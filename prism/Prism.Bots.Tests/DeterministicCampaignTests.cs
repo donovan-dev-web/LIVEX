@@ -42,16 +42,22 @@ public sealed class DeterministicCampaignTests
     // greedy 172e14bab11e7e7e / 6896049703c9b10a / 0181f2dc0e0c3dc5 ;
     // planner ffde28674bbc6174 / 9ec59c6e8875c763 / 779321ec07449a5f.
     [Theory]
-    [InlineData(1UL, "random", "db708f16a8c13c00")]
+    // 12 décembre 2026 (REV-77) : une commande `Aller` différée rend `Scheduled` au lieu d'être
+    // ré-exécutée (elle recalculait son A* à chaque tick) et le pack minimal porte
+    // `initialResources` (REV-76). Les bots voient des galettes et marchent autrement ; ce sont
+    // des empreintes octets. Re-mesurées sur deux passes identiques. Anciennes valeurs du
+    // 11 décembre : random db708f16a8c13c00 / 17e061c5957c4bb6 / 1549928f8796ca93 ;
+    // greedy seed 1 e6eb632196ef91ef.
+    [InlineData(1UL, "random", "50797c86939602a5")]
     // 9 novembre 2026 : le graphe de déplacement accepte la cellule d'un trou miné (PRISM-102),
     // une station se pose sur le sol de la colonne voisine et le bot outils ne perd plus la
     // chaîne sur `path_not_found`. Greedy et planner bougent, donc leurs empreintes bougent.
-    [InlineData(1UL, "greedy", "e6eb632196ef91ef")]
+    [InlineData(1UL, "greedy", "e399c3454576381b")]
     [InlineData(1UL, "planner", "f71b66e622462bb1")]
-    [InlineData(2UL, "random", "17e061c5957c4bb6")]
+    [InlineData(2UL, "random", "14a3f2d28db142d3")]
     [InlineData(2UL, "greedy", "cc3a278e67606488")]
     [InlineData(2UL, "planner", "39d633039e9cae42")]
-    [InlineData(3UL, "random", "1549928f8796ca93")]
+    [InlineData(3UL, "random", "2449bd0903d2c23b")]
     [InlineData(3UL, "greedy", "b25bd87818c50ddd")]
     [InlineData(3UL, "planner", "b16d7e3fc378aa2f")]
     public void ReducedGoldenCampaignKeepsItsFingerprint(ulong seed, string bot, string expected)

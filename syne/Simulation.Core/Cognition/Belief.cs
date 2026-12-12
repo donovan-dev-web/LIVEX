@@ -184,6 +184,20 @@ public sealed class BeliefSet
     internal void Upsert(Belief belief) => _beliefs[(belief.Fact.Subject, belief.Fact.Predicate)] = belief;
 
     /// <summary>
+    /// Retire la croyance courante sur (sujet, prédicat) — <b>révision négative</b>
+    /// (REV-77) : une observation qui dit « il n'y a rien là » ne se représente pas
+    /// comme une valeur, elle supprime le fait. Le retrait est déterministe : une
+    /// entrée de dictionnaire, aucune itération. Utilisée quand le monde refuse une
+    /// acquisition en <c>source_not_found</c>.
+    /// </summary>
+    public bool Discard(string subject, string predicate)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(subject);
+        ArgumentException.ThrowIfNullOrWhiteSpace(predicate);
+        return _beliefs.Remove((subject, predicate));
+    }
+
+    /// <summary>
     /// Applique une observation :
     /// <list type="bullet">
     /// <item>fait inconnu → création à la confiance du signal ;</item>

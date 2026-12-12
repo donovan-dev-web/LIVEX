@@ -171,6 +171,21 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// suivi de chemin → 0.22.0 (REV-77, 12 décembre 2026) : **altération
+    /// volontaire de trajectoire du chemin couplé uniquement**. (1) Une poursuite
+    /// de besoin sans cible croyue n'est ni générée ni retenue comme objectif :
+    /// elle n'était pas exécutable et figeait l'agent (1 000 décisions `SeekFood`
+    /// sans cible). (2) `Aller` différé n'est plus ré-exécuté (l'ordre était
+    /// recalculé à chaque tick) ; une macro réussie annule la marche en vol
+    /// (`superseded`), donc un seul ordre déplace le corps. (3) Une seule
+    /// commande de chaque `kind` par agent en vol, et `source_not_found` retire
+    /// la croyance du gisement (`DiscardNodeBelief`). Le run de référence couplé
+    /// change : consommation répartie sur 2 000 ticks au lieu de s'arrêter t=506.
+    /// Les empreintes CLI (perception `0x1154163047aa036c`, `stateChecksum`
+    /// `0x9b1846106418c88b`, ablation `0x76d81287deaade07`) sont inchangées :
+    /// le chemin local ne lit aucun de ces points (garde et révision bornées au
+    /// modèle localisé du chemin couplé).
+    ///
     /// survie en mode couplé → 0.21.0 (REV-76, 12 décembre 2026) : **altération
     /// volontaire de trajectoire**, dans le chemin couplé uniquement. Un `Consommer`
     /// accepté par PRISM applique désormais la satisfaction du catalogue SYNE

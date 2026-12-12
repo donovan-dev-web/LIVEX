@@ -9,6 +9,38 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Fixed — **suivi de chemin et cycle de vie d'action en mode couplé (REV-77, 12 décembre 2026)** — engineVersion 0.22.0
+
+- **Un seul ordre déplace le corps.** En couplé, deux systèmes écrivaient la position :
+  l'ordre `Aller` et la macro-action. Une macro réussie annule désormais la marche en vol
+  (`AgentLifecycleSystem.TryCancelMoveOrder`) et publie `action_failed` raison `superseded`.
+  Mesure : `path_interrupted` 29 → 10 sur 2 000 ticks.
+- **`Aller` différé n'est plus ré-exécuté.** `ResolveDeferred` rendait la main en ré-exécutant
+  `Execute` : `StartMoveOrder` recalculait l'A\* et remplaçait l'ordre à chaque tick (même
+  `commandId`, 27 puis 25 pas restants, `action_started` répété). Il rend `Scheduled`.
+- **Une commande de chaque `kind` en vol.** Le dédoublonnage était indexé par agent : une
+  décision d'un autre `kind` écrasait l'entrée et `ObtenirObjet` était réémis pendant son vol
+  (27 `action_already_active` → 12). La clé est `(AgentId, Kind)`, et une macro en vol bloque
+  sa réémission.
+- **Une poursuite de besoin a une destination.** `SeekFood`/`SeekWater`/`SecureFood` sans cible
+  croyue ne sont plus générés ni retenus comme objectifs actifs (agent 6 : 1 000 décisions
+  `SeekFood` sans cible, immobile, faim 100). `Explore` reste permise sans cible.
+- **Révision négative justifiée.** `source_not_found` retire la croyance du gisement
+  (`BeliefSet.Discard`, `CognitionPipeline.DiscardNodeBelief`) **seulement si l'agent était sur
+  la case d'approche** — sinon c'est le déplacement qui a échoué (REV-43).
+- **Run couplé, graine 7, 2 000 ticks, pile complète** : empreinte `67f053b724306cd0` (deux runs
+  identiques), 1 413 déplacements, 424 `action_started` / 413 `action_completed`, 46
+  `superseded`, 34 `item_consumed` réparties jusqu'au tick ~1 200 (REV-76 : 28, arrêt au 506),
+  84 étapes `Take`, 0 `Trade`.
+- **Empreintes locales inchangées** : `stateChecksum` `0x9b1846106418c88b` (×2), `--disable
+  salience` `0x76d81287deaade07`, perception `0x1154163047aa036c`. Le bump MINOR est celui d'une
+  altération volontaire de trajectoire couplée.
+- **Ce qui reste** : la survie n'est pas tenue (soif 100 dès le tick 143, faim 100 pour 7 agents
+  dès 200). Causes : aucune croyance d'eau (0/12 au spawn) et aucune prospection quand un besoin
+  n'a pas de source connue (`Explore` ignore la faim ; `InterruptionTrigger` exige la marge
+  d'utilité). Défaut de décision, distinct du chemin. Rapport :
+  `docs/reviews/REV-77-SUIVI-DE-CHEMIN-2026-12-12.md`.
+
 ### Added — **survie par défaut en mode couplé (REV-76, 12 décembre 2026)** — engineVersion 0.21.0
 
 - **La satisfaction d'une consommation exécutée par PRISM s'applique enfin.** En couplé, SYNE ne

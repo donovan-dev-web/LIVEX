@@ -959,7 +959,17 @@ public static class Program
         // commande du tick. Une commande n'est re-émise que si sa cible change, ou
         // toutes les `PrismCommandRefreshTicks` — sinon PRISM repaie un A* par agent
         // et par tick pour réordonner un trajet identique.
-        var lastCommands = new Dictionary<ulong, (string Kind, string Payload, long Tick)>();
+        // Une entrée par (agent, kind) : trois émetteurs (BDI, recherche et étapes de
+        // production) partagent le write-back. Une seule entrée par agent laissait un
+        // `prospect-*` écraser l'`Aller` mémorisé, qui repartait alors chaque tick
+        // (constat REV-77 : deux `action_started` pour la même commande à 520 et 521).
+        var lastCommands = new Dictionary<(ulong AgentId, string Kind), (string Payload, long Tick)>();
+        // Macro-action en vol par agent (REV-77) : une acquisition dure des dizaines de
+        // ticks ; la réémettre pendant ce temps ne fait que la faire refuser
+        // (`action_already_active`). On la réémet quand PRISM a publié son issue.
+        // La cible crue est portée avec la commande : un refus `source_not_found`
+        // retire cette croyance (révision négative, AGENT_INTERFACE §5).
+        var pendingMacro = new Dictionary<ulong, (string CommandId, string? Label, PrismBlockPosition? Hint)>();
         // Consommations en vol (REV-76) : la satisfaction d'un `Consommer` exécuté par
         // PRISM s'applique quand l'hôte publie `action_completed` pour cette commande.
         var pendingConsumption = new Dictionary<string, (ulong AgentId, DesireKind Kind)>(StringComparer.Ordinal);
@@ -1152,16 +1162,16 @@ public static class Program
                             TryMapSearchCommand(tick, decision.EntityId, missingItem, out CommandEnvelope? searchCommand))
                         {
                             string searchPayload = searchCommand!.Payload.GetRawText();
-                            if (lastCommands.TryGetValue(searchCommand.AgentId, out var lastSearch) &&
-                                lastSearch.Kind == searchCommand.Kind &&
+                            if (lastCommands.TryGetValue(
+                                    (searchCommand.AgentId, searchCommand.Kind),
+                                    out var lastSearch) &&
                                 string.Equals(lastSearch.Payload, searchPayload, StringComparison.Ordinal) &&
                                 tick - lastSearch.Tick < PrismCommandRefreshTicks)
                             {
                                 continue;
                             }
 
-                            lastCommands[searchCommand.AgentId] = (
-                                searchCommand.Kind,
+                            lastCommands[(searchCommand.AgentId, searchCommand.Kind)] = (
                                 searchPayload,
                                 tick);
                             commands.Add(searchCommand);
@@ -1251,9 +1261,13 @@ public static class Program
                         continue;
                     }
 
+                    if (command.Kind == "ObtenirObjet" && pendingMacro.ContainsKey(command.AgentId))
+                    {
+                        continue;
+                    }
+
                     string payload = command.Payload.GetRawText();
-                    if (lastCommands.TryGetValue(command.AgentId, out var previous) &&
-                        previous.Kind == command.Kind &&
+                    if (lastCommands.TryGetValue((command.AgentId, command.Kind), out var previous) &&
                         string.Equals(previous.Payload, payload, StringComparison.Ordinal) &&
                         tick - previous.Tick < PrismCommandRefreshTicks)
                     {
@@ -1266,7 +1280,15 @@ public static class Program
                         continue;
                     }
 
-                    lastCommands[command.AgentId] = (command.Kind, payload, tick);
+                    lastCommands[(command.AgentId, command.Kind)] = (payload, tick);
+                    if (command.Kind == "ObtenirObjet")
+                    {
+                        pendingMacro[command.AgentId] = (
+                            command.CommandId,
+                            decision.Target?.Label,
+                            decision.Target is { } aimedTarget ? MapApproachCell(aimedTarget.Position) : null);
+                    }
+
                     if (decision.Chosen is DesireKind.Eat or DesireKind.Drink)
                     {
                         pendingConsumption[command.CommandId] = (command.AgentId, decision.Chosen);
@@ -1377,6 +1399,43 @@ public static class Program
                                     reasonElement.ValueKind == JsonValueKind.String
                         ? reasonElement.GetString()!
                         : string.Empty;
+
+                    // Issue d'une acquisition en vol (REV-77) : la macro est terminée ou
+                    // refusée, la prochaine décision peut en émettre une autre. Un refus
+                    // `source_not_found` dit « je ne perçois rien à cet endroit » : la
+                    // croyance sur ce gisement est retirée, sinon l'agent le redemande
+                    // toutes les 300 ticks (mesuré : 5 refus sur le même nœud).
+                    if (pendingMacro.Count > 0 &&
+                        envelope.Kind is "action_completed" or "action_failed" &&
+                        envelope.Payload.ValueKind == JsonValueKind.Object &&
+                        envelope.Payload.TryGetProperty("commandId", out JsonElement macroIdElement) &&
+                        macroIdElement.ValueKind == JsonValueKind.String &&
+                        macroIdElement.GetString() is { } macroCommandId)
+                    {
+                        foreach ((ulong done, (string commandId, string? label, PrismBlockPosition? hintCell)) in pendingMacro
+                                     .Where(pair => string.Equals(pair.Value.CommandId, macroCommandId, StringComparison.Ordinal))
+                                     .ToList())
+                        {
+                            // REV-43 sépare deux causes : (a) l'agent n'était pas sur la case
+                            // d'approche ; (b) il y était et ne perçoit rien. Seule (b) dit que le
+                            // gisement n'est plus là — en (a), la croyance reste vraie, c'est le
+                            // déplacement qui a échoué. Réviser dans le cas (a) supprimait des
+                            // piles réelles (mesuré : 34 → 23 consommations).
+                            bool onApproachCell =
+                                hintCell is { } hint &&
+                                selfFeet.TryGetValue(done, out PrismBlockPosition feetNow) &&
+                                feetNow.X == hint.X &&
+                                feetNow.Y == hint.Y;
+                            if (string.Equals(reason, "source_not_found", StringComparison.Ordinal) &&
+                                label is not null &&
+                                onApproachCell)
+                            {
+                                loop?.Cognition.DiscardNodeBelief(done, label);
+                            }
+
+                            pendingMacro.Remove(done);
+                        }
+                    }
 
                     // Consommation exécutée par PRISM (REV-76) : la faim ou la soif
                     // baisse quand l'hôte confirme le `Consommer`, pas à l'émission de

@@ -254,3 +254,9 @@ plus simple qui rend le run jouable, et il est réversible sans code :
    refusées avant de conclure quoi que ce soit sur l'échange.
 3. La survie ne tient pas 2 000 ticks avec ce contenu : à rouvrir quand (1) est corrigé, sans
    toucher aux vitesses de faim/soif.
+
+> **Suite traitée (REV-77, 12 décembre 2026)** : les points 1 et 3 sont corrigés à la racine —
+> deux autorités de déplacement sur le même corps (`Aller` différé ré-exécuté, macro qui
+> n'annule pas la marche), poursuite sans destination gardée comme objectif, `source_not_found`
+> qui ne révisait pas la croyance. Voir `docs/reviews/REV-77-SUIVI-DE-CHEMIN-2026-12-12.md`.
+> Le point 2 (`Trade`) n'est pas traité : il reste à instrumenter.

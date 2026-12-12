@@ -46,7 +46,12 @@ public sealed class R1CampaignTests
         // de niveau octets : elle hashe le flux publié, donc un ajout additif la déplace par construction.
         // L'empreinte de trajectoire ne bouge pas (test dans `TwoLevelFingerprintTests`) : les bots ne
         // lisent que position, abri et inventaire. Re-mesurée une fois, avec la campagne réduite.
-        Assert.Equal("2c53464d30df3a77", first.Run.FingerprintHex);
+        // 12 décembre 2026 (REV-76/REV-77) : le pack minimal porte `initialResources` (80 piles
+        // de 8 galettes) et une commande `Aller` différée n'est plus relancée à chaque tick ;
+        // les agents de la campagne croisent les piles, l'empreinte octets bouge. Re-mesurée
+        // sur deux passes identiques. Ancienne valeur du 12 décembre (PRISM-145) :
+        // 2c53464d30df3a77.
+        Assert.Equal("fb3a7f3b4c9d5de2", first.Run.FingerprintHex);
         Assert.Equal(R1Campaign.Chains.Count, first.Agents.Count);
         Assert.Contains(first.Agents, agent => agent.Chain == "tools");
         Assert.Contains(first.Agents, agent => agent.Chain == "agriculture");

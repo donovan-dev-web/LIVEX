@@ -148,6 +148,33 @@ public sealed class AgentLifecycleCommandHandler : IWorldCommandHandler
         };
     }
 
+    /// <summary>
+    /// Résout un `Aller` différé <b>sans relancer l'ordre</b> (REV-77).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// `Aller` applique son effet au dispatch : l'ordre de déplacement existe et son
+    /// issue est publiée par `AdvanceMoveOrders`. Le résolveur par défaut ré-exécute
+    /// la commande ; pour `Aller`, cela recalculait un A* et <b>remplaçait l'ordre
+    /// en cours</b> à chaque tick (mesuré : deux `action_started` de la même commande
+    /// aux ticks 520 et 521, longueur de chemin 27 puis 25).
+    /// </para>
+    /// <para>
+    /// L'accusé est répété (`action_started`, même commandId) : l'ordre, lui, n'est
+    /// plus touché et va jusqu'à son terme.
+    /// </para>
+    /// </remarks>
+    public CommandExecutionResult ResolveDeferred(CommandEnvelope command, WorldTickContext context)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        ArgumentNullException.ThrowIfNull(context);
+        return command.Kind == "Aller"
+            ? CommandExecutionResult.Scheduled(JsonSerializer.SerializeToElement(
+                new { accepted = true, completed = false },
+                ProtocolJson.Options))
+            : Execute(command, context);
+    }
+
     private CommandExecutionResult StartMove(CommandEnvelope command)
     {
         if (!TryReadTarget(command.Payload, out var target))

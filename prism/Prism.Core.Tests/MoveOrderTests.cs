@@ -124,6 +124,39 @@ public sealed class MoveOrderTests
     }
 
     [Fact]
+    public void CancellingTheOrderStopsTheBodyAndReportsWhatWasDropped()
+    {
+        // REV-77 : une macro-action qui prend le corps annule la marche en vol. L'annulation
+        // doit rendre la commande, la destination et le reste du chemin, et ne plus déplacer
+        // l'agent au tick suivant — sinon le chemin casse une seconde fois.
+        var world = CreateFlatWorld(6, 1);
+        var lifecycle = CreateLifecycle(world);
+        lifecycle.Incarnate(7, AgentPosition.AtCell(0, 0, 5), new AgentBodyProfile());
+        Assert.True(lifecycle.StartMoveOrder(
+            7,
+            "move-cancelled",
+            new BlockCoordinate(5, 0, 5),
+            out _,
+            out _));
+
+        lifecycle.BeginTick(0);
+        Assert.Empty(lifecycle.AdvanceMoveOrders());
+        Assert.Equal(1, Assert.Single(lifecycle.SnapshotAgents()).Position.CellX);
+
+        Assert.True(lifecycle.TryCancelMoveOrder(7, out var commandId, out var target, out var remaining));
+        Assert.Equal("move-cancelled", commandId);
+        Assert.Equal(new BlockCoordinate(5, 0, 5), target);
+        Assert.Equal(4, remaining);
+        Assert.Equal(0, lifecycle.MoveOrderCount);
+
+        lifecycle.BeginTick(1);
+        Assert.Empty(lifecycle.AdvanceMoveOrders());
+        Assert.Equal(1, Assert.Single(lifecycle.SnapshotAgents()).Position.CellX);
+
+        Assert.False(lifecycle.TryCancelMoveOrder(7, out _, out _, out _));
+    }
+
+    [Fact]
     public void MoveOrderWalksSeveralStepsInOneTickWhenTheBudgetAllows()
     {
         var world = CreateFlatWorld(6, 1);

@@ -135,6 +135,38 @@ public sealed class MacroActionCommandHandler : IWorldCommandHandler
                 return CommandExecutionResult.Failure("unknown_command");
         }
 
+        // Une macro-action prend possession du corps (REV-77) : l'ordre de marche
+        // encore en vol est annulé et son échec est publié (`superseded`). Sans cela,
+        // la marche et la macro déplaçaient le même agent, et l'ordre de marche
+        // cassait au tick suivant (`path_interrupted`).
+        if (result.Succeeded &&
+            _lifecycle.TryCancelMoveOrder(
+                command.AgentId,
+                out string walkCommandId,
+                out BlockCoordinate walkTarget,
+                out int walkRemaining))
+        {
+            context.AddEvent(new EventEnvelope(
+                ProtocolVersion.Current.ToString(),
+                context.Tick,
+                $"{walkCommandId}:move:{context.Tick}",
+                "action_failed",
+                command.AgentId,
+                JsonSerializer.SerializeToElement(
+                    new
+                    {
+                        commandId = walkCommandId,
+                        reason = "superseded",
+                        result = new
+                        {
+                            completed = false,
+                            stepsRemaining = walkRemaining,
+                            target = walkTarget,
+                        },
+                    },
+                    ProtocolJson.Options)));
+        }
+
         // Sonde temporaire REV-43 (reprise du 11 décembre 2026) : inerte hors
         // `LIVEX_STONE_PROBE`. Elle écrit la vérité du monde au dispatch, pour
         // départager la position crue de SYNE et la perception réelle du bloc.

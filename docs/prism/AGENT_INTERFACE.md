@@ -89,6 +89,41 @@ Restent à câbler : `FabriquerMacro`/`Cultiver` (chaînes de production),
 décision SYNE ne les produit aujourd'hui — ce sont les désirs correspondants qui
 manquent, pas le vocabulaire PRISM.
 
+### 5.2 Propriété du mouvement et cycle de vie d'une action
+
+Une action PRISM a une durée : `action_started` à l'acceptation, puis **une seule**
+issue (`action_completed`, ou `action_failed` avec un `reason`). Un corps ne reçoit
+qu'un ordre de déplacement à la fois ; cette règle est appliquée par l'hôte, pas par
+la politesse de l'appelant.
+
+**Déplacement (`Aller`).** La commande crée un ordre de marche et son chemin
+(`StartMoveOrder`) : case d'approche calculée par A* 2D (repli sur un voisin libre si
+la case exacte est occupée), puis une case par tick. `ResolveDeferred` répond
+`Scheduled` : une commande `Aller` différée n'est **pas ré-exécutée** — la ré-exécuter
+recalculait l'ordre à chaque tick et remplaçait le chemin en cours (même `commandId`,
+27 puis 25 cases restantes, `action_started` répété ; mesuré REV-77). L'ordre publie
+`action_completed` à l'arrivée ; `path_interrupted` si le corps a bougé autrement que
+par cet ordre, `superseded` si une autre autorité a pris le corps.
+
+**Macro-action (`ObtenirObjet`, `FabriquerMacro`, …).** Une macro réussie **prend
+possession du corps** : elle annule la marche en vol de l'agent et publie
+`action_failed`/`superseded` pour l'ordre annulé. Sans cette règle, la marche
+continuait pendant que la macro déplaçait le même corps et le chemin cassait au tick
+suivant (ordre `Aller` lancé t=72, cassé t=73 le tick d'un pas de macro ; agent 11
+cassé t=90 juste après une macro terminée t=89 ; mesuré REV-77).
+
+**Ce que SYNE doit respecter.** Une seule commande de chaque `kind` en vol par agent ;
+une macro `ObtenirObjet` n'est pas réémise avant son issue (sinon l'hôte la refuse en
+série `action_already_active`). Le `commandId` est la seule clé de corrélation : une
+issue ne s'attribue qu'à la commande effectivement émise.
+
+**Révision de croyance.** Un refus `source_not_found` a deux causes (REV-43) :
+(a) l'agent n'était pas sur la case d'approche ; (b) il y était et ne perçoit rien.
+Seul (b) dit que le gisement n'est plus là : SYNE retire alors la croyance
+(`DiscardNodeBelief`) au lieu de la laisser décroître. En (a) la croyance reste
+vraie — c'est le déplacement qui a échoué — et la retirer supprimait des piles
+réelles (mesuré REV-77 : 34 → 23 consommations).
+
 ## 6. Communication et groupes
 
 - Communication par pulsations : inchangée dans SYNE ; le rayon V2 est **50 blocs** (distance horizontale, non occultée en V2) calculé sur les positions du tick précédent.
@@ -120,6 +155,7 @@ Choix GOAP vs HTN : **tranché** par [SYNE ADR-019](../syne/adr/ADR-019-planific
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 12 décembre 2026 | **§5.2 ajoutée** : propriété du mouvement (un seul ordre par corps), `Aller` différé non ré-exécuté, macro qui annule la marche (`superseded`), une commande de chaque `kind` en vol, révision négative sur `source_not_found` | Le run couplé REV-76 montrait deux autorités de déplacement sur le même corps (`path_interrupted`) et une macro réémise pendant son vol (`action_already_active`) |
 | 6 novembre 2026 | **§5.1 ajoutée** : ce que SYNE émet réellement depuis l'étape 3b — `ObtenirObjet` (tag `edible`) pour la faim, `Consommer { item }` pour manger un objet porté identifié, `Aller` en repli ; objets comestibles au sol nommés `resource-food-<id>` | Le document décrivait la cible (macro-actions + indice) sans dire ce qui était branché, et la faim n'aboutissait pas en mode couplé |
 | 3 novembre 2026 | Vocabulaire des macro-actions aligné (`FabriquerMacro`, `DemarrerChantier`) | Audit de cohérence avec le code |
 | 2 novembre 2026 | Ajout du client HTTP lockstep ; mapping d'actions et extraction du monde restent ouverts | SYNE-210/220 |
