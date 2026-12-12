@@ -955,10 +955,24 @@ public sealed class AgentLifecycleSystem
         }
 
         EnsureRevisionAvailable();
-        if (!_groundItems.TryTake(groundItemId, quantity, out var removed) ||
-            !agent.Inventory.TryAddStacks([removed]))
+        if (!_groundItems.TryTake(groundItemId, quantity, out var removed))
         {
-            throw new InvalidOperationException("Ground-item pickup changed after successful preflight.");
+            // Course normale entre deux agents sur la même pile (REV-76) : le
+            // contrôle ci-dessus a lu la quantité d'avant le prélèvement de
+            // l'autre. Refus attribué à la commande (`item_missing`), jamais une
+            // exception : mesuré le 12 décembre 2026, un `Take` concurrent tuait
+            // l'hôte à HTTP 500 au tick 614 du run couplé.
+            errorCode = "item_missing";
+            return false;
+        }
+
+        if (!agent.Inventory.TryAddStacks([removed]))
+        {
+            // Invariant d'inventaire : rendre la pile au sol plutôt que de perdre
+            // de la matière, et refuser la prise avec un code lisible.
+            _groundItems.AddItem(removed, groundItem.Position);
+            errorCode = "capacity_reached";
+            return false;
         }
 
         _revision++;

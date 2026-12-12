@@ -18,5 +18,8 @@
   "granary": { "decaySlowdownPermille": 500 },
   "mastery": { "gainPerActionPermille": 5, "maxSpeedupPermille": 500 },
   "updates": { "enabled": 1, "randomTicksPerRegionPerTick": 3, "grassSpreadChancePermille": 100 },
-  "wear": { "structure": { "decayPerTickPermille": 0 } }
+  "wear": { "structure": { "decayPerTickPermille": 0 } },
+  "initialResources": [
+    { "id": "default-flatbread", "item": "flatbread", "quantity": 8, "count": 80, "area": [16, 16, 224, 224] }
+  ]
 }

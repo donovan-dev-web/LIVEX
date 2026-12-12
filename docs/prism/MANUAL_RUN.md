@@ -68,7 +68,7 @@ L'hôte démarre en `idle` : il ne génère rien tant qu'on ne lui donne pas un 
 ```bash
 # Hash du pack (le programme l'imprime et sort) :
 cd prism && dotnet run --project Prism.Host -- --content-hash content/minimal
-# → 4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F
+# → 2E117BAC5DFA56A5DB420B4491EADEC30CE083111F9CBF190E51C26EF43DFB7C
 ```
 
 ```bash
@@ -77,7 +77,7 @@ curl -s http://127.0.0.1:8131/health/ready   # 503 {"error":"not_ready"} tant qu
 curl -s -X POST -H "Content-Type: application/json" \
   -H "X-LIVEX-Session-Token: dev" \
   -d '{"seed":12345,
-       "contentHash":"4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F",
+       "contentHash":"2E117BAC5DFA56A5DB420B4491EADEC30CE083111F9CBF190E51C26EF43DFB7C",
        "contentDirectory":"'$PWD'/content/minimal"}' \
   http://127.0.0.1:8131/control/prepare
 
@@ -142,6 +142,41 @@ Un `Ctrl+C` dans le terminal de l'hôte reste possible : les checkpoints sont é
 ## 5. SYNE + PRISM couplés
 
 La procédure complète (hôte PRISM + client SYNE avec `--prism-url`, `--prism-agents`, `--prism-ticks`, `--prism-content-hash`) est décrite dans [`G5-R3-PROCEDURE.md`](G5-R3-PROCEDURE.md) §« Terminal 1 / Terminal 2 ». Elle sert aux runs de référence R2/R3, pas à l'affichage : aucun viewer n'y est branché.
+
+### 5.1 Recette de survie par défaut (REV-76)
+
+Le pack par défaut (`prism/content/minimal`) contient de la nourriture et de l'eau buvable ;
+cette recette vérifie qu'une population de 12 agents mange et boit sur un run complet. Le hash du
+pack se lit à la source, jamais recopié :
+
+```bash
+HASH=$(dotnet prism/Prism.Host/bin/Release/net10.0/prism-host.dll --content-hash prism/content/minimal)
+
+# terminal 1 : hôte, contenu par défaut explicite
+LIVEX_SESSION_TOKEN=dev dotnet prism/Prism.Host/bin/Release/net10.0/prism-host.dll \
+  --control-port 5391 --read-port 5392 --content prism/content/minimal \
+  --work-dir /tmp/livex/work --log-dir /tmp/livex/logs \
+  --instance-id survivre --correlation-id survivre --headless
+
+# terminal 2 : SYNE pilote, pile complète, aucun drapeau de désactivation
+LIVEX_SESSION_TOKEN=dev dotnet syne/Simulation.Console/bin/Release/net10.0/Simulation.Console.dll \
+  --prism-url http://127.0.0.1:5391 --prism-agents 12 --prism-ticks 2000 \
+  --prism-seed 7 --prism-content-hash "$HASH" --prism-content-dir prism/content/minimal \
+  --prism-ticks-per-second 0
+```
+
+SYNE écrit alors dans sa console le diagnostic du contenu (`N gisement(s) dont N buvable(s)`),
+puis les décisions (`Eat`, `Drink`, `SecureFood`) et les issues PRISM. Le flux d'observabilité
+(`ws://127.0.0.1:5180/`) publie, par tick, les besoins des agents et les événements
+`plan_changed`/`message_sent` ; c'est la source des relevés de REV-76. Les commandes réellement
+exécutées et les événements `item_consumed` se lisent sur le flux de lecture PRISM
+(`ws://127.0.0.1:5392/data/read`).
+
+Un agent boit depuis la **rive** : ses pieds sont un niveau au-dessus du bloc d'eau, ce que
+`ConsumptionSystem.DrinkFromSource` accepte (cube 3×3×3) et ce que SYNE traduit en case
+d'approche (`PrismResourceSites`). Si aucun agent ne boit, vérifier d'abord que le diagnostic
+annonce des gisements buvables — un pack sans `water` ou un monde sans rive reproducible se lit
+comme `0 buvable(s)`, jamais comme un succès.
 
 Pour regarder un run couplé, ajouter un viewer sur le flux de l'hôte :
 

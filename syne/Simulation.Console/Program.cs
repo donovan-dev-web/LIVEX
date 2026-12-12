@@ -528,6 +528,9 @@ public static class Program
             Environment.GetEnvironmentVariable("PRISM_DEBUG_PRODUCTION") == "1";
         var emptyCarried = new Dictionary<string, int>(StringComparer.Ordinal);
         int agents = cli.PrismAgents ?? 0;
+        // Grille de monde PRISM conservée hors du bloc d'incarnation : le pont a
+        // besoin du niveau des pieds d'une case pour l'indice d'acquisition (REV-76).
+        PrismWorldGrid? prismGrid = null;
         if (agents > 0)
         {
             // ADR-013 : le monde SYNE *est* la grille PRISM. Dimensions et cases
@@ -554,6 +557,7 @@ public static class Program
             // de PRISM, et une cadence qui ralentissait les désirs sans
             // contrepartie côté PRISM).
             SimulationOptions options = ResolveOptions(cli);
+            prismGrid = worldGrid;
             options.World.ExternalWorld = true;
             options.Agents.InitialCount = agents;
             options.Random.Seed = cli.PrismSeed ?? restoredSeed ?? 1UL;
@@ -721,13 +725,23 @@ public static class Program
             System.Console.WriteLine($"SYNE — snapshot couplé : {path} (tick {tick})");
         };
 
-        // Position SYNE → case PRISM d'approche. L'altitude n'entre pas dans le
-        // cheminement PRISM (A* en 2D, `StartMoveOrder` ne contrôle que x/y), elle
-        // n'est donc pas devinée ici ; seule une consommation porte un z exact.
-        PrismBlockPosition MapApproachCell(Position position) => new(
-            WorldSpace.BlockOf(position.X),
-            WorldSpace.BlockOf(position.Y),
-            0);
+        // Position SYNE → case PRISM d'approche. Le cheminement PRISM est un A* en 2D
+        // (`StartMoveOrder` ne contrôle que x/y), mais l'indice d'acquisition
+        // (`ObtenirObjet`, champ `hint`) est comparé en Manhattan **3D** par l'hôte
+        // (`MacroActionSystem.IsWithinHint`). Une altitude nulle faisait donc refuser
+        // toute acquisition de nourriture en `source_not_found` : mesuré 35 refus sur
+        // 38 tentatives, `hint=127,136,0` pour un agent à z=37 (REV-76, 12 décembre 2026).
+        // L'altitude est le niveau des pieds de la colonne visée, celui où un objet au
+        // sol repose ; une consommation, elle, garde le z exact du bloc source.
+        PrismBlockPosition MapApproachCell(Position position)
+        {
+            int x = WorldSpace.BlockOf(position.X);
+            int y = WorldSpace.BlockOf(position.Y);
+            return new PrismBlockPosition(
+                x,
+                y,
+                prismGrid is not null && prismGrid.TryFeetZ(x, y, out int feetZ) ? feetZ : 0);
+        }
 
         // Boire : la cible cognitive est la case d'approche, le bloc à viser est le
         // bloc d'eau lui-même (adjacence à distance 1 côté PRISM).
@@ -946,6 +960,9 @@ public static class Program
         // toutes les `PrismCommandRefreshTicks` — sinon PRISM repaie un A* par agent
         // et par tick pour réordonner un trajet identique.
         var lastCommands = new Dictionary<ulong, (string Kind, string Payload, long Tick)>();
+        // Consommations en vol (REV-76) : la satisfaction d'un `Consommer` exécuté par
+        // PRISM s'applique quand l'hôte publie `action_completed` pour cette commande.
+        var pendingConsumption = new Dictionary<string, (ulong AgentId, DesireKind Kind)>(StringComparer.Ordinal);
         // Inventaire observé par agent (étape 3b) : la seule source honnête de « ce
         // que je porte » en mode couplé, puisque l'inventaire local n'est pas autoritaire.
         var carriedItems = new Dictionary<ulong, IReadOnlyList<ushort>>();
@@ -1250,6 +1267,11 @@ public static class Program
                     }
 
                     lastCommands[command.AgentId] = (command.Kind, payload, tick);
+                    if (decision.Chosen is DesireKind.Eat or DesireKind.Drink)
+                    {
+                        pendingConsumption[command.CommandId] = (command.AgentId, decision.Chosen);
+                    }
+
                     commands.Add(command);
                     commandsSent++;
                 }
@@ -1355,6 +1377,26 @@ public static class Program
                                     reasonElement.ValueKind == JsonValueKind.String
                         ? reasonElement.GetString()!
                         : string.Empty;
+
+                    // Consommation exécutée par PRISM (REV-76) : la faim ou la soif
+                    // baisse quand l'hôte confirme le `Consommer`, pas à l'émission de
+                    // la commande. Une commande refusée sort de l'attente sans effet.
+                    if (envelope.Payload.ValueKind == JsonValueKind.Object &&
+                        envelope.Payload.TryGetProperty("commandId", out JsonElement consumedIdElement) &&
+                        consumedIdElement.ValueKind == JsonValueKind.String &&
+                        consumedIdElement.GetString() is { } consumedCommandId &&
+                        pendingConsumption.TryGetValue(consumedCommandId, out var consumption))
+                    {
+                        if (envelope.Kind == "action_completed")
+                        {
+                            loop?.Cognition.ApplyExternalConsumption(consumption.AgentId, consumption.Kind);
+                        }
+
+                        if (envelope.Kind is "action_completed" or "action_failed")
+                        {
+                            pendingConsumption.Remove(consumedCommandId);
+                        }
+                    }
 
                     // Une commande de production n'avance que sur un fait publié :
                     // la **fin** d'une macro-action franchit l'étape, `action_failed`

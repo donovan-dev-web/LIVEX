@@ -84,6 +84,15 @@ Chaîne de traçabilité : `Action ← Intention ← Objectif ← Besoin ← Cro
 
 **Interruptions (implémenté)** : déclencheur **centralisé** `InterruptionTrigger` (SYNE-043) — unique point « l'action en cours est-elle interrompue ? » évalué à tout tick, y compris hors délibération : besoin critique (faim > 85 → **Eat** si réserve disponible, sinon SeekFood ; énergie < 10 → Rest) et utilité supérieure de > 10 (`interruption.utilityExcessMargin`) vs utilité de l'action courante (même formule que la délibération). Aucune consommation de PRNG (déterminisme, DETERMINISM.md §3).
 
+**Mode couplé (REV-76, 12 décembre 2026)** : SYNE ne passe pas par `ActionExecutor`. PRISM
+exécute `Consommer` et publie `item_consumed` / `action_completed` ; SYNE applique alors la
+satisfaction du **catalogue d'actions** (`CognitionPipeline.ApplyExternalConsumption`, 30 points
+par `Eat`/`Drink` par défaut) au moment où la commande est confirmée, jamais à son émission — une
+commande refusée ne rend donc rien. Le montant reste une propriété de la cognition : le pack de
+contenu déclare ce qui se mange et ce qui se boit, pas combien cela rassasie un esprit. Sans cet
+appel, la faim et la soif montaient à 100 et n'en redescendaient plus malgré 1 391 décisions
+`Eat` (REV-76).
+
 (Monographie §3.13, §3.14)
 
 ## 7. DecisionRecord (trace)

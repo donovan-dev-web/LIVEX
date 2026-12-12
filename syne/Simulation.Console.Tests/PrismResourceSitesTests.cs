@@ -176,12 +176,31 @@ public sealed class PrismResourceSitesTests
     [Fact]
     public void Build_SkipsBuriedWaterWhoseOnlyNeighboursAreHigher()
     {
-        // Nappe enterrée (contenu `minimal` : la mer est à 26 sous un plateau à 56) :
-        // le bloc d'eau n'a aucun voisin praticable à son niveau, donc `Consommer`
-        // serait refusé `not_adjacent`. Un bloc inatteignable n'est pas un gisement.
+        // Nappe enterrée : le voisin praticable est à 29 niveaux au-dessus du bloc,
+        // bien au-delà du cube d'adjacence de PRISM, donc `Consommer` serait refusé
+        // `not_adjacent`. Un bloc inatteignable n'est pas un gisement.
         PrismWorldGrid grid = Grid(8, 8, surfaceZ: 40, (3, 3, 11, WaterMaterialId));
 
         Assert.Equal(0, PrismResourceSites.Build(grid, Materials()).Count);
+    }
+
+    [Fact]
+    public void Build_AcceptsARiverBankOneLevelAboveTheWater()
+    {
+        // Rive naturelle du pack minimal (REV-76) : le bloc d'eau affleure au niveau
+        // de la surface (z = 10) et la colonne voisine a ses pieds à 11 — un niveau
+        // au-dessus, dans le cube 3×3×3 que `Consommer` accepte. Sans cette
+        // tolérance, la mer et les lacs ne portaient aucun gisement buvable.
+        PrismWorldGrid grid = Grid(8, 8, surfaceZ: 10, (3, 3, 10, WaterMaterialId));
+
+        PrismResourceSites sites = PrismResourceSites.Build(grid, Materials());
+
+        ResourceNode node = Assert.Single(sites.Nodes);
+        Assert.Equal(ResourceKind.Water, node.Kind);
+        Assert.Equal(new Position(3.5, 2.5), node.Position);
+        Assert.Equal(1, sites.DrinkableCount);
+        Assert.True(sites.TrySource(node.Id, out PrismBlockPosition source));
+        Assert.Equal(new PrismBlockPosition(3, 3, 10), source);
     }
 
     [Fact]

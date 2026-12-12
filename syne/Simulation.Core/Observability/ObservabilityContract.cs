@@ -171,6 +171,17 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// survie en mode couplé → 0.21.0 (REV-76, 12 décembre 2026) : **altération
+    /// volontaire de trajectoire**, dans le chemin couplé uniquement. Un `Consommer`
+    /// accepté par PRISM applique désormais la satisfaction du catalogue SYNE
+    /// (`ApplyExternalConsumption`), l'indice d'acquisition porte le niveau des pieds
+    /// de la case crue (les 3D de `IsWithinHint`) et une rive un niveau au-dessus de
+    /// l'eau est un gisement buvable (`PrismResourceSites`). Le run de référence
+    /// couplé change : faim et soif redescendent, `Eat`/`Drink`/`SecureFood`
+    /// s'exécutent. Les empreintes CLI (perception `0x1154163047aa036c`,
+    /// `stateChecksum` `0x9b1846106418c88b`, ablation `0x76d81287deaade07`) sont
+    /// inchangées : le chemin local ne lit aucun de ces trois points.
+    ///
     /// pile complète par défaut → 0.20.0 (REV-73, 12 décembre 2026) :
     /// **altération volontaire de trajectoire**. La configuration de référence
     /// n'est plus un profil appauvri : `agents.knowledge` (avec ses deux recettes

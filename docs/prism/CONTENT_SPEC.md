@@ -195,6 +195,40 @@ Le tag `fuel` couvre `log`, `plank` et `coal` dans le pack v0 : une recette qui 
 
 **Origine des graines.** Miner `grass` donne une `wheat_seed` avec probabilité `chancePermille` (hasard à compteur sur `(position, tick)`) : le premier cycle agricole est amorçable sans bloc supplémentaire. Le pack minimal la fixe à **1 000 ‰** (une graine par bloc d'herbe miné) pour que la chaîne agricole soit déterministe, comme les filons de fer exposés garantis par les sites d'apparition.
 
+### 5.1 Nourriture et eau du pack par défaut (REV-76, 12 décembre 2026)
+
+Le pack `minimal` est celui que l'hôte PRISM compile **quand aucun `--content` n'est donné**
+(`prism/Prism.Host/Program.cs`, résolution `content/minimal`). Il porte maintenant une réserve
+de nourriture de départ, déclarée dans `prism/content/minimal/params.json` :
+
+```json
+{ "id": "default-flatbread", "item": "flatbread", "quantity": 8, "count": 80, "area": [16, 16, 224, 224] }
+```
+
+| Élément | Valeur | Rôle |
+| :-- | :-- | :-- |
+| Piles | 80 | réparties sur `[16, 16, 224, 224]` par le flux déterministe du champ |
+| Quantité par pile | 8 | 640 galettes au total |
+| Fraîcheur | `shelfLifeTicks` 2 400 | tient les 2 000 ticks d'un run de référence |
+
+**Pourquoi 640.** `agents.needs.hungerRate` vaut 0,5 point/tick : 12 agents × 2 000 ticks
+= 12 000 points de faim, et une consommation `Eat` rend 30 points
+(`agents.actions.catalog.eat.hungerRecovery`) → environ 400 consommations. 640 laisse 60 % de
+marge pour les trajets, les piles non trouvées et les agents qui n'ont pas faim. Sans cette
+réserve, le désir `SecureFood` n'avait aucune cible et la faim montait à 100 sans jamais
+redescendre (REV-74).
+
+**L'eau n'est pas une pile d'objets.** Elle vient de la génération du monde (couche 5,
+`seaLevelZ = 26`, bassins et lacs). Le pack minimal déclare `water` avec le tag `drinkable`
+(`materials/base.json`) et l'effet `drink_water` (`effects/food.json`) ; un agent boit depuis la
+rive, ses pieds étant **un niveau au-dessus** du bloc d'eau — la colonne d'herbe au niveau marin
+partage sa face avec l'eau (`WORLD_GENERATION.md` §3.2). Le volume d'eau n'est pas consommé.
+
+**Changer.** Éditer `initialResources` pour la nourriture, `effects/food.json` pour les valeurs,
+ou la génération pour l'eau. La densité des ressources et la durée de run de référence sont des
+décisions de Donovan : les valeurs ci-dessus sont les plus simples qui rendent le run jouable,
+et elles sont **réversibles** (aucun code de SYNE ne les suppose).
+
 ## 6. Règles transversales
 
 | Règle | Contenu | Voir |

@@ -18,12 +18,18 @@ namespace Simulation.Console.Integration;
 /// donc la case praticable voisine, pas le bloc lui-même.
 /// </para>
 /// <para>
-/// La case d'approche doit être à la <b>même altitude</b> que le bloc ressource :
-/// <c>ConsumptionSystem.DrinkFromSource</c> exige <c>IsAdjacent</c>
-/// (Manhattan ≤ 1, z inclus). Un voisin praticable au-dessus ou en dessous du
-/// bloc — une nappe enterrée sous un plateau — est à distance ≥ 2 et la commande
+/// La case d'approche est un voisin latéral dont les pieds sont à <b>un niveau</b>
+/// du bloc : <c>ConsumptionSystem.DrinkFromSource</c> exige
+/// <c>BlockActionSystem.IsAdjacent</c>, un cube 3×3×3 centré sur les pieds
+/// (dz de −1 à +1). C'est exactement la rive naturelle du pack minimal : le bloc
+/// d'eau affleure au niveau marin et la colonne d'herbe voisine a ses pieds un
+/// niveau au-dessus (son bloc de surface partage sa face avec l'eau). Exiger
+/// l'égalité stricte d'altitude écartait donc toute la mer et les lacs : mesuré
+/// 0 gisement buvable avant la règle, 201 après, sur le même monde (REV-76,
+/// 12 décembre 2026). Un voisin
+/// à plus d'un niveau — une nappe enterrée sous un plateau — reste refusé :
 /// <c>Consommer</c> échouerait en <c>not_adjacent</c>. Un bloc sans rive
-/// praticable à son niveau n'est donc <b>pas</b> un gisement : une cible
+/// praticable à sa portée n'est donc <b>pas</b> un gisement : une cible
 /// inatteignable n'est pas une cible.
 /// </para>
 /// <para>
@@ -111,8 +117,9 @@ public sealed class PrismResourceSites
 
     /// <summary>
     /// Construit les gisements d'un monde : pour chaque bloc ressource, la
-    /// première case praticable du voisinage (nord, ouest, est, sud) <b>au même
-    /// niveau</b>. Un bloc sans un tel voisin est ignoré ; une colonne ne produit
+    /// première case praticable du voisinage (nord, ouest, est, sud) dont les
+    /// pieds sont <b>à un niveau du bloc</b> (dz de −1 à +1, règle d'adjacence de
+    /// PRISM). Un bloc sans un tel voisin est ignoré ; une colonne ne produit
     /// qu'un gisement par nature (une forêt ne crée pas un gisement par feuille).
     /// </summary>
     public static PrismResourceSites Build(
@@ -155,7 +162,7 @@ public sealed class PrismResourceSites
             {
                 int x = block.X + dx;
                 int y = block.Y + dy;
-                if (grid.TryFeetZ(x, y, out int feetZ) && feetZ == block.Z)
+                if (grid.TryFeetZ(x, y, out int feetZ) && Math.Abs(feetZ - block.Z) <= 1)
                 {
                     var candidate = new PrismBlockPosition(x, y, feetZ);
                     // Repli : si toutes les cases voisines sont déjà revendiquées, mieux

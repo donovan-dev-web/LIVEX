@@ -8,6 +8,7 @@
 
 namespace Simulation.Core.Cognition;
 
+using Simulation.Core.Actions;
 using Simulation.Core.Entities;
 using Simulation.Core.Performance;
 using Simulation.Core.Social;
@@ -80,5 +81,42 @@ public sealed partial class CognitionPipeline
         StepSocialSystems(currentTick, ordered, managePopulation: false);
 
         return decisions;
+    }
+
+    /// <summary>
+    /// Applique la satisfaction d'une consommation <b>exécutée par le monde externe</b>
+    /// (REV-76, 12 décembre 2026).
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// En mode couplé, SYNE ne passe pas par <c>ActionExecutor</c> : c'est PRISM qui
+    /// exécute <c>Consommer</c> et qui publie <c>item_consumed</c>. Sans cet appel, la
+    /// faim et la soif montaient jusqu'à 100 et n'en redescendaient jamais, même quand
+    /// l'hôte acceptait la commande : mesuré sur 2 000 ticks, 1 391 décisions <c>Eat</c>
+    /// et zéro baisse de la faim (REV-76).
+    /// </para>
+    /// <para>
+    /// Le montant vient du catalogue d'actions de SYNE (30 points par <c>Eat</c> ou
+    /// <c>Drink</c> par défaut) : la satisfaction appartient à la cognition, pas au
+    /// contenu de monde, et le pack ne peut donc pas la modifier.
+    /// </para>
+    /// </remarks>
+    public void ApplyExternalConsumption(ulong entityId, DesireKind kind)
+    {
+        if (kind is not (DesireKind.Eat or DesireKind.Drink) || !HasMind(entityId))
+        {
+            return;
+        }
+
+        MindState mind = MindOf(entityId);
+        ActionDefinition definition = _catalog[kind];
+        if (kind == DesireKind.Eat)
+        {
+            mind.Needs.RecoverHunger(definition.HungerRecovery);
+        }
+        else
+        {
+            mind.Needs.RecoverThirst(definition.ThirstRecovery);
+        }
     }
 }

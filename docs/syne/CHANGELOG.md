@@ -9,6 +9,37 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Added — **survie par défaut en mode couplé (REV-76, 12 décembre 2026)** — engineVersion 0.21.0
+
+- **La satisfaction d'une consommation exécutée par PRISM s'applique enfin.** En couplé, SYNE ne
+  passe pas par `ActionExecutor` : `Consommer` est exécuté par PRISM et le `item_consumed` publié
+  n'était lu par personne. `CognitionPipeline.ApplyExternalConsumption` applique la valeur du
+  **catalogue** (30 points par `Eat`/`Drink`) sur `action_completed`, et rien sur `action_failed`.
+  Mesure avant : 2 000 ticks, faim et soif de 12 agents à 100 partout, `Eat` décidé 1 391 fois.
+  Après : 28 consommations confirmées (19 `flatbread`, 9 eaux), faim de l'agent 6 à 49,5 et soif
+  à 50,2 au tick 399.
+- **L'indice d'acquisition porte le niveau des pieds de la case crue.** `MapApproachCell`
+  envoyait `z=0` ; l'hôte compare l'indice en Manhattan **3D** (`IsWithinHint`), donc toute
+  acquisition de nourriture partait en `source_not_found` (mesuré : 35 refus sur 38,
+  `hint=127,136,0` pour un agent à `z=37`). Après : `hint=127,136,38`, `dist=18`, `result=ok`.
+- **Une rive un niveau au-dessus de l'eau est un gisement buvable.** `PrismResourceSites`
+  exigeait l'égalité stricte du niveau des pieds et du bloc, alors que l'eau est sous la berge et
+  que la consommation accepte un cube 3×3×3 : aucune eau naturelle n'était buvable (diagnostic :
+  1 081 gisements dont **0** buvable avant, **201** après). La règle suit maintenant
+  `BlockActionSystem.IsAdjacent` (±1 niveau), test ajouté.
+- **Aucune décision de survie dans SYNE, aucune vitesse de faim/soif touchée** : la nourriture
+  vient d'`initialResources` du pack PRISM, l'eau de la génération de monde (PRISM).
+- **Run de référence couplé, graine 7, 2 000 ticks, pile complète** : 2 000/2 000 ticks,
+  empreinte `c81d8526a8a8bb78`, 298 `plan_changed`, 878 `message_sent` (679 à 0 saut, 178 à 1,
+  21 à 2), 366 reçus, 1 groupe formé (tick 180, membres 3,4,5,8) et dissous (tick 190), 19 978
+  `production_engagement`, 407 commandes émises, 28 `item_consumed`. Les intentions portent
+  `Eat=921`, `Drink=100`, `SecureFood=585` et `Take=202` (étapes de plan `SecureFood→Take`).
+- **Empreintes locales inchangées** : perception `0x1154163047aa036c`, `stateChecksum`
+  100 agents × 200 ticks `0x9b1846106418c88b` (deux runs), `--disable salience`
+  `0x76d81287deaade07` — les quatre points corrigés ne sont lus que par le chemin couplé.
+  Le bump MINOR est celui d'une **altération volontaire de trajectoire couplée**, pas locale.
+- Rapport : `docs/reviews/REV-76-PACK-PAR-DEFAUT-EAU-NOURRITURE-2026-12-12.md`.
+
 ### Removed — **trois sections sans fonction retirées (REV-75, 12 décembre 2026)** — contrat d'observabilité 0.10.0
 
 - **`world.events` retiré.** Aucun consommateur, aucun type d'événement de monde. Le **message**

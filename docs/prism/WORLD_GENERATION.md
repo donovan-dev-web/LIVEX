@@ -65,6 +65,14 @@ les agents. Le `WorldHash` historique porte sur le terrain et ses métadonnées;
 des ressources initiales est déterminée par la seed, `contentHash` (qui comprend `params.json`)
 et `worldGenVersion`.
 
+**Pack par défaut (REV-76, 12 décembre 2026).** Le pack `minimal` déclare désormais un champ
+`initialResources` — `default-flatbread`, `flatbread` × 8, 80 piles sur `[16, 16, 224, 224]`,
+soit 640 galettes. C'est la couche 8 ci-dessus, sans code nouveau : sans elle, un run couplé
+n'avait aucune cible `SecureFood` et la faim montait à 100 sans redescendre. L'eau reste celle
+de la couche 5 (tag `drinkable`, effet `drink_water`) ; elle n'est pas une pile d'objets et son
+volume n'est pas consommé. Valeurs par défaut, réversibles, détaillées dans
+[`CONTENT_SPEC.md`](CONTENT_SPEC.md) §5.1.
+
 ### 3.1 Bordure
 
 Le monde est **borné** ; hors limites = solide. La bordure est une **falaise** : sur `borderWidth` (défaut 6) colonnes, la hauteur est portée à `maxZ − 8` et la surface remplacée par `stone`, de sorte qu'aucun agent ne tente de la franchir et que la limite soit lisible dans le visualiseur.

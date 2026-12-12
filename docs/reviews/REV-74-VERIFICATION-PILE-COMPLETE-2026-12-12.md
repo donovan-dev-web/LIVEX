@@ -5,6 +5,11 @@
 **Objet** : run couplé PRISM + SYNE + viewer, **sans aucun drapeau de désactivation**, et
 preuve observable pour chacune des onze sections allumées par REV-73
 **Statut** : [FAIT — dix sections observées, une section sans observable, quatre défauts nommés]
+
+> **Chiffres périmés depuis REV-76 (12 décembre 2026) :** le pack `minimal` porte désormais de la
+> nourriture (`initialResources`) et l'eau naturelle est buvable ; les lignes « 0 `Take` », « 0
+> `SecureFood` », « besoins à 100 » et l'empreinte couplée de ce rapport décrivent l'état `0.20.0`.
+> Le relevé à jour est dans [`REV-76`](REV-76-PACK-PAR-DEFAUT-EAU-NOURRITURE-2026-12-12.md) §3 et §5.
 **Amont** : [REV-73](REV-73-PILE-COMPLETE-PAR-DEFAUT-2026-12-12.md) (pile complète par défaut)
 
 ---
