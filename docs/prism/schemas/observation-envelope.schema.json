@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://livex.dev/schemas/prism/1.0.0/observation-envelope.schema.json",
+  "$id": "https://livex.dev/schemas/prism/1.1.0/observation-envelope.schema.json",
   "title": "PRISM observation envelope",
   "type": "object",
   "required": ["protocolVersion", "tick", "agentId", "changes", "self"],

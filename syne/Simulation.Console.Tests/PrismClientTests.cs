@@ -36,7 +36,12 @@ public sealed class PrismClientTests
         Assert.All(handler.Requests, static request => Assert.Equal("session-token", request.SessionToken));
         Assert.Contains("\"contentHash\":\"content-hash\"", handler.Requests[0].Body, StringComparison.Ordinal);
         Assert.Contains("\"maxTicks\":1", handler.Requests[1].Body, StringComparison.Ordinal);
-        Assert.Contains("\"protocolVersion\":\"1.0.0\"", handler.Requests[2].Body, StringComparison.Ordinal);
+        // La version vient du contrat, pas d'un littéral : un bump additif (REV-58, 1.1.0)
+        // change la valeur attendue sans que le client ait quelque chose à faire.
+        Assert.Contains(
+            string.Concat("\"protocolVersion\":\"", ProtocolVersion.Current.ToString(), "\""),
+            handler.Requests[2].Body,
+            StringComparison.Ordinal);
     }
 
     [Fact]

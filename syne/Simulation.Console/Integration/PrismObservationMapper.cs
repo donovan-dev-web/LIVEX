@@ -449,17 +449,16 @@ public static class PrismObservationMapper
                         : ReadInt(entry, "itemTypeId").ToString(System.Globalization.CultureInfo.InvariantCulture),
                     ["amount"] = ReadInt(entry, "quantity").ToString(System.Globalization.CultureInfo.InvariantCulture),
                 }),
+            // REV-58 : le monde publie aussi ce que fait l'agent — l'action en cours et sa
+            // cible. Donnée brute : elle rejoint les attributs de l'observation, elle ne change
+            // aucune décision par elle-même.
             "Agent" => new Observation(
                 entityId,
                 "entity",
                 position,
                 1.0,
                 (ulong)tick,
-                new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["x"] = x.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    ["y"] = y.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                }),
+                ToAgentAttributes(entry, x, y)),
             "ConstructionSite" => new Observation(
                 entityId == 0 ? DeterministicId($"site:{ReadString(entry, "siteId")}") : entityId,
                 // Type dédié (SYNE-222) : un chantier n'est pas un gisement, il a
@@ -477,6 +476,47 @@ public static class PrismObservationMapper
                 }),
             _ => null,
         };
+    }
+
+    /// <summary>
+    /// Attributs d'une observation d'agent : la position, puis l'engagement publié par le monde
+    /// (action, case cible, agent cible) quand il y en a un. Sans engagement, l'observation est
+    /// exactement celle d'avant.
+    /// </summary>
+    private static Dictionary<string, string> ToAgentAttributes(JsonElement entry, int x, int y)
+    {
+        var attributes = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["x"] = x.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["y"] = y.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        };
+
+        if (!entry.TryGetProperty("engagement", out var engagement) ||
+            engagement.ValueKind != JsonValueKind.Object)
+        {
+            return attributes;
+        }
+
+        string action = ReadString(engagement, "action");
+        if (action.Length > 0)
+        {
+            attributes["action"] = action;
+        }
+
+        if (engagement.TryGetProperty("target", out var target) && target.ValueKind == JsonValueKind.Object)
+        {
+            attributes["targetX"] = ReadInt(target, "x").ToString(System.Globalization.CultureInfo.InvariantCulture);
+            attributes["targetY"] = ReadInt(target, "y").ToString(System.Globalization.CultureInfo.InvariantCulture);
+            attributes["targetZ"] = ReadInt(target, "z").ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        if (engagement.TryGetProperty("targetAgentId", out var targetAgent) &&
+            targetAgent.TryGetUInt64(out ulong targetAgentId) && targetAgentId != 0)
+        {
+            attributes["targetAgentId"] = targetAgentId.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        return attributes;
     }
 
     private static bool TryReadInt(JsonElement element, string property, out int value)

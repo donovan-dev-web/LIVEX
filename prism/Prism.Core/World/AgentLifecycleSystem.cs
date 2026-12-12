@@ -177,6 +177,13 @@ public sealed class AgentLifecycleSystem
         set => _structureEffects = value;
     }
 
+    /// <summary>
+    /// Ce que fait un agent, quand ce système ne le sait pas lui-même : l'action différée en vol,
+    /// que seule la phase de dispatch détient (REV-58). Posée par l'hôte ; lue pour l'observation,
+    /// jamais pour une décision.
+    /// </summary>
+    public Func<ulong, AgentEngagement?>? DeferredEngagement { get; set; }
+
     public int AgentCount => _agents.Count;
     public int GroundItemCount => _groundItems.Count;
     public int MoveOrderCount => _moveOrders.Count;
@@ -749,6 +756,23 @@ public sealed class AgentLifecycleSystem
 
     public bool CancelMoveOrder(ulong agentId) => _moveOrders.Remove(agentId);
 
+    /// <summary>
+    /// Engagement d'un agent, lu aux deux sources existantes (REV-58) : l'action différée en vol
+    /// d'abord, puis l'ordre de déplacement que ce système exécute. Aucun état n'est créé ici.
+    /// </summary>
+    private AgentEngagement? EngagementFor(ulong agentId)
+    {
+        AgentEngagement? deferred = DeferredEngagement?.Invoke(agentId);
+        if (deferred is not null)
+        {
+            return deferred;
+        }
+
+        return _moveOrders.TryGetValue(agentId, out MoveOrderState? order)
+            ? new AgentEngagement("Aller", order.Target)
+            : null;
+    }
+
     public IReadOnlyList<MoveOrderStatus> AdvanceMoveOrders()
     {
         if (_moveOrders.Count == 0)
@@ -1067,6 +1091,10 @@ public sealed class AgentLifecycleSystem
         _perception.BeginTick();
 
         var snapshots = new AgentPerceptionSnapshot[activeAgents.Length];
+        // Une seule résolution par tick, et aucune quand rien n'est en cours : la perception ne
+        // paie un regard sur l'engagement que s'il y a un engagement à publier (REV-58).
+        Func<ulong, AgentEngagement?>? engagements =
+            DeferredEngagement is null && _moveOrders.Count == 0 ? null : EngagementFor;
         if (PerceptionSystem.AllocProbe)
         {
             PerceptionSystem.ProbeSetupTicks += System.Diagnostics.Stopwatch.GetTimestamp() - setupStamp;
@@ -1114,7 +1142,8 @@ public sealed class AgentLifecycleSystem
                 constructionSites,
                 shelter,
                 tick,
-                FullPerceptionScan ? null : _perceptionIndex);
+                FullPerceptionScan ? null : _perceptionIndex,
+                engagements);
 
             if (PerceptionSystem.AllocProbe)
             {

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using Prism.Contracts;
 using Prism.Core.Actions;
+using Prism.Core.Perception;
 using Prism.Core.World;
 
 namespace Prism.Host.Ticking;
@@ -272,6 +273,55 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
     /// Vrai quand l'action différée en attente de cet agent est une étape de macro-actions
     /// (`macro:&lt;agent&gt;:&lt;tick&gt;:&lt;kind&gt;`, planifiée par <see cref="MacroActionTickPhase"/>).
     /// </summary>
+    /// <summary>
+    /// Ce que fait un agent, lu dans la seule table qui le sait (REV-58) : l'action différée en
+    /// vol. La cible est la case que la charge utile nomme (`target`, ou `station` pour une
+    /// fabrication à établi), sinon l'agent destinataire d'un échange. Lecture seule : rien ici
+    /// n'entre dans une décision, et aucun état n'est copié.
+    /// </summary>
+    public AgentEngagement? ReadEngagement(ulong agentId)
+    {
+        if (!_pending.TryGetValue(agentId, out var pending))
+        {
+            return null;
+        }
+
+        BlockCoordinate? target = null;
+        ulong recipientAgentId = 0;
+        if (pending.Payload.ValueKind == JsonValueKind.Object)
+        {
+            if (TryReadCell(pending.Payload, "target", out var cell) ||
+                TryReadCell(pending.Payload, "station", out cell))
+            {
+                target = cell;
+            }
+
+            if (pending.Payload.TryGetProperty("recipientAgentId", out var recipient) &&
+                recipient.TryGetUInt64(out var recipientId))
+            {
+                recipientAgentId = recipientId;
+            }
+        }
+
+        return new AgentEngagement(pending.Kind, target, recipientAgentId);
+    }
+
+    private static bool TryReadCell(JsonElement payload, string property, out BlockCoordinate cell)
+    {
+        cell = default;
+        if (!payload.TryGetProperty(property, out var element) ||
+            element.ValueKind != JsonValueKind.Object ||
+            !element.TryGetProperty("x", out var x) || !x.TryGetInt32(out var cellX) ||
+            !element.TryGetProperty("y", out var y) || !y.TryGetInt32(out var cellY) ||
+            !element.TryGetProperty("z", out var z) || !z.TryGetInt32(out var cellZ))
+        {
+            return false;
+        }
+
+        cell = new BlockCoordinate(cellX, cellY, cellZ);
+        return true;
+    }
+
     private bool HasPendingMacroAction(ulong agentId) =>
         _pending.TryGetValue(agentId, out var pending) &&
         pending.CommandId.StartsWith("macro:", StringComparison.Ordinal);

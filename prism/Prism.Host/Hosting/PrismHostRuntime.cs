@@ -1465,6 +1465,14 @@ public sealed class PrismHostRuntime : IWorldHost
             durations: actionDurations,
             resolutions: deferredResolutions,
             conflicts: conflicts);
+        if (agentLifecycleSystem is not null)
+        {
+            // REV-58 : l'observation publie ce que fait un agent — l'action différée en vol, lue
+            // dans la seule table qui la détient, puis l'ordre de déplacement. Aucune copie d'état
+            // et aucune décision : la donnée remonte par le chemin normal de l'observation.
+            agentLifecycleSystem.DeferredEngagement = dispatch.ReadEngagement;
+        }
+
         var actionState = new WorldActionStateTickPhase(ledger, stations, containers, mastery);
         var updates = ReadUpdatesSettings(compiledPack?.Parameters);
         var randomTicksPerRegion = updates.Enabled ? updates.TicksPerRegion : 0;

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Prism.Core.Diagnostics;
 using Prism.Core.World;
 
@@ -76,6 +77,14 @@ public enum PerceptionChangeKind : byte
     Disappeared,
 }
 
+/// <summary>
+/// Ce que fait un agent, tel que le monde le publie (REV-58) : une action nommée et sa cible,
+/// une case ou un agent. Donnée brute — le monde dit ce qui se passe, il ne dit pas quoi faire.
+/// Rien ici n'entre dans une décision : c'est une lecture de l'état existant, publiée dans
+/// l'observation comme la position l'est déjà.
+/// </summary>
+public readonly record struct AgentEngagement(string Action, BlockCoordinate? Target, ulong TargetAgentId = 0);
+
 public readonly record struct PerceptionEntry(
     PerceptionEntityKind Kind,
     int X,
@@ -88,7 +97,11 @@ public readonly record struct PerceptionEntry(
     int Quantity,
     uint TagMask,
     string? SiteId = null,
-    int WorkRequired = 0);
+    int WorkRequired = 0,
+    // Renseigné pour le genre Agent seulement, et omis du JSON quand il est nul : une entrée
+    // de bloc ne paie pas cinq champs vides. Il participe à l'égalité de l'entrée : une entité
+    // qui fait quelque chose devient donc visible même immobile (REV-58).
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] AgentEngagement? Engagement = null);
 
 public readonly record struct PerceptionChange(
     PerceptionChangeKind Change,
@@ -145,6 +158,13 @@ public sealed class PerceptionSystem
     public long ItemCandidatesExamined { get; private set; }
     private readonly bool _verifyCaches;
     private readonly bool _slideWindow;
+
+    /// <summary>
+    /// Source de l'engagement d'un agent, posée à chaque <see cref="Observe"/> par l'appelant qui
+    /// la détient (REV-58). Nulle quand personne ne la fournit : l'entrée d'agent reste alors
+    /// identique à ce qu'elle était, sans champ d'engagement.
+    /// </summary>
+    private Func<ulong, AgentEngagement?>? _engagements;
     private long _diagnosticTick = -1;
 
     // TEMPORARY PRISM-141 probes; removed once the allocation split is known.
@@ -255,9 +275,11 @@ public sealed class PerceptionSystem
         IReadOnlyList<StructureConstructionSite>? constructionSites = null,
         StructureUsage? shelter = null,
         long tick = -1,
-        PerceptionSpatialIndex? spatialIndex = null)
+        PerceptionSpatialIndex? spatialIndex = null,
+        Func<ulong, AgentEngagement?>? engagements = null)
     {
         _diagnosticTick = tick;
+        _engagements = engagements;
         ArgumentNullException.ThrowIfNull(observer);
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(agents);
@@ -1528,7 +1550,8 @@ public sealed class PerceptionSystem
             0,
             0,
             0,
-            0);
+            0,
+            Engagement: _engagements?.Invoke(agent.AgentId));
         candidates[new ObservationKey(entry.Kind, entry.X, entry.Y, entry.Z, entry.Id)] = entry;
     }
 

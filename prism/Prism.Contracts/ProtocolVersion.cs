@@ -4,7 +4,12 @@ namespace Prism.Contracts;
 
 public readonly record struct ProtocolVersion(int Major, int Minor, int Patch)
 {
-    public static ProtocolVersion Current { get; } = new(1, 0, 0);
+    /// <remarks>
+    /// 1.1.0 (REV-58) : l'entrée d'agent d'une observation porte un champ facultatif
+    /// <c>engagement</c> — l'action en cours et sa cible. Champ additif, omis quand il est nul :
+    /// un lecteur 1.0.0 ignore ce qu'il ne connaît pas.
+    /// </remarks>
+    public static ProtocolVersion Current { get; } = new(1, 1, 0);
 
     public bool IsCompatibleWith(ProtocolVersion supported) =>
         Major == supported.Major;
