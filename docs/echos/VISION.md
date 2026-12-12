@@ -16,6 +16,8 @@ Principe comparable à un laboratoire : **l'instrument d'observation ne doit pas
 
 ## Les dix dimensions d'observation
 
+Ces dimensions sont des directions d'observation, pas un inventaire de mesures disponibles. Les métriques réellement calculées, leur unité et leur provenance sont décrites dans [`METRICS_SPEC.md`](METRICS_SPEC.md) ; lire cette liste comme un programme de recherche.
+
 1. **Diversité cognitive** — Distribution des croyances, comportements et décisions.
 2. **Propagation de l'information** — Circulation des messages, rumeurs, dégradation.
 3. **Structure des réseaux sociaux** — Évolution des relations de confiance.

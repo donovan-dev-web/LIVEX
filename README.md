@@ -122,6 +122,8 @@ flowchart LR
 | **ECHOS**<br/><sub>*Emergent Cognition & Holistic Observation System* — `0.1.0`</sub> | Observation et analyse | Ingère le flux PRISM en production, le persiste (schéma SQLite v9 + Parquet), rejoue les runs pour les métriques de ressources et de coopération, et nomme le premier tick de divergence entre deux runs. |
 | **PRISM**<br/><sub>*Perceptual Rendering & Interactive Simulation Module (V2)* — `2.0.0-preview.1`</sub> | Monde physique autoritaire | Simulation .NET headless : monde 2,5D, matière, actions, navigation, temps physique et structures, sous contrat `1.0.0`. Le viewer Silk.NET/OpenGL est facultatif et livré ; il ne fait jamais avancer le monde. |
 
+La description détaillée des responsabilités est tenue dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) § 2 ; ce tableau n'en donne que la vue d'ensemble.
+
 ### Les outils
 
 | Outil | Rôle | Responsabilité |

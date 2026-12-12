@@ -21,9 +21,11 @@ et PRISM. Le Launcher ne fait que les coordonner.
 
 En V1, SYNE est le moteur unique ; ECHOS analyse ses sorties et PRISM/Unreal
 les représente. En V2, PRISM est un moteur physique distinct, relié à la
-cognition SYNE par un contrat versionné. Le host PRISM possède un manifeste et
-le Launcher générique peut le reconnaître, mais le cycle complet de lancement,
-de contrôle des ports, d'archivage et de distribution V2 reste à intégrer.
+cognition SYNE par un contrat versionné. Le host PRISM possède un manifeste que
+le Launcher reconnaît, et la session V2 se pilote dans les modes Hôte et Viewer
+(Play, Pause, Stop). L'état daté de cette intégration est tenu dans le
+[statut transversal](../governance/LIVEX-CURRENT-STATUS.md) ; les limites de
+distribution restent celles de l'installateur.
 
 Le Launcher est prévu comme un composant **de poids égal** à SYNE, ECHOS et PRISM
 dans l'architecture de LIVEX : il possède son modèle de données, son format

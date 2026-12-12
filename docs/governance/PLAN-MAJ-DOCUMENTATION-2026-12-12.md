@@ -3,7 +3,7 @@
 **Statut** : [PILOTAGE — À EXÉCUTER PAR LOTS]
 **Branche** : `docs/maj` (worktree `../LIVEX-docs`)
 **Base** : commit `d961015`, branche de revue `review/projet-v2` non touchée
-**Avancement** : L1 exécuté et coché (26/26) le 12 décembre 2026. L2, L3 et L4 ouverts.
+**Avancement** : L1 exécuté et coché (26/26), L2 coché (15/15) le 12 décembre 2026. L3 et L4 ouverts.
 **Portée** : documentation du dépôt (`docs/`, README racine, README de composant). Le site Astro et la monographie de fond sont hors de cette passe ; les lignes qui les concernent sont marquées `SITE (passe 3)` ou `MONOGRAPHIE (édition 2)`.
 
 Ce fichier est la mémoire durable de la passe. Il remplace tout raisonnement gardé en mémoire. Une ligne = une action vérifiable. Une ligne sans case cochée est une action non faite.
@@ -77,15 +77,15 @@ Ces trois décisions bornent tout le reste. En cas de doute pendant l'exécution
 - [x] **L2-04 · ajouter des entrées · `docs/presentation/GLOSSARY.md`** — Ajouter `campagne`, `session`, `profil` (et le renvoi depuis `scénario`), `métrique`, `score d'émergence`, `provenance`, `empreinte`. Raison : objets centraux non définis. *(vocabulaire)* — Terme abandonné : `scénario` au profit de `profil` pour un cas de test.
 - [x] **L2-05 · ajouter une entrée · `docs/presentation/GLOSSARY.md`** — Ajouter « **Observabilité** : totale côté observateur (traces, snapshots, événements) ; partielle côté agent (perception locale). Les deux faces sont distinctes et ne se contredisent pas. » Raison : le terme de la vision n'est défini nulle part, seul son opposé l'est. *(vocabulaire)* — Observabilité scindée en deux faces : observateur (traces) et agent (perception partielle).
 - [x] **L2-06 · ajouter une règle · `docs/presentation/GLOSSARY.md` entrées « Société » / « Culture »** — Définir les deux mots comme horizons non mesurés, avec la phrase type : « … n'est pas encore mesuré ». Raison : D2. *(traite V12, D2)* — `société` et `culture` déclarées non mesurées ; le mesurable est `groupe`, `communauté`, `transmission`.
-- [ ] **L2-07 · actualiser · `docs/syne/VISION.md:§3`** — Remplacer « le monde simulé est un plan 2D logique » par « en V1, le monde est un plan 2D logique ; en V2, le monde physique appartient à PRISM ». Raison : le document de composant décrit la V1 comme l'état du projet. *(traite V08)*
-- [ ] **L2-08 · actualiser · `docs/syne/VISION.md:§4`** — Retirer « instrument scientifique validable » et « jalon 160+ tests » ; renvoyer aux objectifs mesurés du README. Raison : ambition datée présentée dans un document `[STABLE]`. *(traite V07)*
-- [ ] **L2-09 · actualiser · `docs/echos/VISION.md:§2`** — Ramener « Les dix dimensions d'observation » au périmètre réellement mesuré (moteurs et indicateurs publiés), et déplacer les dimensions non mesurées en « pistes ». Raison : promesse de périmètre supérieure à l'instrument. *(traite V09, E17)*
-- [ ] **L2-10 · normaliser · `docs/prism/README.md`, `docs/prism/VISION.md`** — Écrire `porte` pour G0–G8 et `jalon` pour les phases et livraisons ; supprimer les « jalon G4 » et « porte P11 ». Raison : deux mots pour deux choses différentes, employés l'un pour l'autre. *(vocabulaire)*
-- [ ] **L2-11 · actualiser · `docs/ARCHITECTURE.md:§2`** — Déclarer cette section description canonique des rôles ; dans `README.md` et `docs/README.md`, réduire les tableaux de rôles à des renvois. Raison : le rôle des composants est raconté cinq fois, chaque fois différemment. *(structure)*
-- [ ] **L2-12 · actualiser · `docs/ARCHITECTURE.md:65`** — Retirer « L'ingestion PRISM n'est pas encore intégrée au cycle de production » ; renvoyer au statut daté. Raison : sous-estime une capacité livrée. *(traite V16, E24)*
-- [ ] **L2-13 · actualiser · `docs/launcher/README.md:26`** — Remplacer « le cycle complet … reste à intégrer » par l'état réel des modes Hôte/Viewer, avec renvoi au statut. Raison : sous-estime une capacité livrée. *(traite V17, E23)*
+- [x] **L2-07 · actualiser · `docs/syne/VISION.md:§3`** — Remplacer « le monde simulé est un plan 2D logique » par « en V1, le monde est un plan 2D logique ; en V2, le monde physique appartient à PRISM ». Raison : le document de composant décrit la V1 comme l'état du projet. *(traite V08)* — Le plan 2D devient un fait de V1 ; en V2 le monde appartient à PRISM.
+- [x] **L2-08 · actualiser · `docs/syne/VISION.md:§4`** — Retirer « instrument scientifique validable » et « jalon 160+ tests » ; renvoyer aux objectifs mesurés du README. Raison : ambition datée présentée dans un document `[STABLE]`. *(traite V07)* — La promesse de validation devient une exigence de rejeu ; le compte de tests est retiré.
+- [x] **L2-09 · actualiser · `docs/echos/VISION.md:§2`** — Ramener « Les dix dimensions d'observation » au périmètre réellement mesuré (moteurs et indicateurs publiés), et déplacer les dimensions non mesurées en « pistes ». Raison : promesse de périmètre supérieure à l'instrument. *(traite V09, E17)* — Les dix dimensions redeviennent un programme de recherche, pas un inventaire de mesures.
+- [x] **L2-10 · normaliser · `docs/prism/README.md`, `docs/prism/VISION.md`** — Écrire `porte` pour G0–G8 et `jalon` pour les phases et livraisons ; supprimer les « jalon G4 » et « porte P11 ». Raison : deux mots pour deux choses différentes, employés l'un pour l'autre. *(vocabulaire)* — Terme abandonné : `jalon` au profit de `porte`.
+- [x] **L2-11 · actualiser · `docs/ARCHITECTURE.md:§2`** — Déclarer cette section description canonique des rôles ; dans `README.md` et `docs/README.md`, réduire les tableaux de rôles à des renvois. Raison : le rôle des composants est raconté cinq fois, chaque fois différemment. *(structure)* — ARCHITECTURE § 2 déclaré canonique et `docs/README.md` réduit à des renvois. Le tableau du README reste : c'est la vue d'ensemble de la vitrine, et il renvoie désormais à ARCHITECTURE pour le détail.
+- [x] **L2-12 · actualiser · `docs/ARCHITECTURE.md:65`** — Retirer « L'ingestion PRISM n'est pas encore intégrée au cycle de production » ; renvoyer au statut daté. Raison : sous-estime une capacité livrée. *(traite V16, E24)* — Phrase périmée remplacée par un renvoi à l'état daté.
+- [x] **L2-13 · actualiser · `docs/launcher/README.md:26`** — Remplacer « le cycle complet … reste à intégrer » par l'état réel des modes Hôte/Viewer, avec renvoi au statut. Raison : sous-estime une capacité livrée. *(traite V17, E23)* — Le Launcher ne redit plus l'état d'intégration : il décrit ce qui marche et renvoie au statut.
 - [x] **L2-14 · consigner · `docs/monographie/REGISTRE-EDITION-2.md`** — Inscrire les corrections de la monographie : « temps réel » (avant-propos, conclusion), « société/culture » (note de l'auteur), sous-estimation de l'ingestion ECHOS (ch. 1), du packaging et de l'orchestration (ch. 14, 15), et les emplois de « habitants » pour les agents de LIVEX (4b, 05-syne/01). Raison : D3 interdit la retouche en place. *(traite V11, V12, V13, V14, V15)* — Registre complété par la section 5 « Termes abandonnés ».
-- [ ] **L2-15 · actualiser · `docs/presentation/FAQ.md:§7`** — Présenter les objectifs de charge comme « cibles datées, non atteintes à ce jour », avec renvoi au document de mesures ; retirer la formulation d'objectif sans statut. Raison : une cible présentée comme un acquis. *(traite V18)*
+- [x] **L2-15 · actualiser · `docs/presentation/FAQ.md:§7`** — Présenter les objectifs de charge comme « cibles datées, non atteintes à ce jour », avec renvoi au document de mesures ; retirer la formulation d'objectif sans statut. Raison : une cible présentée comme un acquis. *(traite V18)* — Chiffres retirés ; la FAQ renvoie aux cibles et au relevé daté.
 
 ---
 
@@ -193,3 +193,25 @@ grep -rn "ms/tick\|t/s\|tests" README.md docs --include=*.md | grep -v "CHIFFRES
 - Le corps de la monographie (édition 2) : seules les lignes `REGISTRE-EDITION-2` sont planifiées.
 - Les ADR : aucune décision d'architecture n'est réécrite.
 - Les chiffres eux-mêmes : ils sont lus à la source, jamais décidés ici.
+
+## 6. Termes abandonnés
+
+| Terme retiré | Terme retenu | Raison | Appliqué |
+|---|---|---|---|
+| habitant | agent | Personnages scriptés que le projet critique, pas des agents autonomes. | Registre de l'édition 2, § 5 |
+| entité, seul | agent | Terme générique réservé aux définitions abstraites (BDI, ontologie). | Glossaire, entrée `Agent (entité)` |
+| scénario, pour un cas de test | profil | « Scénario » désigne un récit prescrit ; un cas de test est un profil. | Glossaire, entrée `Profil` |
+| jalon | porte | Une seule échelle de décision ; « jalon » servait aussi pour de simples passages. | `prism/VISION.md`, `prism/README.md` |
+| société, culture, comme acquis | groupe, communauté, transmission | Non mesurés : horizon de recherche. | Glossaire, entrées `Société` et `Culture` |
+
+Ces cinq termes restent dans les documents figés et dans les journaux (monographie, `CHANGELOG.md`, revues datées). Aucun n'est réécrit rétroactivement.
+
+## 7. Questions de vocabulaire ouvertes
+
+Pour le propriétaire. Elles ne sont pas tranchées ici.
+
+1. **« Entité »** — le glossaire le garde comme terme générique. Faut-il l'interdire partout hors des définitions BDI, ou le laisser comme synonyme acceptable ?
+2. **« Monde » et « simulation »** — le README dit « monde » pour l'objet et « simulation » pour le processus, mais plusieurs documents emploient les deux pour la même chose. Faut-il deux entrées au glossaire, ou une seule ?
+3. **« Campagne » et « session »** — le Launcher emploie les deux. Une campagne peut-elle vivre sur plusieurs sessions ? La définition actuelle ne le dit pas.
+4. **« Score d'émergence »** — le mot « score » suggère une note globale. Garder, ou parler d'« indice d'émergence » ?
+5. **« Communauté »** — sert de mesure et de mot courant, mais n'a pas d'entrée au glossaire. À définir par le propriétaire, pas par la passe éditoriale.

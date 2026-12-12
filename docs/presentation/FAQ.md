@@ -40,7 +40,7 @@ Dans le monde autonome SYNE V1, les entités sont des états logiques et peuvent
 
 ## 7. Quelle est la limite d'échelle visée ?
 
-Objectifs V2 (Annexe I) : 50 entités ≥ 30 t/s ≤ 15 Mo, 500 ≥ 20 t/s ≤ 40 Mo, 1000 ≥ 10 t/s ≤ 80 Mo, couverture ≥ 80 %. La scalabilité au-delà est un axe de recherche (grille spatiale, LOD, culling).
+LIVEX publie des **cibles de charge**, pas des garanties. Les cibles et les budgets de tick sont tenus dans [`../prism/PERFORMANCE.md`](../prism/PERFORMANCE.md) et [`../syne/PERFORMANCE.md`](../syne/PERFORMANCE.md) ; le fait de les atteindre se lit sur le relevé daté du [statut transversal](../governance/LIVEX-CURRENT-STATUS.md), jamais sur cette page. La scalabilité au-delà des charges mesurées est un axe de recherche (grille spatiale, LOD, culling).
 
 ## 8. LIVEX est-il multi-joueur ?
 

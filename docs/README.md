@@ -61,14 +61,14 @@ CONTRIBUTING…) restent à la racine du dépôt.
 
 ## Documentation par composant
 
-| Documentation | Contenu |
-|---|---|
-| [SYNE](syne/README.md) | Moteur autonome V1, cognition couplée V2, simulation, configuration et contrats. |
-| [ECHOS](echos/README.md) | Analyse headless, ingestion SYNE et persistance brute partielle du flux PRISM V2. |
-| [PRISM](prism/README.md) | Refonte V2 : monde voxel autoritaire, noyau .NET headless, contrat SYNE↔PRISM et visualiseur facultatif. |
-| [Launcher](launcher/README.md) | Orchestrateur de la pile : matrice des modes, campagnes, supervision à six niveaux, réseau et Gateway, flux de données et format de paquet `.livexp`. |
-| [Installateur](installer/README.md) | Installateur LIVEX 1.0.0 : parcours graphique et CLI, installation Windows/Linux, maintenance et désinstallation. |
-| [syne-mock](../syne-mock/README.md) | Serveur Node.js de développement, ses scénarios, contrats et limites. |
+Le rôle de chaque composant est décrit une seule fois, dans [ARCHITECTURE.md](ARCHITECTURE.md) § 2. Cette page ne le répète pas : elle ouvre les portes.
+
+- [SYNE](syne/README.md) — le moteur de cognition.
+- [ECHOS](echos/README.md) — l'observatoire.
+- [PRISM](prism/README.md) — le monde physique.
+- [Launcher](launcher/README.md) — l'orchestrateur de la pile.
+- [Installateur](installer/README.md) — l'installation et la maintenance.
+- [syne-mock](../syne-mock/README.md) — l'outil de développement, hors pile.
 
 ## Site vitrine
 
