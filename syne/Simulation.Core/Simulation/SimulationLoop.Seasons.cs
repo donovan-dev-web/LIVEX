@@ -57,6 +57,23 @@ public sealed partial class SimulationLoop
 
 
     /// <summary>
+    /// Trace le changement de saison en mode couplé : le mode couplé n'appelle pas
+    /// <see cref="AdvanceOneTick"/>, donc <see cref="SeasonFactorsForTick"/> n'était
+    /// jamais exécuté et <c>world.season_changed</c> ne sortait jamais. Aucun facteur
+    /// n'est appliqué ici (PRISM est autoritaire sur les réserves) : seule la trace
+    /// du tick de bascule est produite, comme en boucle locale.
+    /// </summary>
+    public void TrackCoupledSeason()
+    {
+        if (CurrentTick == 0)
+        {
+            return;
+        }
+
+        _ = SeasonFactorsForTick();
+    }
+
+    /// <summary>
     /// Facteurs de régénération saisonniers du tick courant (SYNE-072) + trace du
     /// changement de saison quand le cycle est actif. <c>null</c> sans cycle actif
     /// (régénération nominale ×1) ; pendant un changement, un <see cref="Configuration.SeasonChange"/>

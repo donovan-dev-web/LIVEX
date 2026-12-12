@@ -1036,6 +1036,11 @@ public static class Program
 
         async Task EmitCoupledTickAsync(long tick, CancellationToken cancellationToken)
         {
+            // Le tick du run est celui de PRISM, pas une horloge locale : le mode
+            // couplé n'appelle pas `AdvanceOneTick`. Sans alignement, snapshots,
+            // décisions, saisons et territoires restaient horodatés au tick 0.
+            loop?.SetCoupledTick((ulong)tick);
+
             // REV-44 : les appartenances de territoire se calculent en fin de tick
             // couplé, comme en boucle locale (`AdvanceOneTick`). Le mode couplé ne
             // passe pas par `AdvanceOneTick`, donc sans cet appel le suivi restait

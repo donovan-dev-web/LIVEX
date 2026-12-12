@@ -89,6 +89,22 @@ public sealed partial class SimulationLoop
 
     public ulong CurrentTick { get; private set; }
 
+    /// <summary>
+    /// Aligne l'horloge du monde sur le tick piloté par PRISM (run couplé).
+    /// Le mode couplé n'appelle pas <see cref="AdvanceOneTick"/> : il reçoit le tick
+    /// dans <c>CognitionPipeline.StepCoupled</c>. Sans cet alignement, l'horloge
+    /// restait à 0 et toute l'observabilité (snapshots, décisions, saisons,
+    /// territoires) était horodatée au tick 0. N'avance aucun PRNG et ne modifie
+    /// aucune décision : seul l'horodatage change.
+    /// </summary>
+    public void SetCoupledTick(ulong tick)
+    {
+        if (tick > CurrentTick)
+        {
+            CurrentTick = tick;
+        }
+    }
+
     public Xoshiro256StarStar Rng => _rng;
 
     public Simulation.Core.Cognition.CognitionPipeline Cognition => _cognition;

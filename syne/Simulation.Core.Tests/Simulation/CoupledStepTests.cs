@@ -49,6 +49,28 @@ public sealed class CoupledStepTests
     }
 
     [Fact]
+    public void CoupledClock_AdvancesWorldTickAndTracksSeasonChange()
+    {
+        (_, SimulationLoop loop, _) = BuildLoop(options =>
+        {
+            options.World.Seasons.Enabled = true;
+            options.World.Seasons.SeasonLengthTicks = 2;
+        });
+
+        loop.SetCoupledTick(1);
+        loop.TrackCoupledObservations();
+        Assert.Equal(1UL, loop.CurrentTick);
+        Assert.Empty(loop.LastSeasonChanges);
+
+        loop.ClearSeasonChanges();
+        loop.SetCoupledTick(2);
+        loop.TrackCoupledObservations();
+
+        Assert.Equal(2UL, loop.CurrentTick);
+        Assert.Single(loop.LastSeasonChanges);
+    }
+
+    [Fact]
     public void StepCoupled_ReturnsOneDecisionPerAgent()
     {
         (_, SimulationLoop loop, Entity[] entities) = BuildLoop();

@@ -54,7 +54,11 @@ public sealed partial class SimulationLoop
     /// calcul ne connaît que des positions.
     /// </para>
     /// </summary>
-    public void TrackCoupledObservations() => TrackTerritoryMembership();
+    public void TrackCoupledObservations()
+    {
+        TrackTerritoryMembership();
+        TrackCoupledSeason();
+    }
 
     /// <summary>
     /// Suivi de l'appartenance aux zones de territoire au tick courant (SYNE-073,

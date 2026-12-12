@@ -443,6 +443,15 @@ Exemple (extrait) :
 
 Validation §6 : `seasonLengthTicks` &gt; 0 ; `initialSeason` dans {spring, summer, autumn, winter} ; `cycle` = les 4 saisons **exactement une fois** ; facteurs ≥ 0.
 
+**Mode couplé (REV-74).** PRISM pilote les ticks : la boucle SYNE n'appelle pas
+`AdvanceOneTick`. Depuis REV-74, la console aligne l'horloge du monde sur le tick PRISM
+(`SimulationLoop.SetCoupledTick`) et trace la bascule de saison (`TrackCoupledSeason`).
+Sans cet alignement, tout le flux d'observabilité portait le tick 0 et le cycle restait
+bloqué sur `spring` : aucune bascule à 360 n'était émise. Le tick de bascule est le même
+qu'en boucle locale ; les facteurs de régénération ne s'appliquent pas (PRISM est
+autoritaire sur les réserves). Vérifié sur 600 ticks couplés : `spring → summer` au tick
+360, empreinte d'état inchangée.
+
 ### 6.10 Clés d'environnement — territoires (SYNE-073)
 
 | Clé | Défaut | Décision | Rôle |
