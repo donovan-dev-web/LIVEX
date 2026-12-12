@@ -22,6 +22,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / PRISM — un seul profil de simulation (`reference`)** : le profil `prism` (256 × 256, cellule 16, 6 TPS, 5 s/tick, décor en disques) est retiré du moteur, du CLI (`--simulation`), du Launcher et de `syne-mock`. PRISM n'est plus un monde Unreal mais un module du projet : la géométrie de son monde est lue dans l'instantané PRISM (ADR-013), donc un profil dédié ne dupliquait plus qu'une calibration SYNE (et ralentissait les désirs). Le mode couplé résout le profil de référence ; l'échelle temporelle reste réglable par `simulation.simulatedSecondsPerTick`.
 
 ### Documentation
+- **Nouveau guide `docs/MODIFIER-LE-CODE.md`** : six recettes de modification (clé SYNE, clé PRISM,
+  observation, paramètre du monde, capacité d'agent, correction de mesure). Chaque recette donne les
+  fichiers dans l'ordre de la chaîne réelle, les points de vigilance, les commandes de test, ce qui suit
+  ailleurs et l'effet sur les empreintes. Indexé depuis `docs/README.md` et le README racine.
 - **Lot 8 de correction documentaire — défauts ponctuels** : renvois vers `LIVEX-STATUS.md` corrigés
   (`launcher/ROADMAP-V1.md`, `docs/prism/ISSUES.md`) ; commande de test de `CHIFFRES-CANONIQUES.md` corrigée
   (`syne/Syne.sln`) et comptes de tests ramenés à une source unique datée, sans nombre recopié dans

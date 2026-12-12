@@ -310,6 +310,7 @@ LIVEX/
 | [Feuille de route](docs/governance/ROADMAP.md) · [roadmap PRISM](docs/prism/ROADMAP.md) | Suivre les jalons et les travaux à venir. |
 | [Performances](docs/governance/LIVEX-PERFORMANCE-2026-10.md) · [PERFORMANCE PRISM](docs/prism/PERFORMANCE.md) | Connaître les débits, les budgets et les relevés B9/G5. |
 | [Tests PRISM](docs/prism/TESTING.md) | Rejouer les suites et lire les compteurs par projet. |
+| [**Modifier le code**](docs/MODIFIER-LE-CODE.md) | Suivre une recette de modification : fichiers dans l'ordre, tests, effet sur les empreintes. |
 | [Communication](docs/COMMUNICATION.md) | Consulter les protocoles, les ports et le plan de contrôle. |
 | [Glossaire](docs/presentation/GLOSSARY.md) · [FAQ](docs/presentation/FAQ.md) | Retrouver le vocabulaire et les réponses fréquentes. |
 | [Launcher](launcher/README.md) · [spécification complète](docs/launcher/README.md) | Lire la release V1 et l’orchestration Hôte/Viewer de la pile V2. |
