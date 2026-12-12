@@ -47,7 +47,7 @@ Références : `.editorconfig` (fichier racine) et `CI_CD.md` §3.
 5. **Unités dans le nom quand elles ne sont pas dans le type** : `timeoutMs`, `energyCost`, `distanceInMeters`, `tickCount`. Le vocabulaire temporel suit `presentation/GLOSSARY.md` : `tick`, `runId`, `sessionId`.
 6. **Nombres en clair** : `MAX_RETRY_COUNT`, jamais `MAX3` ; les codes magiques n'existent pas, tous deviennent des constantes nommées.
 7. **Apostrophe et espaces interdits** dans les noms ; séparateurs selon le langage (§4 à §7).
-8. Les identifiants qui traversent un **contrat** (`runId`, `ticksPerSecond`, `seed`, …) respectent exactement la casse définie dans `syne/API_CONTRACTS.md` / `prism/TRANSPORT_API.md` : on ne renomme pas un champ de contrat pour se conformer à un style local.
+8. Les identifiants qui traversent un **contrat** (`runId`, `ticksPerSecond`, `seed`, …) respectent exactement la casse définie dans `docs/syne/API_CONTRACTS.md` / `docs/prism/API_CONTRACTS.md` : on ne renomme pas un champ de contrat pour se conformer à un style local.
 
 ## 4. Fichiers et dossiers
 
@@ -96,7 +96,7 @@ Standard de référence : **PEP 8** + `black` (ligne 100) + `flake8` (`../echos/
 | Élément | Convention | Exemple |
 | :-- | :-- | :-- |
 | Module / fichier | `snake_case.py` | `resource_sustainability.py` |
-| Package | `snake_case`, un `__init__.py` par package | `echos/analysis/` |
+| Package | `snake_case`, un `__init__.py` par package | `echos/echos/analysis/` |
 | Fonction / méthode | `snake_case`, verbe à l'infinitif | `build_chain()`, `load_snapshot()` |
 | Classe | PascalCase | `CausalCache` |
 | Variable / paramètre | `snake_case` | `tick_count`, `run_id` |
@@ -260,7 +260,6 @@ Les conventions ci-dessus sont **opposables en revue** (`../CONTRIBUTING.md` §1
 - C# : `dotnet format` + analyseurs SDK (`CI_CD.md` §3).
 - Python : `black` + `flake8` (`../echos/pyproject.toml`).
 - JavaScript : `npm test --prefix syne-mock` ; la cohérence de style est vérifiée en revue.
-- C++/Unreal : compilation dans l'hôte `../prism/LDK` + style Epic en revue.
 - Markdown : liens relatifs valides, en-tête métadonnées présent, table de mise à jour à jour.
 
 ---

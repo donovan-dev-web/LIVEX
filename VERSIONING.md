@@ -10,12 +10,12 @@
 
 ## 1. Objectif
 
-Ce document définit la politique de versionnement de LIVEX et de chacun de ses trois composants (SYNE, ECHOS, PRISM). Il repose sur la **sémantique des versions (SemVer 2.0.0)** appliquée de manière **indépendante par composant**, doublée d'un marqueur de version **globale** pour les livraisons transverses.
+Ce document définit la politique de versionnement de LIVEX et de chacun de ses composants (SYNE, ECHOS, PRISM, Launcher, installateur). Il repose sur la **sémantique des versions (SemVer 2.0.0)** appliquée de manière **indépendante par composant**, doublée d'un marqueur de version **globale** pour les livraisons transverses.
 
 ## 2. Principe général
 
-- Chaque composant (SYNE, ECHOS, PRISM) est versionné **indépendamment** selon SemVer : `MAJOR.MINOR.PATCH`.
-- Un **numéro global LIVEX** est publié lorsque les trois composants sont livrés ensemble (release assemblée des trois composants). Il suit aussi SemVer mais son rythme est **transverse** (décidé au niveau du dépôt racine).
+- Chaque composant (SYNE, ECHOS, PRISM, Launcher, installateur) est versionné **indépendamment** selon SemVer : `MAJOR.MINOR.PATCH`.
+- Un **numéro global LIVEX** est publié lorsque les composants sont livrés ensemble (release assemblée). Il suit aussi SemVer mais son rythme est **transverse** (décidé au niveau du dépôt racine).
 - Les dépendances inter-composants sont exprimées en **fourchettes SemVer compatibles** (`^`), jamais en versions exactes, sauf dans les contrats de compilation figés.
 
 ## 3. Définition des niveaux SemVer

@@ -58,7 +58,7 @@ Le Launcher s'installe sans ses composants : il détecte ceux qui sont présents
 par leur manifeste. Une installation incomplète se voit dans `--check` et dans
 la liste des composants, pas au moment du lancement. Les exigences du système
 graphique et les recettes sans Launcher sont décrites dans
-[`../prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md).
+[`docs/prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md).
 
 ## Développer l'intégration V1 avec `syne-mock`
 
@@ -103,7 +103,7 @@ Le viewer se lance depuis le Launcher et suit la session pilotée : il ouvre sa
 propre fenêtre et relaie Play, Pause, Stop et Quitter à l'hôte, qui reste
 l'autorité du monde. Il peut aussi s'ouvrir seul, branché sur un hôte, pour une
 démonstration. Pour les recettes manuelles et les exigences du système
-graphique, voir [`../prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md) et
+graphique, voir [`docs/prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md) et
 [`DEMARRER-V2.md`](DEMARRER-V2.md). Le couplage SYNE utilise le paramètre
 `--prism-url` dans le CLI SYNE ; sa reproductibilité se lit dans le
 [statut transversal](governance/LIVEX-CURRENT-STATUS.md).
@@ -115,8 +115,10 @@ complet. **PRISM V1** est le projet Unreal historique de LIVEX ; il intègre le 
 **PRISM-LDK** (*LIVEX Development Kit*, nom technique du module `PrismLdk`).
 LDK désigne ce plugin, pas un projet complet distinct.
 
-Le fichier `../prism/LDK/LDK.uproject` fourni dans le dépôt est l'hôte Unreal
-technique utilisé pour ouvrir/compiler/tester le plugin. Il n'est ni le projet
+L'hôte Unreal technique utilisé pour ouvrir, compiler et tester le plugin est un
+artefact externe : `installer/build/components.json` déclare `prism-ldk` avec
+`"external": "prism-ldk"`, et le dépôt ne contient ni `prism/LDK/` ni
+`LDK.uproject`. Il n'est ni le projet
 LIVEX complet ni un second produit. PRISM-LDK expose les contrats et événements
 utiles à Blueprint, et garde le C++ au minimum pour la connexion, le transport
 et la conversion des messages. Pour l'ordre d'initialisation du monde et le
