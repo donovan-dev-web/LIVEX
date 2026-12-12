@@ -46,6 +46,41 @@ public sealed class Inventory
     /// <summary>Quantité détenue d'un type (0 si aucun).</summary>
     public double Amount(ResourceKind kind) => _byKind.TryGetValue(kind, out double amount) ? amount : 0.0;
 
+    /// <summary>
+    /// Aligne l'inventaire sur une <b>observation extérieure</b> (REV-78) : le monde
+    /// dit ce que l'agent porte, en nature et en quantité. Remplace l'entrée au lieu
+    /// de la confirmer — une pile consommée doit disparaître. Aucun tirage : c'est un
+    /// fait perçu, pas une décision.
+    /// </summary>
+    /// <remarks>
+    /// Sans cette observation, l'inventaire d'un agent couplé restait vide : il
+    /// ramassait de la nourriture (`Take`) et ne pouvait jamais la manger, la règle
+    /// « stock porté » de `ResolveTerminal` ne voyant rien. Mesuré REV-78 : 51 refus
+    /// `capacity_reached`, 14 consommations pour 537 décisions `Eat`.
+    /// </remarks>
+    public void Observe(ResourceKind kind, double amount)
+    {
+        if (!double.IsFinite(amount) || amount < 0.0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), "La quantité observée doit être finie et >= 0.");
+        }
+
+        if (amount == 0.0)
+        {
+            _byKind.Remove(kind);
+        }
+        else
+        {
+            _byKind[kind] = amount;
+        }
+
+        CurrentWeight = 0.0;
+        foreach (double quantity in _byKind.Values)
+        {
+            CurrentWeight += quantity;
+        }
+    }
+
     /// <summary>Capacité restante (jamais négative).</summary>
     public double FreeWeight => Math.Max(0.0, CapacityWeight - CurrentWeight);
 

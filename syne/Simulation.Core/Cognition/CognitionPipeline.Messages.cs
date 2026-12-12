@@ -285,7 +285,7 @@ public sealed partial class CognitionPipeline
                 DesireKind? hysteresisReference = TargetReached(entity, mind) ? null : mind.Intention?.Kind;
                 (IReadOnlyList<UtilityScore> scores, UtilityScore best) = Deliberate(
                     mind, candidates, currentTick, entity.Id.Value, current, hysteresisReference, benefitOverrides);
-                GoalTarget? target = ResolveTarget(best.Kind, mind, current, entity.Position);
+                GoalTarget? target = ResolveTarget(best.Kind, mind, current, entity.Position, entity.Id.Value, currentTick);
                 mind.RecordDecision(
                     scores,
                     best,
@@ -347,7 +347,7 @@ public sealed partial class CognitionPipeline
 
                 if (interruption is { } chosen)
                 {
-                    GoalTarget? target = ResolveTarget(chosen.Kind, mind, criticalNeeds ? knowledge : null, entity.Position);
+                    GoalTarget? target = ResolveTarget(chosen.Kind, mind, criticalNeeds ? knowledge : null, entity.Position, entity.Id.Value, currentTick);
                     mind.RecordDecision(
                         scores,
                         chosen,
@@ -373,7 +373,9 @@ public sealed partial class CognitionPipeline
                 collective.Decision,
                 mind,
                 current,
-                entity.Position);
+                entity.Position,
+                entity.Id.Value,
+                currentTick);
             if (collectiveTarget is not null)
             {
                 AgentFactors factors = mind.Factors ?? new AgentFactors(entity.Traits);
@@ -418,7 +420,7 @@ public sealed partial class CognitionPipeline
             }
         }
 
-        mind.Intention = BuildGoal(chosenKind, mind, knowledge, knowledgeFresh, currentTick, entity.Position);
+        mind.Intention = BuildGoal(chosenKind, mind, knowledge, knowledgeFresh, currentTick, entity.Position, entity.Id.Value);
 
         // Planificateur (SYNE-223) : l'intention délibérée peut être une suite
         // d'étapes — c'est l'étape courante qui est exécutée. Sans planificateur

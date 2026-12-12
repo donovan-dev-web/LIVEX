@@ -171,6 +171,20 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// survie, eau et recherche → 0.23.0 (REV-78, 12 décembre 2026) : **altération
+    /// volontaire de trajectoire**. (1) Un besoin déclenché sans source connue produit
+    /// une **recherche** : la poursuite reste candidate et le pipeline l'ancre sur un
+    /// point de prospection déterministe (pas de 8 blocs, direction tirée de
+    /// l'identité, du tick et du besoin ; aucun tirage du PRNG). (2) Une action sociale
+    /// sans pair cru n'est plus candidate — elle ne pouvait pas s'exécuter. (3) Le repère
+    /// d'exploration est le gisement cru le plus ancien, plus le plus lointain. (4) Un
+    /// plan ne comporte une étape terminale que si la cible est un **gisement** : planifier
+    /// « boire un point » produisait des `Consommer` refusés `not_perceived`. (5) Le
+    /// « stock porté » lit l'inventaire observé (`Inventory.Observe`) : un agent couplé
+    /// peut enfin manger ce qu'il ramasse. La trajectoire locale change aussi :
+    /// perception de référence 0x1154163047aa036c → 0x67b8fcc909665b19 ; `stateChecksum`
+    /// et `--disable salience` sont inchangés (le modèle global ne lit aucun de ces points).
+    ///
     /// suivi de chemin → 0.22.0 (REV-77, 12 décembre 2026) : **altération
     /// volontaire de trajectoire du chemin couplé uniquement**. (1) Une poursuite
     /// de besoin sans cible croyue n'est ni générée ni retenue comme objectif :

@@ -1363,7 +1363,19 @@ public static class Program
                     entitiesById is not null &&
                     entitiesById.TryGetValue(envelope.AgentId, out Entity? observed))
                 {
-                    loop.Cognition.ApplyExternalInventory(observed, keys);
+                    // Nourriture portée (REV-78) : la seule mesure honnête pour la
+                    // règle « stock porté ». Le catalogue dit ce qui se mange ; une
+                    // pile inconnue ne compte pas.
+                    double carriedFood = 0.0;
+                    foreach ((ushort itemTypeId, int quantity) in prismCarried)
+                    {
+                        if (itemCatalog.IsFood(itemTypeId))
+                        {
+                            carriedFood += quantity;
+                        }
+                    }
+
+                    loop.Cognition.ApplyExternalInventory(observed, keys, carriedFood);
                     IReadOnlyList<Simulation.Core.Perception.SpatialChunkObservation> chunks =
                         PrismObservationMapper.ToSpatialChunks(envelope);
                     if (chunks.Count > 0)
@@ -1399,6 +1411,18 @@ public static class Program
                                     reasonElement.ValueKind == JsonValueKind.String
                         ? reasonElement.GetString()!
                         : string.Empty;
+
+                    // Destination d'une recherche refusée par le monde (REV-78) : le point
+                    // n'est pas atteignable. La recherche est abandonnée ; sinon l'agent
+                    // retente le même point à chaque fenêtre de réessai.
+                    if (loop is not null &&
+                        envelope.Kind == "action_failed" &&
+                        envelope.AgentId is { } failedAgent &&
+                        (string.Equals(reason, "path_not_found", StringComparison.Ordinal) ||
+                         string.Equals(reason, "target_unreachable", StringComparison.Ordinal)))
+                    {
+                        loop.Cognition.AbandonSearch(failedAgent, reason);
+                    }
 
                     // Issue d'une acquisition en vol (REV-77) : la macro est terminée ou
                     // refusée, la prochaine décision peut en émettre une autre. Un refus

@@ -276,10 +276,14 @@ public static class Planner
 
         var steps = new List<PlanStep>(2) { new(kind, label) };
 
-        // L'étape terminale n'a de sens qu'avec une cible : sans destination
-        // connue, la poursuite ne peut jamais être « franchie » et l'étape de
-        // consommation resterait lettre morte dans le plan.
-        if (target is not null && terminal is { } next && next != kind)
+        // L'étape terminale n'a de sens qu'avec une **source** : un point de
+        // recherche est une destination, pas un gisement — planifier « boire le
+        // point » produisait des `Consommer` sur une case vide, tous refusés
+        // `not_perceived` (mesuré REV-78 : 133 refus, zéro eau bue).
+        if (target is { } aimedTarget &&
+            string.Equals(aimedTarget.TargetType, "node", StringComparison.Ordinal) &&
+            terminal is { } next &&
+            next != kind)
         {
             steps.Add(new PlanStep(next, label));
         }

@@ -239,6 +239,12 @@ affamés sont isolés (`Socialize@-` sans cible) et n'émettent donc aucune offr
    agent ; ils coûtent des ticks.
 4. `Trade` : voir §6.
 
+**Suites apportées par REV-78** : la recherche motivée remplace l'abandon sans
+cible (point 2), le repère d'exploration est le gisement cru le plus **ancien**
+(point 1), l'inventaire couplé est enfin alimenté. Le débit d'acquisition reste
+insuffisant et la soif n'est pas tenue : voir
+`REV-78-SURVIE-EAU-ET-RECHERCHE-2026-12-12.md` §7.
+
 ---
 
 ## 8. Fichiers touchés

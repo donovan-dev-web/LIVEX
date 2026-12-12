@@ -149,13 +149,21 @@ public sealed partial class CognitionPipeline
     /// précédent au lieu de le fusionner — une pile consommée doit disparaître.
     /// Aucun tirage, aucune décision : c'est un fait perçu, pas une action.
     /// </summary>
-    public void ApplyExternalInventory(Entity self, IReadOnlyDictionary<string, int> carried)
+    public void ApplyExternalInventory(
+        Entity self,
+        IReadOnlyDictionary<string, int> carried,
+        double carriedFood = 0.0)
     {
         ArgumentNullException.ThrowIfNull(self);
         ArgumentNullException.ThrowIfNull(carried);
 
         MindState mind = GetOrCreate(self.Id.Value, self);
         mind.ObserveCarried(carried);
+
+        // Inventaire de ressources (REV-78) : le « stock porté » que lit
+        // `ResolveTerminal`. Sans lui, un agent couplé ne pouvait pas manger ce
+        // qu'il venait de ramasser.
+        mind.Inventory?.Observe(World.ResourceKind.Food, carriedFood);
     }
 
     /// <summary>

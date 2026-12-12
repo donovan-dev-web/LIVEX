@@ -48,9 +48,32 @@ Chaîne de traçabilité : `Action ← Intention ← Objectif ← Besoin ← Cro
 
 (J.V0.1, SYNE-011/SYNE-012 ; Monographie §3.9)
 
+### 3.1 Ce que l'agent perçoit vraiment en mode couplé
+
+En couplé, la perception est celle de PRISM, pas le rayon SYNE de 50 unités :
+
+- **Blocs et objets au sol** : le diff de perception de l'hôte, rayon `nearRadius` **16 blocs**
+  (`prism/content/minimal/params.json`). Un bloc ressource perçu devient un gisement
+  (`resource-<kind>-<n>`) sur sa **case d'approche**.
+- **Résumés de région** : une région par 16 × 16 blocs, publiée pour les régions à ±3 de
+  celle de l'agent (`midRadiusChunks`), avec un **masque de tags** des ressources exposées
+  (bois, pierre, minerai, eau). SYNE le range dans sa mémoire spatiale (`SpatialMemory`),
+  sans le décoder : aucun code ne lit encore ce masque.
+- **Messages** : un fait de gisement reçu d'un pair crée une croyance de provenance dégradée.
+
+Conséquence à connaître : **une mer à 50 blocs n'existe pas pour l'agent**. Il ne peut croire
+à l'eau que s'il s'en approche à moins de 16 blocs, ou si un pair lui en parle. La génération
+de monde garantit seulement qu'une source est à **120 blocs au plus** d'un site d'apparition
+(`SpawnSiteSelector.MaximumResourceDistance`) — bien au-delà de la perception.
+
 ## 4. Mémoire et Croyances
 
 - **Mémoire** : stocke les expériences passées ; décroissance exponentielle de la salience (seuil d'oubli 0.01 ; capacité 1000 avec éviction du moins saillant ; decay par type 0.01/0.005/0.002). Ne représente pas le monde « tel qu'il est » mais « tel que perçu » (décision n°11, SYNE-013).
+- **Croyance de source** : elle naît d'une **observation directe** (bloc ou objet perçu) ou d'un
+  **message** reçu, jamais d'une déduction de distance. Une observation négative (`source_not_found`
+  alors que l'agent est sur la case d'approche) **retire** la croyance (`DiscardNodeBelief`).
+- **Mémoire spatiale** : un masque de tags par région, avec confiance et oubli. Elle est
+  aujourd'hui stockée et persistée, pas encore consultée par la décision.
 - **Croyances** : interprétation du monde. Révision continue (décision n°12, SYNE-014) :
   - conflictuel (sujet+prédicat, valeur différente) : concurrentes −0.1 (min 0.1) + création au signal ;
   - aligné (même fait, même source) : +0.2 (max 1.0) ;
@@ -65,7 +88,9 @@ Chaîne de traçabilité : `Action ← Intention ← Objectif ← Besoin ← Cro
 - Objectifs générés depuis les besoins non satisfaits (seuils par défaut : **50/50/70**/0.5/0.7/0.3 — faim/soif dès **≥ 50**, repos > 70, décision n°4 ; configurables `needs.*TriggerThreshold`).
 - Filtrage de faisabilité (capacité, cible croyue accessible, taux de succès > 0, pas d'échec récent en mémoire).
 - Priorité : `goal.priority = need_level × success_probability × urgency_factor`.
-- **Poursuite = destination (REV-77)** : `SeekFood`, `SeekWater`, `SecureFood` sans cible croyue ne sont ni générés ni retenus comme objectifs actifs — sans destination, la poursuite n'est pas exécutable et, à forte utilité, elle affamait l'agent (1 000 décisions `SeekFood` sans cible sur les 200 derniers ticks du run REV-76, agent immobile, faim à 100). `Explore` reste permise sans cible : c'est de la prospection, pas une poursuite de lieu.
+- **Toute intention a une exécution possible** : une poursuite a une destination, une action sociale a un pair cru. Sans l'un ou l'autre, elle n'est pas candidate — une intention inexécutable qui gagne fige l'agent (mesuré : `Socialize@-` à chaque tick, faim et soif 100).
+- **Recherche motivée** : un besoin déclenché sans source connue produit **sa propre poursuite** (`SeekFood`/`SeekWater`) et non une exploration. Le pipeline l'ancre sur un **point de prospection** : un pas de 8 blocs (le rayon dans lequel l'hôte cherche une source autour de l'indice — `AcquisitionHintRadius` ; un pas de 25 blocs demandait un A* refusé par le budget de nœuds, mesuré), direction déterministe tirée de (identité, tick, besoin), aucun tirage du PRNG. Le point est conservé tant qu'il est devant (destination persistante), remplacé quand il est atteint, et la recherche est **abandonnée** si le monde refuse la destination (`path_not_found`). Sa valeur suit la même formule : bénéfice du besoin, confiance épistémique neutre (aucune cible crue) — elle vaut donc moins qu'une source connue, sans constante ajoutée.
+- **Repère d'exploration** : le gisement cru **le plus ancien** (par tick d'observation, puis libellé), pas le plus lointain — viser le plus lointain était un biais de comportement qui poussait l'agent vers le bord de la carte.
 - **Révision négative (REV-77)** : un refus `source_not_found` retire la croyance du gisement visé (`DiscardNodeBelief`) **seulement si l'agent était sur la case d'approche** — sinon c'est le déplacement qui a échoué, la croyance reste vraie. La mémoire datée n'est pas touchée. Un nœud vide ne redevient pas une cible.
 - **Actions terminales (SYNE-042)** : faim/soif déclenchées → SeekFood/SeekWater résolus en **Eat/Drink** si la réserve globale correspondante est disponible (sinon poursuite de la quête), évalués à chaque délibération. Genèse des désirs : `DesireFactory` itère l'ordre canonique des besoins, saute `Idle`/`Eat`/`Drink` (résolus), écarte les classes déjà actives. Eat/Drink sont exécutés atomiquement par `ActionExecutor` (une action par entité par tick) et consomment la réserve (DATA_MODEL §8.1).
 

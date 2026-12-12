@@ -96,19 +96,20 @@ public class CognitionKnowledgeTests
 
         IReadOnlyList<Goal> goals = DesireFactory.Generate(mind.Needs, 10, [], catalog, stocks, knowledge);
 
-        // Aucune source connue : la faim ne produit pas d'action terminale (Eat)
-        // et pas davantage une quête ciblée — l'agent prospecte.
+        // Aucune source connue : la faim ne produit pas d'action terminale (Eat) ni
+        // de quête ciblée, mais une RECHERCHE (REV-78) : la poursuite du besoin
+        // reste candidate, sans cible — le pipeline lui donnera un point.
         Assert.DoesNotContain(goals, goal => goal.Kind == DesireKind.Eat);
         Assert.DoesNotContain(goals, goal => goal.Kind == DesireKind.SeekFood && goal.HasTarget);
-        Assert.Contains(goals, goal => goal.Kind == DesireKind.Explore);
+        Assert.Contains(goals, goal => goal.Kind == DesireKind.SeekFood);
     }
 
     [Fact]
-    public void HungryAgentWithoutAKnownSource_GetsNoUnexecutablePursuit()
+    public void HungryAgentWithoutAKnownSource_GetsASearchNotAnEmptyPursuit()
     {
-        // REV-77 : sans destination, une poursuite de besoin n'est pas exécutable. La
-        // générer quand même la rendait éligible à l'utilité maximale et figeait
-        // l'agent (1 000 décisions SeekFood sans cible, faim à 100, run REV-76).
+        // REV-78 : sans source connue, la faim produit une recherche (poursuite sans
+        // cible, que le pipeline ancre sur un point). Les actions sociales sans pair
+        // cru ne sont pas candidates : elles n'ont aucune exécution possible.
         SimulationOptions options = Options();
         var catalog = new ActionCatalog(options.Agents.Actions);
         var stocks = new ResourceStocks(options.Resources);
@@ -117,8 +118,8 @@ public class CognitionKnowledgeTests
 
         IReadOnlyList<Goal> goals = DesireFactory.Generate(mind.Needs, 10, [], catalog, stocks, knowledge);
 
-        Assert.DoesNotContain(goals, goal => goal.Kind is DesireKind.SeekFood or DesireKind.SeekWater or DesireKind.SecureFood);
-        Assert.Contains(goals, goal => goal.Kind == DesireKind.Explore);
+        Assert.Contains(goals, goal => goal.Kind == DesireKind.SeekFood && !goal.HasTarget);
+        Assert.DoesNotContain(goals, goal => goal.Kind is DesireKind.SecureFood or DesireKind.Socialize or DesireKind.Trade);
     }
 
     [Fact]

@@ -161,10 +161,15 @@ public class ObservabilityNonIntrusionTests
         // devenue le défaut (connaissance, planificateur, plans, inventaire,
         // saillance, engagements, désirs instrumentaux, saisons, territoires,
         // co-présence, relais). 0x61d66ce1d9143f2d (REV-39) → **0x1154163047aa036c**.
-        // Historique antérieur : 0xc8116c934c424b28 (réalignement 0.16.0),
-        // 0xf4aaa2733e491935 (calibration B1), 0x46769cfb11c8b3a7 (D1),
-        // 0xdb57f58566418f5d (0.12.0). Toute divergence avec la trajectoire de
-        // référence est un signal d'intrusion de l'observabilité.
+        // Empreinte recalée par REV-78 (12 décembre 2026) : la recherche motivée,
+        // la règle « une intention sans exécution n'est pas candidate » et le repère
+        // d'exploration (le plus ancien gisement cru) changent la trajectoire locale de
+        // ce scénario. 0x1154163047aa036c → **0x67b8fcc909665b19**, mesurée deux fois.
+        // Le `stateChecksum` de la CLI de référence et l'ablation `salience` ne bougent
+        // pas (modèle global). Historique antérieur : 0xc8116c934c424b28
+        // (réalignement 0.16.0), 0xf4aaa2733e491935 (calibration B1),
+        // 0x46769cfb11c8b3a7 (D1), 0xdb57f58566418f5d (0.12.0). Toute divergence avec
+        // la trajectoire de référence est un signal d'intrusion de l'observabilité.
         SimulationLoop loop = BuildScenario(12345, entityCount: 25);
         var rec = new TrajectoryRecorder();
         for (int tick = 1; tick <= 200; tick++)
@@ -173,7 +178,7 @@ public class ObservabilityNonIntrusionTests
             rec.Record(loop);
         }
 
-        Assert.Equal("0x1154163047aa036c", $"0x{Fnv1a(rec.Text):x16}");
+        Assert.Equal("0x67b8fcc909665b19", $"0x{Fnv1a(rec.Text):x16}");
     }
 
     [Fact]

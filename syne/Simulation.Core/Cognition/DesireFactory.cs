@@ -159,15 +159,23 @@ public static class DesireFactory
             DesireKind candidate = ResolveTerminal(kind, catalog, stocks, knowledge, inventory);
             GoalTarget? target = knowledge?.TargetFor(candidate);
 
-            // Modèle localisé : une poursuite de besoin est un déplacement vers un
-            // lieu ; sans destination, elle n'est pas exécutable (REV-77). Sans ce
-            // garde-fou, la faim produisait un `SeekFood` sans cible, à utilité
-            // maximale, que rien ne pouvait exécuter : l'agent restait immobile, faim
-            // à 100, alors que des piles existaient (1 000 décisions `SeekFood` sans
-            // cible sur les 200 derniers ticks du run REV-76). L'exploration reste
-            // permise sans cible : c'est la prospection, pas une poursuite de lieu.
+            // Modèle localisé (REV-78) : une poursuite de besoin sans cible connue
+            // reste un candidat — c'est une **recherche**, et le pipeline lui donne
+            // une destination au moment de l'ancrage (`ResolveTarget`). La saillance
+            // de cette recherche est celle de la formule : bénéfice du besoin, et
+            // confiance épistémique neutre faute de cible crue — elle vaut donc moins
+            // qu'une poursuite vers une source connue, sans constante ajoutée.
+            // `SecureFood`, lui, n'a de sens qu'avec une source connue.
+            if (knowledge is not null && candidate == DesireKind.SecureFood && target is null)
+            {
+                continue;
+            }
+
+            // Une action sociale exige un pair cru : sans lui, elle ne peut pas
+            // s'exécuter. Même loi que « une poursuite a une destination » — une
+            // intention sans exécution possible n'est pas un candidat (REV-78).
             if (knowledge is not null &&
-                candidate is DesireKind.SeekFood or DesireKind.SeekWater or DesireKind.SecureFood &&
+                candidate is DesireKind.Socialize or DesireKind.Give or DesireKind.Trade or DesireKind.Flee &&
                 target is null)
             {
                 continue;
@@ -186,8 +194,9 @@ public static class DesireFactory
     /// Faim/soif : <b>localisé</b>, l'action dépend de la connaissance — sur le
     /// gisement → action terminale ; <b>stock porté</b> (sécurité alimentaire,
     /// SYNE-222) → action terminale sans repartir vers un gisement ; gisement
-    /// connu → poursuite ciblée ; rien de connu → exploration. <b>Global</b>, la
-    /// viabilité de la réserve mondiale décide (modèle historique).
+    /// connu → poursuite ciblée ; rien de connu → <b>recherche</b> (REV-78, même
+    /// poursuite, sans cible : le pipeline lui donne un point de prospection).
+    /// <b>Global</b>, la viabilité de la réserve mondiale décide (modèle historique).
     /// </summary>
     private static DesireKind ResolveTerminal(
         DesireKind kind,
@@ -219,10 +228,11 @@ public static class DesireFactory
                 return food ? DesireKind.Eat : DesireKind.Drink;
             }
 
-            GoalTarget? target = food ? known.FoodSource : known.WaterSource;
-            return target is not null
-                ? kind
-                : DesireKind.Explore;
+            // Aucune source crue : la poursuite reste la poursuite du besoin — c'est
+            // une recherche, et sa cible (un point) vient de `ResolveTarget`. Le
+            // passage par `Explore` confondait deux besoins : la curiosité et la
+            // survie. (REV-78)
+            return kind;
         }
 
         return kind == DesireKind.SeekFood

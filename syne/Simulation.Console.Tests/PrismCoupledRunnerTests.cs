@@ -286,7 +286,9 @@ public sealed class PrismCoupledRunnerTests
                         return [];
                     }
 
-                    commands.Add($"{tick}:{decision.Chosen}");
+                    // La destination fait partie de la trace : depuis REV-78, les deux
+                    // agents poursuivent la même faim et seule la cible les distingue.
+                    commands.Add($"{tick}:{decision.Chosen}:{decision.Target?.Label ?? "-"}");
                     return
                     [
                         new CommandEnvelope(

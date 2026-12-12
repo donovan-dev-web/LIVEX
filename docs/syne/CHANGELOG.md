@@ -9,6 +9,34 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Added — **recherche motivée et survie (REV-78, 12 décembre 2026)** — engineVersion 0.23.0
+
+- **Un besoin sans source connue produit une recherche.** La poursuite reste candidate et le
+  pipeline l'ancre sur un **point de prospection** (libellé `search-<besoin>`, `TargetType =
+  "point"`) : un pas de 8 blocs (le rayon d'acquisition de l'hôte ; un pas plus long demandait un
+  A* refusé par le budget de nœuds), direction déterministe tirée de (identité, tick, besoin)
+  par `SplitMix64`, aucun tirage du PRNG. Le point est conservé tant qu'il est devant, remplacé à
+  l'arrivée, abandonné si le monde refuse la destination (`path_not_found`). Sa valeur suit la
+  formule existante : bénéfice du besoin, confiance épistémique neutre — aucune constante de
+  survie ajoutée.
+- **Une intention sans exécution n'est pas candidate** : `Socialize`, `Give`, `Trade`, `Flee` sans
+  pair cru, `SecureFood` sans source. Un agent affamé ne peut plus gagner avec `Socialize@-`, qui
+  ne produit aucune commande (mesuré : 1 000 ticks immobile, faim 100).
+- **Un plan n'a d'étape terminale que sur un gisement** : planifier « boire un point » produisait
+  des `Consommer` sur une case vide, refusés `not_perceived` (133 refus, zéro eau bue).
+- **Le stock porté lit l'inventaire observé** (`Inventory.Observe`) : un agent couplé mange enfin
+  ce qu'il ramasse. Mesuré avant : 51 refus `capacity_reached`, 14 consommations.
+- **Repère d'exploration** : le gisement cru le plus **ancien**, plus le plus lointain (biais qui
+  poussait vers le bord de la carte).
+- **Run couplé, graine 7, 2 000 ticks, pile complète** : empreinte `13cdc996004f4510` (deux runs),
+  913 commandes, 76 `item_consumed` réparties sur les **dix** tranches de 200 ticks (REV-77 : 34,
+  arrêt au tick ~1 200), `path_interrupted` 7, `action_already_active` 20, 0 `Trade`.
+- **Ce qui reste** : la soif n'est pas tenue (100 pour les 12 agents dès t=143, aucune décision
+  `Drink`) — l'eau est publiée (201 gisements) mais à 17-120 blocs, la perception vaut 16 blocs,
+  et la recherche est aveugle ; la faim n'est tenue que pour l'agent 6 (76 repas pour ≈ 400
+  nécessaires). Le masque de tags des régions, déjà stocké, n'est pas encore décodé. Rapport :
+  `docs/reviews/REV-78-SURVIE-EAU-ET-RECHERCHE-2026-12-12.md`.
+
 ### Fixed — **suivi de chemin et cycle de vie d'action en mode couplé (REV-77, 12 décembre 2026)** — engineVersion 0.22.0
 
 - **Un seul ordre déplace le corps.** En couplé, deux systèmes écrivaient la position :

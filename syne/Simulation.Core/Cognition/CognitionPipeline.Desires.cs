@@ -15,6 +15,7 @@ using Simulation.Core.Entities;
 using Simulation.Core.Perception;
 using Simulation.Core.Performance;
 using Simulation.Core.Population;
+using Simulation.Core.Prng;
 using Simulation.Core.Social;
 
 public sealed partial class CognitionPipeline
@@ -32,7 +33,8 @@ public sealed partial class CognitionPipeline
         CognitionKnowledge? knowledge,
         bool knowledgeFresh,
         ulong currentTick,
-        World.Position self)
+        World.Position self,
+        ulong entityId)
     {
         // Holdover sans connaissance rafraîchie : l'intention est conservée
         // <b>telle quelle</b>, cible comprise — on ne « perd » pas une destination
@@ -42,7 +44,7 @@ public sealed partial class CognitionPipeline
             return held;
         }
 
-        GoalTarget? target = ResolveTarget(kind, mind, knowledge, self);
+        GoalTarget? target = ResolveTarget(kind, mind, knowledge, self, entityId, currentTick);
 
         if (mind.Intention is { } current && current.Kind == kind)
         {
@@ -63,7 +65,13 @@ public sealed partial class CognitionPipeline
 
 
     /// <summary>Cible concrète d'une action, dérivée de la connaissance active.</summary>
-    private GoalTarget? ResolveTarget(DesireKind kind, MindState mind, CognitionKnowledge? knowledge, World.Position self) =>
+    private GoalTarget? ResolveTarget(
+        DesireKind kind,
+        MindState mind,
+        CognitionKnowledge? knowledge,
+        World.Position self,
+        ulong entityId,
+        ulong currentTick) =>
         kind switch
         {
             DesireKind.Flee => knowledge?.FleeDestination(self, _options.Agents.Perception.Radius * 0.5, _world.Size),
@@ -71,8 +79,91 @@ public sealed partial class CognitionPipeline
             // contenu), pas un lieu ; elle vient du désir, pas de la perception.
             DesireKind.Produce when !string.IsNullOrWhiteSpace(mind.ProductionGoal) =>
                 ProductionDesires.Target(mind.ProductionGoal!, self),
+            // Recherche motivée (REV-78) : aucune source connue, mais le besoin est
+            // déclenché — l'agent choisit un point de prospection. Le point est une
+            // destination comme une autre pour l'exécution (`Aller`), mais sa
+            // confiance épistémique reste neutre : la formule ne le fait pas passer
+            // pour une source.
+            DesireKind.SeekFood or DesireKind.SeekWater when knowledge?.TargetFor(kind) is null =>
+                SearchDestination(kind, mind, self, entityId, currentTick),
             _ => knowledge?.TargetFor(kind),
         };
+
+    /// <summary>
+    /// Destination d'une <b>recherche</b> (REV-78) : un point à un pas de 8 blocs de
+    /// perception, dans une direction déterministe tirée de (identité, tick, besoin).
+    /// Aucun tirage du PRNG, aucun biais de comportement : la direction change à
+    /// chaque point atteint, pas à chaque tick. Tant que le point est devant, il est
+    /// conservé — c'est la même loi qu'une destination persistante (B-01/B-02) ;
+    /// arrivé, l'agent en choisit un autre. La recherche s'arrête d'elle-même dès
+    /// qu'une source est crue : `ResolveTarget` rend alors la source, et l'abandon
+    /// explicite (`AbandonSearch`) la libère quand le monde refuse la destination.
+    /// </summary>
+    private GoalTarget? SearchDestination(
+        DesireKind kind,
+        MindState mind,
+        World.Position self,
+        ulong entityId,
+        ulong currentTick)
+    {
+        if (mind.Intention is { } held &&
+            held.Kind == kind &&
+            held.Target is { } previous &&
+            string.Equals(previous.TargetType, "point", StringComparison.Ordinal) &&
+            self.DistanceTo(previous.Position) > _options.Resources.InteractionRadius)
+        {
+            return previous;
+        }
+
+        // Portée d'un pas de recherche : le rayon dans lequel l'hôte cherche une
+        // source autour de l'indice (`AcquisitionHintRadius`, 8 blocs). Un pas plus
+        // long demandait un A* que le budget de nœuds refuse sur un relief accidenté
+        // (mesuré REV-78 : 113 `path_budget_exceeded`), donc la recherche ne bougeait
+        // pas. Ce n'est pas un réglage de comportement : c'est la distance à laquelle
+        // l'agent peut *voir le résultat* de son pas.
+        const double SearchReach = 8.0;
+        double reach = SearchReach;
+
+
+        ulong hash = entityId;
+        hash ^= currentTick * SplitMix64.Gamma;
+        hash ^= (ulong)kind * 0xBF58476D1CE4E5B9UL;
+        hash = SplitMix64.Avalanche(hash);
+
+        double angle = ((hash % 10000) / 10000.0) * 2.0 * Math.PI;
+        var destination = World.Position.Clamp(
+            new World.Position(
+                self.X + (Math.Cos(angle) * reach),
+                self.Y + (Math.Sin(angle) * reach)),
+            _world.Size);
+        return new GoalTarget(
+            "point",
+            hash,
+            string.Concat("search-", kind),
+            destination,
+            currentTick,
+            1.0);
+    }
+
+    /// <summary>
+    /// Abandon d'une recherche (REV-78) : le monde a refusé la destination
+    /// (`path_not_found`). L'intention est libérée, la délibération suivante choisit
+    /// un autre point — une recherche qui ne peut pas aboutir ne s'entête pas.
+    /// </summary>
+    public bool AbandonSearch(ulong entityId, string reason)
+    {
+        if (!_minds.TryGetValue(entityId, out MindState? mind) ||
+            mind.Intention is not { } intention ||
+            intention.Target is not { } target ||
+            !string.Equals(target.TargetType, "point", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        mind.Intention = null;
+        _ = reason;
+        return true;
+    }
 
     /// <summary>
     /// Faits justificatifs d'un choix : provenance, sujet, confiance et âge de la
@@ -226,8 +317,12 @@ public sealed partial class CognitionPipeline
         // toute exploration. Le cas mesuré : `SeekFood` gardé comme objectif actif
         // après la disparition du gisement, faim à 100, agent immobile pendant
         // 1 360 ticks. L'exploration sans cible reste valide : c'est la prospection.
+        // Une destination de recherche est un point choisi par l'agent : elle ne
+        // dépend d'aucune croyance à vérifier (REV-78).
         bool targetKnown = intention.Target is { } aimed
-            ? knowledge is null || TargetStillKnown(aimed, knowledge.Value)
+            ? string.Equals(aimed.TargetType, "point", StringComparison.Ordinal) ||
+              knowledge is null ||
+              TargetStillKnown(aimed, knowledge.Value)
             : intention.Kind is not (DesireKind.SeekFood or DesireKind.SeekWater or DesireKind.SecureFood);
 
         return (stillNeeded || (recent && !IsTerminal(intention.Kind))) && viable && targetKnown ? [intention] : [];

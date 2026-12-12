@@ -184,8 +184,12 @@ public sealed class CoupledStepTests
         var controlDecision = control.Cognition.StepCoupled(currentTick: 3)
             .Single(decision => decision.EntityId == 2);
 
+        // REV-78 : les deux agents poursuivent la faim ; ce qui change, c'est la
+        // DESTINATION — le gisement reçu d'un côté, un point de recherche de l'autre.
         Assert.Equal(DesireKind.SeekFood, informedDecision.Chosen);
-        Assert.NotEqual(informedDecision.Chosen, controlDecision.Chosen);
+        Assert.Equal(DesireKind.SeekFood, controlDecision.Chosen);
+        Assert.Equal("resource-food-1", informedDecision.Target?.Label);
+        Assert.Equal("point", controlDecision.Target?.TargetType);
         Assert.Contains(
             informed.Cognition.MindOf(2).Beliefs.All,
             belief => belief.Fact.Subject == "node-resource-food-1" &&

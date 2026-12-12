@@ -30,7 +30,11 @@ public static partial class KnowledgeBuilder
         GoalTarget? water = null;
         double waterDistance = double.MaxValue;
         GoalTarget? landmark = null;
-        double landmarkDistance = -1.0;
+        // Repère d'exploration (REV-78) : le gisement cru le plus ANCIEN, pas le plus
+        // lointain. « Le plus lointain » était un biais de comportement (il poussait
+        // l'agent vers le bord de la carte) ; « le plus ancien » est une information :
+        // on va revoir ce qu'on sait le moins récemment. Départage par libellé.
+        ulong landmarkTick = ulong.MaxValue;
         GoalTarget? peer = null;
         double peerDistance = double.MaxValue;
         bool atFood = false;
@@ -78,10 +82,12 @@ public static partial class KnowledgeBuilder
                     atWater = atHand;
                 }
 
-                if (distance > landmarkDistance)
+                if (belief.UpdatedTick < landmarkTick ||
+                    (belief.UpdatedTick == landmarkTick &&
+                     string.CompareOrdinal(label, landmark?.Label ?? string.Empty) < 0))
                 {
                     landmark = target;
-                    landmarkDistance = distance;
+                    landmarkTick = belief.UpdatedTick;
                 }
             }
             else if (string.Equals(fact.Predicate, EntityPositionPredicate, StringComparison.Ordinal) &&

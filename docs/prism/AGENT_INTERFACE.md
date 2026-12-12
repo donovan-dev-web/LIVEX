@@ -117,6 +117,14 @@ une macro `ObtenirObjet` n'est pas réémise avant son issue (sinon l'hôte la r
 série `action_already_active`). Le `commandId` est la seule clé de corrélation : une
 issue ne s'attribue qu'à la commande effectivement émise.
 
+**Destination de recherche.** Une poursuite de besoin sans source connue porte un
+**point** (`targetType = "point"`, libellé `search-<besoin>`) : c'est une destination
+ordinaire pour `Aller`, mais sa confiance épistémique est neutre — elle ne se fait pas
+passer pour une source. Le point est conservé tant que l'agent ne l'a pas atteint
+(destination persistante, une seule commande `Aller` en vol), puis remplacé. Si PRISM
+refuse la destination (`path_not_found`), SYNE abandonne la recherche et en choisit une
+autre au tick suivant.
+
 **Révision de croyance.** Un refus `source_not_found` a deux causes (REV-43) :
 (a) l'agent n'était pas sur la case d'approche ; (b) il y était et ne perçoit rien.
 Seul (b) dit que le gisement n'est plus là : SYNE retire alors la croyance
