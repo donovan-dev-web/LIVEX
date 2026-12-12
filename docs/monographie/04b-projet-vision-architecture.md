@@ -15,7 +15,7 @@ On peut opposer deux manières de présenter un projet comme celui-ci. La premi�
 ## 4b.2 Des responsabilités qui évoluent entre V1 et V2
 
 Les frontières du projet sont stables, mais leur emplacement a changé. En V1,
-SYNE détenait le monde et PRISM/Unreal le représentait. En V2, PRISM porte
+SYNE détenait le monde et PRISM le représentait. En V2, PRISM porte
 l'état physique ; SYNE reçoit les observations et traite les décisions
 cognitives. L'extraction du monde depuis SYNE est achevée : les systèmes
 physiques vivent dans PRISM et `Simulation.Core` ne contient plus de classes de
@@ -38,7 +38,7 @@ l'autorité du monde.
 | Composant | V1 | V2 au 15 novembre 2026 | Frontière à préserver |
 | :-- | :-- | :-- | :-- |
 | SYNE | Monde et cognition | Cognition couplée ; extraction du monde achevée | Ne pas présenter les anciennes tables SYNE comme l'état physique PRISM |
-| PRISM | Représentation Unreal, via PRISM-LDK | Monde .NET autoritaire, rendu facultatif | Le viewer ne fait pas avancer la simulation |
+| PRISM | Représentation du monde simulé | Monde .NET autoritaire, rendu facultatif | Le viewer ne fait pas avancer la simulation |
 | ECHOS | Ingestion et analyse des flux SYNE | Ingestion brute PRISM présente, analyse de production à raccorder | Ne pas inventer les mesures absentes du contrat |
 | Launcher | Orchestration et archivage V1 | Raccordement PRISM V2 partiel | Ne pas assimiler un manifeste à une intégration complète |
 | `syne-mock` | Émulation de contrat V1 | N'est pas le moteur des campagnes PRISM | Un mock ne remplace pas la validation sur SYNE réel |

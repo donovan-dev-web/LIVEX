@@ -41,7 +41,7 @@ Cette photographie documentaire actualise les versions et ajoute le résultat de
 | SYNE | 0.17.0 (observabilité 0.5.0, monde 1.1, snapshot schemaVersion 5) | Disponible; Core 604/604 et Console 91/91 dans la vérification locale. |
 | ECHOS | 0.1.0 (`SCHEMA_VERSION = 6`; métriques 2.0.0) | Service d'analyse sans interface; 382 réussis, 14 ignorés, couverture 91,30 %. La migration BL-09 dite v7 n'a pas incrémenté le compteur global. |
 | Launcher | 0.1.0 (paquet `.livexp`) | Unit 174/174, Integration 20/20; E2E 31/33 avec SYNE publié, les deux J3 restant en échec. Le rapport de campagne du 17/10 est un run distinct à 33/33. |
-| PRISM / PRISM-LDK | Version de travail; contrats consommés 0.5.0 / monde 1.1 | Specs UE documentées, non réexécutées dans ce relevé; rendu interactif complet reste une porte distincte. État V1 antérieur à la refonte V2. |
+| PRISM | Version de travail (V2); contrat SYNE↔PRISM `1.0.0` | Host .NET headless, monde 2,5D et flux de lecture; le rendu interactif complet reste une porte distincte. |
 | `syne-mock` | 0.1.0 | Outil de test; 51 réussis, 2 ignorés sous Windows. |
 | Installateur | (aucune version) | Spécification, non implémenté. |
 

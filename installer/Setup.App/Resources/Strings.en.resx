@@ -296,6 +296,5 @@
   <data name="resultUninstallBody" xml:space="preserve"><value>LIVEX has been removed. Kept items remain in the data root; installer logs are never deleted.</value></data>
   <data name="resultCancelTitle" xml:space="preserve"><value>Operation cancelled</value></data>
   <data name="resultCancelBody" xml:space="preserve"><value>No partial installation was kept. The log contains the details of the rolled back actions.</value></data>
-  <data name="demoScenarioPrism" xml:space="preserve"><value>PRISM unavailable</value></data>
   <data name="btnApply" xml:space="preserve"><value>Apply</value></data>
 </root>

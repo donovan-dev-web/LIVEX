@@ -319,7 +319,7 @@ Ces issues conditionnent les runs à 1 000 agents (R4, PRISM-122) ; R3 à 100 ag
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | PRISM-130 | Régression de performance et couverture ≥ 80 % | ci | P0 | 125 | Seuils tenus |
 | PRISM-131 | Notices tierces (y compris transitives) | docs | P0 | 130 | `THIRD-PARTY-NOTICES.md` complet |
-| PRISM-132 | Consolider la documentation V1 en références datées (le projet Unreal et PRISM-LDK ont été retirés le 12 décembre 2026 ; aucun dossier `legacy-unreal/` n'existe) ; ADR-002/003 `Superseded` ; ADR-004…010 `Accepted` | docs | P0 | 124 | Liens corrigés |
+| PRISM-132 | Consolider la documentation en références datées ; ADR-004…010 `Accepted` | docs | P0 | 124 | Liens corrigés |
 | PRISM-133 | Mise à jour `README`, `VERSIONING`, `governance/*`, FAQ, site, monographie | docs | P1 | 132 | Cohérence croisée |
 | PRISM-134 | Publication autonome Windows/Linux (`prism-host`, `prism-viewer`, `prism-content`) | ci | P0 | 130 | Installation sur machine propre |
 | PRISM-135 | Tags `prism-v2.0.0`, `livex-v2.0.0` et notes de release | docs | P0 | 134 | Release publiée |

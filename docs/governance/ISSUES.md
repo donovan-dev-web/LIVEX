@@ -38,7 +38,7 @@ Ce document définit les règles et conventions pour la création et le suivi de
 | :-- | :-- |
 | `component/syne` | Issue portant sur le composant SYNE |
 | `component/echos` | Issue portant sur le composant ECHOS |
-| `component/prism` | Issue PRISM : le runtime .NET headless et le contrat V2 (le projet Unreal et PRISM-LDK de la V1 ont été retirés le 12 décembre 2026) |
+| `component/prism` | Issue PRISM : le runtime .NET headless et le contrat V2 |
 | `component/launcher` | Issue portant sur le composant Launcher / installateur |
 
 ### 2.3 Labels de statut / priorité / milestone

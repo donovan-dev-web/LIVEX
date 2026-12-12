@@ -90,7 +90,7 @@ défaut, checksums dorés inchangés**.
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
-| 6 novembre 2026 | **Profil `prism` retiré** : plus de `SimulationProfiles.Prism()`, de `configs/simulation/prism.json`, ni de scénario `--simulation prism`. L'échelle temporelle reste un levier ordinaire (`simulation.simulatedSecondsPerTick`), exercée par surcouche. | PRISM est autoritaire sur la géométrie du monde (ADR-013) et le mode couplé lit dimensions/obstacles/gisements dans l'instantané : le profil ne portait plus que des vestiges (décor Unreal, cadence SYNE). |
+| 6 novembre 2026 | **Profil `prism` retiré** : plus de `SimulationProfiles.Prism()`, de `configs/simulation/prism.json`, ni de scénario `--simulation prism`. L'échelle temporelle reste un levier ordinaire (`simulation.simulatedSecondsPerTick`), exercée par surcouche. | PRISM est autoritaire sur la géométrie du monde (ADR-013) et le mode couplé lit dimensions/obstacles/gisements dans l'instantané : le profil ne portait plus que des vestiges (décor propre à SYNE, cadence SYNE). |
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |

@@ -176,9 +176,8 @@ principaux :
 `installer/build/build_distribution.py` (Python), avec `installer/build/components.json`
 pour les textes et métadonnées :
 
-0. ne lit plus d'entrée externe : le fichier `external-inputs.json` est
-   supprimé depuis le retrait de PRISM V1 et du LDK (12 décembre 2026). Un
-   composant qui déclare `"external"` fait échouer
+0. ne lit aucune entrée externe : tout ce qu'il assemble vient des sorties de
+   publication du dépôt. Un composant qui déclare `"external"` fait échouer
    `scripts/release/build_distribution.py` : aucune archive hors dépôt n'est
    distribuée ;
 1. collecte les sorties de publication de chaque composant ;
@@ -242,8 +241,6 @@ Points structurants :
   réécrit jamais.
 - **Seul `prism-host` porte un `component.json`** : le viewer et le pack de
   contenu sont des répertoires de fichiers, ignorés par `ManifestDetector`.
-- **Aucune archive Unreal n'est déposée** : PRISM V1 et PRISM-LDK sont retirés
-  depuis le 12 décembre 2026 et le répertoire `plugins/` n'est plus créé.
 - Aucun `livex.json`, aucun fichier de configuration global.
 
 ## 6. Emplacements
@@ -599,9 +596,8 @@ partiellement pour autant.
 - `ci.yml` : aucun job installer dédié actuellement. Les suites xUnit
   `Setup.Tests.*` sont présentes, mais ce workflow ne rapporte pas leur
   exécution.
-- `release.yml` : sur tag `prism-v*`, publiait les entrées PRISM V1 et LDK —
-  branche historique, retirée le 12 décembre 2026 ; sur tag `livex-v*`, assemble
-  les quatre installateurs, les archives de composants, `SHA256SUMS` et les
+- `release.yml` : sur tag `livex-v*`, assemble les quatre installateurs, les
+  archives de composants, `SHA256SUMS` et les
   attestations, et attache le tout à la release publique. Le tag `livex-v1.0.0`
   a utilisé cette chaîne ; voir [`RELEASE_AND_UPDATE.md`](RELEASE_AND_UPDATE.md)
   pour la procédure.

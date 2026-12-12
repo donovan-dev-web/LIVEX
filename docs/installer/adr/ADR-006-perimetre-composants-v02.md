@@ -1,22 +1,26 @@
 # ADR-006 : Périmètre, nature et provenance des composants
 
 **Composant** : LIVEX (installateur)
-**Statut** : [Accepted]
-**Dernière mise à jour** : 29 octobre 2026
-**Dépend de** : ADR-003, ADR-008
+**Statut** : [Accepted] — révisé le 12 décembre 2026
+**Dernière mise à jour** : 12 décembre 2026
+**Dépend de** : ADR-003, ADR-008, ADR-010
 **Source Monographie** : —
-**Remplace** : les versions du 21 octobre 2026 qui excluaient PRISM du périmètre, puis qui le traitaient comme un module téléchargé
+**Remplace** : les versions antérieures qui décrivaient un composant PRISM unique et un module de plugin séparé
 
 ---
 
 ## Contexte
 
-La spécification de base (v0.2) distingue deux niveaux :
+La spécification de base (v0.2) distingue deux niveaux : des composants
+obligatoires (Launcher, SYNE, ECHOS, contrats, ressources) et des composants
+facultatifs, décochés par défaut. Depuis, PRISM V2 a été découpé en trois
+binaires distincts — un hôte, un viewer, un pack de contenu — et `syne-mock` a
+disparu du produit. La nomenclature de la base ne décrit donc plus ce que
+l'installateur pose réellement.
 
-- **composants obligatoires** : Launcher, SYNE, ECHOS, contrats, ressources ;
-- **composants facultatifs, décochés par défaut** : PRISM, PrismLDK,
-  documentation hors ligne, SYNE-Mock — c'est la nomenclature de la base ; la
-décision ci-dessous en distingue trois niveaux.
+Le manifeste `installer/build/components.json` est la source unique : il déclare
+sept composants. Le présent ADR fixe leur niveau, leur provenance et leur
+arborescence.
 
 Elle exige aussi (§3.3) qu'une description visible prévienne l'utilisateur
 lorsque **PRISM n'est pas sélectionné**, parce que des fonctionnalités du
@@ -24,97 +28,57 @@ produit disparaissent. Un avertissement de perte fonctionnelle n'a de sens que
 si le composant concerné fait partie de l'installation de référence : c'est un
 **composant de base**, que l'on peut désactiver, pas une extension lointaine.
 
-Le mainteneur a confirmé cette lecture :
-
-- **seuls Launcher, SYNE et ECHOS sont obligatoires** ;
-- **PRISM est un composant de base**, **coché par défaut** et désactivable, dont
-  la désactivation déclenche l'avertissement ;
-- **PRISM-LDK** et la **documentation hors ligne** sont les modules
-  facultatifs, acquis depuis les releases GitHub ; **SYNE-Mock**, module
-  facultatif à la date de cette décision, a été retiré du produit le
-  12 décembre 2026.
-
-Deux erreurs de la rédaction précédente sont donc corrigées :
-
-1. PRISM n'est pas un projet à compiler par l'utilisateur : c'est une
-   **application packagée** pour Windows et Linux, livrée avec la distribution.
-2. PRISM n'est pas un module téléchargé : il est **embarqué**, car c'est le
-   composant de base qui porte le rendu ; seuls le LDK et la documentation sont
-   acquis à la demande.
-
 ## Décision
 
-### 1. Trois niveaux, pas deux
+### 1. Trois niveaux, sept composants
 
 | Niveau | Composants | Sélection | Provenance | Réseau |
 | :-- | :-- | :-- | :-- | :-- |
-| **Obligatoire** | Launcher, SYNE, ECHOS | verrouillé | charge utile de la distribution | aucun |
-| **Support obligatoire** | contrats, ressources | verrouillé | charge utile | aucun |
-| **Base** | **PRISM** | **coché par défaut**, désactivable ; désactivation avertie | charge utile de la distribution | aucun |
-| **Module facultatif** | PRISM-LDK, documentation hors ligne | décoché par défaut | actif de la release, ou charge utile du profil `full` | requis, sauf profil `full` |
+| **Obligatoire** | `launcher`, `syne`, `echos`, `resources` | verrouillé | charge utile de la distribution | aucun |
+| **Base PRISM** | `prism-host`, `prism-viewer`, `prism-content` | proposés, désactivables ; la dépendance est vérifiée | charge utile de la distribution | aucun |
+| **Module facultatif** | documentation hors ligne | décoché par défaut | actif de la release, ou charge utile du profil `full` | requis, sauf profil `full` |
 
-Les contrats et les ressources ne sont pas des composants au sens produit : ce
-sont des éléments de support, installés avec les trois obligatoires et non
-décochables. La formulation « seuls Launcher, SYNE et ECHOS sont obligatoires »
-reste donc exacte.
+Les contrats et les ressources ne sont pas des composants au sens produit :
+`resources` est une entrée de support, verrouillée, qui porte les icônes et les
+mentions légales ; les contrats vivent dans `docs/` et `launcher/contracts/` et
+ne sont pas installés comme composant.
 
-### 2. PRISM : application packagée, embarquée, désactivable
+### 2. PRISM : trois composants, trois artefacts
 
-| Élément | Décision |
-| :-- | :-- |
-| **Nature** | application **packagée** par plateforme (`win-x64`, `linux-x64`), build autonome |
-| **Runtime requis** | aucun : Unreal Engine n'est ni installé ni nécessaire sur le poste |
-| **Provenance** | `payload/` de la distribution, `acquisition.kind = "payload"` |
-| **Installation** | `components/prism/` |
-| **Sélection** | **cochée par défaut** ; l'utilisateur peut la décocher. Écart assumé par rapport à la base §3.2 et à sa checklist §14, qui la veulent décochée : PRISM étant un composant de base, son absence est une perte fonctionnelle, pas un choix neutre |
-| **Désactivation** | message visible : les fonctionnalités de rendu et d'interaction 3D ne seront pas disponibles ; poursuite possible |
-| **Intégration** | raccourci de menu propre à PRISM, car c'est une application destinée à l'utilisateur |
-| **Contrat de composant** | aucun `component.json` : PRISM n'expose pas de service de contrôle |
+| Composant | Nature | Contenu installé | Contrat de composant |
+| :-- | :-- | :-- | :-- |
+| `prism-host` | hôte .NET headless, autorité du monde | `components/prism-host/` | `prism/component.json`, avec l'endpoint `readStream` |
+| `prism-viewer` | client de lecture et rendu 3D (Silk.NET) | `components/prism-viewer/` | aucune : client facultatif |
+| `prism-content` | pack de contenu minimal (recettes, gabarits, matériaux, croissance) | `components/prism-content/` | aucun : données |
 
-PRISM n'est donc pas « un projet Unreal » dans cette documentation : ce que
-l'installateur manipule est une build packagée. La chaîne qui la produit relève
-de PRISM, pas de l'installateur.
+Trois composants, pas un, parce que leurs cycles de vie et leurs artefacts
+diffèrent : l'hôte est un service pilotable, le viewer une application graphique
+que l'utilisateur ouvre, le pack de contenu une donnée versionnée à part. Les
+réunir obligerait à installer un moteur graphique sur un serveur, ou à
+réinstaller l'hôte pour corriger un paramètre de contenu.
 
-### 3. PRISM n'est pas un service du Launcher
+Les dépendances sont portées par le manifeste : `prism-viewer` requiert
+`prism-host`, `prism-host` requiert `prism-content`. L'installateur refuse une
+sélection qui les viole.
 
-Le contrat `component-manifest-v1` exige un point d'accès `control` HTTP : il
-décrit des services que le Launcher démarre et pilote. PRISM est une application
-que l'utilisateur lance ; il consomme SYNE et n'expose pas de service.
-
-Conséquences :
-
-- PRISM n'a pas de `component.json` et n'est pas détecté par `ManifestDetector`
-  (un répertoire sans manifeste est ignoré silencieusement) ;
-- il reçoit son propre raccourci ; la règle « aucun raccourci vers les
-  composants internes » vise SYNE, ECHOS et les outils, pas l'application de
-  rendu ;
-- si PRISM expose un jour un contrat de service, il pourra être détecté sans
-  changer l'installateur ; ce n'est pas une condition de la V0.2.
-
-### 4. Les modules facultatifs
+### 3. Le module facultatif
 
 | Module | Nature | Installation | Runtime requis sur le poste |
 | :-- | :-- | :-- | :-- |
-| **PRISM-LDK** | archive **ZIP** du plugin `PrismLdk` | `plugins/prism-ldk/PrismLdk-<version>.zip`, conservée intacte | Unreal Engine, dans le **projet hôte** de l'utilisateur |
 | **Documentation hors ligne** | archive ZIP de documents Markdown | `docs/` | aucun |
 
-Règles :
+Règle : **la documentation** ne doit pas être copiée dans la publication du
+Launcher (`Launcher.App.csproj`), sinon le module facultatif serait toujours
+présent. Le Launcher fonctionne sans `docs/` (issue dédiée).
 
-- **PRISM-LDK** n'est jamais installé « dans » un projet Unreal par
-  l'installateur : il dépose l'archive, l'utilisateur choisit le projet hôte.
-  L'archive doit être **bit à bit** celle de la release.
-- **La documentation** ne doit plus être copiée dans la publication du Launcher
-  (`Launcher.App.csproj`) : sinon le module facultatif serait toujours présent.
-  Le Launcher doit fonctionner sans `docs/` (issue dédiée).
-
-### 5. Aucune case sans artefact, aucun module fantôme
+### 4. Aucune case sans artefact, aucun module fantôme
 
 L'écran Composants est généré depuis le manifeste. Un module facultatif dont
 l'actif n'est pas publié pour la plateforme est affiché **indisponible**, avec sa
-raison, **sans case à cocher**. PRISM, embarqué, est toujours disponible avec la
-distribution ; il n'a pas de cas « indisponible ».
+raison, **sans case à cocher**. Les trois composants PRISM, embarqués, sont
+toujours disponibles avec la distribution.
 
-### 6. Arborescence installée
+### 5. Arborescence installée
 
 ```text
 <répertoire logiciel>/
@@ -123,11 +87,9 @@ distribution ; il n'a pas de cas « indisponible ».
 ├── components/
 │   ├── syne/                         # obligatoire
 │   ├── echos/                        # obligatoire
-│   └── prism/                        # base, coché par défaut
-├── plugins/
-│   └── prism-ldk/
-│       └── PrismLdk-<version>.zip    # module facultatif
-├── contracts/
+│   ├── prism-host/                   # base PRISM
+│   ├── prism-viewer/                 # base PRISM
+│   └── prism-content/                # base PRISM
 ├── docs/                             # module facultatif
 ├── assets/
 └── …
@@ -139,91 +101,81 @@ distribution ; il n'a pas de cas « indisponible ».
 | :-- | :-- | :-- |
 | `LIVEX/Launcher/` | Launcher à la racine | `ManifestDetector` lit `BaseDirectory/components` ; un sous-répertoire casserait la détection |
 | `Components/` | `components/` | casse identique à celle du code et des manifestes ; Linux est sensible à la casse |
-| `Plugins/PrismLDK.zip` | `plugins/prism-ldk/PrismLdk-<version>.zip` | plusieurs versions du plugin peuvent coexister pour plusieurs projets Unreal ; l'archive reste intacte |
 | `Docs/`, `Assets/` | `docs/`, `assets/` | même convention que le reste du dépôt |
 
-### 7. Publication individuelle des composants (révision du 29 octobre 2026)
+### 6. Publication individuelle des composants
 
-La release V1 publie chaque composant comme **archive autonome**, en plus de sa
+Chaque composant est aussi publié comme **archive autonome**, en plus de sa
 présence dans les installateurs (ADR-010) :
 
 | Composant | Archive | Contenu |
 | :-- | :-- | :-- |
-| Launcher | `launcher-0.1.0-<rid>.<ext>` | racine installée |
-| SYNE | `syne-0.17.0-<rid>.<ext>` | `components/syne/` |
-| ECHOS | `echos-0.1.0-<rid>.<ext>` | `components/echos/` |
-| PRISM | `prism-1.0.0-<rid>.<ext>` | `components/prism/` |
-| PRISM-LDK | `prism-ldk-1.0.0.zip` | archive du plugin, bit à bit |
-| Documentation | `livex-docs-1.0.0.zip` | documents Markdown |
+| `launcher` | `launcher-<version>-<rid>.<ext>` | racine installée |
+| `syne` | `syne-<version>-<rid>.<ext>` | `components/syne/` |
+| `echos` | `echos-<version>-<rid>.<ext>` | `components/echos/` |
+| `prism-host` | `prism-host-<version>-<rid>.<ext>` | `components/prism-host/` |
+| `prism-viewer` | `prism-viewer-<version>-<rid>.<ext>` | `components/prism-viewer/` |
+| `prism-content` | `prism-content-<version>-<rid>.<ext>` | `components/prism-content/` |
+| Documentation | `livex-docs-<version>.zip` | documents Markdown |
 
-Ces archives servent un usage manuel et avancé ; seuls le LDK et la
-documentation sont consommés par l'installateur. PRISM est donc livré **en deux
-formes** : dans la charge utile des installateurs, et comme archive individuelle
-produite hors CI (même contenu, même empreinte).
+Ces archives servent un usage manuel et avancé ; seule la documentation est
+consommée par l'installateur.
 
 ## Conséquences
 
 ### Positives
 
-- La hiérarchie correspond au produit et à l'avertissement de la base : PRISM
-  fait partie de l'installation de référence, sans être imposé.
-- Le socle et PRISM s'installent **sans réseau** ; seuls les modules
-  facultatifs demandent une connexion, et le profil `full` la supprime.
+- La hiérarchie correspond au produit : PRISM fait partie de l'installation de
+  référence, sans être imposé, et chaque binaire peut être réparé seul.
+- Le socle et PRISM s'installent **sans réseau** ; seul le module de
+  documentation demande une connexion, et le profil `full` la supprime.
 - Aucune promesse d'interface sans artefact : la disponibilité d'un module est
   une donnée du manifeste, vérifiée par un test.
-- PRISM-LDK reste indépendant de PRISM : cocher l'un ne coche pas l'autre.
 
 ### Négatives
 
-- **Taille du socle** : la distribution embarque désormais la build PRISM. Le
-  poids augmente pour tous les utilisateurs, y compris ceux qui le décochont.
-  C'est le prix d'un composant de base ; la taille est mesurée et publiée à
-  chaque release, jamais estimée dans la documentation utilisateur.
-- **Trois modules à tester** (présent, absent, corrompu, hors ligne) en plus de
-  PRISM.
-- **PRISM hors du modèle de composant** : pas d'état « PRISM installé » dans
-  l'interface du Launcher sans évolution de son côté.
+- **Taille de la distribution** : elle embarque les trois composants PRISM. Le
+  poids augmente pour tous les utilisateurs, y compris ceux qui les décochent.
+  La taille est mesurée et publiée à chaque release.
+- **Trois composants à tester** (présent, absent, corrompu, hors ligne) en plus
+  des quatre autres.
 
 ### Risques
 
-- **Build PRISM indisponible au moment de la release** : la distribution de base
-  ne peut pas être publiée, puisque PRISM en fait partie. Mitigation : la build
-  packagée est une condition de sortie de la phase P2, pas un bonus.
-- **Confusion PRISM / PRISM-LDK** : descriptions distinctes, dépendance Unreal
-  explicitement écrite dans la fiche du LDK, aucun couplage de sélection.
+- **Pack de contenu absent alors que l'hôte est demandé** : la dépendance est
+  déclarée au manifeste et vérifiée avant l'écriture ; mitigation par un test
+  d'installation.
 - **Désactivation massive de PRISM** : l'utilisateur choisit un produit sans
   rendu. Mitigation : avertissement explicite et récapitulatif qui rappelle la
   perte fonctionnelle.
 
 ## Alternatives considérées
 
-- **Exclure PRISM du périmètre** (première version de cet ADR) : rejeté ; PRISM
-  est le composant de base qui porte le rendu.
-- **Traiter PRISM comme un module téléchargé** (deuxième version) : rejeté ; un
-  composant de base doit être disponible hors ligne, sans dépendre de GitHub.
+- **Un seul composant PRISM** : rejeté ; il mêlerait un service headless, une
+  application graphique et des données, et forcerait un moteur graphique sur un
+  serveur.
+- **Traiter PRISM comme un module téléchargé** : rejeté ; un composant de base
+  doit être disponible hors ligne, sans dépendre de GitHub.
 - **Rendre PRISM obligatoire** : rejeté ; la base le veut facultatif, avec
   avertissement, et une installation sans rendu doit rester possible.
-- **Installer PRISM-LDK directement dans un projet Unreal choisi par
-  l'utilisateur** : rejeté ; l'installateur ne connaît pas les projets de
-  l'utilisateur et ne doit pas écrire dans un projet qu'il n'a pas créé.
-- **Extraire le ZIP du LDK dans `plugins/prism-ldk/`** : rejeté ; le fichier
-  installé doit être exactement l'archive publiée, vérifiable par empreinte.
-- **Donner un `component.json` à PRISM** : rejeté en V0.2 ; cela exigerait un
-  point d'accès de contrôle que PRISM n'expose pas.
+- **Donner un `component.json` au viewer et au pack** : rejeté ; seul l'hôte
+  expose un service de contrôle, et `ManifestDetector` n'a rien à détecter dans
+  des données.
 
 ## Validation / rejet
 
-- Installation standard avec PRISM coché : `components/prism/` présent, raccourci
-  fonctionnel, aucune requête réseau, aucun Unreal Engine requis.
+- Installation standard avec les trois composants PRISM : les trois répertoires
+  sont présents, l'hôte répond sur son endpoint de contrôle, aucune requête
+  réseau.
 - Installation avec PRISM décoché : message de perte fonctionnelle sur l'écran
-  Composants et au récapitulatif ; installation réussie sans `components/prism/`.
-- PRISM-LDK coché seul n'installe pas PRISM désactivé ; PRISM coché seul
-  n'installe pas le LDK ; l'archive du LDK est identique bit à bit à l'actif.
-- Une release sans actif LDK affiche le module indisponible, sans case, avec la
-  raison, et n'empêche pas l'installation.
+  Composants et au récapitulatif ; installation réussie sans répertoire PRISM.
+- `prism-viewer` coché seul : l'installateur réclame `prism-host`, qui réclame
+  `prism-content`.
+- Une release sans actif de documentation affiche le module indisponible, sans
+  case, avec la raison, et n'empêche pas l'installation.
 
-Réouverture si PRISM devient obligatoire, si le LDK devient un composant
-autonome, ou si un module facultatif rejoint la base.
+Réouverture si PRISM devient obligatoire, si un composant PRISM fusionne avec un
+autre, ou si un module facultatif rejoint la base.
 
 ---
 
@@ -232,8 +184,7 @@ autonome, ou si un module facultatif rejoint la base.
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 21 octobre 2026 | Création | Vérification de la faisabilité des composants facultatifs |
-| 21 octobre 2026 | Révision | PRISM est une application packagée, PRISM-LDK un ZIP de plugin, SYNE-Mock et la documentation des archives |
-| 21 octobre 2026 | Révision | PRISM est un **composant de base embarqué** ; seuls Launcher, SYNE et ECHOS sont obligatoires ; le LDK, la documentation et SYNE-Mock sont les modules téléchargés |
-| 21 octobre 2026 | Révision | PRISM est **coché par défaut** et désactivable ; le décocher affiche l'avertissement §3.3. Écart assumé par rapport à la case « désactivé par défaut » de la base |
-| 29 octobre 2026 | §7 ajouté | Plan V1 (ADR-010) : publication individuelle des composants ; PRISM livré en deux formes, même contenu et même empreinte |
-| 12 décembre 2026 | Révision | `syne-mock` est supprimé du produit : il quitte les modules facultatifs, l'arborescence installée et les archives publiées. Les mentions antérieures de ce module décrivent l'état du 21 octobre 2026 |
+| 21 octobre 2026 | Révision | PRISM est un composant de base embarqué ; trois composants restent obligatoires ; la documentation est le module téléchargé |
+| 21 octobre 2026 | Révision | PRISM est proposé et désactivable ; le décocher affiche l'avertissement §3.3 |
+| 29 octobre 2026 | §7 ajouté | Plan V1 (ADR-010) : publication individuelle des composants |
+| 12 décembre 2026 | Révision | PRISM est décrit comme trois composants (`prism-host`, `prism-viewer`, `prism-content`) ; la nomenclature passe à sept entrées et la documentation reste le seul module facultatif |

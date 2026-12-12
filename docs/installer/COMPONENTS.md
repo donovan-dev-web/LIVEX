@@ -35,9 +35,9 @@ Les identifiants et les versions ci-dessous **recopient** `installer/build/compo
 | `prism-viewer` | `prism-host` | Le viewer n'est proposé qu'avec le host |
 | `launcher`, `syne`, `resources` | — | Aucune dépendance |
 
-`installer/Setup.Core` vérifie ces dépendances avant de poser un composant. Un profil `core` installe `launcher`, `syne`, `resources` et ECHOS selon le profil retenu ; un profil `full` ajoute les composants PRISM et la documentation hors ligne.
+`installer/Setup.Core` vérifie ces dépendances avant de poser un composant. Le socle et les trois composants PRISM sont dans la charge utile des deux profils ; le profil `core` laisse la documentation hors ligne à la demande, le profil `full` l'embarque.
 
-**Rien n'est plus acquis hors du dépôt.** Les composants `prism` (PRISM V1, Unreal) et `prism-ldk` (plugin Unreal) ont été retirés le 12 décembre 2026, avec le fichier `external-inputs.json`, supprimé le même jour. Aucun composant ne porte plus de licence `LicenseRef-EpicGames`.
+**Aucun composant n'est acquis hors du dépôt.** Les sept composants viennent de la distribution (profil `full`) ou sont construits depuis le dépôt ; aucun ne demande d'archive produite ailleurs. Un manifeste qui déclarerait une acquisition `external` fait échouer `scripts/release/build_distribution.py`.
 
 ## 4. Ce qui n'est pas un composant
 
@@ -51,4 +51,4 @@ Les identifiants et les versions ci-dessous **recopient** `installer/build/compo
 | Quelle commande installe quoi ? | [`COMMANDES.md`](COMMANDES.md) |
 | Que doit faire l'installateur, exigence par exigence ? | [`SPECIFICATION.md`](SPECIFICATION.md) |
 | Comment les archives sont produites ? | [`RELEASE_AND_UPDATE.md`](RELEASE_AND_UPDATE.md), `scripts/release/` |
-| Depuis quand Unreal et le LDK ne sont plus des composants ? | 12 décembre 2026 ; [`../governance/ROADMAP.md`](../governance/ROADMAP.md) § 8 |
+| Quel composant porte le rendu 3D ? | `prism-viewer`, client de lecture de l'hôte ; [`../prism/ARCHITECTURE.md`](../prism/ARCHITECTURE.md) |

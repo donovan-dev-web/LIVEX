@@ -4,7 +4,6 @@ seoTitle: "Réalignement des divergences : LIVEX passe en V0.2"
 description: "LIVEX passe en V0.2 : moteur SYNE 0.17.0, contrat d'observabilité 0.5.0, verdicts préenregistrés et documentation alignée sur le code réel."
 date: 2026-10-19
 tags: ["livex", "v0.2", "syne", "realignement", "contrats"]
-notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V0.2 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 
@@ -50,7 +49,7 @@ Les verdicts sont tombés, y compris là où ils dérangent. La **quête spatial
 
 ## Montrer et orchestrer, sans décider
 
-En aval du moteur, deux composants continuent de tenir leur rang. PRISM, le projet Unreal final de LIVEX, intègre le plugin **PRISM-LDK** et consomme les contrats SYNE sans jamais devenir une source de vérité : il rend le monde visible, il ne le calcule pas. Le **Launcher**, lui, orchestre la pile, supervise les composants et archive les campagnes dans un format scellé `.livexp`, tout en restant indépendant de ce qu'il pilote.
+En aval du moteur, deux composants continuent de tenir leur rang. PRISM publie l'état du monde physique et le donne à voir par son visualiseur, sans jamais devenir une source de vérité décisionnelle : il rend le monde visible, il ne le calcule pas. Le **Launcher**, lui, orchestre la pile, supervise les composants et archive les campagnes dans un format scellé `.livexp`, tout en restant indépendant de ce qu'il pilote.
 
 ![Accueil du Launcher LIVEX](../../assets/captures/launcher-home.png)
 

@@ -10,10 +10,8 @@
 
 | ADR | Titre | Statut | Remplace / complète |
 | :-- | :-- | :-- | :-- |
-| ADR-002 | Unreal Engine et plugin PRISM-LDK pour PRISM | [Superseded] par ADR-004/005 (historique V1, à archiver dans `legacy-unreal/`) | — |
-| ADR-003 | Échelle et cadence SYNE ↔ Unreal (k = 100, TPS 6) | [Superseded] par ADR-004 : plus d'échelle moteur | — |
-| [ADR-004](ADR-004-refonte-prism-monde-voxel-autoritaire.md) | Refonte de PRISM : monde voxel autoritaire, SYNE allégé | [Proposed] | ADR-002, ADR-003 |
-| [ADR-005](ADR-005-stack-dotnet-silknet-headless.md) | Stack .NET, rendu Silk.NET OpenGL, noyau headless | [Proposed] | ADR-002 |
+| [ADR-004](ADR-004-refonte-prism-monde-voxel-autoritaire.md) | Refonte de PRISM : monde voxel autoritaire, SYNE allégé | [Proposed] | — |
+| [ADR-005](ADR-005-stack-dotnet-silknet-headless.md) | Stack .NET, rendu Silk.NET OpenGL, noyau headless | [Proposed] | ADR-004 |
 | [ADR-006](ADR-006-modele-voxel-borne-chunks-tags.md) | Modèle voxel borné, chunks, bloc 3 octets, tags | [Proposed] | — |
 | [ADR-007](ADR-007-determinisme-entier-flux-hasard.md) | Déterminisme : arithmétique entière, hasard à compteur | [Proposed] | — |
 | [ADR-008](ADR-008-contrat-syne-prism-macro-actions.md) | Contrat SYNE↔PRISM : quatre familles, macro-actions, transport (réponse à la décision n°28) | [Proposed] | — |
@@ -48,4 +46,3 @@ Chaque question porte une **recommandation** et la **porte** (jalon) à laquelle
 | Q-09 | Croissance des cultures : mises à jour programmées ou aléatoires | Programmées avec gigue pour les cultures ; aléatoires pour les phénomènes diffus (ADR-007) | G2 |
 | Q-10 | Contenu des livres et recettes | Variante riche : les recettes peuvent voyager dans des livres SYNE (livres existants `Book`) | G7 |
 | Q-11 | Version de SYNE après extraction du monde | SYNE `0.18.0`, contrat d'observabilité `0.6.0` (rupture en `0.x` → incrément de `x`) | G5 |
-| Q-12 | Sort de PRISM-LDK / projet Unreal | Archivé et maintenu en `1.x` correctif jusqu'à la release `2.0.0`, puis retiré du build | G8 |

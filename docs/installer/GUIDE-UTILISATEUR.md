@@ -46,8 +46,8 @@ veut une pile propre. Aucune connaissance de .NET, de Python ni d'un moteur
   d'environnement ;
 - il ne télécharge jamais le socle, ne vérifie pas les mises à jour et ne
   télécharge rien en arrière-plan ;
-- il ne dépose plus aucune archive Unreal : PRISM V1 et PRISM-LDK sont retirés
-  depuis le 12 décembre 2026.
+- il ne dépose que les composants de la distribution, jamais une archive
+  produite ailleurs.
 
 ## 3. Vérifier le paquet (recommandé)
 
@@ -199,10 +199,6 @@ Pour un ajout, l'installateur utilise d'abord le cache local, puis l'adresse de
 la release d'origine. Sans réseau, il vous propose de choisir une archive
 téléchargée à la main, vérifiée par empreinte, ou de renoncer au module.
 
-**PRISM-LDK n'existe plus.** Le plugin Unreal et l'application PRISM V1 ont été
-retirés le 12 décembre 2026 : aucun écran ne les propose et aucun dossier
-`plugins/` n'est créé.
-
 ## 10. Désinstaller
 
 Lancez `livex-setup --uninstall`, ou passez par **Applications et
@@ -280,8 +276,6 @@ PRISM est livré avec l'installateur en trois composants embarqués : l'hôte
 headless, le viewer 3D et le pack de contenu. Aucun moteur 3D n'est requis. Si
 vous les décochez, l'assistant vous prévient que la simulation headless et le
 rendu 3D ne seront pas disponibles, mais l'installation reste possible.
-L'application Unreal de V1 et son plugin PRISM-LDK ont été retirés le
-12 décembre 2026.
 
 **Mes résultats de recherche peuvent-ils disparaître lors d'une
 désinstallation ?**

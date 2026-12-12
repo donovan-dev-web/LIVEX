@@ -27,8 +27,8 @@ Cinq exigences contraignent le choix technique.
 5. **Un format binaire écrit en flux.** Le paquet `.livexp` est écrit en incrément
    pendant des heures, puis scellé.
 
-Le choix du moteur graphique est déjà tranché pour PRISM par l'ADR-002 de PRISM,
-qui retient Unreal Engine. Cette décision ne s'applique pas au Launcher : le
+Le choix du moteur graphique est déjà tranché pour PRISM par ses propres ADR :
+PRISM est une pile .NET. Cette décision ne s'applique pas au Launcher : le
 Launcher n'est pas un moteur graphique.
 
 ## Décision

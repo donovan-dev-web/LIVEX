@@ -23,7 +23,7 @@ public static class SimulationProfiles
     /// côté est retiré : il ne portait plus rien que PRISM exige. Sa géométrie
     /// (256 × 256, cellule 16) est désormais <b>lue</b> dans l'instantané de monde
     /// de PRISM (ADR-013, PRISM autoritaire sur la géométrie), son décor en
-    /// disques était une approximation de la scène Unreal (jamais injectée dans
+    /// disques était une approximation géométrique (jamais injectée dans
     /// l'adaptateur couplé), et sa cadence (6 TPS, 5 s simulées/tick) était une
     /// calibration SYNE qui ralentissait les désirs sans contrepartie côté PRISM.
     /// </remarks>

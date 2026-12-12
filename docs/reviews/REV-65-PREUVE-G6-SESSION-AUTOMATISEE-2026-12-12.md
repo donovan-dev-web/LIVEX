@@ -78,13 +78,13 @@ Deux autres choses à savoir pour qui réutilisera ce chemin :
 
 ## 6. Vérification qui traînait : le site
 
-Le site n'avait jamais été compilé depuis le retrait Unreal. `site/node_modules` était absent.
+Le site n'avait jamais été compilé depuis plusieurs pièces. `site/node_modules` était absent.
 
 ```bash
 cd site && npm install && npm run build
 ```
 
-`npm install` a ajouté **284 paquets** en une minute ; `npm run build` rend **0**. Sorties : 2 langues (fr, en), **93 pages indexées**, sitemap de **94 URL** avec `lastmod`. Le bandeau de retrait daté se rend : par exemple `dist/actualites/architecture-trois-modules-complementaires/index.html` contient « Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026 ». **Aucune régression du retrait Unreal côté site.**
+`npm install` a ajouté **284 paquets** en une minute ; `npm run build` rend **0**. Sorties : 2 langues (fr, en), **93 pages indexées**, sitemap de **94 URL** avec `lastmod`. **Aucune régression côté site.**
 
 ## 7. Contrôles
 

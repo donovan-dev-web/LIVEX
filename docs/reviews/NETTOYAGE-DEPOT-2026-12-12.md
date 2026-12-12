@@ -93,8 +93,7 @@ automatique. La recommandation est donnée, la décision revient au propriétair
 Brouillons d'issues en français (`FR_ADR_CREATION_ISSUE.md`, `FR_NOMMAGE_FICHIERS.md`,
 `plan_routage.md`, `versionnement_convention.md`, …) écrits avant l'ouverture du dépôt sur GitHub.
 **Référence trouvée** : une seule, `docs/governance/ROADMAP.md:114`, et c'est un **comptage
-statistique** (« 107 fichiers mentionnent PRISM-LDK … `github_issues` 2 »), pas un renvoi vers un
-contenu. Aucun script, aucune CI, aucun code ne les lit.
+statistique**, pas un renvoi vers un contenu. Aucun script, aucune CI, aucun code ne les lit.
 **Recommandation** : supprimer le dossier. Les conventions qu'il décrit vivent dans
 `docs/governance/GITFLOW.md`, `NAMING_CONVENTIONS.md` et les modèles `.github/ISSUE_TEMPLATE/`. Si le
 comptage de `ROADMAP.md` est réécrit en même temps, la référence disparaît.
@@ -143,8 +142,8 @@ hors du périmètre de ce nettoyage, et c'est une décision de périmètre, pas 
   l'outil de rédaction du site — sans lui, le format se réinvente à chaque article.
 - `prism/content/e2…e7/` : packs des expériences nommées, chacun cité par un fichier d'expérience ou
   de doc. Les doublons `food.json`, `tags.json` sont **voulus** (packs autonomes).
-- `installer/build/` : entrées de packaging suivies (`components.json`, `external-inputs.json`,
-  assets) ; ce n'est pas une sortie de build malgré le nom.
+- `installer/build/` : entrées de packaging suivies (`components.json`, `assets`) ; ce n'est pas
+  une sortie de build malgré le nom.
 - `prism/Prism.Benchmarks/` : dans `Prism.sln` et cité par six pages de benchmarks ; un banc d'essai
   vivant, pas un harnais abandonné.
 - `docs/website/archive/`, `docs/prism/archive/`, `docs/governance/archive/` : pages d'archive
@@ -155,7 +154,7 @@ hors du périmètre de ce nettoyage, et c'est une décision de périmètre, pas 
 
 ## 6. Hors périmètre, non touché
 
-Archives GitHub PRISM V1 et LDK (le propriétaire les retire lui-même) ; tous les ADR, y compris
+Archives de release publiées sur GitHub (le propriétaire les retire lui-même) ; tous les ADR, y compris
 `ADR-009` qui cite les icônes ; les rapports de revue datés et `CHANGELOG.md` ; la monographie ; et
 tout fichier dont la suppression aurait demandé de réécrire du code ou de la CI (`syne-mock`, § 4.5).
 

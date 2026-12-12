@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+using Setup.Core.Distribution;
 using Setup.Core.Lifecycle;
 using Setup.Core.Planning;
 using Setup.Core.Simulation;
@@ -141,13 +142,30 @@ public class MaintenancePlannerTests
     }
 
     [Fact]
-    public void Retirer_Prism_Supprime_Ses_Fichiers_Et_Met_A_Jour_L_Inventaire()
+    public void Retirer_Un_Composant_Facultatif_Supprime_Ses_Fichiers_Et_Met_A_Jour_L_Inventaire()
     {
+        // Le manifeste de démonstration ne porte qu'un facultatif sans fichiers (la
+        // documentation hors ligne). Ce test décrit le cas général : un facultatif
+        // livrable, retiré, dont les fichiers quittent l'inventaire.
+        var baseManifest = DemoWorld.CreateManifest();
+        var optional = baseManifest.Components.Single(c => c.Id == "docs") with
+        {
+            Files = new[] { new FileEntry("components/docs/index.html", 1_024, "sha256-demo") },
+            Acquisition = new AcquisitionDescriptor("payload", null, null, null, null, null, null, null),
+        };
+        var manifest = baseManifest with
+        {
+            Components = baseManifest.Components
+                .Select(c => c.Id == "docs" ? optional : c)
+                .ToArray(),
+            Files = baseManifest.Files.Concat(optional.Files).ToArray(),
+        };
+
         var plan = MaintenancePlanner.Plan(new MaintenanceRequest(
             Record(), MaintenanceOperation.ManageComponents,
-            Manifest: DemoWorld.CreateManifest(), RemoveComponents: new[] { "prism" }));
+            Manifest: manifest, RemoveComponents: new[] { "docs" }));
 
-        Assert.Equal(2, plan.Actions.OfType<DeleteFileAction>().Count());
+        Assert.Single(plan.Actions.OfType<DeleteFileAction>());
         Assert.Contains(plan.Actions, action => action is UpdateInventoryAction);
     }
 

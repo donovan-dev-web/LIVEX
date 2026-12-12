@@ -102,10 +102,6 @@
                          IsChecked="{Binding IsDemoExisting, Mode=OneWay}"
                          Command="{Binding DemoScenarioCommand}" CommandParameter="existing"
                          FontSize="11.5" />
-            <RadioButton GroupName="demoScenario" Content="{l:Tr demoScenarioPrism}"
-                         IsChecked="{Binding IsDemoPrismAbsent, Mode=OneWay}"
-                         Command="{Binding DemoScenarioCommand}" CommandParameter="prism"
-                         FontSize="11.5" />
             <RadioButton GroupName="demoScenario" Content="{l:Tr demoScenarioFailure}"
                          IsChecked="{Binding IsDemoFailure, Mode=OneWay}"
                          Command="{Binding DemoScenarioCommand}" CommandParameter="failure"

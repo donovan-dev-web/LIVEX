@@ -179,7 +179,6 @@ public class AppSessionTests
         {
             DemoScenario.ExistingInstall => "existing",
             DemoScenario.FailureDuringWrite => "failure",
-            DemoScenario.PrismAbsent => "prism",
             _ => "fresh",
         }]);
 
@@ -196,7 +195,7 @@ public class AppSessionTests
         installDir ?? session.DefaultInstallDir,
         dataRoot ?? session.DefaultDataRoot,
         workspaceDir ?? session.DefaultWorkspaceDir,
-        session.Manifest.Components.Where(c => c.Mandatory || c.Id == "prism").Select(c => c.Id).ToList(),
+        session.Manifest.Components.Where(c => c.Mandatory).Select(c => c.Id).ToList(),
         AcceptLicense: license,
         CreateDesktopShortcut: false,
         LaunchAfterInstall: false,

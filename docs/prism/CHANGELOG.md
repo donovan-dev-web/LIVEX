@@ -4,7 +4,7 @@
 **Statut** : [STABLE]
 **Dernière mise à jour** : 12 décembre 2026
 
-Format : Keep a Changelog. Ce fichier retrace la **documentation** de la V2 ; l'historique de PRISM V1 (`1.0.0`, projet Unreal et plugin PRISM-LDK) n'est pas repris ici : cette architecture a été retirée du projet le 12 décembre 2026.
+Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
@@ -47,4 +47,4 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de la V2 ; l'
 - Le contrat PRISM cesse d'être une consommation de `syne/API_CONTRACTS.md` 0.5.0.
 
 ### Removed
-- **PRISM V1, son projet Unreal et le plugin PRISM-LDK retirés du projet (12 décembre 2026)** : le plugin Unreal (`PrismLdk`), ses paquets et les deux entrées d'installation (`prism`, `prism-ldk`) ne sont plus produits ni distribués. Aucun fichier source Unreal n'était présent dans le dépôt : le retrait porte sur les manifestes, les scripts, les notices et la documentation. Les textes V1 restants (ADR, rapports datés, monographie) sont des références historiques.
+- **Deux entrées d'installation ne sont plus produites ni distribuées** : le retrait porte sur les manifestes, les scripts, les notices et la documentation.

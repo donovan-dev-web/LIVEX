@@ -24,7 +24,7 @@ Les entités sont des **entités logiques**. Leur « corps » est un ensemble de
 
 ### Négatives
 - **Pas de collisions physiques** : les entités peuvent se chevaucher.
-- Le consommateur de présentation applique un modèle externe commun aux entités ; le projet Unreal PRISM l'implémente via PRISM-LDK (`PrismLdk`).
+- Le consommateur de présentation applique un modèle externe commun aux entités ; ce modèle n'appartient pas à SYNE.
 
 ### Risques
 - Le chevauchement peut sembler irréaliste dans le rendu — compensé par une présentation stylisée.

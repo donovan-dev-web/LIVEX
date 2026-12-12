@@ -200,7 +200,6 @@ aucun fichier de journal.
 ```bash
 livex-setup --demo                            # installation nominale
 livex-setup --demo --demo-scenario=existing   # accueil maintenance
-livex-setup --demo --demo-scenario=prism      # PRISM indisponible
 livex-setup --demo --demo-scenario=failure    # échec en cours d'écriture
 livex-setup --check --demo                    # diagnostic textuel simulé
 ```
@@ -209,7 +208,6 @@ livex-setup --check --demo                    # diagnostic textuel simulé
 | :-- | :-- | :-- |
 | `fresh` (défaut) | `neuve`, `nouvelle` | machine vierge, installation nominale |
 | `existing` | `existante`, `maintenance` | installation `0.1.0` présente, distribution `0.2.0-demo` |
-| `prism` | `prism-absent`, `sans-prism` | PRISM absent du build, avertissement attendu |
 | `failure` | `echec`, `échec` | échec injecté aux deux tiers des écritures |
 
 Le monde fictif est refusé là où il produirait un succès trompeur, mais pour
@@ -350,8 +348,8 @@ facultatif n'émet aucune requête, mais un module coché dépend du réseau.
 - aucune installation machine, aucun service, aucune élévation de privilèges ;
 - aucune mise à jour automatique, aucune vérification de version en arrière-plan ;
 - aucune requête réseau pour le socle ni pour PRISM, même sans `--no-network` ;
-- aucune installation dans un moteur tiers : depuis le retrait de PRISM V1 et du
-  LDK (12 décembre 2026), aucune archive Unreal n'est déposée ;
+- aucune installation dans un moteur tiers : l'installateur ne dépose que les
+  sept composants de la distribution ;
 - aucune association de fichiers autre que `.livexp` ([ADR-009](adr/ADR-009-association-fichiers-livexp.md)) ;
 - aucune suppression d'un paquet `.livexp` ou d'une archive hors portée C
   explicitement confirmée ;

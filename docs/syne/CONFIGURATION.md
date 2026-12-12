@@ -502,7 +502,7 @@ Profils enregistrés (`SimulationProfiles`) :
 | `reference` | `../../configs/simulation/reference.json` | 500 × 500, cellule 10 | 10 | 60 | 600 (historique : 1 tick = 1 min) |
 
 Un seul profil calibré subsiste. Le profil `prism` (256 × 256, cellule 16, 6 TPS,
-5 s/tick, décor Unreal en cinq disques) a été retiré : PRISM est autoritaire sur
+5 s/tick, décor en cinq disques) a été retiré : PRISM est autoritaire sur
 la géométrie de son monde — le mode couplé lit les dimensions, les obstacles et
 les gisements dans l'instantané PRISM (ADR-013) — et sa cadence n'était qu'une
 calibration SYNE qui ralentissait les désirs. Une échelle plus fine reste

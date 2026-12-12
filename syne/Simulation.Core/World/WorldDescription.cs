@@ -3,11 +3,11 @@
 
 // Projet : LIVEX (SYNE)
 // Auteur : CHARTRAIN Donovan
-// Rôle : Description versionnée et déterministe du monde envoyée à Unreal avant les snapshots.
+// Rôle : Description versionnée et déterministe du monde envoyée à PRISM avant les snapshots.
 
 namespace Simulation.Core.World;
 
-/// <summary>Description versionnée et déterministe du monde envoyée à Unreal avant les snapshots.</summary>
+/// <summary>Description versionnée et déterministe du monde envoyée à PRISM avant les snapshots.</summary>
 public sealed record WorldDescription(
     string Version,
     int Width,

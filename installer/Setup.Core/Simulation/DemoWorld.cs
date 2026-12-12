@@ -71,8 +71,6 @@ public static class DemoWorld
     /// <summary>Composants proposés à la sélection, dans l'ordre d'affichage.</summary>
     public static IReadOnlyList<ComponentDescriptor> CreateComponents(DemoScenario scenario = DemoScenario.FreshInstall)
     {
-        var prismAvailable = scenario != DemoScenario.PrismAbsent;
-
         return new List<ComponentDescriptor>
         {
             new("launcher", Version, true,
@@ -138,25 +136,6 @@ public static class DemoWorld
                 },
                 Payload()),
 
-            new("prism", Version, false,
-                prismAvailable ? "PRISM (représentation 3D)" : "PRISM (indisponible)",
-                prismAvailable ? "PRISM (3D representation)" : "PRISM (unavailable)",
-                prismAvailable
-                    ? "Couche de représentation 3D Godot. Sans PRISM, l'analyse reste disponible mais aucune scène 3D ne peut être ouverte."
-                    : "Ce build de démonstration ne contient pas PRISM : les scènes 3D ne seront pas disponibles.",
-                prismAvailable
-                    ? "Godot 3D representation layer. Without PRISM, analysis still works but no 3D scene can be opened."
-                    : "This demonstration build does not include PRISM: 3D scenes will not be available.",
-                "GPL-3.0-or-later", Array.Empty<string>(),
-                prismAvailable
-                    ? new[]
-                    {
-                        File("components/prism/Prism.exe", 24_117_248),
-                        File("components/prism/prism.pck", 41_943_040)
-                    }
-                    : Array.Empty<FileEntry>(),
-                prismAvailable ? Payload() : Unavailable("Composant absent de ce build de démonstration.")),
-
             new("docs", Version, false,
                 "Documentation hors ligne", "Offline documentation",
                 "Documentation complète consultable sans connexion Internet.",
@@ -166,11 +145,11 @@ public static class DemoWorld
         };
     }
 
-    /// <summary>Identifiants sélectionnés par défaut : socle + PRISM, comme le produit.</summary>
+    /// <summary>Identifiants sélectionnés par défaut : les composants obligatoires, comme le produit.</summary>
     public static IReadOnlyList<string> DefaultSelection(DemoScenario scenario = DemoScenario.FreshInstall)
     {
         var ids = CreateComponents(scenario)
-            .Where(c => c.Mandatory || (c.Id == "prism" && c.Acquisition.Kind != "unavailable"))
+            .Where(c => c.Mandatory)
             .Select(c => c.Id)
             .ToList();
         return ids;
@@ -181,8 +160,6 @@ public static class DemoWorld
     private static AcquisitionDescriptor ReleaseAsset(string asset, long size) =>
         new("release-asset", asset, $"https://demo.invalid/{asset}", size, Hash(asset), "zip", 0, null);
 
-    private static AcquisitionDescriptor Unavailable(string reason) =>
-        new("unavailable", null, null, null, null, null, null, reason);
 
     private static FileEntry File(string path, long size) => new(path, size, Hash(path));
 

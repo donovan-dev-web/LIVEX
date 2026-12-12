@@ -21,8 +21,8 @@ Utiliser un **WebSocket** sur le port **5180** avec :
 - Deux formats de messages : `snapshot` (WorldSnapshot) et `event` (ExternalEvent) ;
 - Diffusion aux consommateurs connectés (multi-consommateur).
 
-Les consommateurs actuels comprennent ECHOS (client Python) et PRISM
-(plugin Unreal `PrismLdk`). Ce protocole reste indépendant du framework client.
+Les consommateurs actuels comprennent ECHOS (client Python) et le couplage
+PRISM. Ce protocole reste indépendant du framework client.
 
 ## Conséquences
 

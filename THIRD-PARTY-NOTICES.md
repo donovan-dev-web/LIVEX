@@ -20,12 +20,6 @@ la GPLv3 dans le sens Apache-2.0 → GPLv3.
 
 ## 1. Fichiers et composants non couverts par la GPL du projet
 
-> **Retrait du 12 décembre 2026.** L'ancien projet Unreal PRISM et son plugin
-> PRISM-LDK (soumis à l'Unreal Engine EULA d'Epic Games) sont retirés du projet.
-> Ils ne font plus partie du dépôt, d'une distribution ni d'un composant :
-> aucune notice Epic Games n'est donc plus nécessaire ici. La section qui les
-> décrivait est retirée ; l'historique reste dans les rapports datés.
-
 ### Polices auto-hébergées
 
 | Police | Fichiers | Licence |

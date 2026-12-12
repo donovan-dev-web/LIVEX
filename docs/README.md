@@ -83,16 +83,13 @@ Astro documenté dans [`website/`](website/README.md) : architecture, pages,
 design system, composants, multilinguisme FR/EN, données éditoriales, SEO,
 accessibilité, déploiement et maintenance.
 
-## LIVEX, PRISM V1 et PRISM V2 en cours
+## LIVEX et PRISM V2 en cours
 
 **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*) est le projet
-complet. **PRISM V1** était le projet Unreal livré avec la release 1.0.0 ; il
-intégrait **PRISM-LDK** (*LIVEX Development Kit*), le plugin Unreal. Cet
-ensemble a été **retiré du projet le 12 décembre 2026** : il ne se compile plus
-et n'est plus distribué. Ses textes restent comme référence historique datée.
+complet.
 
-**PRISM V2** remplace l'architecture V1 par un noyau .NET headless qui porte
-l'état physique du monde. Son host exécute déjà le tick, les actions et les
+**PRISM V2** porte l'état physique du monde par un noyau .NET headless. Son host
+exécute déjà le tick, les actions et les
 chaînes de contenu ; son contrat `1.0.0` échange commandes, observations,
 événements et flux de lecture. La boucle couplée avec SYNE applique les
 observations aux croyances et est reproductible : run R2 (50 agents × 5 000

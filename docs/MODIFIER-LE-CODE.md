@@ -476,7 +476,7 @@ Le `contentHash` produit à l'étape 1 est l'identité du contenu. Il voyage dan
 - **Un composant absent de `installer/build/components.json` n'est pas installé.** C'est le cas des contrats et des schémas : ils ne sont pas un composant.
 - **Les archives sont mesurées.** le fichier `distribution.json` produit par le script porte la taille et le SHA-256 de chaque paquet : une archive reconstruite sans mise à jour du manifeste est refusée.
 - **Le paquet `.livexp` scellé ne se réécrit pas.** Un paquet scellé est une preuve ; une nouvelle campagne produit un nouveau paquet.
-- **Aucune archive externe depuis le 12 décembre 2026.** PRISM V1 et son plugin PRISM-LDK sont retirés : le ZIP public ne contient que des composants du dépôt, et un manifeste qui déclare un composant `external` est refusé par `scripts/release/build_distribution.py`.
+- **Aucune archive externe.** Le ZIP public ne contient que des composants construits depuis le dépôt, et un manifeste qui déclare un composant `external` est refusé par `scripts/release/build_distribution.py`.
 
 `distribution.json`, `prism-artifacts.json` et `world.json` sont des fichiers **produits** par les scripts ou par un paquet. Ils n'existent pas dans le dépôt : leurs chemins dépendent du dossier de sortie.
 

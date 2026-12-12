@@ -21,8 +21,7 @@ abstract: >-
   headless, viewer facultatif) et l'orchestrateur Launcher (Avalonia). Résultats
   déterministes et reproductibles par graine. La licence
   GPL-3.0-or-later couvre SYNE, ECHOS, PRISM V2, le Launcher et le site
-  vitrine. Le projet Unreal PRISM et son plugin PRISM-LDK ont été retirés le
-  12 décembre 2026 et ne sont plus distribués.
+  vitrine.
 keywords:
   - artificial-life
   - multi-agent-simulation

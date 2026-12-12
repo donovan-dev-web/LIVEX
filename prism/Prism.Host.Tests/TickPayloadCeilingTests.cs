@@ -154,8 +154,8 @@ public sealed class TickPayloadCeilingTests
         // Une observation pèse ≈ 40 Ko à saturation (256 entrées) : le plafond de test
         // doit tomber entre une observation et le tick complet, sinon la pagination
         // n'a rien à découper — et un élément insécable est justement refusé.
-        var reference = RunRealWorld(maximumPageBytes: TickTransportLimits.MaximumTickResponseBytes);
-        var paged = RunRealWorld(maximumPageBytes: 96 * 1024);
+        var reference = RunOnRealWorld(maximumPageBytes: TickTransportLimits.MaximumTickResponseBytes);
+        var paged = RunOnRealWorld(maximumPageBytes: 96 * 1024);
 
         Assert.True(paged.PageCounts.Max() > 1, "The 96 KiB ceiling did not force any page.");
         Assert.Equal(reference.WorldHash, paged.WorldHash);
@@ -169,11 +169,11 @@ public sealed class TickPayloadCeilingTests
         // Critère d'acceptation de PRISM-142 : 1 000 agents × 25 ticks aboutit, aucune
         // réponse ne dépasse 8 Mio, et le contenu est identique au run de référence de
         // 8 ticks (les huit premiers ticks sont comparés octet pour octet).
-        var reference = RunRealWorld(
+        var reference = RunOnRealWorld(
             maximumPageBytes: TickTransportLimits.MaximumTickResponseBytes,
             agents: 1_000,
             ticks: 8);
-        var extended = RunRealWorld(
+        var extended = RunOnRealWorld(
             maximumPageBytes: TickTransportLimits.MaximumTickResponseBytes,
             agents: 1_000,
             ticks: 25);
@@ -191,7 +191,7 @@ public sealed class TickPayloadCeilingTests
             "The 1 000-agent first tick should not fit in a single 8 MiB response.");
     }
 
-    private static RealWorldRun RunRealWorld(int maximumPageBytes, int agents = 4, int ticks = 5)
+    private static RealWorldRun RunOnRealWorld(int maximumPageBytes, int agents = 4, int ticks = 5)
     {
         var root = Path.Combine(FindPrismRoot(), "content", "minimal");
         var compilation = new ContentPackCompiler().CompileDirectory(root);

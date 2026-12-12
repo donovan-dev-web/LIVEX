@@ -1,7 +1,7 @@
 # ADR-007 : Manifeste de distribution, intégrité et chaîne de confiance
 
 **Composant** : LIVEX (installateur)
-**Statut** : [Amended] — révisé le 29 octobre 2026, §3 bis (décision D3 du plan V1 ; production des entrées hors CI : ADR-010)
+**Statut** : [Amended] — révisé le 29 octobre 2026, §3 bis (décision D3 du plan V1 ; publication des composants individuels : ADR-010)
 **Dernière mise à jour** : 29 octobre 2026
 **Dépend de** : ADR-001, ADR-006
 **Source Monographie** : —

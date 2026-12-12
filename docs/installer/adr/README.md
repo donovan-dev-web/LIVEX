@@ -25,11 +25,11 @@ Format : [`../../../docs/adr/0000-template.md`](../../adr/0000-template.md).
 | [ADR-003](ADR-003-dependances-embarquees.md) | Dépendances embarquées et auto-suffisance du socle hors ligne | Accepté | runtimes, prérequis Linux, taille |
 | [ADR-004](ADR-004-racine-de-donnees-et-espace-de-travail.md) | Racine de données, espace de travail et portées de désinstallation | Accepté | modèle de données, `settings.json`, A/B/C |
 | [ADR-005](ADR-005-enregistrement-et-cycle-de-vie.md) | Enregistrement, détection et cycle de vie | Accepté | registre, inventaire, mise à jour, réparation |
-| [ADR-006](ADR-006-perimetre-composants-v02.md) | Périmètre, nature et provenance des composants | Accepté | PRISM packagé, LDK en ZIP, docs, arborescence |
+| [ADR-006](ADR-006-perimetre-composants-v02.md) | Périmètre, nature et provenance des composants | Accepté | sept composants, docs en module, arborescence |
 | [ADR-007](ADR-007-manifeste-de-distribution-et-confiance.md) | Manifeste de distribution, intégrité et chaîne de confiance | Accepté, amendé le 29 octobre 2026 (§3 bis) | `distribution.json`, empreintes SHA-256, attestations, Authenticode conditionnel, actifs distants |
 | [ADR-008](ADR-008-acquisition-modules-facultatifs.md) | Acquisition des modules facultatifs depuis les releases GitHub | Accepté | profils `core`/`full`, téléchargement, cache, rétention |
 | [ADR-009](ADR-009-association-fichiers-livexp.md) | Association des fichiers `.livexp` au lanceur | Accepté | intégration système, icônes, écart documenté à la spec §8.3 |
-| [ADR-010](ADR-010-production-hors-ci-prism-et-composants-individuels.md) | Production hors CI des entrées PRISM et publication des composants individuels | Accepté | release V1, entrées épinglées, archives de composants |
+| [ADR-010](ADR-010-production-hors-ci-prism-et-composants-individuels.md) | Production et publication des composants individuels | Accepté, révisé le 12 décembre 2026 | archives de composants, épinglage, ordre de publication |
 
 ## 3. Dépendances entre décisions
 

@@ -463,7 +463,7 @@ public static class Program
             // génère plus de monde local — il lit celui de PRISM par
             // PrismWorldAdapter. Le profil est celui de référence : un mode
             // couplé n'a plus de calibration propre (l'ancien profil `prism` ne
-            // portait que la géométrie d'Unreal, désormais lue dans l'instantané
+            // portait qu'une géométrie figée, désormais lue dans l'instantané
             // de PRISM, et une cadence qui ralentissait les désirs sans
             // contrepartie côté PRISM).
             SimulationOptions options = ResolveOptions(cli);
@@ -1860,7 +1860,7 @@ public static class Program
         await WriteComponentLogAsync(logDirectory, correlationId, "service_ready");
         System.Console.WriteLine($"SYNE — instance {cli.InstanceId} prête sur 127.0.0.1:{server.Port}.");
         // Affichage **opt-in** du jeton de session, pour le développement : un
-        // consommateur local (éditeur Unreal en PIE, script) a besoin de le
+        // consommateur local (script de développement, outil de diagnostic) a besoin de le
         // présenter sur les `POST /api/control/*`. Jamais affiché par défaut —
         // cette ligne finit dans stdout.log, archivé : en production le secret
         // ne doit pas y figurer (le Launcher le transmet par l'environnement).

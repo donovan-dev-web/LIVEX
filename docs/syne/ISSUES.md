@@ -38,7 +38,7 @@ Alignée sur la convention de labels racine (`../governance/ISSUES.md` §5) et l
 | :-- | :-- |
 | `component/syne` | De base — toute issue SYNE porte ce label |
 | `component/echos` | Si l'issue touche l'interface ECHOS (métriques, événements) |
-| `component/prism` | Issue PRISM : le monde .NET headless et le contrat de PRISM V2 (le projet Unreal et PRISM-LDK de la V1 ont été retirés le 12 décembre 2026) |
+| `component/prism` | Issue PRISM : le monde .NET headless et le contrat SYNE↔PRISM |
 
 ### 2.3 Labels de statut / priorité / milestone
 

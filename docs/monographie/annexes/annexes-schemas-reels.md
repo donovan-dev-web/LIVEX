@@ -11,17 +11,19 @@ Cette annexe rassemble les schémas structurants du projet sous forme de diagram
 ```mermaid
 flowchart TB
     UR[Utilisateur] --> LN[Launcher]
-    LN --> SY[SYNE moteur]
+    LN --> SY[SYNE cognition]
     LN --> EC[ECHOS analyse]
-    LN --> PR[PRISM Unreal]
-    SY -->|instantanés, événements| EC
-    SY -->|transport| PR
-    PR -->|contrôle| SY
+    LN --> PR[PRISM hôte]
+    LN --> VI[PRISM viewer]
+    SY -->|commandes| PR
+    PR -->|observations, événements| SY
+    PR -->|flux de lecture| EC
+    PR -->|flux de lecture| VI
     LN -->|paquet .livexp| ST[Workspace]
     EC --> ST
 ```
 
-Lecture : le Launcher orchestre, le moteur décide, ECHOS mesure, PRISM montre. Aucun composant ne contourne le Launcher pour écrire dans le workspace. Le schéma ne montre pas les composants internes, décrits dans les sections suivantes.
+Lecture : le Launcher orchestre, SYNE décide, PRISM porte le monde, ECHOS mesure, le viewer montre. Aucun composant ne contourne le Launcher pour écrire dans le workspace. Le schéma ne montre pas les composants internes, décrits dans les sections suivantes.
 
 ## D.2 Architecture en couches du moteur
 
@@ -93,23 +95,23 @@ Lecture : c'est le cycle de l'agent, de la tension interne à l'action. Une seul
 ```mermaid
 sequenceDiagram
     participant M as SYNE
-    participant P as PRISM-LDK
-    participant U as Vue Unreal
-    M->>P: complet à la connexion et toutes les 60 s
-    loop toutes les 100 ms
-        M->>P: delta depuis le dernier complet
+    participant P as PRISM hôte
+    participant U as Flux de lecture
+    M->>P: commandes du tick (POST /data/tick)
+    loop quand le terrain change
+        P->>U: delta de région
+    end
+    loop tous les 100 ticks
+        P->>U: empreinte du monde
     end
     loop chaque tick
-        M->>P: liste d'événements
+        P->>U: résultat de chaque tick
     end
-    loop toutes les 3 s
-        M->>P: santé
-    end
-    P->>M: contrôle, pause, reprise, avance d'un tick
-    P->>U: mise à jour du monde
+    P->>M: résultat de tick, observations, événements
+    P->>U: entités et objets au sol
 ```
 
-Lecture : l'instantané est la source de vérité, l'événement un signal complémentaire. Le contrôle est le seul flux montant. Le schéma ne montre pas la compression, interdites de détailler hors annexe technique.
+Lecture : l'instantané est la source de vérité, l'événement un signal complémentaire. Le flux de lecture est en sens unique. Le schéma ne montre pas la compression, interdites de détailler hors annexe technique.
 
 ## D.6 Cycle de vie d'un paquet `.livexp`
 

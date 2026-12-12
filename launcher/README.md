@@ -25,7 +25,7 @@ avec le [`schéma JSON v1`](contracts/component-manifest-v1.schema.json).
 | **G4** | Interface d'orchestration : quatre modes, neuf écrans, cycle de vie, monitoring, lecteur Markdown et CLI `--check` | Parcours principaux, consultation/export des logs de run et gestion des installations présents ; variantes UI/headless et validation complète des états visuels restent à faire |
 | **G5** | Session complète : run réel, analyse headless ECHOS, rapport archivé et relu, reprise sans rejouer les runs terminés | Non franchi (arbitrage du 08/10/2026) : le scénario vert contre un **ECHOS réel** n'est pas encore prouvé — tout est vérifié contre le banc de stubs, alors que le batch SYNE et les opérations d'analyse ECHOS sont désormais disponibles (J2A/J2B acceptés) ; la preuve réelle relève de J3 (`../docs/launcher/ROADMAP.md`, état du 08/10) |
 | **G6** | Livraison : diagnostic, installation propre et mise à jour | `--check` existe ; installateurs Launcher Windows/Linux et validation sur machines propres restent à faire |
-| **G7** | Déverrouillage Immersion selon manifeste et acceptation PRISM | Sans objet depuis le 12 décembre 2026 : le projet Unreal PRISM et son plugin PRISM-LDK sont retirés. Le profil `immersion` et son verrou disparaissent ; le mode PRISM V2 (hôte seul, ou pile avec viewer) est un mode de démarrage, pas un déverrouillage de manifeste |
+| **G7** | Déverrouillage Immersion selon manifeste et acceptation PRISM | Remplacé par le mode PRISM V2 : hôte seul, ou pile avec viewer. C'est un mode de démarrage, pas un déverrouillage de manifeste : il ne dépend d'aucun verrou de capacité |
 | — | Portes externes P1 – P5 (protocole, batch SYNE, ECHOS pilotable, Linux, déterminisme) | Hors du Launcher (`../docs/governance/ROADMAP.md`, `ISSUES.md`) |
 
 Les modes `Console`, `Standard`, `Développement` et `Personnaliser` sont
@@ -65,7 +65,7 @@ au build.
 | Nom | Chemin | Extension | Taille attendue | Description et emplacement |
 | :-- | :-- | :-- | :-- | :-- |
 | Panorama de l'accueil | `Launcher.App/Assets/hero-panorama.png` | PNG | 670 × 204 px | Illustration panoramique à droite du bandeau d'accueil, sous le titre LIVEX. Extrait de la maquette de référence. |
-| Maquette source | `../docs/launcher/maquettes/Interface futuriste du launcher LIVEX.png` | PNG | 1536 × 1024 px | Référence visuelle complète pour la composition, les espacements, les couleurs et les commandes intégrées. |
+| Maquette source | `../docs/launcher/maquettes/livex-launcher.html` | HTML | — | Référence de composition, d'espacement, de couleur et de commandes intégrées. |
 | Logo LIVEX | `Launcher.App/Assets/livex-mark.svg` | SVG | viewBox 1080 × 1080; rendu 50 × 50 px et 34 × 34 px | Symbole de marque dans l'en-tête et en bas de la barre latérale. |
 | Emblèmes de composants | `Launcher.App/Assets/syne-mark.svg`, `echos-mark.svg`, `prism-mark.svg` | SVG | viewBox 1080 × 1080; rendu 48–66 px | Marques des composants dans leurs cartes et dans la colonne d'état système. |
 | Icônes navigation | `Launcher.App/Assets/icons/icons-home.svg`, `icons-experience.svg`, `icons-campagne.svg`, `icons-analyse.svg`, `icons-report.svg`, `icons-setting.svg`, `icons-log.svg` | SVG | 24 × 24 px | Icônes des sept entrées de la maquette historique ; Monitoring et Documentation n'ont pas encore d'icônes dédiées. |

@@ -34,7 +34,7 @@ Les frontières du projet sont stables ; leur emplacement a changé avec la V2. 
 | Composant | V1 | V2 | Frontière à préserver |
 | :-- | :-- | :-- | :-- |
 | SYNE | Monde et cognition | Cognition couplée ; le monde a été extrait | Ne pas présenter les anciennes tables SYNE comme l'état physique |
-| PRISM | Représentation Unreal, via PRISM-LDK | Monde .NET autoritaire, rendu facultatif | Le viewer ne fait pas avancer le monde |
+| PRISM | Représentation du monde simulé | Monde .NET autoritaire, rendu facultatif | Le viewer ne fait pas avancer le monde |
 | ECHOS | Ingestion et analyse des flux SYNE | Ingestion PRISM branchée, analyse par run | Une métrique n'est pas une preuve |
 | Launcher | Orchestration et archivage V1 | Session V2 pilotée | Un manifeste n'est pas une intégration |
 

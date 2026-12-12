@@ -1453,14 +1453,12 @@ public sealed class WizardViewModel : ViewModelBase
     {
         DemoScenario.ExistingInstall => "demoScenarioExisting",
         DemoScenario.FailureDuringWrite => "demoScenarioFailure",
-        DemoScenario.PrismAbsent => "demoScenarioPrism",
         _ => "demoScenarioFresh",
     }];
 
     public bool IsDemoFresh => _session.Scenario == DemoScenario.FreshInstall;
     public bool IsDemoExisting => _session.Scenario == DemoScenario.ExistingInstall;
     public bool IsDemoFailure => _session.Scenario == DemoScenario.FailureDuringWrite;
-    public bool IsDemoPrismAbsent => _session.Scenario == DemoScenario.PrismAbsent;
 
     public ICommand DemoScenarioCommand => _demoScenarioCommand ??= new RelayCommand<string>(scenario =>
     {
@@ -1468,7 +1466,6 @@ public sealed class WizardViewModel : ViewModelBase
         {
             "existing" => DemoScenario.ExistingInstall,
             "failure" => DemoScenario.FailureDuringWrite,
-            "prism" => DemoScenario.PrismAbsent,
             _ => DemoScenario.FreshInstall,
         };
 
@@ -1512,7 +1509,6 @@ public sealed class WizardViewModel : ViewModelBase
         OnPropertyChanged(nameof(IsDemoFresh));
         OnPropertyChanged(nameof(IsDemoExisting));
         OnPropertyChanged(nameof(IsDemoFailure));
-        OnPropertyChanged(nameof(IsDemoPrismAbsent));
         OnPropertyChanged(nameof(Manifest));
         GoTo(WizardStep.Welcome);
         _ = InitializeAsync();

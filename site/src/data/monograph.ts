@@ -80,8 +80,6 @@ export const MONOGRAPH_GROUPS: MonographGroup[] = [
     title: t('PRISM', 'PRISM'),
     items: [
       { label: t('README PRISM', 'PRISM README'), href: `${MONOGRAPH_REPO}/07-prism/README.md` },
-      { label: t('01 — Projet Unreal (V1, retiré)', '01 — Unreal project (V1, removed)'), href: `${MONOGRAPH_REPO}/07-prism/01-projet-unreal.md` },
-      { label: t('02 — Plugin LDK (V1, retiré)', '02 — LDK plugin (V1, removed)'), href: `${MONOGRAPH_REPO}/07-prism/02-plugin-ldk.md` },
       { label: t('03 — Échelle, cadence, transport', '03 — Scale, cadence, transport'), href: `${MONOGRAPH_REPO}/07-prism/03-echelle-cadence-et-transport.md` },
       { label: t('04 — Flux de données et rendu', '04 — Data flow and rendering'), href: `${MONOGRAPH_REPO}/07-prism/04-flux-de-donnees-et-rendu.md` },
     ],

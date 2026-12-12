@@ -3,7 +3,6 @@ title: "L'installateur LIVEX : du paquet à une installation maîtrisée"
 description: "Présentation de l'assistant LIVEX 1.0.0, de ses profils core et full, de la maintenance et des choix faits pour protéger les espaces de travail."
 date: 2026-10-31
 tags: ["installateur", "distribution", "windows", "linux"]
-notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif), et l'installateur ne propose plus ni PRISM Unreal ni PRISM-LDK."
 draft: false
 ---
 
@@ -13,7 +12,7 @@ Un projet qui se lance seulement depuis son dépôt reste difficile à essayer. 
 
 L'assistant graphique Windows et Linux présente la licence, les composants, les chemins, un récapitulatif et la progression. Il installe pour l'utilisateur courant, sans privilèges administrateur et sans demander d'installer .NET ou Python. Le dossier logiciel est distinct de la configuration et de l'espace de travail.
 
-Le socle comprend le Launcher, SYNE et ECHOS. PRISM est inclus dans la distribution comme composant de base et coché par défaut ; Unreal Engine n'est pas nécessaire pour lancer l'application PRISM packagée. PRISM-LDK, la documentation hors ligne et SYNE-Mock sont des modules facultatifs. `core` permet de télécharger les actifs facultatifs lorsqu'ils sont choisis ; `full` les embarque.
+Le socle comprend le Launcher, SYNE et ECHOS, avec les ressources partagées. PRISM — l'hôte du monde, son visualiseur et le pack de contenu — est proposé comme ensemble facultatif, comme la documentation hors ligne. `core` permet de télécharger les actifs facultatifs lorsqu'ils sont choisis ; `full` les embarque.
 
 ## Une installation reste maintenable
 

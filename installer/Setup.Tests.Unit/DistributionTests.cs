@@ -24,31 +24,16 @@ public class DemoWorldTests
         var mandatory = manifest.Components.Where(c => c.Mandatory).Select(c => c.Id).ToArray();
 
         Assert.Equal(new[] { "launcher", "syne", "echos", "contracts", "resources" }, mandatory);
-        Assert.Contains(manifest.Components, c => c.Id == "prism");
         Assert.Contains(manifest.Components, c => c.Id == "docs");
-        // Le plugin Unreal PRISM-LDK a été retiré le 12 décembre 2026.
-        Assert.DoesNotContain(manifest.Components, c => c.Id == "prism-ldk");
     }
 
     [Fact]
-    public void Prism_Est_Selectionne_Par_Defaut()
+    public void Documentation_N_est_Pas_Selectionnee_Par_Defaut()
     {
         var selection = DemoWorld.DefaultSelection();
 
-        Assert.Contains("prism", selection);
         Assert.DoesNotContain("docs", selection);
-    }
-
-    [Fact]
-    public void Scenario_PrismAbsent_Rend_Prism_Indisponible_Et_Non_Selectionne()
-    {
-        var manifest = DemoWorld.CreateManifest(DemoScenario.PrismAbsent);
-        var prism = manifest.Components.Single(c => c.Id == "prism");
-
-        Assert.Equal("unavailable", prism.Acquisition.Kind);
-        Assert.Empty(prism.Files);
-        Assert.Empty(ManifestValidator.Validate(manifest));
-        Assert.DoesNotContain("prism", DemoWorld.DefaultSelection(DemoScenario.PrismAbsent));
+        Assert.Equal(DemoWorld.CreateComponents().Where(c => c.Mandatory).Select(c => c.Id), selection);
     }
 
     [Fact]

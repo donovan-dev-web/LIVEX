@@ -119,7 +119,6 @@ Les composants suivants sont facultatifs et décochés par défaut.
 | Composant | Description | Sélection par défaut |
 |---|---|---|
 | PRISM | Composant de visualisation et d’intégration à un moteur 3D. | Désactivé |
-| PrismLDK | Plugin de développement destiné à Unreal Engine, distribué sous forme d’archive ZIP. | Désactivé |
 | Documentation hors ligne | Documentation consultable sans connexion Internet. | Désactivé |
 | SYNE-Mock | Émulateur destiné au développement et aux tests. | Désactivé |
 
@@ -135,15 +134,7 @@ Cette information doit être présentée avant la validation de l’installation
 
 La description doit informer l’utilisateur de la limitation fonctionnelle sans présenter PRISM comme une erreur ou une condition nécessaire au fonctionnement des composants installés.
 
-### 3.4. Indépendance de PrismLDK
-
-PrismLDK est un plugin de développement distinct du composant PRISM.
-
-Son installation ne doit pas être automatiquement assimilée à celle de PRISM. Les dépendances et conditions nécessaires à son utilisation doivent être précisées dans sa propre description.
-
-Le fait que PrismLDK soit présent ne doit pas modifier silencieusement la sélection de PRISM.
-
-### 3.5. Organisation commune
+### 3.4. Organisation commune
 
 Les composants sont regroupés sous une racine logicielle commune.
 
@@ -165,8 +156,6 @@ L’arborescence logique proposée est la suivante :
     │   ├── SYNE/
     │   ├── ECHOS/
     │   └── PRISM/
-    ├── Plugins/
-    │   └── PrismLDK.zip
     ├── Docs/
     └── Assets/
 
@@ -343,7 +332,7 @@ L’inventaire devra préciser pour chacune :
 - Ses conditions de redistribution.
 - Les éventuelles contraintes d’installation ou de privilèges.
 
-Aucun runtime particulier ne doit être considéré comme nécessaire avant vérification des besoins réels de SYNE, ECHOS, PRISM et PrismLDK.
+Aucun runtime particulier ne doit être considéré comme nécessaire avant vérification des besoins réels de SYNE, ECHOS et PRISM.
 
 ### 7.3. Installation des dépendances
 
@@ -629,7 +618,6 @@ L’installateur sera considéré comme conforme à cette spécification lorsque
 - [ ] Sélection des composants facultatifs indépendamment des composants obligatoires.
 - [ ] PRISM désactivé par défaut.
 - [ ] Affichage d’une description des fonctionnalités indisponibles lorsque PRISM n’est pas installé.
-- [ ] PrismLDK traité comme un composant distinct de PRISM.
 - [ ] Choix indépendant du répertoire logiciel et de l’espace de travail.
 - [ ] Affichage d’un récapitulatif avant installation.
 - [ ] Lancement de LIVEX proposé après une installation réussie.

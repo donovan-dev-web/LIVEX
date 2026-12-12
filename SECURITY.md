@@ -9,7 +9,7 @@
 
 ## 1. Périmètre
 
-LIVEX est un **projet de recherche en simulation multi-agents**. Les services sont destinés au développement local. PRISM V2 est un hôte .NET headless avec un viewer facultatif ; le projet Unreal de V1 et son plugin PRISM-LDK ont été retirés le 12 décembre 2026. Ne présumez pas que les protections locales de SYNE sécurisent automatiquement une distribution de PRISM.
+LIVEX est un **projet de recherche en simulation multi-agents**. Les services sont destinés au développement local. PRISM V2 est un hôte .NET headless avec un viewer facultatif. Ne présumez pas que les protections locales de SYNE sécurisent automatiquement une distribution de PRISM.
 
 ## 2. Bindings réseau (V0.1)
 

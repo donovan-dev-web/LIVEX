@@ -27,7 +27,7 @@ sans demande explicite.
 | Fonction | Détail |
 | :-- | :-- |
 | **Installer** | assistant guidé en français et en anglais, huit étapes, sélection des composants |
-| **Acquérir** | documentation hors ligne, seul module facultatif, téléchargée depuis la release GitHub et vérifiée par empreinte, ou embarquée dans la variante `full`. **Plus aucune archive externe depuis le 12 décembre 2026** |
+| **Acquérir** | documentation hors ligne, seul module facultatif, téléchargée depuis la release GitHub et vérifiée par empreinte, ou embarquée dans la variante `full` |
 | **Choisir les chemins** | répertoire logiciel et espace de travail séparés, validés avant écriture |
 | **Vérifier** | empreinte SHA-256 de chaque fichier, forme du manifeste, droits, espace disque ; la confiance V1 repose sur ces empreintes, le `SHA256SUMS` publié et les attestations GitHub, pas sur une signature du manifeste (ADR-007 §3 bis) |
 | **Enregistrer** | installation par utilisateur, détection au lancement suivant, entrée système |
@@ -43,7 +43,7 @@ sans demande explicite.
   téléchargement en arrière-plan ;
 - aucune installation machine, aucun service, aucune élévation ;
 - aucun téléchargement pour le socle ni pour PRISM : ils s'installent sans réseau ;
-- aucune installation dans un moteur tiers : depuis le retrait de PRISM V1 et de PRISM-LDK (12 décembre 2026), l'installateur ne dépose plus aucune archive Unreal ;
+- aucune installation dans un moteur tiers : l'installateur ne dépose que les sept composants de la distribution ;
 - aucune association de fichiers **autre que `.livexp`** (voir
   [ADR-009](adr/ADR-009-association-fichiers-livexp.md)), aucun `PATH`, aucune
   variable globale ;
@@ -85,7 +85,7 @@ spécification, l'architecture et les ADR.
 
 Les contrats et schémas ne sont pas un composant : ils vivent dans `docs/` et `launcher/contracts/`, hors de `installer/build/components.json`. **Seuls Launcher, SYNE et ECHOS sont obligatoires.** Les trois composants PRISM (`prism-host`, `prism-viewer`, `prism-content`) sont déclarés facultatifs au manifeste (`installer/build/components.json`) : ils sont embarqués dans la distribution et proposés avec leurs dépendances. La **documentation hors ligne** est le seul module facultatif acquis depuis les actifs de la release GitHub (profil `core`), ou embarquée dans la variante `full`. Un module dont l'actif n'est pas publié pour la plateforme est affiché **indisponible**, avec sa raison, jamais comme une case sans effet.
 
-PRISM V2 est un hôte .NET headless et un viewer facultatif : aucun moteur 3D tiers n'est requis. La version Unreal de PRISM (V1) et son plugin PRISM-LDK ont été retirés le 12 décembre 2026 : le dépôt ne contient plus ni archive, ni entrée d'installation, ni licence `LicenseRef-EpicGames` pour eux.
+PRISM V2 est un hôte .NET headless, un viewer facultatif et un pack de contenu : aucun moteur 3D tiers n'est requis.
 
 ### Plateformes
 
@@ -104,7 +104,7 @@ l'installateur embarque un **monde fictif** :
 | Élément | Comportement |
 | :-- | :-- |
 | Activation | `livex-setup --demo`, ou bascule « Mode démonstration » sur l'écran d'accueil ; activé automatiquement si aucune `distribution.json` n'accompagne l'exécutable |
-| Scénarios | `--demo-scenario fresh` (défaut), `existing`, `prism` (PRISM indisponible), `failure` (échec en cours d'écriture) |
+| Scénarios | `--demo-scenario fresh` (défaut), `existing`, `failure` (échec en cours d'écriture) |
 | Garantie | `DryRun` strict : aucune écriture disque, aucun téléchargement, aucun raccourci, aucune clé de registre, aucun fichier de journal |
 | Contenu | distribution imaginaire complète (socle, PRISM host/viewer/content, documentation en actif, tailles et empreintes fictives mais déterministes), inventaire et installation existante de démonstration |
 | Plan | le plan réel est calculé puis rejoué action par action ; récapitulatif et progression sont ceux du produit |
@@ -125,7 +125,6 @@ dotnet run --project Setup.App -- --demo
 
 # Variantes de scénario
 dotnet run --project Setup.App -- --demo --demo-scenario=existing
-dotnet run --project Setup.App -- --demo --demo-scenario=prism
 dotnet run --project Setup.App -- --demo --demo-scenario=failure
 ```
 
@@ -180,7 +179,7 @@ répertoire n'est créé pendant le parcours complet.
 | Confiance | empreintes SHA-256, `SHA256SUMS`, attestations GitHub, Authenticode conditionnel | [ADR-007](adr/ADR-007-manifeste-de-distribution-et-confiance.md) |
 | Acquisition | profil `core` (téléchargement explicite) ou `full` (hors ligne complet) | [ADR-008](adr/ADR-008-acquisition-modules-facultatifs.md) |
 | Association `.livexp` | ouverture des paquets de campagne par le Launcher, en HKCU/XDG | [ADR-009](adr/ADR-009-association-fichiers-livexp.md) |
-| Release V1 | entrées PRISM V1 produites hors CI et épinglées ; procédure historique, retirée le 12 décembre 2026 | [ADR-010](adr/ADR-010-production-hors-ci-prism-et-composants-individuels.md) |
+| Composants individuels | chaque composant publié comme archive autonome, tout construit dans le dépôt | [ADR-010](adr/ADR-010-production-hors-ci-prism-et-composants-individuels.md) |
 
 ## 8. Vocabulaire
 
@@ -224,4 +223,3 @@ estimation non mesurée est signalée comme telle.
 | 29 octobre 2026 | §2 : la signature n'est pas vérifiée cryptographiquement | Constat de revue, tracé en INS-L-11 |
 | 29 octobre 2026 | Référence [`COMMANDES.md`](COMMANDES.md), statut d'implémentation, §5 bis complété, lancement `dotnet run` documenté | Les commandes sont implémentées et vérifiées |
 | 29 octobre 2026 | Confiance V1 (empreintes + sommes + attestations), ADR-010, état de release | Plan d'alignement V1 : D3, ADR-010 |
-| 12 décembre 2026 | Retrait de PRISM V1 (Unreal) et de PRISM-LDK : sept composants, plus aucune archive externe, aucun `LicenseRef-EpicGames` | Décision du propriétaire : « Unreal on supprime » |

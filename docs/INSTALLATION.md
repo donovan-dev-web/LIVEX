@@ -24,11 +24,6 @@
 
 LIVEX **1.0.0** est également disponible en installateurs Windows et Linux dans la [release publique](https://github.com/donovan-dev-web/LIVEX/releases/tag/livex-v1.0.0). Pour installer la version publiée, suivez le [guide utilisateur de l'installateur](installer/GUIDE-UTILISATEUR.md). Ce guide-ci décrit le démarrage local depuis les sources de **SYNE**, **ECHOS** et du **Launcher**.
 
-> **PRISM V1 n'est plus maintenu.** PRISM V1 et son plugin PRISM-LDK — projet
-> Unreal de la release 1.0.0 — ont été retirés du dépôt le 12 décembre 2026 : ils
-> ne se compilent ni ne s'installent plus. PRISM V2 est une simulation .NET
-> headless et constitue la seule voie de développement.
-
 ## Prérequis
 
 - **.NET SDK 10.0.4xx**, conformément à [`../syne/global.json`](../syne/global.json).
@@ -82,17 +77,8 @@ graphique, voir [`docs/prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md) et
 `--prism-url` dans le CLI SYNE ; sa reproductibilité se lit dans le
 [statut transversal](governance/LIVEX-CURRENT-STATUS.md).
 
-## PRISM V1 et son plugin PRISM-LDK (retirés le 12 décembre 2026)
-
-**LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*) est le projet
-complet. **PRISM V1** était le projet Unreal historique de LIVEX ; il intégrait
-le plugin **PRISM-LDK** (*LIVEX Development Kit*, nom technique du module
-`PrismLdk`). LDK désignait ce plugin, pas un projet complet distinct.
-
-Aucun fichier source Unreal n'était présent dans le dépôt : le plugin vivait
-comme archive externe, et l'ensemble n'est plus maintenu ni distribué depuis le
-12 décembre 2026. Pour l'ordre d'initialisation du monde et le câblage des
-événements du host V2, suivre [`prism/ARCHITECTURE.md`](prism/ARCHITECTURE.md).
+Pour l'ordre d'initialisation du monde et le câblage des événements du host V2,
+suivre [`prism/ARCHITECTURE.md`](prism/ARCHITECTURE.md).
 
 ### Démarrage complet : SYNE, ECHOS et interface d’analyse
 

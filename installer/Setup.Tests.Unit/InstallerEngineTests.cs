@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
+using Setup.Core.Distribution;
 using Setup.Core.Execution;
 using Setup.Core.Planning;
 using Setup.Core.Preflight;
@@ -137,8 +138,25 @@ public class InstallerEngineTests
     public async Task Plan_Avertit_Sur_Un_Composant_Indisponible_Selectionne()
     {
         var (engine, policy) = TestEngine.Create();
-        var manifest = DemoWorld.CreateManifest(DemoScenario.PrismAbsent);
-        var selection = DemoWorld.DefaultSelection().Append("prism").ToArray();
+        // Un composant facultatif marque « unavailable » reste selectionnable dans le
+        // manifeste : l'assistant doit avertir au lieu de refuser.
+        var baseManifest = DemoWorld.CreateManifest();
+        var unavailable = new[]
+        {
+            baseManifest.Components.Single(c => c.Id == "docs") with
+            {
+                Acquisition = new AcquisitionDescriptor(
+                    "unavailable", null, null, null, null, null, null,
+                    "Composant absent de ce build de démonstration.")
+            },
+        };
+        var manifest = baseManifest with
+        {
+            Components = baseManifest.Components
+                .Select(c => c.Id == "docs" ? unavailable[0] : c)
+                .ToArray(),
+        };
+        var selection = DemoWorld.DefaultSelection().Append("docs").ToArray();
         var request = TestEngine.DemoRequest(policy, manifest: manifest, selection: selection);
 
         var plan = await engine.PlanAsync(request);

@@ -1,7 +1,3 @@
-> **Repère historique V1.** Ce chapitre documente le flux SYNE→Unreal de la
-> release V1. Le flux V2 est bidirectionnel entre SYNE et PRISM et comporte une
-> voie de lecture séparée vers ECHOS ; voir [le chapitre V2](05-prism-v2.md).
-
 # PRISM IV. Le flux de données et le rendu
 
 Recevoir des données et dessiner un monde sont deux problèmes distincts. Ce chapitre décrit le contrat de lecture du rendu : quel message fait autorité, comment un instantané se projette dans une scène, et pourquoi un affichage peut mentir alors même que les données sont justes.
@@ -10,14 +6,15 @@ Recevoir des données et dessiner un monde sont deux problèmes distincts. Ce ch
 
 ## 1. L'instantané fait autorité
 
-Le monde envoie trois sortes de messages : le monde initialisé (une fois), les instantanés (un par tick), et les événements, dont les mutations de monde. Leur statut n'est pas le même.
+Le flux de lecture publie plusieurs sortes de messages : le monde prêt (une fois), le résultat de chaque tick, les deltas de région quand le terrain change, les instantanés d'entités, et une empreinte du monde à intervalle régulier. Leur statut n'est pas le même.
 
 | Message | Fréquence | Statut |
 | :-- | :-- | :-- |
-| Monde initialisé | une fois, avant les instantanés | topologie : taille, échelle, cadence, obstacles |
-| Instantané | un par tick | **source de vérité** de l'état courant |
-| Deltas de monde | ponctuel | mutations (obstacles), utile au journal |
-| Événements typés | ponctuel | décisions, actions, communications, groupes |
+| Monde prêt | une fois, avant les ticks | topologie : dimensions, altitudes, zones, sites |
+| Résultat de tick | un par tick | **source de vérité** de l'état courant |
+| Deltas de région | quand le terrain change | mutations (terrain, constructions), utile au journal |
+| Instantané d'entités | quand le cycle de vie change | agents et objets au sol, avec leur position |
+| Empreinte | tous les cent ticks | contrôle de divergence du monde |
 
 La règle de consommation est explicite et elle a une raison précise : **l'instantané est la référence**, les événements servent au journal et aux effets ponctuels. Un événement peut décrire une modification qui figure **aussi** dans l'instantané du même tick ; l'appliquer une seconde fois produirait un doublon. Le cas typique est un obstacle détruit : l'événement le signale, et l'instantané suivant ne le contient plus. Appliquer les deux conduit à supprimer deux fois la même chose.
 
@@ -25,7 +22,7 @@ Cette règle n'est pas un détail d'implémentation : elle définit ce que le sp
 
 ## 2. Construire le monde avant le premier tick
 
-L'ordre de la séquence de préparation n'est pas protocolaire : il est structurel. Le rendu doit **générer son décor** avant que le premier instantané n'arrive, à partir de la topologie du monde initialisé.
+L'ordre de la séquence de préparation n'est pas protocolaire : il est structurel. Le rendu doit **générer son décor** avant que le premier tick n'arrive, à partir de la topologie du monde prêt.
 
 Un piège connu est documenté par le projet : la liste des obstacles peut être **vide** dans un monde valide. Un rendu qui conclurait « aucun obstacle reçu, donc le monde n'est pas prêt » attendrait indéfiniment, ou pire, générerait un décor sans obstacles puis les verrait apparaître. La règle est donc de distinguer **l'absence de donnée** de **la donnée vide**, la même distinction, transposée au rendu, que celle qui gouverne l'observatoire entre un zéro observé et un zéro non mesuré. Un monde sans obstacle est un monde où les entités voient loin ; ce n'est pas une erreur de transport.
 
@@ -33,9 +30,9 @@ Un piège connu est documenté par le projet : la liste des obstacles peut être
 
 La projection d'un instantané dans une scène suit des étapes stables.
 
-- **Les entités** : chaque entité du monde possède un acteur dans la scène, identifié de façon persistante. Une entité qui disparaît (mort) libère son acteur ; une entité qui naît en crée un.
-- **Les positions** : converties par le facteur d'échelle `k`. La conversion est unique et centralisée : deux conversions divergentes dans deux graphes produiraient un monde en double.
-- **Les groupes** : la couleur d'une entité dérive de son appartenance à un groupe déclaré par le monde. Le rendu **n'infère pas** de communauté : il affiche celles que le moteur a formées. Le contrat 0.5.0 ajoute au groupe la distance maximale et moyenne de ses paires liées (`maxBondDistance`, `meanBondDistance`) : ce sont des **mesures d'analyse**, pas des données de rendu, et PRISM ne les lit pas — l'affichage n'a pas à figurer ce que l'observatoire mesure. Le vocabulaire du rendu reste néanmoins celui de l'observatoire : une mesure absente vaut « non mesurée », jamais zéro ; la dessiner comme un point de cohésion parfaite reviendrait à inventer un fait.
+- **Les entités** : chaque entité du monde possède un objet dans la scène, identifié de façon persistante. Une entité qui disparaît (mort) libère son objet ; une entité qui naît en crée un.
+- **Les positions** : converties de la convention du monde vers celle de la scène. La conversion est unique et centralisée : deux conversions divergentes dans deux graphes produiraient un monde en double.
+- **Les groupes** : la couleur d'une entité dérive de son appartenance à un groupe déclaré par le monde. Le rendu **n'infère pas** de communauté : il affiche celles que le moteur a formées. Le contrat d'observabilité ajoute au groupe la distance maximale et moyenne de ses paires liées (`maxBondDistance`, `meanBondDistance`) : ce sont des **mesures d'analyse**, pas des données de rendu, et le rendu ne les lit pas — l'affichage n'a pas à figurer ce que l'observatoire mesure. Le vocabulaire du rendu reste néanmoins celui de l'observatoire : une mesure absente vaut « non mesurée », jamais zéro ; la dessiner comme un point de cohésion parfaite reviendrait à inventer un fait.
 - **Les états internes lisibles** : besoins, objectifs et croyances peuvent être projetés en indicateurs (barres, teintes, panneaux), mais uniquement comme **lecture**, jamais comme source.
 - **Les pulsations** : le message est un signal public et local ; sa portée est une donnée du monde, pas une décision du rendu.
 
@@ -53,7 +50,7 @@ Enfin, elle ne doit **jamais** être réinjectée dans le monde : l'affichage ne
 
 Il faut donc lire un rendu comme une **traduction** : fidèle sur les positions, approximative sur les instants, muette sur les décisions. Quand une question porte sur un instant précis, la trace du moteur fait foi, pas l'image.
 
-*Précision de conformité (17 octobre 2026, phase 5 — BL-25).* La règle ci-dessus est vérifiée sur la **surface de service** que le Launcher consomme (`/metrics`, `/health/details`) : le rejeu d'un flux troué — tick 41, puis **aucune** trame pour 42 à 46, puis tick 47 — montre que l'état publié reste le dernier tick **reçu**, n'avance pas seul pendant le silence et ne produit **aucun** tick intermédiaire ; une déconnexion déclare le flux **dégradé** sans fabriquer de tick (specs `PrismLdk.GapReplay`, Unreal Automation sur UE 5.8 : 69 specs, 0 échec au 18/10, dont `PrismLdk.Contract` qui rejoue les trames SYNE et syne-mock dans les mêmes parseurs). L'interpolation décrite dans cette section n'est donc jamais réinjectée ni présentée comme état autoritaire : elle reste une commodité **visuelle** entre deux trames **reçues**. Réserve déclarée : le service ne *représente* pas l'ancienneté du dernier instantané — un flux connecté mais silencieux n'est pas distingué d'un flux vivant (le contrat de transport ne prescrit ni monotonie de tick ni champ de staleness).
+*Précision de conformité (17 octobre 2026, phase 5 — BL-25).* La règle ci-dessus est vérifiée sur la **surface de service** que le Launcher consomme (`/metrics`, `/health/details`) : le rejeu d'un flux troué — tick 41, puis **aucune** trame pour 42 à 46, puis tick 47 — montre que l'état publié reste le dernier tick **reçu**, n'avance pas seul pendant le silence et ne produit **aucun** tick intermédiaire ; une déconnexion déclare le flux **dégradé** sans fabriquer de tick. L'interpolation décrite dans cette section n'est donc jamais réinjectée ni présentée comme état autoritaire : elle reste une commodité **visuelle** entre deux trames **reçues**. Réserve déclarée : le service ne *représente* pas l'ancienneté du dernier instantané — un flux connecté mais silencieux n'est pas distingué d'un flux vivant (le contrat de transport ne prescrit ni monotonie de tick ni champ de staleness).
 
 ## 5. Ce que le rendu ne doit pas faire
 
@@ -76,4 +73,3 @@ C'est ce qui permet de dire qu'une structure observée à l'écran l'a bien ét�
 - La fidélité visuelle n'est pas mesurée : rien n'établit qu'un spectateur juge correctement une structure à partir de l'image.
 - L'interpolation n'est pas validée comme reconstruction exacte des trajectoires entre deux ticks.
 - Les choix de représentation (couleurs, indicateurs, échelles d'affichage) ne sont pas standardisés et pourraient induire des lectures différentes.
-- Dans la coupe V1 décrite ici, PRISM reste verrouillé : ce chapitre décrit un contrat de lecture et une intégration de travail, non un rendu complet validé.

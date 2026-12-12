@@ -2,7 +2,7 @@
 
 # PRISM V2. Le monde physique devient un système simulé
 
-Une simulation peut être représentée par une scène, mais elle n'a pas besoin d'une scène pour exister. PRISM V2 pousse cette distinction jusqu'au code : un processus .NET headless possède l'état physique du monde, et un viewer facultatif se contente de le lire. Le nom qui désignait la représentation Unreal désigne maintenant le monde lui-même.
+Une simulation peut être représentée par une scène, mais elle n'a pas besoin d'une scène pour exister. PRISM V2 pousse cette distinction jusqu'au code : un processus .NET headless possède l'état physique du monde, et un viewer facultatif se contente de le lire. Le nom désigne désormais le monde lui-même.
 
 L'édition précédente décrivait une migration en cours. Ce n'est plus le cadre. L'extraction du monde hors de SYNE est achevée, le host détient le monde, la session se pilote, et le viewer fonctionne comme client. Ce chapitre décrit cet état, et dit aussi ce qui n'est pas encore prouvé.
 
@@ -48,13 +48,7 @@ Le registre des portes (`docs/governance/PORTES-G0-G8.md`) porte l'état, et le 
 
 Écrire cela dans un livre n'est pas un aveu. C'est ce qui distingue un compte rendu d'une brochure.
 
-## 6. La frontière avec PRISM V1
-
-La V1 existe encore comme histoire : un projet Unreal, un plugin qui exposait les contrats de SYNE aux Blueprints, un rendu qui ne décidait rien. Elle est décrite dans les chapitres qui précèdent, et elle reste utile à comprendre : c'est en constatant qu'une scène ne peut pas être l'autorité que le projet a choisi un host headless.
-
-La frontière est simple à énoncer et difficile à tenir : la V1 représentait un monde décidé ailleurs ; la V2 est ce monde. Un texte qui mélange les deux fait perdre au lecteur la seule distinction qui compte.
-
-## 7. Ce que ce chapitre permet d'affirmer
+## 6. Ce que ce chapitre permet d'affirmer
 
 PRISM V2 est un monde physique simulé, déterministe et rejouable, qui ne dépend pas d'un rendu pour exister. Il publie des observations et un journal, il refuse des commandes, il se pilote depuis le Launcher. Ses performances et ses empreintes se lisent à la source, avec leur date.
 

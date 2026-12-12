@@ -48,8 +48,6 @@ public class CommandLineTests
     [InlineData("existing", DemoScenario.ExistingInstall)]
     [InlineData("existante", DemoScenario.ExistingInstall)]
     [InlineData("maintenance", DemoScenario.ExistingInstall)]
-    [InlineData("prism", DemoScenario.PrismAbsent)]
-    [InlineData("sans-prism", DemoScenario.PrismAbsent)]
     [InlineData("failure", DemoScenario.FailureDuringWrite)]
     [InlineData("échec", DemoScenario.FailureDuringWrite)]
     public void ScenarioConnu_EstAccepte(string name, DemoScenario expected)

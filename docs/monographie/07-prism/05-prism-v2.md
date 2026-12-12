@@ -9,9 +9,8 @@
 Une simulation peut être représentée par une scène, mais elle n'a pas besoin
 d'une scène pour exister. PRISM V2 pousse cette distinction jusqu'au code :
 un processus .NET headless possède l'état physique du monde, et un viewer
-optionnel se contente de le lire. Ce choix transforme PRISM. Le nom qui
-désignait la représentation Unreal en V1 désigne maintenant le monde simulé
-lui-même.
+optionnel se contente de le lire. Ce choix transforme PRISM : le nom désigne
+désormais le monde simulé lui-même.
 
 Cette version n'est pas une simple mise à jour du plugin historique. Elle
 remplace le modèle où SYNE détenait tout l'état physique par une simulation
@@ -112,15 +111,6 @@ plusieurs exécutions identiques et comparaison bit à bit. Il faut aussi
 un point de reprise cohérent entre les deux moteurs. Tant que ces preuves
 manquent, PRISM V2 est un système fonctionnel en cours d'intégration, pas une
 release complète.
-
-## La frontière historique avec PRISM V1
-
-PRISM V1 est le projet Unreal livré avec LIVEX 1.0.0. Son plugin PRISM-LDK
-lit les contrats d'observabilité SYNE et expose les données au rendu Unreal.
-Dans cette version, SYNE reste l'autorité de la simulation et PRISM est une
-couche de présentation. Le chapitre V1 conservé dans cette partie décrit ce
-produit historique. Ses facteurs d'échelle Unreal, son cycle de préparation
-et ses tests ne constituent pas le contrat ni les preuves de PRISM V2.
 
 ## Ce que ce chapitre permet d'affirmer
 

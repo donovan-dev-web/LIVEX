@@ -133,9 +133,13 @@ Autres règles :
 - `undefined` ne se teste jamais avec `==` ; `null`/`undefined` se distinguent par `===`.
 - JSDoc obligatoire sur toute fonction exportée (voir §9).
 
-## 8. C++ / Unreal — retiré le 12 décembre 2026
+## 8. Périmètre des langages
 
-Il n'y a plus de code C++ ni de plugin Unreal dans le dépôt : PRISM V1 et PRISM-LDK ont été retirés du projet le 12 décembre 2026. Les règles de style Epic (préfixes `U`/`A`/`I`/`F`/`T`, `UPROPERTY`, `#pragma once`, tabulation) ne s'appliquent donc plus à aucun fichier ; `prism/` est du .NET et suit les règles C# de cette page. Les textes qui décrivaient ce style restent dans les références historiques datées.
+Le dépôt contient du C# (`syne/`, `prism/`, `launcher/`, `installer/`), du Python
+(`echos/`, `scripts/`) et du TypeScript/JavaScript (`site/`). Les sections 5 à 7
+couvrent donc tous les fichiers de code : aucune autre règle de style n'est
+nécessaire. Les documents, schémas et scripts shell suivent les règles des
+sections 10 à 12.
 
 ## 9. Commentaires dans le code
 

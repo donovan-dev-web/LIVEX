@@ -5,24 +5,21 @@
 > est prévue à la livraison de la V2. Les corrections de l'édition en cours passent par
 > [`../REGISTRE-EDITION-2.md`](../REGISTRE-EDITION-2.md).
 
-PRISM a changé de fonction entre les deux versions de LIVEX. En V1, PRISM est
-un projet Unreal et son plugin PRISM-LDK reçoit les données du moteur SYNE pour
-les représenter. En V2, PRISM désigne une simulation .NET headless qui porte
-l'état physique du monde : terrain, matière, temps, déplacement, actions et
-structures. Cette transformation déplace une frontière fondamentale. La
-scène ne porte plus le monde ; le monde simulé existe sans scène.
+PRISM est le monde simulé de LIVEX. Un processus .NET headless porte l'état
+physique du monde : terrain, matière, temps, déplacement, actions et
+structures. Un viewer facultatif le lit et le dessine. Cette frontière est
+fondamentale : la scène ne porte pas le monde ; le monde simulé existe sans
+scène.
 
-Ce chapitre décrit PRISM V2 tel qu'il est implémenté au 15 novembre 2026. Il
+Ce chapitre décrit PRISM tel qu'il est implémenté au 15 novembre 2026. Il
 distingue la base fonctionnelle, le couplage actuel avec SYNE et les preuves
-encore attendues. Les anciens chapitres Unreal sont conservés comme description
-historique de PRISM V1 et sont balisés comme tels.
+encore attendues.
 
 ## Comment lire ce chapitre
 
 1. [PRISM V2 : le monde et sa simulation](05-prism-v2.md)
-2. [Le plugin PRISM-LDK de V1](02-plugin-ldk.md), repère historique
-3. [L'échelle et le transport Unreal de V1](03-echelle-cadence-et-transport.md), repère historique
-4. [Le flux et le rendu Unreal de V1](04-flux-de-donnees-et-rendu.md), repère historique
+2. [L'échelle, la cadence et le transport](03-echelle-cadence-et-transport.md)
+3. [Le flux de données et le rendu](04-flux-de-donnees-et-rendu.md)
 
 ## La frontière V2
 

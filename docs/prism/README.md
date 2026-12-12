@@ -12,25 +12,13 @@
 
 ---
 
-> **Lecture obligatoire avant tout.** Ce dossier décrit PRISM **V2**, une refonte de scope. Il remplace la documentation de PRISM V1 (projet Unreal + plugin PRISM-LDK, livré en `1.0.0`), **retiré du projet le 12 décembre 2026** : le projet Unreal, son plugin et leurs paquets ne sont plus maintenus et ne sont plus distribués. Les textes V1 encore présents dans le dépôt (ADR, rapports datés, monographie) sont des références historiques. La simulation V2 est en cours d'implémentation ; consulter la roadmap et le backlog pour l'état réel des phases et les validations différées.
+> **Lecture obligatoire avant tout.** Ce dossier décrit PRISM, l'autorité du monde physique de LIVEX. La simulation est en cours d'implémentation ; consulter la roadmap et le backlog pour l'état réel des phases et les validations différées.
 
 **État d'avancement :** les phases P0–P9 sont clôturées (P9 le 15 novembre 2026), P10 est amorcé et **P11 (viewer) est livrée le 15 novembre 2026** (PRISM-110 à PRISM-118) : noyau du monde (P2–P6), hôte headless, contrat et persistance (P7), structures et chantiers (P8), adaptateurs SYNE/ECHOS (P9–P10) et viewer complet (P11), pilotable depuis le Launcher (Play/Pause/Stop/Quit relayés à l'hôte, aucun tick avant Play). La matrice contractuelle PRISM-078 couvre les 21 kinds sur les trois liaisons ; les bots, le cycle jour/nuit, l'atlas procédural, les entités live, les sept calques, les modes client/embarqué/rejeu et les interventions journalisées sont en place. **Tests : voir [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3.** **G2** ([`G2-REPORT.md`](G2-REPORT.md), empreintes de monde `WorldGenVersion 2` épinglées et rapport daté), G3, G4 (5 chaînes jouées par les bots, audit de conservation vert, [`G4-R1-REPORT.md`](G4-R1-REPORT.md)) et G5 ([`G5-R3-REPORT.md`](G5-R3-REPORT.md)) sont franchies ; **G0 est à reconduire** (rapport de porte disparu, voir [`../governance/PORTES-G0-G8.md`](../governance/PORTES-G0-G8.md)) ; G1 reste ouverte mais **non bloquante**, G6 attend ECHOS/Launcher/Installateur, et P12–P13 (calibrage, rapport, livraison) sont **reportées après l'implémentation complète**. Le suivi détaillé est dans [`ROADMAP.md`](ROADMAP.md), [`ISSUES.md`](ISSUES.md) et le plan d'implémentation [`../governance/IMPLEMENTATION-PLAN-2026-11-15.md`](../governance/IMPLEMENTATION-PLAN-2026-11-15.md).
 
 ## Rôle en une phrase
 
 PRISM V2 est **l'autorité du monde** : un monde voxel borné, déterministe, piloté par des données, qui porte la matière, l'espace, le temps physique, la navigation et les structures. SYNE ne conserve que la **cognition des agents** ; ECHOS observe les deux.
-
-## Ce qui change par rapport à V1
-
-| Sujet | PRISM V1 (Unreal, `1.0.0`) | PRISM V2 (voxel, `2.0.0`) |
-| :-- | :-- | :-- |
-| Rôle | Rendu d'une représentation logique ; jamais co-auteur | Autorité de l'état du monde, de l'espace et de la matière |
-| Sens du flux | SYNE → PRISM (lecture) + commandes HTTP de contrôle | SYNE ↔ PRISM bidirectionnel : commandes, observations, événements |
-| Technologie | Unreal Engine 5.8, C++ mince + Blueprint | .NET, noyau sans dépendance graphique ; rendu Silk.NET OpenGL optionnel |
-| Exécution | Nécessite le moteur de rendu | **Headless par défaut** ; le visualiseur est un client de lecture |
-| Monde | Grille logique 2D + obstacles disques (dans SYNE) | Monde de colonnes 2.5D 256 × 256, régions horizontales 16², altitude et couches décrites par des données |
-| Ressources | Réserves globales (`Food`, `Water`, `Wood`, `Mineral`) | Objets physiques, inventaires, conteneurs, chaînes de production |
-| Échelle SYNE↔moteur | `k`, TPS, cellules World Partition (ADR-003) | Supprimée : 1 bloc = 1 m, aucune conversion |
 
 ## En une page
 

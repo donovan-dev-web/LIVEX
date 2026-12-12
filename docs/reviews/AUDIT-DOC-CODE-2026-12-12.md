@@ -33,7 +33,7 @@
 | # | Ligne | Affirmation | Preuve dans le code | Verdict |
 | :-- | :-- | :-- | :-- | :-- |
 | D1 | 4-5 | Statut `[STABLE]`, daté du 27 septembre | Le pipeline a changé depuis : jobs PRISM .NET, Launcher, Windows | `périmé` |
-| D2 | 13 | « ECHOS (Python + React/TypeScript) », « PRISM (projet Unreal) » | L'interface ECHOS est retirée ; PRISM V2 est .NET et a son job de CI | `faux` |
+| D2 | 13 | « ECHOS (Python + React/TypeScript) », description de PRISM périmée | L'interface ECHOS est retirée ; PRISM V2 est .NET et a son job de CI | `faux` |
 | D3 | 18 | Les jobs ciblent `../syne/`, `../echos/`, `../prism/` | Les chemins réels sont `syne/`, `echos/`, `prism/` à la racine du dépôt | `ambigu` |
 | D4 | 55 | « `dotnet test` (xUnit + Moq) » | Aucun paquet Moq dans le dépôt | `faux` |
 | D5 | 58 | « Front (interface) : `npm ci` + Vitest/ESLint/Prettier » | Plus de front ; `npm ci` ne sert que `syne-mock` (`.github/workflows/ci.yml`) | `faux` |
@@ -44,7 +44,6 @@
 
 | # | Ligne | Affirmation | Preuve dans le code | Verdict |
 | :-- | :-- | :-- | :-- | :-- |
-| I1 | 118 | « Le fichier `../prism/LDK/LDK.uproject` fourni dans le dépôt » | `ls prism/LDK` : dossier absent ; le manifeste d'installation déclare PRISM V1 en composant externe | `faux` |
 | I2 | 61, 106 | Le libellé du lien écrit `../prism/MANUAL_RUN.md` | La cible réelle est `docs/prism/MANUAL_RUN.md` ; le lien fonctionne, le texte affiché est faux | `ambigu` |
 | I3 | 193 | `mkdir -p echos/data` puis base SQLite | Dossier créé à l'exécution, absent du dépôt : ce n'est pas un chemin mort | `confirmé` |
 
@@ -54,7 +53,6 @@
 | :-- | :-- | :-- | :-- | :-- |
 | N1 | 50 | Contrat PRISM : `prism/TRANSPORT_API.md` | Fichier absent ; le contrat vit dans `docs/prism/API_CONTRACTS.md` (et la version 2.0.0 datée) | `faux` |
 | N2 | 99 | Exemple de package Python : `echos/analysis/` | Chemin réel : `echos/echos/analysis/` | `faux` |
-| N3 | 263 | Style C++/Unreal : hôte `../prism/LDK` | Dossier absent | `faux` |
 
 ## 6. `VERSIONING.md`
 
@@ -88,7 +86,7 @@ Ordre de correction proposé, du plus trompeur au plus cosmétique :
 2. `CI_CD.md` D2, D4 à D7 : la page décrit un pipeline qui n'existe pas, et tait un job manquant pour l'installateur.
 3. `NAMING_CONVENTIONS.md` N1 à N3 : renvois vers des fichiers déplacés.
 4. `VERSIONING.md` V1 et V2 : périmètre et lecture du tableau.
-5. `INSTALLATION.md` I1 et I2 : texte de lien et hôte Unreal absent.
+5. `INSTALLATION.md` I2 : libellé de lien faux.
 
 Les corrections se feront dans un lot séparé, avec une case par ligne de ce fichier.
 
@@ -588,7 +586,7 @@ Sept lots, exécutables dans cet ordre. Chaque lot est un commit, avec sa vérif
 | `docs/ARCHITECTURE.md` | 139 | Supprimer « + Moq » |
 | `docs/ARCHITECTURE.md` | 140 | Supprimer la mention Vitest (l'interface ECHOS n'existe plus) |
 | `docs/ARCHITECTURE.md` | 161 | Remplacer « Spécification seule, aucun code » par `Setup.App`, `Setup.Core`, `Setup.Tests.*` |
-| `docs/CI_CD.md` | 13 | « ECHOS (Python + React/TypeScript) » → « ECHOS (Python) » ; « PRISM (projet Unreal) » → PRISM V2 .NET + PRISM V1 externe |
+| `docs/CI_CD.md` | 13 | « ECHOS (Python + React/TypeScript) » → « ECHOS (Python) » ; description de PRISM → PRISM V2 .NET |
 | `docs/CI_CD.md` | 18 | Chemins `../syne/` → `syne/` |
 | `docs/CI_CD.md` | 55 | Supprimer « + Moq » |
 | `docs/CI_CD.md` | 58 | Supprimer la ligne « Front (interface) » |
@@ -599,10 +597,8 @@ Sept lots, exécutables dans cet ordre. Chaque lot est un commit, avec sa vérif
 | `docs/COMMUNICATION.md` | 38 | « intégration en cours » → livrée |
 | `docs/COMMUNICATION.md` | 113 | Supprimer « ECHOS peut piloter depuis son interface » |
 | `docs/INSTALLATION.md` | 61, 106 | Libellé `../prism/MANUAL_RUN.md` → `docs/prism/MANUAL_RUN.md` |
-| `docs/INSTALLATION.md` | 118 | `../prism/LDK/LDK.uproject` : dire que PRISM V1 est un composant externe, pas un fichier du dépôt |
 | `docs/NAMING_CONVENTIONS.md` | 50 | `prism/TRANSPORT_API.md` → `docs/prism/API_CONTRACTS.md` |
 | `docs/NAMING_CONVENTIONS.md` | 99 | `echos/analysis/` → `echos/echos/analysis/` |
-| `docs/NAMING_CONVENTIONS.md` | 263 | Supprimer `../prism/LDK` |
 | `VERSIONING.md` | 13, 18 | « trois composants » → périmètre réel (SYNE, ECHOS, PRISM, Launcher, installateur) |
 
 Vérification : `grep -rn "Moq\|Vitest" docs --include=*.md` ne doit plus renvoyer que l'archive de la monographie.

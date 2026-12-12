@@ -40,7 +40,7 @@ Règles :
 - Frontière rendu/simulation vérifiable par les références de projets.
 
 ### Négatives
-- Il faut écrire le rendu voxel (meshing, lumière, interface) que Unreal fournissait.
+- Il faut écrire le rendu voxel (meshing, lumière, interface) de zéro.
 - OpenGL dépend des pilotes ; Linux sous Wayland à valider (GLFW).
 - Les licences des dépendances (Silk.NET, bibliothèque d'interface) sont à ajouter aux notices tierces.
 
@@ -49,7 +49,6 @@ Règles :
 
 ## Alternatives considérées
 
-- **Rester sur Unreal** : voir ADR-004.
 - **Godot (.NET)** : refusé, rendu et simulation seraient à nouveau mêlés dans un moteur de jeu.
 - **Vulkan via Silk.NET** : repoussé ; OpenGL suffit pour un monde de 4 M blocs et élargit la compatibilité.
 

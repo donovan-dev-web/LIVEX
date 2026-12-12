@@ -16,7 +16,7 @@
 ## 1. Principes directeurs
 
 - **Refonte, non réorganisation.** On ne conserve ni la structure actuelle, ni les noms des fichiers existants. Seul le code source fait foi.
-- **Vérité par le code.** Documenter uniquement ce qui est réellement implémenté dans `../../syne/`, `../../echos/`, `../../launcher/`, `../../prism/LDK/`, `../../syne-mock/`, `../../scripts/`, `../../.github/workflows/`. Aucun élément futur, « envisagé », « prévu » ou « à venir ».
+- **Vérité par le code.** Documenter uniquement ce qui est réellement implémenté dans `../../syne/`, `../../echos/`, `../../launcher/`, `../../prism/`, `../../scripts/`, `../../.github/workflows/`. Aucun élément futur, « envisagé », « prévu » ou « à venir ».
 - **Deux documentations indépendantes.** La documentation du projet (GitHub/technique) et la monographie (livre exhaustif imprimable) sont deux entités distinctes. **Aucun lien** entre elles.
 - **Nettoyage strict.** Seuls les ADRs `Accepted` décrivant un choix architectural/fonctionnel réellement implémenté et toujours en vigueur pour l'état V0.1 sont conservés. Les pistes de réflexion (Electron, Godot abandonné...), idées non traduites en code ou sans intérêt pour comprendre l'état actuel sont exclues.
 - **Exclusions.** Roadmaps, rapports d'audit, inventaires de status, éléments obsolètes ne sont pas intégrés. Les artefacts/cache ne sont pas concernés par ce plan (déjà prévus pour nettoyage).
@@ -157,7 +157,7 @@ La monographie doit être lisible par trois publics, **sans découpage explicite
 
 **Critère de conservation (validé) :** Ne conserver **que** les ADRs dont le statut est **`Accepted`**, qui décrivent un **choix architectural ou fonctionnel réellement implémenté et toujours en vigueur** dans l'état V0.1 du code.
 
-**Exemples à conserver (typique) :** Choix déterministes/PRNG, contrats d'intégration effectifs, protocoles réellement utilisés, choix Unreal/PrismLdk effectifs s'ils correspondent à l'implémentation.
+**Exemples à conserver (typique) :** Choix déterministes/PRNG, contrats d'intégration effectifs, protocoles réellement utilisés, choix de pile et de rendu effectifs s'ils correspondent à l'implémentation.
 **Exemples à exclure :** Electron shell (superseded/retiré), Godot (abandonné), réflexions exploratoires, propositions non implémentées, ADRs sans impact direct sur l'état implémenté.
 
 **Application :**
@@ -175,7 +175,7 @@ L'ordre est strict pour éviter de réorganiser au lieu de refondre.
 | Phase | Action | Détails |
 |---|---|---|
 | **Phase 0** | **Lecture et compréhension** | Relire ce plan, poser uniquement les questions vraiment bloquantes. Objectif : alignement total. |
-| **Phase 1** | **Analyse code réel** | Parcourir exhaustivement `../../syne/`, `../../echos/`, `../../launcher/`, `../../prism/LDK/`, `../../syne-mock/`, `../../scripts/`, `../../.github/workflows/`. Extraire uniquement ce qui est implémenté (ports, APIs, contrats, structures, boucles, déterminisme...). Ne pas lire les vieux docs pour « recopier », uniquement pour comprendre le contexte si nécessaire. |
+| **Phase 1** | **Analyse code réel** | Parcourir exhaustivement `../../syne/`, `../../echos/`, `../../launcher/`, `../../prism/`, `../../scripts/`, `../../.github/workflows/`. Extraire uniquement ce qui est implémenté (ports, APIs, contrats, structures, boucles, déterminisme...). Ne pas lire les vieux docs pour « recopier », uniquement pour comprendre le contexte si nécessaire. |
 | **Phase 2** | **Nettoyage périmètre** | Identifier précisément les fichiers/documents à ne **pas** intégrer (roadmaps, rapports, ADRs hors filtre). Lister les éléments non pertinents (document à part dans le rapport final). |
 | **Phase 3** | **Rédaction documentation du projet** | Créer la structure `../` cible + fichiers racine obligatoires. Rédiger `../presentation/`, `docs/technique/`, `docs/reference/`, `docs/composants/`, `docs/adr/accepted/`. Axé pragmatique, factuel. |
 | **Phase 4** | **Vérification doc projet** | Cohérence entre doc projet et code réel. Correction incohérences versions (0.13.0→0.15.0 si pertinent). Suppression tout élément futur. |

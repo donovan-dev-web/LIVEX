@@ -20,8 +20,9 @@ réels ». Cette vérification a été faite sur le dépôt :
 | Launcher | .NET 10 (`net10.0`), Avalonia 11 | `dotnet publish` framework-dependent, sans RID ; la CI ne publie pas le Launcher | doit être publié **self-contained** par RID |
 | SYNE | .NET 10 (`net10.0`) | CI : `-r win-x64` **sans** `--self-contained true` | doit être publié self-contained |
 | ECHOS | **Python ≥ 3.11** (`echos/pyproject.toml`) + fastapi, uvicorn, pydantic, httpx, websockets, pyarrow | `echos-launcher` cherche un venv local, sinon `python` système | un Python système n'est pas une hypothèse acceptable |
-| PRISM | **application packagée** par plateforme, construite depuis le projet PRISM | charge utile de la distribution | composant de base coché par défaut et désactivable : aucune dépendance à Unreal Engine sur le poste (ADR-006) |
-| PRISM-LDK | plugin Unreal (`PrismLdk`), C++ | archive ZIP | module facultatif : exige Unreal Engine dans le **projet hôte**, jamais sur le poste par l'installateur (ADR-006) |
+| PRISM — hôte | .NET 10 (`net10.0`), `dotnet publish` autonome par RID | charge utile de la distribution | aucun runtime de tiers : le monde tourne dans le processus de l'hôte (ADR-006) |
+| PRISM — viewer | .NET 10 + Silk.NET (OpenGL, GLFW), `dotnet publish` autonome par RID | charge utile de la distribution | exige un pilote graphique sur le poste, rien d'autre |
+| PRISM — contenu | fichiers JSON et textures du pack minimal | charge utile de la distribution | aucun |
 
 Deux contraintes supplémentaires sont vérifiables dans le code :
 
@@ -86,11 +87,11 @@ Le profil `core` contient tout le socle : Launcher, SYNE, ECHOS, **PRISM**,
 contrats, ressources et build PRISM s'installent **sans aucune requête réseau**.
 Aucune dépendance externe n'est téléchargée à l'installation.
 
-Les **deux modules facultatifs** (PRISM-LDK, documentation hors ligne)
-suivent une règle distincte, définie par l'ADR-006 et l'ADR-008 : ils
-sont acquis depuis les actifs de la release GitHub, uniquement lorsque
-l'utilisateur les sélectionne, et vérifiés par l'empreinte signée du manifeste.
-Le profil `full` les embarque pour les postes sans réseau.
+Le **module facultatif** (documentation hors ligne) suit une règle distincte,
+définie par l'ADR-006 et l'ADR-008 : il est acquis depuis les actifs de la
+release GitHub, uniquement lorsque l'utilisateur le sélectionne, et vérifié par
+l'empreinte du manifeste. Le profil `full` l'embarque pour les postes sans
+réseau.
 
 Cette distinction est volontaire : « téléchargement automatique » (exclu par la
 spécification de base) et « acquisition explicite d'un module choisi »

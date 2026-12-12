@@ -13,9 +13,8 @@ Le ZIP final ne contient qu'un petit nombre de fichiers :
 
 Chaque composant embarqué est compressé une seule fois dans ``packages/`` ;
 l'installateur extrait ces archives au lieu de copier des milliers de fichiers.
-Aucun actif externe n'est distribué depuis le 12 décembre 2026 : PRISM V1 et son
-plugin PRISM-LDK sont retirés, et la distribution ne contient que des composants
-du dépôt.
+Aucun actif externe n'est distribué : la distribution ne contient que des
+composants construits depuis le dépôt.
 """
 
 from __future__ import annotations
@@ -216,9 +215,8 @@ def main() -> int:
         external = comp.get("external")
 
         if external:
-            # Aucun actif externe n'est distribué depuis le retrait de PRISM V1 et de
-            # PRISM-LDK (12 décembre 2026). Une entrée qui en déclare un est une erreur
-            # de manifeste, pas un composant « indisponible ».
+            # Aucun actif externe n'est distribué. Une entrée qui en déclare un est une
+            # erreur de manifeste, pas un composant « indisponible ».
             print(f"ERREUR: composant externe '{cid}' : plus aucun actif externe n'est distribué")
             return 1
         else:

@@ -68,7 +68,6 @@ Le relevé du 19/10/2026 compte **1 372 cas de test distincts** dans les suites 
 | Launcher | Unitaire | 174 | 174 réussis, 0 échec |
 | Launcher | Intégration | 20 | 20 réussis, 0 échec |
 | Launcher | End-to-end réel (SYNE publié) | 33 | 33 réussis, 0 échec |
-| PRISM / PRISM-LDK | Automation Specs Unreal | (69 documentés) | non exécuté ici — hors total |
 
 > ECHOS passe de 382 à **383** tests verts : un test de régression a été ajouté avec le correctif d'ingestion décrit en §8. La couverture est de **91,32 %** (seuil configuré : 80 %).
 
@@ -80,9 +79,8 @@ Le relevé du 19/10/2026 compte **1 372 cas de test distincts** dans les suites 
 | Intégration (suite dédiée) | SYNE Console + Launcher Integration | **111** (91 + 20) | Fiable (projets dédiés). |
 | End-to-end | Launcher E2E réel | **33** | 33/33 avec SYNE publié. |
 | Types mêlés dans leur runner | ECHOS + `syne-mock` | **450** (397 + 53) | pytest et Node.js mêlent unitaire/API/stockage/intégration ; pas de ventilation honnête par cas. 16 skips inclus. |
-| Unreal Automation | PRISM / PRISM-LDK | 69 documentés | Non relancé ; exclu du total. |
 
-**Total exécuté : 1 372 cas = 1 356 réussis + 16 ignorés + 0 échec.** Les 69 specs Unreal sont exclues : elles n'ont pas été relancées ici.
+**Total exécuté : 1 372 cas = 1 356 réussis + 16 ignorés + 0 échec.**
 
 ### Changement notable depuis le relevé du 18/10
 
@@ -175,7 +173,7 @@ Classe `J3RealComponentsEndToEndTests` : campagne 3 runs contre le SYNE publié 
 
 ### 4.4 PRISM (non mesuré)
 
-PRISM / PRISM-LDK est en version de travail ; l'éditeur Unreal n'est pas installé sur cette machine (`UnrealEditor` absent du `PATH`). Aucun débit de rendu n'est rapporté. Le coût PRISM est donc exprimé en §6 comme **cadence cible**, pas comme mesure.
+PRISM V2 n'est pas mesuré dans ce relevé. Aucun débit de rendu n'est rapporté ; le coût PRISM est exprimé en §6 comme **cadence cible**, pas comme mesure.
 
 ## 5. Capacité maximale observée
 
@@ -216,7 +214,7 @@ Coût mémoire indicatif à cette cadence : SYNE ~74–98 Mo (100 agents, horizo
 | CPU | 4 cœurs |
 | RAM | 8 Go |
 | Disque | SSD (la base d'analyse ECHOS grandit avec l'horizon) |
-| Charge | SYNE headless 100 agents @ 6 t/s + ECHOS, **sans** rendu Unreal ; `analysisEvery` ≥ 5 |
+| Charge | SYNE headless 100 agents @ 6 t/s + ECHOS, **sans** rendu 3D ; `analysisEvery` ≥ 5 |
 
 Tient la cadence PRISM avec ~2× de marge sur la pile, à condition de **découpler l'analyse** (ne pas recalculer à chaque tick) et de surveiller la taille de la base sur les longs horizons.
 
@@ -226,7 +224,7 @@ Tient la cadence PRISM avec ~2× de marge sur la pile, à condition de **découp
 | :-- | :-- |
 | CPU | 6–8 cœurs (le scénario complet fait tourner SYNE + API ECHOS + ingestion en parallèle) |
 | RAM | 16 Go |
-| GPU | Carte dédiée pour PRISM / Unreal (rendu 2240×2240) |
+| GPU | Carte dédiée pour le viewer PRISM (rendu 3D) |
 | Disque | NVMe, base d'analyse et archives séparées |
 | Charge | Pile complète SYNE + ECHOS + LAUNCHER + PRISM @ 6 t/s, 100–500 agents selon l'objectif |
 
@@ -243,7 +241,7 @@ Recommandations opérationnelles :
 - **Machine unique, non dédiée.** Mesures sur un portable 6 cœurs avec plan d'alimentation standard ; d'autres charges (antivirus, indexation) peuvent dégrader les chiffres. Une exécution sous contention a déjà produit un 32/33 E2E ponctuel (voir `realignment/LAUNCHER-ACCEPTANCE-2026-10.md`).
 - **Horizon.** Le débit SYNE dépend de l'horizon (accumulation mémoire/croyances) ; les tableaux donnent l'horizon exact.
 - **Correctif ECHOS non publié.** Le passage à 383 tests ECHOS et 33/33 E2E repose sur un correctif d'ingestion `append_tick_bundle` (utilité nulle + `held_utility`/`decision_state`/`decision_tick`) présent dans le checkout, **avec son test de régression**, mais non encore commité au moment de ce relevé.
-- **PRISM non mesuré.** Aucun test Unreal ni rendu n'a été exécuté ; les 69 specs restent un résultat documentaire antérieur.
+- **PRISM non mesuré.** Aucun débit de rendu n'a été exécuté ; le coût PRISM reste une cadence cible.
 - **Aucune mesure de latence/réseau distribué** : tout est local (127.0.0.1). Une topologie répartie ajouterait la latence réseau, non mesurée ici.
 
 ## 9. Sources

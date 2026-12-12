@@ -296,6 +296,5 @@
   <data name="resultUninstallBody" xml:space="preserve"><value>LIVEX a été retiré. Les éléments conservés restent dans la racine de données ; les journaux de l'installateur ne sont jamais supprimés.</value></data>
   <data name="resultCancelTitle" xml:space="preserve"><value>Opération annulée</value></data>
   <data name="resultCancelBody" xml:space="preserve"><value>Aucune installation partielle n'a été conservée. Le journal contient le détail des actions annulées.</value></data>
-  <data name="demoScenarioPrism" xml:space="preserve"><value>PRISM indisponible</value></data>
   <data name="btnApply" xml:space="preserve"><value>Appliquer</value></data>
 </root>

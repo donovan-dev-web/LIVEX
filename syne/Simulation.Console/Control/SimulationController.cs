@@ -18,7 +18,7 @@ public enum SimulationControlState
     Idle,
     /// <summary>Le monde est en cours de construction.</summary>
     WorldPreparing,
-    /// <summary>Le monde est construit et accusé par Unreal, mais le run n'avance pas.</summary>
+    /// <summary>Le monde est construit et l'accusé du client reçu, mais le run n'avance pas.</summary>
     Ready,
 
     /// <summary>Run en cours d'exécution, les ticks avancent.</summary>

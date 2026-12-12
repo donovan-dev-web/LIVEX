@@ -42,7 +42,7 @@ Le Launcher **pilote** les cycles de vie (il démarre, arrête, configure, inter
 
 Le Launcher est présent dans le dépôt et testé (tests unitaires, d'intégration et de bout en bout). Il est prévu comme un composant de poids égal à SYNE, ECHOS et PRISM : sa suppression ne doit rendre aucun autre composant inutilisable, et il ne dépend d'aucun autre composant pour fonctionner. Les composants sont des participants, pas des dépendances.
 
-Dans la release V1, deux modes d'utilisation structurent l'orchestration : ECHOS pour l'analyse, PRISM/Unreal pour la représentation. Le mode immersion V1 reste soumis à ses propres critères d'acceptation. PRISM V2 est une voie distincte : son host a un manifeste et un raccordement générique, mais son intégration complète au Launcher reste ouverte.
+Dans la release V1, deux modes d'utilisation structurent l'orchestration : ECHOS pour l'analyse, PRISM pour la représentation. Le mode immersion V1 reste soumis à ses propres critères d'acceptation. PRISM V2 a son propre manifeste et un raccordement générique, mais son intégration complète au Launcher reste ouverte.
 
 ## Ce que cette partie apporte à la question directrice
 

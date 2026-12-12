@@ -54,7 +54,7 @@ La plateforme sépare le moteur de simulation, les capacités d’observation et
 
 **ECHOS — observation, analyse et contrôle.** Couche Python/Django consacrée à l’observation, à l’analyse et aux fonctions de contrôle prévues. Elle doit aider à comprendre ce qui se déroule, au-delà de la seule image à l’écran.
 
-**PRISM — intégration dans un moteur 3D.** Projet Unreal Engine et intégration PRISM-LDK pour la représentation et l’interaction visuelles. La portée des expériences et leur disponibilité doivent être décrites selon l’état effectivement livré.
+**PRISM — monde physique et rendu 3D.** Simulation .NET autoritaire du monde, et viewer facultatif pour la représentation et l’interaction visuelles. La portée des expériences et leur disponibilité doivent être décrites selon l’état effectivement livré.
 
 **Launcher — point d’entrée utilisateur.** Expérience native de lancement et d’accès aux fenêtres de l’application. Les visuels doivent refléter la version publique et non une maquette ou une interface abandonnée.
 

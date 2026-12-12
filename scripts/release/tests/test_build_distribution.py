@@ -5,7 +5,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_distribution as bd
 
 def test_un_composant_externe_est_refuse(tmp_path, monkeypatch, capsys):
-    """Le 12 décembre 2026, PRISM V1 et PRISM-LDK sont retirés : aucune archive externe."""
+    """La distribution ne prend que des composants du dépôt : aucune archive externe."""
     staging = tmp_path / "staging"
     (staging / "setup").mkdir(parents=True)
     (staging / "setup" / "livex-setup").write_text("binaire", encoding="utf-8")

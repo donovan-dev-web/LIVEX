@@ -4,7 +4,6 @@ seoTitle: "Architecture : SYNE, ECHOS et PRISM"
 description: "SYNE, ECHOS, PRISM : comment LIVEX sépare la vérité du monde, son observation et son rendu perceptif pour garantir reproductibilité et traçabilité."
 date: 2026-10-02
 tags: ["architecture", "syne", "echos", "prism"]
-notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
 draft: false
 ---
 
@@ -20,7 +19,7 @@ Le dispositif s'articule autour de trois modules complémentaires, dont le parta
 | :-- | :-- | :-- |
 | **SYNE** | *Systems & Emergent Network Engine* | Moteur de simulation multi-agents. Il détient la vérité de l'état du monde, exécute la boucle de simulation et garantit le déterminisme. Indépendant du rendu. |
 | **ECHOS** | *Emergent Cognition & Holistic Observation System* | Système d'observation, d'analyse, de calibrage et de pilotage. Il consomme le flux de SYNE, calcule des métriques, détecte des phénomènes émergents, produit des rapports de calibration et permet la comparaison entre runs. |
-| **PRISM** | *Perceptual Rendering & Interactive Simulation Module* | Projet Unreal final de LIVEX, intégrant le **plugin PRISM-LDK** (*LIVEX Development Kit*). Il assure le rendu perceptif et l'immersion sans porter la logique décisionnelle. |
+| **PRISM** | *Perceptual Rendering & Interactive Simulation Module* | Autorité .NET du monde physique : espace, matière et temps. Son hôte headless publie l'état et son visualiseur 3D facultatif le rend perceptible. |
 
 Ce découpage ressemble à une séparation de confort. C'est en réalité une contrainte scientifique. Un monde dont on veut prouver quelque chose doit pouvoir être rejoué à l'identique, et pour cela il faut savoir, à tout instant, qui fait autorité. Dès que deux composants peuvent écrire dans l'état du monde, la chaîne de causalité se brouille : impossible de dire si le phénomène observé vient des lois de la simulation ou d'une interférence de l'observation.
 
@@ -32,7 +31,7 @@ Le découplage répond à trois impératifs qui se tiennent : **reproductibilit�
 
 **L'observation est non-intrusive.** ECHOS s'abonne au flux d'observabilité de SYNE — snapshots, événements, ticks — sans altérer la simulation. L'ordre de diffusion et la sémantique des trames sont fixés par contrat, précisément pour que l'observateur ne puisse pas introduire de rétroaction invisible.
 
-**Le rendu est indépendant du cœur.** PRISM ne porte pas la cognition : il consomme l'état et les événements de SYNE pour produire une représentation perceptive, tout en restant pilotable par l'orchestration.
+**Le rendu est séparé du cœur.** PRISM publie l'état du monde physique et le donne à voir par son visualiseur, tout en restant pilotable par l'orchestration. La cognition des agents reste dans SYNE : c'est cette frontière qui rend la représentation révisable sans toucher aux lois de la simulation.
 
 ## SYNE, le cœur décisionnel
 
@@ -46,11 +45,11 @@ De l'autre côté du flux, ECHOS transforme l'observabilité brute en **connaiss
 
 Ses rapports de calibration sont versionnés (`schemaVersion 2`) et incluent `outcome`, `extinctionTick` et un bloc `viability`. La comparaison entre runs (`/api/compare`) distingue clairement un verdict fondé sur l'**empreinte bit-à-bit** d'un simple résumé allégé : on ne confond jamais une égalité démontrée avec une ressemblance. Ce que produit ECHOS reste en lecture seule — l'observatoire écrit ses conclusions, il ne réécrit jamais le monde.
 
-## PRISM et le plugin PRISM-LDK
+## PRISM, l'autorité du monde physique
 
-PRISM est le projet Unreal final de LIVEX. Il intègre le **PRISM-LDK**, un module technique qui formalise l'interface avec SYNE et ECHOS : la description `world_initialized` (qui inclut `simulatedSecondsPerTick` et `metersPerUnit`), le flux de snapshots, les événements, le cycle de contrôle — `prepare`, `ready`, `start`, `pause`, `resume`, `stop`, `reset` — et la supervision.
+En V2, PRISM détient l'autorité sur le monde physique : la géométrie, la matière et l'horloge. Son hôte compile un pack de contenu, prépare le monde, avance les ticks et publie un flux de lecture ; son visualiseur s'y branche en lecture seule et affiche une scène 3D. Deux binaires distincts, un même contrat : le pack de contenu décrit le monde, l'hôte le fait vivre, le visualiseur le montre.
 
-L'**ADR-002** acte ce choix et supersède l'ADR-001 historique, qui décrivait un prototype Godot : SYNE reste seul décisionnel, et PRISM n'est qu'un hôte de rendu perceptif. Le projet a préféré assumer ce basculement par une décision écrite plutôt que par une dérive silencieuse.
+SYNE garde la cognition. Il lit l'état publié par l'hôte pour incarner ses agents, délibère, puis renvoie ses décisions sous forme de commandes : le monde n'est jamais réécrit par le rendu, et aucune image ne remonte dans la décision.
 
 ## Des contrats, pas des promesses
 

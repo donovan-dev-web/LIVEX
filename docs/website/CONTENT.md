@@ -69,7 +69,7 @@ Décrit SYNE, ECHOS et PRISM, avec un miroir anglais `COMPONENTS_EN` (mêmes
 | :-- | :-- |
 | SYNE | Systems & Emergent Network Engine |
 | ECHOS | Emergent Cognition & Holistic Observation System |
-| PRISM V1 et V2 | Perceptual Rendering & Interactive Simulation Module (même sigle : projet Unreal en V1, retiré le 12 décembre 2026 ; autorité .NET headless en V2) |
+| PRISM | Perceptual Rendering & Interactive Simulation Module — autorité .NET headless du monde, et viewer de rendu |
 
 ### 3.1 Statuts (`StatusId`)
 

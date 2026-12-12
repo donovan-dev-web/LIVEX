@@ -2,8 +2,7 @@
 title: "Pourquoi représenter le monde en 3D"
 description: "La simulation produit des données et des lois. La représentation 3D les rend lisibles pour l'œil humain : situation, patterns, mise en évidence de ce que les chiffres cachent."
 date: 2026-10-29
-tags: ["prism", "prism-ldk", "rendu", "visualisation", "3d"]
-notice: "PRISM V1 — le projet Unreal et son plugin PRISM-LDK — a été retiré du projet le 12 décembre 2026. Cet article décrit la V1 à sa date ; la V2 est une solution .NET headless (hôte PRISM, visualiseur facultatif)."
+tags: ["prism", "rendu", "visualisation", "3d"]
 draft: false
 ---
 
@@ -33,9 +32,9 @@ C'est là que la représentation devient un outil scientifique, pas seulement es
 
 Cette valeur ne tient que si la représentation reste honnête. Une image belle mais fausse est pire qu'aucune image : elle fait croire à une vérité qui n'existe pas. C'est pourquoi la règle de LIVEX est stricte : **le rendu montre, il ne décide pas**.
 
-PRISM-LDK, le cœur de la représentation 3D, traduit les données logiques de SYNE en représentation graphique déterministe. La graine SYNE seede le relief, les lacs se placent aux cellules projetées des ressources, les acteurs se mettent à jour à partir de l'instantané. Rien n'est inventé, rien n'est lissé, rien n'est réinjecté dans la simulation.
+Le visualiseur de PRISM, la couche de représentation 3D, traduit l'état publié par l'hôte du monde en représentation graphique déterministe. Le relief vient de la graine du monde, les acteurs se mettent à jour à partir du flux de lecture. Rien n'est inventé, rien n'est lissé, rien n'est réinjecté dans la simulation.
 
-PRISM, le projet construit autour du kit, est la représentation stylisée par défaut — la vision de l'auteur. D'autres peuvent s'en saisir et inventer leur propre manière de montrer le même monde. Toutes ces représentations restent des projections de la même vérité simulée. Elles montrent différemment ; elles ne changent rien.
+Cette représentation stylisée est celle par défaut — la vision de l'auteur. D'autres peuvent s'en saisir et inventer leur propre manière de montrer le même monde. Toutes ces représentations restent des projections de la même vérité simulée. Elles montrent différemment ; elles ne changent rien.
 
 ## Voir pour comprendre
 

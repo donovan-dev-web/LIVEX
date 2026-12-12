@@ -102,13 +102,6 @@ Reconstruction et suites, sans le dossier `syne-mock` :
 
 Les deux modes restants du Launcher n'ont pas été lancés à la main sur ce poste (SYNE n'y est pas publié) : ils sont couverts par les 43 tests E2E et les 100 tests du viewer PRISM.
 
-## 7. Ce qui reste d'Unreal — pour la liste du propriétaire, non ouvert ici
-
-- **Aucune source Unreal dans le dépôt** : `prism/LDK/` et `prism/LDK_Package/` sont absents ; ils ne vivent que dans `stash@{0}` (`wip ldk`, branche `release/1.0.0`).
-- **~96 fichiers nomment PRISM-LDK ou `.uplugin`** : docs 46, site 24, installateur 10, launcher 4, scripts 3, `github_issues` 2, racine 6. Environ **130 fichiers** nomment Unreal.
-- **Traces vivantes dans le produit** : entrée `prism-ldk` de `installer/build/components.json` (licence `LicenseRef-EpicGames`), entrée `prism-ldk` du monde de démonstration, lecture du `.uplugin` par `scripts/release/check_versions.py`, entrées `external-inputs.json`.
-- **Plan de retrait déjà écrit** : `docs/governance/ROADMAP.md` § 8, lots S2 à S6, décision D3.
-
 ## 8. État du dépôt
 
 - Branche `review/projet-v2`, commit de la pièce poussé, arbre propre, aucun processus laissé en vie, aucune PR ouverte.

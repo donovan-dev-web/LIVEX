@@ -16,8 +16,8 @@ en critères de sortie vérifiables. Elle sépare :
 - **SYNE** : moteur réel, unique autorité de simulation et seule variante du rôle
   (l'émulateur `syne-mock` a été retiré le 12 décembre 2026) ;
 - **ECHOS** : ingestion, analyse, API et interface d’observation ;
-- **PRISM** : rendu Unreal, intégration facultative tant qu’il ne satisfait pas
-  son contrat.
+- **PRISM** : hôte du monde V2 et viewer optionnel, intégration facultative tant
+  qu’elle ne satisfait pas son contrat.
 
 Les tâches sont numérotées dans l’ordre d’exécution recommandé. Les tâches
 SYNE et ECHOS du jalon 2 peuvent être réalisées en parallèle après le jalon 1.
@@ -484,10 +484,9 @@ terminés les parcours Console, Développement et expériences headless du
 Launcher. Il est cependant nécessaire avant de déclarer le mode Immersion ou
 l’orchestration PRISM comme livré.
 
-#### PRISM / PRISM-LDK
+#### PRISM
 
-- [ ] Implémenter l’expérience Unreal de rendu/interaction prévue ; distinguer
-  le plugin de transport actuel de l’application visuelle finale.
+- [ ] Implémenter l’expérience de rendu/interaction prévue dans le viewer.
 - [ ] Fournir et valider le manifeste PRISM, les arguments, les capacités
   `snapshotStream` et `renderCadence`, le contrôle, la readiness et l’arrêt.
 - [ ] Consommer le contrat de flux SYNE versionné après l’arbitrage de
@@ -499,10 +498,9 @@ l’orchestration PRISM comme livré.
 - [ ] Valider la détection, l’activation et la désactivation du mode Immersion
   à partir du manifeste ; afficher la cause exacte si une capacité manque.
 
-**Porte PRISM :** test d’acceptation Launcher–SYNE–PRISM, sur un build Unreal
-supporté, avec flux en direct, commandes autorisées, métriques déclarées et
-indépendance du run lors d’une panne PRISM. Jusqu’à cette porte, le mode reste
-verrouillé.
+**Porte PRISM :** test d’acceptation Launcher–SYNE–PRISM sur la pile V2, avec flux
+en direct, commandes autorisées, métriques déclarées et indépendance du run lors
+d’une panne PRISM.
 
 ## 5. Ordre synthétique et dépendances
 

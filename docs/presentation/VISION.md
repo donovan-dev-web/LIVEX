@@ -21,7 +21,7 @@ LIVEX — **Living Intelligent Virtual Ecosystem eXperience** — est une platef
 | :-- | :-- | :-- |
 | **SYNE** | Systems & Emergent Network Engine | Moteur autonome V1 ; en couplage V2, cognition et décisions des agents |
 | **ECHOS** | Emergent Cognition & Holistic Observation System | Système d'observation, d'analyse et de pilotage |
-| **PRISM** | Perceptual Rendering & Interactive Simulation Module | En V1, rendu Unreal (retiré le 12 décembre 2026) ; en V2, monde physique .NET headless livré (P2–P11), viewer livré le 15 novembre 2026 |
+| **PRISM** | Perceptual Rendering & Interactive Simulation Module | Monde physique .NET headless livré (P2–P11), viewer livré le 15 novembre 2026 |
 
 LIVEX propose une **troisième voie** entre deux extrêmes :
 - scripter des comportements prédéfinis, ou
@@ -55,14 +55,11 @@ Trois exigences dominantes structurent le projet :
 6. **Séparation versionnée** — en V1, SYNE porte le monde et PRISM le représente ; dans le couplage V2, PRISM porte l'état physique et SYNE la cognition. Le rendu reste indépendant de l'avancement du monde.
 
 **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*) réunit SYNE,
-ECHOS, PRISM et le Launcher. **PRISM V1** était le projet Unreal de la release
-1.0.0 ; il intégrait **PRISM-LDK** (*LIVEX Development Kit*), le plugin qui
-exposait les contrats SYNE à Blueprint. Cet ensemble a été **retiré le
-12 décembre 2026**. **PRISM V2** est une simulation .NET
-headless distincte. Son host détient le monde physique ; SYNE conserve la
-cognition et reçoit les observations PRISM. La boucle couplée est reproductible
-(R2, 5 000 ticks) et l'extraction du monde SYNE est achevée. Le viewer V2 est
-facultatif et son lancement live reste à raccorder.
+ECHOS, PRISM et le Launcher. PRISM est une simulation .NET headless : son host
+détient le monde physique, SYNE conserve la cognition et reçoit les observations
+PRISM. La boucle couplée est reproductible (R2, 5 000 ticks) et l'extraction du
+monde hors de SYNE est achevée. Le viewer est facultatif ; sa session live est
+prouvée par une preuve datée (`docs/reviews/REV-65-PREUVE-G6-SESSION-AUTOMATISEE-2026-12-12.md`).
 
 Le module `syne-mock`, un serveur Node.js de développement pour les contrats V1,
 a été retiré le 12 décembre 2026. Les campagnes PRISM V2 utilisent `Prism.Bots`,

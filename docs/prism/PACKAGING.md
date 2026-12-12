@@ -18,7 +18,7 @@
 
 Les assets graphiques du viewer (atlas, palettes, police, captures) sont spécifiés dans [`ASSETS.md`](ASSETS.md). `publish_prism_v2.py` copie `prism/assets/` en `prism-viewer/bin/assets/` (à côté de l'exécutable) lorsqu'il existe ; ils ne forment pas une entrée séparée et le binaire reste fonctionnel sans eux.
 
-Le tag est `prism-v2.0.0` (`VERSIONING.md` §4) ; il héberge les entrées consommées par la CI. Les paquets Unreal (`prism-v1.x`) ne sont plus produits : PRISM V1 et son plugin PRISM-LDK ont été retirés du projet le 12 décembre 2026.
+Le tag est `prism-v2.0.0` (`VERSIONING.md` §4) ; il héberge les entrées consommées par la CI.
 
 ## 2. Manifestes Launcher (schéma v1)
 
@@ -92,7 +92,7 @@ Un paquet d'expérience enregistre, en plus de la configuration SYNE : la config
 
 ## 4. Installateur
 
-Les seules entrées PRISM de l'installateur sont les trois composants V2 — `prism-host`, `prism-viewer`, `prism-content` — depuis le retrait de PRISM V1 le 12 décembre 2026 ; leur taille est **sensiblement plus petite** que les archives Unreal qu'elles remplacent. Options d'installation : *hôte seul* (par défaut), *visualiseur* (facultatif, dépendances GL), *packs de contenu*. L'ADR-010 de l'installateur (production d'Unreal hors CI) ne s'applique plus à PRISM.
+Les entrées PRISM de l'installateur sont les trois composants — `prism-host`, `prism-viewer`, `prism-content` — et rien d'autre : chacun est un binaire ou un dossier du dépôt, produit par la CI, sans acquisition externe. Options d'installation : *hôte seul* (par défaut), *visualiseur* (facultatif, dépendances GL), *packs de contenu*.
 
 ## 5. CI
 

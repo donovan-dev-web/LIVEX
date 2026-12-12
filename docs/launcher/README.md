@@ -19,10 +19,9 @@ Il ne contient **ni la logique de simulation, ni la logique d'analyse, ni la
 logique de rendu**. Ces responsabilités appartiennent respectivement à SYNE, ECHOS
 et PRISM. Le Launcher ne fait que les coordonner.
 
-En V1, SYNE est le moteur unique ; ECHOS analyse ses sorties et PRISM, alors un
-projet Unreal, les représentait. Ce projet et son plugin PRISM-LDK sont retirés
-depuis le 12 décembre 2026. En V2, PRISM est un moteur physique distinct, relié à la
-cognition SYNE par un contrat versionné. Le host PRISM possède un manifeste que
+SYNE est le moteur de simulation, ECHOS analyse ses sorties, et PRISM est
+l'autorité du monde physique, dont le viewer assure le rendu. PRISM est un moteur
+distinct, relié à la cognition SYNE par un contrat versionné. Le host PRISM possède un manifeste que
 le Launcher reconnaît, et la session V2 se pilote dans les modes Hôte et Viewer
 (Play, Pause, Stop). L'état daté de cette intégration est tenu dans le
 [statut transversal](../governance/LIVEX-CURRENT-STATUS.md) ; les limites de
@@ -50,11 +49,8 @@ démarrage sont dans `PACKAGING.md`.
 - **Avalonia** — rendu multi-plateforme, interface native et non web.
 - **SYNE** — moteur, indispensable pour tout profil d'exécution.
 - **ECHOS** — analyse, reproductibilité, calibration.
-- **PRISM V1** — représentation Unreal de la release, **retirée le 12 décembre
-  2026** avec son plugin PRISM-LDK ; c'est un repère historique, plus une
-  dépendance.
-- **PRISM V2** — host .NET headless ; raccordement de session et de packaging
-  suivi par LAUNCHER-200 à 202.
+- **PRISM** — host .NET headless et viewer de rendu ; raccordement de session et
+  de packaging suivi par LAUNCHER-200 à 202.
 
 Le Launcher ne dépend d'aucun autre composant pour fonctionner. Les composants
 sont des participants, pas des dépendances.
@@ -70,8 +66,7 @@ sont des participants, pas des dépendances.
 
 | Fichier | Rôle |
 | :-- | :-- |
-| `maquettes/Interface futuriste du launcher LIVEX.png` | **Source de vérité** — 1536 × 1024 |
-| `maquettes/livex-launcher.html` | Prototype interactif, référence de comportement |
+| `maquettes/livex-launcher.html` | **Source de vérité** — prototype interactif, référence de composition et de comportement |
 
 L'interface se lit dans deux documents : `USER_INTERFACE.md` pour ce qu'elle
 permet, `USER_INTERFACE.md` §6 pour ce à quoi elle ressemble et à quelle position.

@@ -49,10 +49,8 @@ facultatif : c'est un **actif de la release GitHub**, acquis à la demande
 [ADR-006](adr/ADR-006-perimetre-composants-v02.md) et
 [ADR-008](adr/ADR-008-acquisition-modules-facultatifs.md).
 
-PRISM V2 est un **hôte .NET headless** et un viewer facultatif : aucun moteur 3D
-tiers n'est requis sur le poste. **PRISM V1 (application Unreal) et son plugin
-PRISM-LDK sont retirés depuis le 12 décembre 2026** : ni composant, ni archive
-externe, ni exigence ne les concerne plus.
+PRISM V2 est un **hôte .NET headless**, un viewer facultatif et un pack de
+contenu : aucun moteur 3D tiers n'est requis sur le poste.
 
 ### 2.2 Plateformes
 
@@ -73,9 +71,7 @@ release ; elles ne sont pas inventées ici.
 - téléchargement **automatique** de composants ou de dépendances tierces ;
   l'acquisition **explicite** d'un module facultatif choisi par l'utilisateur
   est dans le périmètre (ADR-008) ;
-- installation dans un moteur 3D tiers : hors périmètre ; depuis le retrait de
-  PRISM V1 et de PRISM-LDK (12 décembre 2026), l'installateur ne dépose plus
-  aucune archive Unreal ;
+- installation dans un moteur 3D tiers : hors périmètre ;
 - déplacement automatique d'un espace de travail existant ;
 - migration d'une installation produite par un autre outil (il n'en existe pas) ;
 - association de fichiers, modification du `PATH`, variables d'environnement
@@ -334,7 +330,7 @@ plateformes supportées, avec les preuves de [`TESTING.md`](TESTING.md).
 ### 6.7 Modules facultatifs et acquisition
 
 - [ ] **INS-A-41** PRISM : installation des trois composants depuis la distribution **sans réseau** dans `components/prism-host/`, `components/prism-viewer/` et `components/prism-content/`, sans moteur 3D installé.
-- [ ] **INS-A-42** Aucune entrée d'installation ne nomme `prism` (V1) ni `prism-ldk` ; aucune archive externe n'est demandée depuis le 12 décembre 2026.
+- [ ] **INS-A-42** Aucune entrée d'installation ne nomme un composant absent de `installer/build/components.json` ; un manifeste qui déclare une acquisition `external` est refusé par la génération.
 - [ ] **INS-A-44** Documentation hors ligne : archive installée dans `docs/`, lisible sans réseau.
 - [ ] **INS-A-45** Un actif dont l'empreinte est modifiée est refusé avant extraction ; le socle et le cache restent cohérents.
 - [ ] **INS-A-46** Une coupure réseau pendant le téléchargement permet la reprise ; aucun fichier partiel n'est installé.
@@ -347,7 +343,7 @@ plateformes supportées, avec les preuves de [`TESTING.md`](TESTING.md).
 | Point de la base | Décision retenue | Motif |
 | :-- | :-- | :-- |
 | Qt Installer Framework « envisagé » | installateur .NET autonome | [ADR-001](adr/ADR-001-technologie-installateur-dotnet.md) |
-| PRISM « composant de visualisation et d'intégration à un moteur 3D » | PRISM est désormais un **hôte .NET headless** et un viewer facultatif ; l'application Unreal de V1 et le LDK sont retirés (12 décembre 2026) | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
+| PRISM « composant de visualisation et d'intégration à un moteur 3D » | PRISM est un **hôte .NET headless**, un viewer et un pack de contenu, trois composants embarqués | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
 | PRISM et documentation sans artefact dans le dépôt | PRISM est **embarqué** ; la documentation est proposée si un actif est publié, sinon déclarée indisponible avec sa raison | [ADR-006](adr/ADR-006-perimetre-composants-v02.md) |
 | PRISM « facultatif » sans statut de base | les trois composants PRISM sont embarqués et proposés ; seuls Launcher, SYNE et ECHOS sont obligatoires | c'est ce qui donne un sens à l'avertissement §3.3 et garantit le rendu hors ligne |
 | PRISM « désactivé par défaut » (§3.2, checklist §14) | PRISM est **proposé** et **désactivable** ; le décocher déclenche l'avertissement §3.3 | arbitrage produit du 21 octobre 2026 : son absence est une perte fonctionnelle, pas un choix neutre ; l'avertissement garde son rôle |
@@ -403,4 +399,3 @@ justification vérifiable.
 | :-- | :-- | :-- |
 | 21 octobre 2026 | Création | Remplace la spécification de base v0.2 comme référence |
 | 29 octobre 2026 | INS-F-92 aligné sur le code, INS-A-30 révisé (D3), traçabilité vers les classes réelles | Check-up documentaire et plan d'alignement V1 |
-| 12 décembre 2026 | Retrait de PRISM V1 (Unreal) et de PRISM-LDK : INS-F-11, 13, 16 et 17 réécrits ou retirés, INS-A-41, 42 et 47 alignés, tableau du §2.1 ramené à sept composants | Décision du propriétaire : « Unreal on supprime » |

@@ -9,7 +9,7 @@
 
 Cette monographie est le livre exhaustif du projet LIVEX. Elle décrit ce que le projet est réellement, comment il est construit, ce qu'il permet d'observer et ce qu'il ne permet pas encore d'affirmer. Elle s'appuie sur le code réellement implémenté, sur les contrats versionnés et sur les preuves exécutables (tests, campagnes rejouables, rapports). Nous distinguons systématiquement ce qui est disponible, expérimental, en développement, envisagé ou hors périmètre.
 
-État décrit dans cette édition révisée, **datée du 4 novembre 2026** : SYNE 0.17.0 (contrat d'observabilité 0.5.0), ECHOS 0.1.0, Launcher 0.1.0, PRISM V2 en implémentation (`2.0.0` cible, contrat SYNE↔PRISM `1.0.0`), `syne-mock` V1 et installateur V1 livré. Les sections qui décrivent l'architecture Unreal sont désormais explicitement historiques. **Depuis cette édition, l'arbre de travail est passé à SYNE 0.18.0 et au contrat d'observabilité 0.6.0 ; la présente monographie reste un instantané daté du 4 novembre et n'est pas mise à jour composant par composant.** Les derniers relevés connus par composant et leurs limites figurent dans le [statut transversal actuel](../governance/LIVEX-CURRENT-STATUS.md) ; le relevé de la release V1 reste dans [`LIVEX-STATUS.md`](../governance/LIVEX-STATUS.md).
+État décrit dans cette édition révisée, **datée du 4 novembre 2026** : SYNE 0.17.0 (contrat d'observabilité 0.5.0), ECHOS 0.1.0, Launcher 0.1.0, PRISM V2 en implémentation (`2.0.0` cible, contrat SYNE↔PRISM `1.0.0`), `syne-mock` V1 et installateur V1 livré. **Depuis cette édition, l'arbre de travail est passé à SYNE 0.18.0 et au contrat d'observabilité 0.6.0 ; la présente monographie reste un instantané daté du 4 novembre et n'est pas mise à jour composant par composant.** Les derniers relevés connus par composant et leurs limites figurent dans le [statut transversal actuel](../governance/LIVEX-CURRENT-STATUS.md) ; le relevé de la release V1 reste dans [`LIVEX-STATUS.md`](../governance/LIVEX-STATUS.md).
 
 ## Comment ce sommaire est organisé
 
@@ -106,9 +106,8 @@ Les **formules** ne sont pas regroupées dans un chapitre unique : chacune est t
   - **ECHOS VIII. Composites, reproductibilité et causalité** : score d'émergence, complexité, phénomènes, distance entre runs, statistiques post-run, chaîne causale
 - **Chapitre 7. PRISM : simuler le monde, puis le représenter**
   - **PRISM I. PRISM V2 : monde autoritaire, contenu et simulation headless**
-  - **PRISM II. SYNE↔PRISM : commandes, observations, événements et couplage cognitif**
-  - **PRISM III. Campagnes, déterminisme et validation en cours**
-  - **PRISM V1. Unreal et PRISM-LDK : architecture historique de la release 1.0.0**
+  - **PRISM II. L'échelle, la cadence et le transport**
+  - **PRISM III. Le flux de données et le rendu**
 - **Chapitre 8. Le Launcher : archiver pour rejouer**
   - **Launcher I. Orchestration, supervision et réseau**
   - **Launcher II. Campagnes et paquet `.livexp`**

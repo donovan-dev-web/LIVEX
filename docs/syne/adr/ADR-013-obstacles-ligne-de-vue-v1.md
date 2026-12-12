@@ -44,7 +44,7 @@ règle de collision simple : annuler le pas si la cible entre dans un disque.
 - SYNE-011 livrée selon son critère d'acceptation (occultation testée : entité
   masquée non perçue, entité dégagée perçue).
 - Contrat de perception complet dès V1 (position + confiance + occultation),
-  ce que peuvent consommer ECHOS et PRISM (projet Unreal intégrant le plugin PRISM-LDK / `PrismLdk`).
+  ce que peuvent consommer ECHOS et le couplage PRISM.
 - Testable et déterministe (géométrie exacte, sans PRNG).
 
 ### Négatives

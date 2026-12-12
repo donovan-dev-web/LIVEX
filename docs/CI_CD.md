@@ -10,7 +10,7 @@
 
 ## 1. Objectif
 
-Ce document décrit le pipeline d'intégration et de déploiement continu de LIVEX, exécuté avec **GitHub Actions**. Le dépôt contient SYNE (.NET), ECHOS (Python) et PRISM V2 (.NET). PRISM V1 — projet Unreal et plugin PRISM-LDK (`PrismLdk`) — a été retiré le 12 décembre 2026 : aucun job ne le construit et aucun runner Unreal n'est requis.
+Ce document décrit le pipeline d'intégration et de déploiement continu de LIVEX, exécuté avec **GitHub Actions**. Le dépôt contient SYNE (.NET), ECHOS (Python) et PRISM V2 (.NET, hôte headless, viewer facultatif et pack de contenu).
 
 ## 2. Principes
 
@@ -57,9 +57,8 @@ réactivée quand la signature de commits sera en place.
 | Analyse statique | ex. `dotnet format` / analyzers .NET | sans erreur bloquante |
 | Intégration U8 (SYNE → ECHOS) | `dotnet build --configuration Release` (syne) + `pytest echos/tests/test_syne_echos_integration.py` (gate `LIVEX_SYNE_E2E=1`) | le même trajet contre le moteur .NET réel |
 
-Le plugin PRISM-LDK n'a plus de build : il a été retiré le 12 décembre 2026 avec
-le projet Unreal, et il n'existait déjà aucun hôte Unreal dans le dépôt. La
-validation PRISM passe par la matrice `prism-dotnet` et par les suites .NET.
+La validation PRISM passe par la matrice `prism-dotnet` et par les suites .NET
+(`dotnet test prism/Prism.sln`).
 
 > Tolérance connaissant la phase du projet : en phase d'exploration V0.1, le pipeline peut être lancé sur les seuls composants modifiés via `paths:` dans GitHub Actions, tout en gardant un job de validation transverse (build de l'assemblage complet) pour détecter les incompatibilités de contrat.
 
@@ -76,8 +75,7 @@ Déclencheur : **tag SemVer** posé selon `../VERSIONING.md` (`syne-v*`, `echos-
 ## 5. Orchestration locale
 
 - L'orchestration locale SYNE/ECHOS est décrite dans `INSTALLATION.md`.
-  PRISM V2 se valide par ses suites .NET et par le run couplé ; il n'y a plus
-  d'hôte Unreal depuis le 12 décembre 2026.
+  PRISM V2 se valide par ses suites .NET et par le run couplé.
 - ~~Jalon V2 (Annexe J.2, jalon 12) : critère de validation `docker compose up` démarre et fonctionne en < 30 secondes.~~ **Retiré du périmètre LIVEX (08/10/2026)** : plus de Docker dans le projet — installation et orchestration portées par le Launcher (artefacts natifs, `--check`), arbitrage A1.
 
 ## 6. Secrets et sécurité

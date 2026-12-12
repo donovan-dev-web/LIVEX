@@ -85,7 +85,7 @@ public sealed partial class SimulationController : IAsyncDisposable
                 return description;
             }
 
-            /// <summary>Accusé de réception Unreal. L'accusé est idempotent.</summary>
+            /// <summary>Accusé de réception du client. L'accusé est idempotent.</summary>
         public bool AcknowledgeReady(string? version)
             {
                 lock (_gate)

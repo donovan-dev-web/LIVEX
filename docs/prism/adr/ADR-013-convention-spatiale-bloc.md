@@ -10,26 +10,25 @@
 
 ## Contexte
 
-Deux échelles spatiales ont coexisté, héritées de la version Unreal Engine de
-PRISM :
+Deux échelles spatiales ont coexisté :
 
 - **SYNE** décrivait son monde en « unités » (2 240 × 2 240 pour le profil
-  `prism`, 70 × 70 cases de 32) calibrées sur le partitionnement de monde
-  Unreal, avec un facteur `k = 100 uu par unité SYNE` (1 uu = 1 cm) ;
+  `prism`, 70 × 70 cases de 32), avec un facteur `k = 100` (1 unité de rendu =
+  1 cm) ;
 - **PRISM**, réécrit en noyau C# autonome, décrit un monde voxel de
   **blocs** (256 × 256 × 64, ADR-011) et publie les positions d'agents en
   **milli-blocs** (`int`, 1 000 par bloc).
 
 Conséquences mesurées en P9 : la même grandeur était exprimée dans trois
-systèmes (uu, unité SYNE, bloc PRISM). Le synchroniseur couplé lisait les
+systèmes (unité de rendu, unité SYNE, bloc PRISM). Le synchroniseur couplé lisait les
 milli-blocs comme s'il s'agissait d'unités SYNE, si bien qu'une position de
 `(128 500, 128 500)` milli-blocs était rognée à `(2 240, 2 240)` — le coin du
 monde — par `Position.Clamp`. Aucune donnée ne reliait 2 240 unités à
 256 colonnes : le facteur implicite (8,75) n'existait nulle part.
 
-Un facteur d'échelle n'a plus d'objet : il servait à convertir des unités
-Unreal (uu) vers une unité de jeu, or les deux composants sont désormais des
-noyaux .NET qui échangent des données brutes.
+Un facteur d'échelle n'a plus d'objet : il servait à convertir une unité de
+rendu vers une unité de jeu, or les deux composants sont désormais des noyaux
+.NET qui échangent des données brutes.
 
 ## Décision
 

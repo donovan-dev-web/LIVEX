@@ -1,11 +1,10 @@
-# ADR-008 : Acquisition des modules facultatifs depuis les releases GitHub
+# ADR-008 : Acquisition du module facultatif depuis les releases GitHub
 
 **Composant** : LIVEX (installateur)
-**Statut** : [Accepted]
-**Dernière mise à jour** : 29 octobre 2026
+**Statut** : [Accepted] — révisé le 12 décembre 2026
+**Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : ADR-003, ADR-006, ADR-007, ADR-010
 **Source Monographie** : —
-**Remplace** : la version du 21 octobre 2026 qui incluait PRISM parmi les actifs téléchargés
 
 ---
 
@@ -13,28 +12,24 @@
 
 La spécification de base exige une installation hors ligne et classe
 « téléchargement automatique de composants ou dépendances pendant
-l'installation » hors périmètre (§1.3, §2.3). Le mainteneur a précisé le
-périmètre réel :
+l'installation » hors périmètre (§1.3, §2.3). Le périmètre réel est le suivant :
 
-- le **socle de base** — Launcher, SYNE, ECHOS, **PRISM** et les éléments de
-  support — est embarqué et s'installe **sans réseau** ;
-- les **modules facultatifs** — PRISM-LDK, documentation hors ligne — sont des
-  archives **téléchargées depuis les releases GitHub**
-  par l'installateur, lorsque l'utilisateur les sélectionne.
+- le **socle** — Launcher, SYNE, ECHOS, les trois composants PRISM et les
+  ressources — est embarqué et s'installe **sans réseau** ;
+- le **module facultatif** — la documentation hors ligne — est une archive
+  **téléchargée depuis les releases GitHub** par l'installateur, lorsque
+  l'utilisateur la sélectionne.
 
-PRISM est un composant de base : il est donc dans la distribution, coché par
-défaut et désactivable (ADR-006). Trois raisons justifient que les modules, eux,
-restent séparés :
+Trois raisons justifient que ce module reste séparé :
 
-1. ils ont leurs propres cycles de publication (plugin Unreal, documentation)
-   et n'ont pas à bloquer la sortie du socle ;
-2. ils ne servent pas à tous les utilisateurs : le LDK exige un projet Unreal ;
-3. leur poids et leurs mises à jour ne doivent pas alourdir chaque distribution
-   du socle.
+1. il a son propre cycle de publication et n'a pas à bloquer la sortie du socle ;
+2. il ne sert pas à tous les utilisateurs : beaucoup consultent la documentation
+   en ligne ;
+3. son poids ne doit pas alourdir chaque distribution du socle.
 
 La base admet explicitement l'installation hors ligne « lorsque les fichiers
-nécessaires sont intégrés au paquet » (§1.1) : une variante complète reste donc
-possible et doit rester supportée.
+nécessaires sont intégrés au paquet » (§1.1) : la variante `full` reste donc
+possible et supportée.
 
 Il faut une règle qui ne confonde pas **téléchargement automatique** (exclu) et
 **acquisition explicite d'un module choisi par l'utilisateur** (autorisée), et
@@ -46,28 +41,27 @@ qui conserve les garanties d'intégrité de l'ADR-007.
 
 | Profil | Contenu | Réseau | Usage |
 | :-- | :-- | :-- | :-- |
-| **`core`** (défaut) | socle (Launcher, SYNE, ECHOS, PRISM, support) ; les deux modules facultatifs sont décrits avec leur URL de release | requis pour un module facultatif | installation courante |
-| **`full`** | socle + les deux archives facultatives de la plateforme | **aucun** | poste isolé, installation hors ligne complète |
+| **`core`** (défaut) | socle complet, documentation décrite avec son URL de release | requis pour la documentation | installation courante |
+| **`full`** | socle + archive de documentation de la plateforme | **aucun** | poste isolé, installation hors ligne complète |
 
-Le profil est porté par `distribution.json.profile`. PRISM est présent dans les
-deux profils : c'est un composant de base. Un profil `full` n'est publié que si
-les deux archives existent pour la plateforme ; une archive manquante fait
-échouer le build.
+Le profil est porté par `distribution.json.profile`. Un profil `full` n'est
+publié que si l'archive de documentation existe pour la plateforme ; une archive
+manquante fait échouer le build.
 
-### 2. Le manifeste décrit les actifs, l'installateur ne devine rien
+### 2. Le manifeste décrit l'actif, l'installateur ne devine rien
 
-Chaque module facultatif porte sa provenance dans le manifeste de distribution :
+Le module facultatif porte sa provenance dans le manifeste de distribution :
 
 ```json
 {
-  "id": "prism-ldk",
+  "id": "docs",
   "required": false,
   "optional": true,
-  "version": "0.2.0",
+  "version": "1.0.0",
   "acquisition": {
     "kind": "release-asset",
-    "asset": "prism-ldk-0.2.0.zip",
-    "url": "https://github.com/<owner>/<repo>/releases/download/livex-v0.2.0/prism-ldk-0.2.0.zip",
+    "asset": "livex-docs-1.0.0.zip",
+    "url": "https://github.com/<owner>/<repo>/releases/download/livex-v1.0.0/livex-docs-1.0.0.zip",
     "size": 0,
     "sha256": "…",
     "format": "zip",
@@ -78,16 +72,14 @@ Chaque module facultatif porte sa provenance dans le manifeste de distribution :
 
 Pour le profil `full`, `acquisition.kind` vaut `payload` et l'archive est dans
 `payload/`. Les composants du socle portent aussi `kind: "payload"` :
-`required: true` pour Launcher, SYNE et ECHOS, `required: false` pour **PRISM**,
-composant de base coché par défaut mais désactivable.
+`required: true` pour `launcher`, `syne`, `echos` et `resources`. Les trois
+composants PRISM (`prism-host`, `prism-viewer`, `prism-content`) sont
+`required: false`, embarqués dans la distribution et proposés avec leurs
+dépendances.
 
 Aucune autre source n'est acceptée : pas d'API GitHub, pas de résolution de
 dernière version, pas de miroir tiers. L'URL est celle du tag exact de la
 release ; elle est stable et ne dépend d'aucun quota d'API.
-
-Les actifs recopiés depuis la release d'entrées `prism-v1.0.0` (LDK) pointent
-malgré tout vers le tag **`livex-v1.0.0`** courant : une installation ne consulte
-qu'une seule release, celle de la distribution qu'elle installe (ADR-010 §3).
 
 Règles :
 
@@ -98,18 +90,18 @@ Règles :
   courante ; une URL d'un autre hôte est refusée au build ;
 - les empreintes des actifs distants sont couvertes par le `SHA256SUMS` et les
   attestations de la release (ADR-007 §3 bis) : une distribution vérifiée engage
-  donc aussi les archives à télécharger.
+  donc aussi l'archive à télécharger.
 
 ### 3. Acquisition déclenchée par l'utilisateur, jamais en arrière-plan
 
-- Aucun téléchargement n'a lieu tant que l'utilisateur n'a pas coché un module et
+- Aucun téléchargement n'a lieu tant que l'utilisateur n'a pas coché le module et
   validé le récapitulatif.
 - Aucune vérification de version, aucune recherche de mise à jour, aucune
-  requête réseau au démarrage de l'installateur — y compris pour PRISM, qui est
-  embarqué.
-- Le récapitulatif affiche, pour chaque module coché : taille à télécharger,
-  espace disque requis et estimation de durée **seulement si elle a été mesurée**
-  pour cette version ; sinon « durée inconnue ».
+  requête réseau au démarrage de l'installateur — y compris pour les composants
+  PRISM, qui sont embarqués.
+- Le récapitulatif affiche, pour le module coché : taille à télécharger, espace
+  disque requis et estimation de durée **seulement si elle a été mesurée** pour
+  cette version ; sinon « durée inconnue ».
 - L'utilisateur peut annuler le téléchargement ; les octets déjà reçus restent
   dans le cache reprenable.
 
@@ -143,9 +135,9 @@ comme indisponible.
 La règle de la spécification de base §7.3 est appliquée : une dépendance
 facultative ne fait pas échouer les fonctionnalités indépendantes.
 
-### 6. Ajout ultérieur d'un module
+### 6. Ajout ultérieur du module
 
-Après installation, l'ajout d'un module facultatif utilise :
+Après installation, l'ajout du module facultatif utilise :
 
 1. le cache local s'il contient l'actif vérifié ;
 2. sinon l'URL du manifeste **conservé dans l'installation**
@@ -160,7 +152,7 @@ jour silencieuse.
 
 - Les actifs référencés par un manifeste publié ne sont **jamais** supprimés de
   la release, même après une nouvelle version : une installation ancienne doit
-  pouvoir ajouter un module ou réparer un composant facultatif.
+  pouvoir réparer un composant ou ajouter un module.
 - Le retrait d'une version (RELEASE_AND_UPDATE §11) supprime l'installateur et
   les distributions, et signale les actifs devenus inutiles ; il ne casse pas
   une installation existante.
@@ -172,16 +164,15 @@ jour silencieuse.
 
 - Le socle, **PRISM compris**, reste strictement hors ligne et testable sans
   réseau.
-- L'utilisateur ne paie le poids du LDK ou de la documentation que s'il les
-  choisit.
+- L'utilisateur ne paie le poids de la documentation que s'il la choisit.
 - Une variante `full` couvre les postes isolés, sans changer le code.
-- Les empreintes des actifs distants sont couvertes par la signature du
-  manifeste : la chaîne de confiance ne se dégrade pas.
+- Les empreintes des actifs distants sont couvertes par la chaîne de confiance
+  de la release : elle ne se dégrade pas.
 
 ### Négatives
 
-- Un module facultatif dépend de la disponibilité de GitHub au moment de
-  l'installation. C'est une dépendance externe nouvelle, explicite.
+- Le module facultatif dépend de la disponibilité de GitHub au moment de
+  l'installation. C'est une dépendance externe explicite.
 - Le cache de téléchargement ajoute un espace disque non négligeable ; il doit
   être purgé lorsqu'il dépasse un seuil, sans supprimer un actif référencé par
   l'installation.
@@ -198,17 +189,14 @@ jour silencieuse.
   publication qui rejoue les URL.
 - **Croissance du cache** : mitigation par un plafond et une purge des actifs
   non référencés, avec affichage dans la maintenance.
-- **Confiance dans l'hôte** : une URL détournée pourrait servir une archive
-  malveillante, mais l'empreinte signée la refuse. Une compromission de la clé
-  de signature reste le risque résiduel de l'ADR-007.
 
 ## Alternatives considérées
 
 - **Tout embarquer dans une distribution unique** : simple, hors ligne par
-  construction ; conservé comme profil `full` uniquement, pour ne pas imposer le
-  LDK et la documentation à tous.
-- **Télécharger PRISM aussi** : rejeté ; PRISM est un composant de base, il doit
-  être disponible sans réseau (ADR-006).
+  construction ; conservé comme profil `full` uniquement, pour ne pas imposer la
+  documentation à tous.
+- **Télécharger aussi les composants PRISM** : rejeté ; ils font partie de la
+  base, ils doivent être disponibles sans réseau (ADR-006).
 - **Télécharger via l'API GitHub** : permet de résoudre « la dernière version » ;
   rejeté : quota anonyme, dépendance à un format d'API, et surtout risque
   d'installer un actif non décrit par le manifeste de distribution.
@@ -216,23 +204,22 @@ jour silencieuse.
   contredit la spécification et le contrôle utilisateur.
 - **Lien vers le site du projet plutôt que vers la release** : rejeté ; l'URL
   doit désigner un actif immuable, vérifiable et versionné.
-- **Déduire la disponibilité d'un module par une requête HEAD** : rejeté ; la
+- **Déduire la disponibilité du module par une requête HEAD** : rejeté ; la
   disponibilité est une donnée du manifeste, pas une observation réseau.
 
 ## Validation / rejet
 
-- Profil `core` : installation du socle **avec PRISM** sur une machine sans
-  réseau ; `--check` retourne `0` ; aucun module facultatif n'est installé.
-- Profil `core` avec PRISM-LDK coché et réseau disponible : téléchargement,
-  vérification, dépôt de l'archive dans `plugins/prism-ldk/`.
+- Profil `core` : installation du socle **avec les trois composants PRISM** sur
+  une machine sans réseau ; `--check` retourne `0` ; aucun module facultatif
+  installé.
+- Profil `core` avec documentation cochée et réseau disponible : téléchargement,
+  vérification, extraction dans `docs/`.
 - Réseau coupé pendant le téléchargement : reprise après rétablissement, aucune
   installation partielle, socle intact.
 - Empreinte modifiée : refus, message de sécurité, aucune écriture.
-- Archive locale fournie pour un module coché : acceptée si l'empreinte
+- Archive locale fournie pour le module coché : acceptée si l'empreinte
   correspond, refusée sinon.
-- Profil `full` : installation complète sans réseau, PRISM et les deux modules.
-- Ajout ultérieur d'un module : résolu par le cache ou par le manifeste conservé,
-  sans réseau si l'actif est en cache.
+- Profil `full` : installation complète sans réseau, socle et documentation.
 
 Réouverture si GitHub cesse d'héberger les releases du projet, si un miroir
 devient nécessaire, ou si un module facultatif rejoint la base.
@@ -243,8 +230,7 @@ devient nécessaire, ou si un module facultatif rejoint la base.
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
-| 21 octobre 2026 | Création | Arbitrage : socle hors ligne, modules facultatifs acquis depuis les releases GitHub |
-| 21 octobre 2026 | Révision | PRISM est un composant de base embarqué ; l'acquisition ne concerne que PRISM-LDK, la documentation et SYNE-Mock |
-| 29 octobre 2026 | §2 : URL sur le tag `livex-v` courant, y compris pour les actifs recopiés d'une release d'entrées | Plan V1 (ADR-010) : un installateur ne consulte qu'une seule release, celle de sa distribution |
-| 29 octobre 2026 | §2 et §4 : « manifeste signé » remplacé par « manifeste de distribution » ; vérification de signature retirée | Plan V1 (D3) : aucune signature cryptographique du manifeste en V1, les empreintes sont couvertes par `SHA256SUMS` et les attestations |
-| 12 décembre 2026 | `syne-mock` retiré de la liste des modules facultatifs | Le module est supprimé du produit ; il ne reste que PRISM-LDK et la documentation |
+| 21 octobre 2026 | Création | Arbitrage : socle hors ligne, module facultatif acquis depuis les releases GitHub |
+| 29 octobre 2026 | §2 : URL sur le tag `livex-v` courant | Un installateur ne consulte qu'une seule release, celle de sa distribution |
+| 29 octobre 2026 | §2 et §4 : « manifeste signé » remplacé par « manifeste de distribution » | Plan V1 (D3) : les empreintes sont couvertes par `SHA256SUMS` et les attestations |
+| 12 décembre 2026 | Révision | La documentation est le seul module facultatif ; PRISM est décrit comme trois composants embarqués |

@@ -9,7 +9,7 @@
 **Dépend de** : `VISION.md`, `COMPONENTS.md`, `ARCHITECTURE.md`, `OBSERVABILITY.md`, `EXPERIMENTS.md`
 **Source Monographie** : —
 
-Ce document dit à la fois ce que l'interface permet et à quoi elle ressemble. La référence de production pour tout ce qui est visible est la maquette `maquettes/Interface futuriste du launcher LIVEX.png`, en 1536 × 1024.
+Ce document dit à la fois ce que l'interface permet et à quoi elle ressemble. La référence de production pour tout ce qui est visible est le prototype `maquettes/livex-launcher.html`.
 
 ---
 
@@ -459,5 +459,4 @@ Le prototype est fidèle sur la structure — trois colonnes, gouttières, 85/48
 - `adr/ADR-002-modes-analyse-et-immersion-de-poids-egal.md`
 - `adr/ADR-003-analyse-propriete-de-echos.md`
 - `adr/ADR-007-consoles-et-fenetre-analyse-natives.md`
-- `maquettes/Interface futuriste du launcher LIVEX.png` — maquette de référence
-- `maquettes/livex-launcher.html` — prototype, autoritaire pour le comportement
+- `maquettes/livex-launcher.html` — prototype, autoritaire pour la composition et le comportement

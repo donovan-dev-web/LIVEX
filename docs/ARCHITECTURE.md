@@ -77,7 +77,6 @@ Source : Monographie Partie 5.
 - **Rôle V2** : autorité de l'espace, de la matière et du temps physique ; monde 2,5D borné, défini par des packs, avec navigation, actions, cultures, fabrication et structures.
 - **Implémentation actuelle** : solution .NET avec `Prism.Core`, contrats, compilateur de contenu, host headless, viewer optionnel et bots déterministes. L'hôte raccorde les actions, les cultures, la construction, les conteneurs et plusieurs effets de structure. La campagne réduite est épinglée et le run couplé R2 (5 000 ticks) est reproductible.
 - **Contrat `1.0.0`** : commandes SYNE→PRISM, observations/événements PRISM→SYNE et flux de lecture PRISM→ECHOS/viewer. SYNE est l'horloge maîtresse ; le viewer ne fait pas avancer la simulation. Le contrat est gelé, mais l'intégration et plusieurs portes de validation restent en cours.
-- **V1** : le projet Unreal et le plugin PRISM-LDK livrés en 1.0.0 ont été **retirés du projet le 12 décembre 2026** ; leurs textes restent des références historiques datées.
 
 Voir `prism/ARCHITECTURE.md`.
 
@@ -112,7 +111,6 @@ des schémas et du cycle de préparation est dans
 | `Simulation.Console` | Référence en processus à `Simulation.Core`. |
 | ECHOS | Client externe des contrats HTTP/WebSocket ; ne référence pas les assemblies C# de SYNE. |
 | PRISM V2 | Implémentation .NET en cours ; noyau headless, host et viewer facultatif présents. |
-| PRISM V1 / PRISM-LDK | Projet et plugin Unreal livrés dans la release 1.0.0 ; retirés le 12 décembre 2026, conservés comme référence historique. |
 | SYNE ↔ PRISM V2 | Contrat indépendant du transport ; aucun partage d'assemblies nécessaire. |
 
 Règle V1 : les clients présentaient les données de SYNE sans en devenir
@@ -128,7 +126,6 @@ des systèmes physiques de SYNE est achevée.
 | Analyse ECHOS | Prototype C#/.NET ; **V0.1 : Python (FastAPI)** |
 | Interface ECHOS | **Retirée** — présentation portée par le Launcher (Avalonia, ADR-007) |
 | PRISM V2 | .NET headless (`Prism.Core`/`Prism.Host`) ; viewer Silk.NET/OpenGL facultatif |
-| PRISM V1 | Projet Unreal livré en 1.0.0 avec PRISM-LDK (`PrismLdk`) — **retiré le 12 décembre 2026** |
 | Mock SYNE | Node.js ; outil de développement, non moteur scientifique |
 | Tests C# | xUnit |
 | Tests interface | Avalonia headless + xUnit (Launcher) |
@@ -141,7 +138,7 @@ des systèmes physiques de SYNE est achevée.
 LIVEX/
 ├── syne/                  # Moteur de simulation (C#/.NET)
 ├── echos/                 # Observation & analyse (Python/FastAPI, API seule)
-├── prism/                 # PRISM V2 .NET ; V1 Unreal retirée le 12/12/2026
+├── prism/                 # PRISM V2 (.NET) : noyau, hôte, viewer, contenu
 ├── launcher/              # Orchestrateur de la pile (Avalonia)
 ├── docs/                  # Documentation technique
 │   ├── presentation/      # Vision, FAQ, glossaire, éthique
@@ -188,7 +185,6 @@ références de run conformément à `../VERSIONING.md`.
 
 ## Notes historiques V1
 
-Le projet Unreal et le plugin PRISM-LDK étaient les éléments PRISM de la release
-1.0.0 ; ils ont été retirés du projet le 12 décembre 2026 et ne se compilent
-plus. Les recommandations de build Unreal ne s'appliquent pas à la cible .NET
-PRISM V2 ; voir [`prism/README.md`](prism/README.md).
+La release 1.0.0 comprenait un installateur et l'ensemble SYNE/ECHOS/Launcher.
+La cible PRISM actuelle est la pile .NET décrite dans
+[`prism/README.md`](prism/README.md).

@@ -1,6 +1,6 @@
 # SYNE V. Les contrats
 
-En V1 autonome, SYNE publie l'état de son monde par ses contrats d'observabilité. ECHOS l'ingère et PRISM-LDK le représente. En V2, ce contrat reste nécessaire au mode SYNE autonome, mais le couplage avec PRISM utilise un contrat distinct : commandes SYNE vers PRISM, puis observations et événements PRISM vers SYNE. Les deux frontières doivent être identifiées par leur version.
+En V1 autonome, SYNE publie l'état de son monde par ses contrats d'observabilité. ECHOS l'ingère et PRISM le représente. En V2, ce contrat reste nécessaire au mode SYNE autonome, mais le couplage avec PRISM utilise un contrat distinct : commandes SYNE vers PRISM, puis observations et événements PRISM vers SYNE. Les deux frontières doivent être identifiées par leur version.
 
 Depuis la version 0.17.0, le **contrat d'observabilité** porte la version 0.5.0, et la **version moteur** diffusée dans chaque message est 0.17.0. La version moteur identifie les règles du run : deux runs ne sont comparables que si leurs versions moteur coïncident.
 

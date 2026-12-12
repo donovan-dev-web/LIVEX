@@ -140,7 +140,6 @@ public sealed class AppOptions
         "fresh" or "neuve" or "nouvelle" => DemoScenario.FreshInstall,
         "existing" or "existante" or "maintenance" => DemoScenario.ExistingInstall,
         "failure" or "echec" or "échec" => DemoScenario.FailureDuringWrite,
-        "prism" or "prism-absent" or "sans-prism" => DemoScenario.PrismAbsent,
         _ => null,
     };
 

@@ -297,10 +297,8 @@ en bout. Machine de référence V0.1 : **Ubuntu x86-64, Python 3.14.4, pip 26.2.
 
 ## 11. Exigences propres à PRISM
 
-Les exigences ci-dessous décrivent le mode Immersion et son rendu. Elles ont été
-écrites pour PRISM V1, le projet Unreal retiré le 12 décembre 2026 avec son
-plugin PRISM-LDK. Le host PRISM V2 déclare les mêmes exigences à son manifeste
-(§11.2) : c'est lui qui porte le mode aujourd'hui.
+Les exigences ci-dessous décrivent le mode Immersion et son rendu. Le host PRISM
+V2 les déclare à son manifeste (§11.2) : c'est lui qui porte ce mode.
 
 | Exigence | Précision |
 | :-- | :-- |

@@ -22,7 +22,7 @@ Le temps simulé doit avoir un sens pour l'interprétation des besoins, de l'én
 
 ### Positives
 - Les besoins sont mesurés en unités de temps (ex. +1 soif/tick).
-- Un client de présentation externe peut convertir le tick en heure du jour (PRISM est aujourd'hui un plugin Unreal, pas un moteur de rendu autonome).
+- Un client de présentation externe peut convertir le tick en heure du jour (le rendu reste un client de lecture, distinct du moteur).
 - La vitesse de simulation est un paramètre de débogage (10 t/s par défaut).
 
 ### Négatives

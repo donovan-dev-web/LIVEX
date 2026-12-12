@@ -171,10 +171,7 @@ Jeu de fichiers JSON versionné qui **définit** les règles de PRISM V2 : manif
 Format unique du Launcher : conteneur qui porte une campagne, vivant pendant l'exécution puis scellé. Déterministe au scellement.
 
 ### PRISM
-*Perceptual Rendering & Interactive Simulation Module* — le sigle est le même en V1 et en V2. La V1 était le projet Unreal de représentation livré dans LIVEX 1.0.0, **retiré le 12 décembre 2026** ; la cible V2 en fait l'autorité .NET headless du monde physique, SYNE conservant la cognition et le viewer Silk.NET facultatif lisant le flux publié.
-
-### PRISM-LDK
-Plugin Unreal historique (*LIVEX Development Kit*) de PRISM V1 ; module `PrismLdk`, **retiré le 12 décembre 2026**. PRISM V2 remplace cette architecture par un noyau .NET headless.
+*Perceptual Rendering & Interactive Simulation Module* — l'autorité .NET headless du monde physique : espace, matière, temps physique, navigation et structures. SYNE conserve la cognition et le viewer Silk.NET facultatif lit le flux publié.
 
 ### PRNG (xoshiro256\*\*)
 Générateur pseudo-aléatoire rapide et de haute qualité, utilisé pour tous les tirages — initialisation splitmix64(seed). `System.Random` est **interdit**. (Monographie §3.6.3)
@@ -221,9 +218,6 @@ Forme collective durable : institutions, rôles reconnus, règles partagées. **
 
 ### SYNE
 Systems & Emergent Network Engine. En V1 autonome, moteur de simulation qui possède le monde ; dans le couplage V2, moteur cognitif qui échange commandes et observations avec PRISM. L'extraction de ses anciens systèmes de monde est achevée : `Simulation.Core` ne contient plus de classes de monde. (Monographie §2.3.1)
-
-### LIVEX Development Kit (LDK)
-Nom complet du plugin PRISM-LDK de la V1. LDK ne désignait pas le projet complet : celui-ci est LIVEX. Le plugin et l'hôte Unreal ont été retirés le 12 décembre 2026 ; leurs textes restent comme historique de la V1, et PRISM V2 est documentée dans `docs/prism/`.
 
 ## T
 

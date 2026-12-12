@@ -12,7 +12,6 @@ Ce dossier conserve les décisions, résultats synthétiques, critères, version
 | [SYNE 0.17.0 — accès décisionnels et primitives](ACCESS-DECISIONS-0.17.0.md) | Cartographie BL-06/07/19/28 : classes d’accès, sondes avant/après et audit des primitives optionnelles. |
 | [Validation expérimentale — campagnes et verdicts](EXPERIMENTAL-VALIDATION-2026-10.md) | Run de référence, répétitions, échantillonnage, comparaison, protocole A0-4 et verdicts. |
 | [ECHOS — acceptation de la phase 5](ECHOS-ACCEPTANCE-2026-10.md) | Ingestion batch et streaming, provenance et distinction des états de données. |
-| [PRISM — acceptation de la phase 5](PRISM-ACCEPTANCE-2026-10.md) | Rejeu de flux troué, autorité de l’état et limites de staleness. |
 | [Launcher — acceptation de la phase 5 et intégration](LAUNCHER-ACCEPTANCE-2026-10.md) | SYNE réel, paquet `.livexp`, alignement des données dans la fenêtre d’analyse et réserves de test. |
 
 ## Règle de maintenance
