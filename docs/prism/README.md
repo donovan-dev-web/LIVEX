@@ -87,6 +87,24 @@ Pour l'état daté (phases, portes, compteurs), voir le
 - **Implémenter le côté agent (SYNE)** : `API_CONTRACTS.md`, `AGENT_INTERFACE.md`, `RESPONSIBILITIES.md` §4.
 - **Planifier** : `ROADMAP.md`, `ISSUES.md`, `PERFORMANCE.md`.
 
+## Carte des preuves
+
+Chaque affirmation de ce dossier renvoie à une preuve exécutable ou à un relevé. Cette table dit où elle vit ; le registre des portes dit ce qu'elles décident.
+
+| Preuve | Fichier | Ce qu'elle établit |
+| :-- | :-- | :-- |
+| Portes G0 à G8 | [`../governance/PORTES-G0-G8.md`](../governance/PORTES-G0-G8.md) | critère, preuve et statut de chaque porte |
+| G2 — génération | [`G2-REPORT.md`](G2-REPORT.md) | empreintes de monde épinglées |
+| G3 — contrat | [`G3-CONTRACT-REPORT.md`](G3-CONTRACT-REPORT.md) | contrat gelé et rejeu couplé |
+| G4 — chaînes de production | [`G4-R1-REPORT.md`](G4-R1-REPORT.md) | chaînes jouées par les bots, audit de conservation |
+| G5 — extraction du monde | [`G5-R3-PROCEDURE.md`](G5-R3-PROCEDURE.md), [`G5-R3-REPORT.md`](G5-R3-REPORT.md) | procédure et résultat de la mesure |
+| G1 et navigation | [`L6-REPORT.md`](L6-REPORT.md) | mesure du levier de navigation, décision de retrait |
+| Budgets et profils | [`PERFORMANCE.md`](PERFORMANCE.md), [`PERF-P9-PROFILE.md`](PERF-P9-PROFILE.md) | périmètres, budgets, profil de mesure |
+| Benchmarks ciblés | [`benchmarks/`](benchmarks/) | protocoles B1 à B6 et relevés couplés |
+| Lancer sans le Launcher | [`MANUAL_RUN.md`](MANUAL_RUN.md) | recette de démarrage manuel |
+
+Les valeurs de ces preuves ne sont pas recopiées ici. Elles se lisent dans les fichiers, avec leur périmètre et leur provenance.
+
 ## Mises à jour
 
 | Date | Changement | Motif |
