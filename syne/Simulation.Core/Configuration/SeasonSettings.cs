@@ -9,8 +9,11 @@ namespace Simulation.Core.Configuration;
 
 public sealed class SeasonSettings
 {
-    /// <summary>Cycle de saisons actif (régénération modulée + événement <c>world.season_changed</c>).</summary>
-    public bool Enabled { get; set; }
+    /// <summary>
+    /// Cycle de saisons actif (régénération modulée + événement <c>world.season_changed</c>)
+    /// — <b>vrai par défaut</b> (pile complète). <c>--disable seasons</c> le retire.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
 
     /// <summary>Saison du tick 0 (clé JSON camelCase, défaut <c>spring</c>).</summary>
     public string InitialSeason { get; set; } = World.Seasons.Name(World.Season.Spring);

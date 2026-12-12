@@ -45,7 +45,7 @@ public class ConfigLoaderMergeJsonTests
         // …et tout le reste du profil est conservé.
         Assert.Equal(7, merged.Communication.MaxSendsPerTick);
         Assert.Equal(20_000, merged.Resources.Food.Initial);
-        Assert.False(merged.Communication.RelayEnabled);
+        Assert.True(merged.Communication.RelayEnabled);
         Assert.Equal(1.5, merged.Agents.Actions.RestEnergyGain, 10);
     }
 
@@ -84,7 +84,7 @@ public class ConfigLoaderMergeJsonTests
         SimulationOptions merged = ConfigLoader.MergeJson(@base, "{}");
 
         Assert.Equal(20_000, merged.Resources.Food.Initial);
-        Assert.False(merged.Communication.RelayEnabled);
+        Assert.True(merged.Communication.RelayEnabled);
         Assert.Equal(@base.Simulation.WorldWidth, merged.Simulation.WorldWidth);
     }
 
@@ -187,6 +187,6 @@ public class ConfigLoaderMergeJsonTests
         // réellement présentes.
         SimulationOptions merged = ConfigLoader.MergeJson(SimulationProfiles.Reference(), partial);
         Assert.Equal(20_000, merged.Resources.Food.Initial);
-        Assert.False(merged.Communication.RelayEnabled);
+        Assert.True(merged.Communication.RelayEnabled);
     }
 }

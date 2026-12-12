@@ -461,11 +461,6 @@ public static partial class SimulationOptionsValidator
             }
         }
 
-        if (options.World.ObstacleLayout.Count > 0 && !options.World.Obstacles)
-        {
-            errors.Add("world.obstacleLayout est fourni alors que world.obstacles est false — activer world.obstacles pour placer le layout.");
-        }
-
         foreach (StaticObstacleSettings obstacle in options.World.ObstacleLayout)
         {
             if (string.IsNullOrWhiteSpace(obstacle.Id))
@@ -528,11 +523,6 @@ public static partial class SimulationOptionsValidator
             {
                 errors.Add($"world.seasons.cycle doit définir les 4 saisons — manquante : \"{Simulation.Core.World.Seasons.Name(season)}\".");
             }
-        }
-
-        if (options.World.Territories.Zones.Count > 0 && !options.World.Territories.Enabled)
-        {
-            errors.Add("world.territories.zones est fournie alors que world.territories.enabled est false — activer le suivi du territoire pour placer les zones.");
         }
 
         var zoneIds = new HashSet<string>(StringComparer.Ordinal);
@@ -677,11 +667,13 @@ public static partial class SimulationOptionsValidator
 
     private static void ValidateKnowledge(SimulationOptions options, List<string> errors)
     {
+        // Un contenu déclaré sur une section éteinte n'est plus une erreur : la
+        // doctrine du projet est que le drapeau RETIRE une capacité de la pile
+        // complète pour mesurer son ablation. Refuser ce cas interdirait
+        // `--disable knowledge`, `--disable territories` et `--disable obstacles`
+        // sur les profils qui déclarent leur contenu. Une section éteinte ignore
+        // simplement son contenu.
         KnowledgeSettings knowledge = options.Agents.Knowledge;
-        if (knowledge.Recipes.Count > 0 && !knowledge.Enabled)
-        {
-            errors.Add("agents.knowledge.recipes est fourni alors que agents.knowledge.enabled est false — activer la connaissance déclarée pour injecter les recettes.");
-        }
 
         var seen = new HashSet<string>(StringComparer.Ordinal);
         for (int index = 0; index < knowledge.Recipes.Count; index++)

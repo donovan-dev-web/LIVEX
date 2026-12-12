@@ -159,13 +159,14 @@ public class ObservabilityNonIntrusionTests
     {
         // Garde-fou transverse : la preuve d'anti-intrusion s'appuie sur un journal
         // identique à celui de DeterminismRegressionTests ; vérifie la cohérence.
-        // Doit rester aligné sur DeterminismRegressionTests.GoldenChecksum_IsPinned
-        // (0x61d66ce1d9143f2d depuis REV-39, 10 décembre 2026 — portée de communication
-        // 55 → 50 ; 0xc8116c934c424b28 depuis le réalignement, engineVersion 0.16.0 ;
-        // 0xf4aaa2733e491935 en calibration B1 ; 0x46769cfb11c8b3a7 en D1 ;
-        // 0xdb57f58566418f5d auparavant, engineVersion 0.12.0) : toute divergence entre
-        // les deux est un signal que l'observabilité a réintroduit de l'intrusion dans
-        // la trajectoire.
+        // Empreinte recalée par REV-73 (12 décembre 2026) : la pile COMPLÈTE est
+        // devenue le défaut (connaissance, planificateur, plans, inventaire,
+        // saillance, engagements, désirs instrumentaux, saisons, territoires,
+        // co-présence, relais). 0x61d66ce1d9143f2d (REV-39) → **0x1154163047aa036c**.
+        // Historique antérieur : 0xc8116c934c424b28 (réalignement 0.16.0),
+        // 0xf4aaa2733e491935 (calibration B1), 0x46769cfb11c8b3a7 (D1),
+        // 0xdb57f58566418f5d (0.12.0). Toute divergence avec la trajectoire de
+        // référence est un signal d'intrusion de l'observabilité.
         SimulationLoop loop = BuildScenario(12345, entityCount: 25);
         var rec = new TrajectoryRecorder();
         for (int tick = 1; tick <= 200; tick++)
@@ -174,7 +175,7 @@ public class ObservabilityNonIntrusionTests
             rec.Record(loop);
         }
 
-        Assert.Equal("0x61d66ce1d9143f2d", $"0x{Fnv1a(rec.Text):x16}");
+        Assert.Equal("0x1154163047aa036c", $"0x{Fnv1a(rec.Text):x16}");
     }
 
     [Fact]

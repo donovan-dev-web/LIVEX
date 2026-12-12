@@ -70,7 +70,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
   },
   "communication": {
     "transmissionRange": 50,
-    "relayEnabled": false,
+    "relayEnabled": true,
     "maxHops": 2,
     "maxSendsPerTick": 1,
     "maxReceivesPerTick": 1,
@@ -82,7 +82,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
     "receiveEnergyCost": 0,
     "receiveEnergyPayloadFactor": 0
   },
-  "world": { "metersPerUnit": 1.0, "seasons": { "enabled": false }, "territories": { "enabled": false }, "books": { "enabled": false, "writeCostEnergy": 20.0, "readBenefit": 1.0 }, "events": false, "obstacles": false },
+  "world": { "metersPerUnit": 1.0, "seasons": { "enabled": true }, "territories": { "enabled": true }, "books": { "enabled": false, "writeCostEnergy": 20.0, "readBenefit": 1.0 }, "events": false, "obstacles": false },
   "groups": {
     "enabled": true,
     "reviewIntervalTicks": 10,
@@ -90,7 +90,8 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
     "minGroupSize": 3,
     "sharedBeliefBonus": 0.1,
     "goalAlignmentBonus": 0.2,
-    "consensusThreshold": 0.5
+    "consensusThreshold": 0.5,
+    "coPresenceTrust": { "enabled": true }
   },
   "reproduction": {
     "enabled": true,
@@ -114,7 +115,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
 ## 2bis. Deux fichiers, deux rôles
 
 - **`configs/simulation/reference.json` est la référence.** Le profil par défaut du moteur lui correspond : `SimulationProfiles.Reference()` (`syne/Simulation.Core/Configuration/SimulationProfiles.cs:71`) et `ReferenceJson()` (`:109`). Le test `syne/Simulation.Core.Tests/Configuration/ReferenceProfileParityTests.cs` verrouille l'égalité entre les défauts, le profil et ce fichier.
-- **`configs/simulation/full.json` est un exemple complet.** Aucun code ne le lit par défaut : il montre toutes les clés et leurs valeurs. Une clé qui n'y figure pas reste active par son défaut.
+- **`configs/simulation/full.json` est un exemple complet.** Aucun code ne le lit par défaut : il montre toutes les clés et leurs valeurs. Une clé qui n'y figure pas reste active par son défaut. Depuis REV-73, `reference.json` et `full.json` ne diffèrent plus par les drapeaux de capacité : la référence **est** la pile complète. `full.json` garde un contenu de monde en plus (zones, obstacles, recettes).
 
 Les deux ne portent pas le même contrat : modifier `reference.json` change le run par défaut ; modifier `full.json` change un exemple.
 
@@ -199,7 +200,7 @@ constantes d'intégration. `--serve` active aussi le flux WebSocket ; utiliser
   - `beliefs.spatialMemory.maxChunksPerAgent` ≥ 1 ; `decayPerTick` ∈ (0, 1] ; `forgetThreshold` ∈ [0, 1) (SYNE-221) ;
   - `agents.planner.maxPlanSteps` ≥ 1 ; `agents.planner.cacheCapacity` ≥ 0 (0 = cache désactivé) (SYNE-223) ;
   - `agents.desires.instrumental.anticipateTicks` >= 1 ; `reserveTarget` >= 1 ; la section est refusée quand `agents.actions.inventory.enabled` est faux (un stock sans contenant) (SYNE-222) ;
-  - `agents.knowledge.recipes` est refusé quand `agents.knowledge.enabled` est faux ; `id` non vide et unique ; `station` non vide quand elle est fournie ; au moins une entrée et une sortie ; `item` non vide, unique dans sa liste ; `quantity` ≥ 1 (SYNE-222) ;
+  - `agents.knowledge.recipes[]` : `id` non vide et unique ; `station` non vide quand elle est fournie ; au moins une entrée et une sortie ; `item` non vide, unique dans sa liste ; `quantity` ≥ 1 (SYNE-222). **Un contenu déclaré sur une section éteinte n'est plus une erreur** (REV-73) : `--disable knowledge` doit rester valide sur le profil par défaut, qui déclare ses recettes — la section éteinte ignore son contenu ;
   - `actions.deliberation.intervalTicks` ≥ 1 ; `alignBonus` > 0 ; `actionSwitchMargin`/`conflictTieMargin` ≥ 0 ;
   - `actions.interruption.utilityExcessMargin` ≥ 0 ; `criticalHunger` ∈ (0, 100] ; `criticalEnergy` ∈ [0, 100) ;
   - `needs.hungerTriggerThreshold`/`thirstTriggerThreshold`/`fatigueTriggerThreshold` ∈ (0, 100] ;
@@ -246,24 +247,25 @@ Chaque action du catalogue doit être déclarée (liste fermée §6) ; `Eat`/`Dr
 primitives atomiques D7 (`take`, `give`, `trade`, `attack`, `defend`) — déclarées pour
 la complétude (liste fermée), inertes tant que les drapeaux ci-dessous sont éteints.
 
-**Nouvelles clés du jalon ADR cognitifs (engineVersion 0.14.0 — ADR acceptés du
-30/09/2026, tous désactivés par défaut : trajectoire de référence et checksums dorés
-inchangés)** :
+**Clés du jalon ADR cognitifs (engineVersion 0.14.0 — ADR acceptés du
+30/09/2026). Depuis REV-73 (engineVersion 0.20.0) elles sont ACTIVES PAR DÉFAUT :
+la pile complète est la configuration de référence, et `--disable <section>` les
+retire** :
 
 | Clé | Défaut | ADR | Rôle |
 | :-- | :-- | :-- | :-- |
-| `agents.actions.plans.enabled` | false | D3 | Bibliothèque de plans candidats par objectif (candidats Take/Trade ajoutés à la délibération) |
-| `agents.actions.inventory.enabled` | false | D8 | Inventaire des entités (poids/slots) — les primitives Take/Give/Trade opèrent dessus |
+| `agents.actions.plans.enabled` | true | D3 | Bibliothèque de plans candidats par objectif (candidats Take/Trade ajoutés à la délibération) |
+| `agents.actions.inventory.enabled` | true | D8 | Inventaire des entités (poids/slots) — les primitives Take/Give/Trade opèrent dessus |
 | `agents.actions.inventory.capacityWeight` | 20.0 | D8 | Capacité de poids par entité (`capacitePoids` de l'ADR) |
 | `agents.actions.inventory.takeAmount` | 5.0 | D7/D8 | Quantité par primitive Prendre (réserve → inventaire) |
 | `agents.actions.inventory.giveAmount` | 1.0 | D7 | Quantité par primitive Donner (inventaire → pair) |
 | `agents.actions.inventory.tradeAmount` | 1.0 | D7 | Quantité par côté de l'échange fixe 1 Food ↔ 1 Water |
-| `agents.actions.salience.enabled` | false | D2 | Contrôle de saillance (étape 3bis) : entre deux délibérations, poursuite de l'intention sauf saillance ou filet de sécurité |
+| `agents.actions.salience.enabled` | true | D2 | Contrôle de saillance (étape 3bis) : entre deux délibérations, poursuite de l'intention sauf saillance ou filet de sécurité |
 | `agents.actions.salience.reconsiderThreshold` | 1.0 | D2 | Seuil de score déclenchant la délibération complète |
 | `agents.actions.salience.needThresholdWeight` | 1.0 | D2 | Poids d'un franchissement de seuil de besoin depuis la dernière délibération |
 | `agents.actions.salience.interruptionConditionWeight` | 2.0 | D2 | Poids d'une condition d'interruption remplie (réservé, la condition critique force déjà SEUIL_MAX) |
 | `agents.actions.salience.forcedReconsiderationTicks` | 50 | D2 | Filet de sécurité : reconsidération forcée tous les N ticks sans saillance (0 = désactivé) |
-| `agents.actions.commitments.enabled` | false | D5 | Engagements communicationnels : Request/Response → `Commitment` → objectif candidat pondéré par la confiance |
+| `agents.actions.commitments.enabled` | true | D5 | Engagements communicationnels : Request/Response → `Commitment` → objectif candidat pondéré par la confiance |
 
 En mode couplé SYNE↔PRISM, l'échange `Trade` est activé seulement lorsque les
 plans et l'inventaire sont actifs et que le pack PRISM permet de classifier les
@@ -312,7 +314,7 @@ Les deux dérives ont été recalibrées une seconde fois après 0.15.0 : elles 
 | Clé | Défaut | Décision | Rôle |
 | :-- | :-- | :-- | :-- |
 | `communication.transmissionRange` | 50 | n°7 | Portée effective d'une pulsation (recalibrée au jalon ph6 ; bornes [1, 70] indépendantes de la perception [20, 70]) |
-| `communication.relayEnabled` | false (B1) | n°10, ADR-016 | Relais des messages compris au-delà du rayon — coupé en B1 avec les coûts énergétiques |
+| `communication.relayEnabled` | `true` (REV-73) | n°10, ADR-016 | Relais des messages compris au-delà du rayon — actif par défaut (pile complète), `--disable relay` le retire. Les coûts énergétiques restent neutres (B1) |
 | `communication.maxHops` | 2 | n°10 | Nombre maximal de sauts avant abandon du relais |
 | `communication.maxSendsPerTick` | 1 | Annexe H, ADR-016 | Cap d'émission (envois + relais) par entité et par tick |
 | `communication.maxReceivesPerTick` | 1 | Annexe H, ADR-016 | Cap de réception traitée par tick |
@@ -402,7 +404,7 @@ Exemple (extrait) :
 }
 ```
 
-Validation §6 : `world.obstacleLayout` rejeté si `world.obstacles` est `false` ; par entrée `id` non vide, `radius` > 0, `x`/`y` dans le monde. Le layout est **déclaré, pas généré** : la pose ne consomme aucun tirage de PRNG (SYNE-071), donc `random.seed` ne change pas le relief — deux seeds partagent la même carte d'obstacles. Faire varier les obstacles par seed demanderait une clé de configuration dédiée et un générateur, qui n'existent pas en V0.1. Mutations dynamiques (`AddObstacle`, `PlaceConstruction`/`RemoveConstruction`) validées à l'exécution (bornes + id unique) — la **mécanique agentique** d'une construction (qui, coût en bois/minéraux, durée) reste **ouverte** (décision n°20, §2.20).
+Validation §6 : par entrée `id` non vide, `radius` > 0, `x`/`y` dans le monde ; une section éteinte ignore son layout au lieu de le refuser (REV-73, ablation). Le layout est **déclaré, pas généré** : la pose ne consomme aucun tirage de PRNG (SYNE-071), donc `random.seed` ne change pas le relief — deux seeds partagent la même carte d'obstacles. Faire varier les obstacles par seed demanderait une clé de configuration dédiée et un générateur, qui n'existent pas en V0.1. Mutations dynamiques (`AddObstacle`, `PlaceConstruction`/`RemoveConstruction`) validées à l'exécution (bornes + id unique) — la **mécanique agentique** d'une construction (qui, coût en bois/minéraux, durée) reste **ouverte** (décision n°20, §2.20).
 
 **Inertie en monde externe (décision du propriétaire du 12 décembre 2026, REV-45).** Depuis SYNE-220 étape 3c, la géométrie du monde appartient à PRISM. En mode couplé, `world.obstacles` et `world.obstacleLayout` sont **lus et validés mais ne posent aucun obstacle dans SYNE** : `PrismWorldAdapter.Obstacles` rend une liste vide, `snapshot.obstacles[]` reste `[]`, et le launcher lit les obstacles de la description de monde de PRISM. PRISM reste la seule autorité en V2 : **aucun flux PRISM → SYNE n'existe**, et il n'en existera pas sans expérience qui le justifie. Un avertissement au chargement quand `world.obstacles` est vrai en monde externe est **reporté à la phase de nettoyage** (`SimulationOptionsValidator` ne rend que des erreurs, un canal d'avertissement serait un ajout d'API). Détail : [`../reviews/REV-45-OBSTACLES-2026-12-11.md`](../reviews/REV-45-OBSTACLES-2026-12-11.md) §6.
 
@@ -410,8 +412,8 @@ Validation §6 : `world.obstacleLayout` rejeté si `world.obstacles` est `false`
 
 | Clé | Défaut | Décision | Rôle |
 | :-- | :-- | :-- | :-- |
-| `world.seasons` | `{enabled: false}` | n°4 | Bloc du cycle de saisons — **l'ancien drapeau booléen homonyme, mort (jamais consommé), devient cet objet** ; `enabled` = cycle actif (modulation de la régénération + événement `world.season_changed`) |
-| `world.seasons.enabled` | `false` | n°4 | Cycle actif (Saisons désactivées par défaut ⇒ trajectoire du scénario de référence inchangée) |
+| `world.seasons` | `{enabled: true}` | n°4 | Bloc du cycle de saisons — **l'ancien drapeau booléen homonyme, mort (jamais consommé), devient cet objet** ; `enabled` = cycle actif (modulation de la régénération + événement `world.season_changed`) |
+| `world.seasons.enabled` | `true` | n°4 | Cycle actif (pile complète, REV-73) ; `--disable seasons` le retire |
 | `world.seasons.seasonLengthTicks` | `360` | n°4 | Durée d'une saison en ticks (≥ 1) |
 | `world.seasons.initialSeason` | `spring` | n°4 | Saison du tick 0 — `spring`, `summer`, `autumn` ou `winter` |
 | `world.seasons.cycle[]` | 4 saisons × facteurs ×1 | n°4 | Les 4 définitions (une par saison) : `name`, `foodFactor`, `waterFactor`, `woodFactor`, `mineralFactor` — facteur &gt; 1 = saison favorable, &lt; 1 = défavorable, appliqué à la régénération/dégradation en fin de tick (SYNE-070) |
@@ -445,8 +447,8 @@ Validation §6 : `seasonLengthTicks` &gt; 0 ; `initialSeason` dans {spring, summ
 
 | Clé | Défaut | Décision | Rôle |
 | :-- | :-- | :-- | :-- |
-| `world.territories` | `{enabled: false}` | n°21 | Bloc du suivi de territoire — zones « points de survie » dont la **présence des entités** délimite le territoire effectif (décision n°21) ; `enabled` = suivi actif (appartenance + événement `world.territory_membership_changed` + snapshot `territories[]`) |
-| `world.territories.enabled` | `false` | n°21 | Suivi actif (désactivé par défaut ⇒ trajectoire du scénario de référence inchangée) |
+| `world.territories` | `{enabled: true}` | n°21 | Bloc du suivi de territoire — zones « points de survie » dont la **présence des entités** délimite le territoire effectif (décision n°21) ; `enabled` = suivi actif (appartenance + événement `world.territory_membership_changed` + snapshot `territories[]`) |
+| `world.territories.enabled` | `true` | n°21 | Suivi actif (pile complète, REV-73) ; `--disable territories` le retire. Observation pure : aucune décision d'agent ne change |
 | `world.territories.zones[]` | `[]` | n°21 | Zones (disques « points de survie ») suivies — liste de `{id, centerX, centerY, radius}` |
 | `world.territories.zones[].id` | — (requis) | n°21 | Identifiant unique de la zone (`targetId` des événements, clé du snapshot) |
 | `world.territories.zones[].centerX` | — (requis) | n°21 | Abscisse du centre (dans `[0, worldWidth]`) |
@@ -471,7 +473,7 @@ Exemple (extrait) :
 }
 ```
 
-Validation §6 : `zones` rejetée si `world.territories.enabled` est `false` ; par zone : `id` non vide et unique, `radius` &gt; 0, `centerX`/`centerY` dans le monde. Le suivi est **purement observationnel** (aucun comportement agentique, aucune revendication) — les **sources spatiales de ressources** du territoire restent **hors V0.1** (§6.7).
+Validation §6 : par zone : `id` non vide et unique, `radius` &gt; 0, `centerX`/`centerY` dans le monde ; une section éteinte ignore ses zones au lieu de les refuser (REV-73, ablation). Le suivi est **purement observationnel** (aucun comportement agentique, aucune revendication) — les **sources spatiales de ressources** du territoire restent **hors V0.1** (§6.7).
 
 
 ### 6.11 Clés d’environnement — livres (SYNE-121)
@@ -512,15 +514,15 @@ sémantique de fusion ordinaire.
 Exemple : `{"simulation":{"simulatedSecondsPerTick":5}}`.
 Validation : valeur entière dans `[1, 3600]` (0, négatif, > 3600 et non entier rejetés) ; `world.metersPerUnit` strictement positif et fini.
 
-Scénario batch : `--simulation reference` (ou aucun scénario : c'est le défaut intégré). `prism` est **refusé** — le scénario n'existe plus, ni au CLI ni dans le champ « Scénario » du Launcher.
+Scénario batch : `--simulation reference` (ou aucun scénario : c'est le défaut intégré). Depuis REV-73, le drapeau **applique le profil de référence explicitement** (`SimulationProfiles.Reference()`) comme base, puis `--config` le surcouche ; il ne dépend plus d'un défaut supposé identique. Le profil valant aujourd'hui les défauts (ADR-016), aucune trajectoire ne change. `prism` est **refusé** — le scénario n'existe plus, ni au CLI ni dans le champ « Scénario » du Launcher.
 
 ### 6.13 Clés de connaissance — recettes et savoir durable (SYNE-222/224)
 
 | Clé | Défaut | Décision | Rôle |
 | :-- | :-- | :-- | :-- |
-| `agents.knowledge` | `{enabled: false}` | SYNE-222 | Connaissance initiale déclarée ; désactivée par défaut, ne change pas le run de référence |
-| `agents.knowledge.enabled` | `false` | SYNE-222 | Sans elle, `recipes` est **refusé** à la validation |
-| `agents.knowledge.recipes[]` | `[]` | SYNE-222 | Recettes connues au départ : `{id, station?, inputs[], outputs[]}` |
+| `agents.knowledge` | `{enabled: true}` | SYNE-222 | Connaissance initiale déclarée ; **active par défaut** (pile complète, REV-73) ; `--disable knowledge` la retire |
+| `agents.knowledge.enabled` | `true` | SYNE-222 | Active l'injection des recettes déclarées dans les croyances durables |
+| `agents.knowledge.recipes[]` | 2 recettes de référence (`make_stone_head`, `craft_stone_pickaxe`) | SYNE-222 | Recettes connues au départ : `{id, station?, inputs[], outputs[]}` — mêmes identifiants que le pack de contenu PRISM |
 | `agents.knowledge.learnFromBooks` | `true` | SYNE-224 | Une lecture transmet les recettes déclarées dans le livre |
 
 Une croyance de recette est **durable** (`Belief.IsDurable`) : elle ne décroît pas et n'expire pas — c'est la différence entre un **fait observé** (périssable) et une **connaissance** ; le drapeau est persisté de façon additive (`durable`, absent quand faux).
@@ -540,7 +542,7 @@ Les autres lignes sont de la prose ignorée ; une ligne mal formée est ignorée
 
 | Clé | Défaut | Décision | Rôle |
 | :-- | :-- | :-- | :-- |
-| `agents.planner` | `{enabled: false}` | SYNE-223 | Planificateur intégré ; désactivé par défaut, trajectoire de référence inchangée |
+| `agents.planner` | `{enabled: true}` | SYNE-223 | Planificateur intégré ; **actif par défaut** (pile complète, REV-73) ; `--disable planner` le retire |
 | `agents.planner.maxPlanSteps` | `6` | SYNE-223 | Étapes maximales retenues (troncature au-delà) |
 | `agents.planner.cacheCapacity` | `64` | SYNE-223 | Taille du cache de plans ; `0` = pas de cache (plans reconstruits) |
 | `agents.planner.replanOnFailure` | `true` | SYNE-223 | Une étape bloquée invalide le plan et force une replanification |
@@ -557,8 +559,8 @@ Exemple : `{"agents":{"planner":{"enabled":true,"maxPlanSteps":4}}}`.
 
 | Clé | Défaut | Décision | Rôle |
 | :-- | :-- | :-- | :-- |
-| `agents.desires.instrumental` | `{enabled: false}` | SYNE-222 | Désirs instrumentaux ; désactivé par défaut, trajectoire de référence inchangée |
-| `agents.desires.instrumental.enabled` | `false` | SYNE-222 | Active la sécurité alimentaire ; exige `agents.actions.inventory.enabled` |
+| `agents.desires.instrumental` | `{enabled: true}` | SYNE-222 | Désirs instrumentaux ; **actifs par défaut** (pile complète, REV-73) ; `--disable instrumental` les retire |
+| `agents.desires.instrumental.enabled` | `true` | SYNE-222 | Active la sécurité alimentaire ; exige `agents.actions.inventory.enabled` (`--disable inventory` les retire ensemble) |
 | `agents.desires.instrumental.anticipateTicks` | `240` | SYNE-222 | Horizon d'anticipation : la faim **projetée** à cet horizon doit atteindre son seuil de déclenchement (classe A, période → `/dt`) |
 | `agents.desires.instrumental.reserveTarget` | `3` | SYNE-222 | Réserve de nourriture (unités en inventaire) en deçà de laquelle l'agent n'est **pas** en sécurité |
 
@@ -589,10 +591,46 @@ activés, toutes les capacités en place, production comprise. Les drapeaux serv
 une capacité pour tester une procédure précise, jamais à l'allumer : la production se retire par
 `--no-production`, et `--production <objets>` ne fait que choisir ses objectifs.
 
-Le désir n'est formé que si un **graphe de recettes** existe pour l'objectif : le pack de contenu
-en mode couplé PRISM, les recettes déclarées d'`agents.knowledge` en local. Sans recette, le désir
-serait un vœu pieux : aucun candidat n'est produit, et la trajectoire locale par défaut reste
-inchangée.
+Le désir n'est formé que là où un **exécutif de production** existe : le mode couplé PRISM, qui
+décompose la recette et exécute les commandes chez l'hôte. Le moteur local n'en a **aucun** (la
+décomposition et l'exécution des recettes appartiennent à PRISM), donc un désir local serait un vœu
+pieux : aucun candidat n'est produit. Depuis REV-73, le test du garde-fou n'est plus la présence
+d'un graphe de recettes (`agents.knowledge` en fournit désormais par défaut) mais la présence de
+l'exécutif — sinon la connaissance par défaut aurait allumé un désir sans effet.
+
+### 6.17 Drapeaux d'ablation — `--disable` (REV-73)
+
+La configuration de référence est la **pile complète** : toutes les sections ci-dessus sont
+actives par défaut. Un drapeau ne sert qu'à **retirer** une capacité pour mesurer son ablation.
+`--disable <sections>` accepte une liste séparée par des virgules et se répète.
+
+| Section | Ce que le drapeau éteint | Clé mise à `false` |
+| :-- | :-- | :-- |
+| `knowledge` | recettes déclarées injectées dans les croyances | `agents.knowledge.enabled` |
+| `planner` | planificateur, cache et replanification | `agents.planner.enabled` |
+| `plans` | bibliothèque de plans candidats | `agents.actions.plans.enabled` |
+| `inventory` | inventaire **et** désirs instrumentaux (un stock exige un contenant) | `agents.actions.inventory.enabled` |
+| `salience` | contrôle de saillance | `agents.actions.salience.enabled` |
+| `commitments` | engagements communicationnels | `agents.actions.commitments.enabled` |
+| `instrumental` | désirs instrumentaux seuls (l'inventaire reste) | `agents.desires.instrumental.enabled` |
+| `production` | désir de production (équivalent à `--no-production`) | `agents.desires.production.enabled` |
+| `seasons` | cycle des saisons | `world.seasons.enabled` |
+| `territories` | suivi du territoire | `world.territories.enabled` |
+| `co-presence` | confiance par co-présence | `groups.coPresenceTrust.enabled` |
+| `relay` | relais entité-à-entité | `communication.relayEnabled` |
+
+Une section inconnue est refusée à l'analyse des arguments (code 2) avec la liste des valeurs
+acceptées. Chaque ablation est vérifiée : `CapabilityAblationTests` éteint les douze sections et
+mesure le mécanisme ; la trajectoire de la saillance retirée diffère de la pile complète, et deux
+exécutions de la même graine et de la même ablation rendent la même empreinte.
+
+**Sections volontairement éteintes** (aucune capacité à allumer) :
+
+| Clé | Défaut | Motif |
+| :-- | :-- | :-- |
+| `world.events` | `false` | **Aucun consommateur** dans le moteur : aucun type d'événement de monde n'est défini (REV-41 §4). La clé est inerte, pas une capacité |
+| `world.books.enabled` | `false` | Les livres sont une **API de la boucle** : aucune action, aucun désir n'appelle `WriteBook`/`ReadBook`, donc aucun run n'écrit ni ne lit (REV-41 §1, décision V0.1). L'apprentissage par les livres (§6.13) fonctionne dès que cette API est appelée |
+| `world.obstacles` | `false` | La géométrie appartient à PRISM depuis SYNE-220 étape 3c : `PrismWorldAdapter` rend une liste vide (REV-45). Inerte par architecture, pas par choix de profil |
 
 ---
 

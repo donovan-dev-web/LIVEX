@@ -96,7 +96,10 @@ public class TerritoryTests
     [Fact]
     public void Layout_Disabled_NoZones()
     {
-        SimulationLoop loop = Build(seed: 7, options: ConfigLoader.LoadDefaults(), count: 1);
+        // Ablation : le suivi est actif par défaut (REV-73).
+        SimulationOptions options = ConfigLoader.LoadDefaults();
+        options.World.Territories.Enabled = false;
+        SimulationLoop loop = Build(seed: 7, options: options, count: 1);
 
         Assert.Empty(loop.World.Territories);
         Assert.False(loop.TerritoriesEnabled);
@@ -319,13 +322,17 @@ public class TerritoryTests
     }
 
     [Fact]
-    public void Validator_RejectsZonesWithoutEnabled()
+    public void Validator_AcceptsZonesOnDisabledTerritories()
     {
+        // Ablation : `--disable territories` laisse les zones déclarées dans le
+        // profil et les ignore. Refuser ce cas interdirait de mesurer l'ablation
+        // d'un profil qui porte son contenu (`full.json`).
         SimulationOptions options = ConfigLoader.LoadDefaults();
+        options.World.Territories.Enabled = false;
         options.World.Territories.Zones.Add(new TerritoryZoneDefinition { Id = "z", CenterX = 10, CenterY = 10, Radius = 5 });
 
         var errors = SimulationOptionsValidator.Validate(options);
-        Assert.Contains(errors, error => error.Contains("world.territories.zones est fournie alors que world.territories.enabled est false"));
+        Assert.Empty(errors);
     }
 
     [Fact]

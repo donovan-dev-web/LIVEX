@@ -25,6 +25,13 @@ public static partial class KnowledgeBuilder
     /// <summary>Prédicat de la station requise, sujet <c>recipe-&lt;id&gt;</c> (absent si mains nues).</summary>
     public const string RecipeStationPredicate = "station";
 
+    /// <summary>
+    /// Source d'une connaissance <b>innée</b> (déclarée en configuration, même
+    /// pour tous). Elle n'est pas un fait observé ni échangé : l'affinité de
+    /// groupe ne la compte donc pas comme un vécu commun.
+    /// </summary>
+    public const string InnateSource = "config";
+
     /// <summary>Sujet canonique d'une recette connue.</summary>
     public static string RecipeSubject(string recipeId) =>
         string.Concat("recipe-", recipeId);
@@ -46,7 +53,7 @@ public static partial class KnowledgeBuilder
             return 0;
         }
 
-        return AddRecipeKnowledge(beliefs, settings.Recipes, source: "config", tick: 0);
+        return AddRecipeKnowledge(beliefs, settings.Recipes, source: InnateSource, tick: 0);
     }
 
     /// <summary>

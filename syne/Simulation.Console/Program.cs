@@ -113,18 +113,28 @@ public static class Program
     }
 
     /// <summary>
-    /// Résolution effectives des options : défauts intégrés → profil de scénario
-    /// (<c>--simulation</c>) → surcouche <c>--config</c> → flags CLI
-    /// <c>reference</c> n'injecte rien : le profil de
-    /// référence EST le défaut intégré calibré — tout chemin existant
-    /// reste bit-à-bit identique. <c>prism</c> s'applique comme
-    /// surcouche complète <b>sous</b> <c>--config</c>, qui garde donc la priorité
-    /// (paradigme du Launcher : surcouche `launcher-config.json`).
+    /// Résolution effective des options : profil de scénario (<c>--simulation</c>)
+    /// → surcouche <c>--config</c> → flags CLI.
+    ///
+    /// <para>
+    /// <c>--simulation reference</c> <b>applique le profil de référence</b>
+    /// (<see cref="SimulationProfiles.Reference"/>) comme base explicite au lieu
+    /// de dépendre du seul défaut intégré : le drapeau fait donc ce qu'il annonce,
+    /// et un run qui le demande tourne sur le profil calibré même si un défaut
+    /// venait à bouger. Ce profil est aujourd'hui <b>égal</b> aux défauts
+    /// (ADR-016), donc aucune trajectoire ne change.
+    /// </para>
+    /// <para>
+    /// La surcouche <c>--config</c> garde la priorité sur le profil
+    /// (paradigme du Launcher : surcouche <c>launcher-config.json</c>).
+    /// </para>
     /// </summary>
     public static SimulationOptions ResolveOptions(CliOptions cli)
     {
         ArgumentNullException.ThrowIfNull(cli);
-        SimulationOptions options = ConfigLoader.LoadDefaults();
+        SimulationOptions options = cli.Simulation == SimulationProfiles.ReferenceId
+            ? SimulationProfiles.Reference()
+            : ConfigLoader.LoadDefaults();
 
         if (cli.ConfigPath is not null)
         {
@@ -164,17 +174,87 @@ public static class Program
 
         // Production : active par défaut (pile complète). Les drapeaux retirent la
         // capacité ou choisissent ses objectifs — jamais l'inverse.
-        if (cli.NoProduction)
+        if (cli.Production is not null || cli.NoProduction)
         {
-            options.Agents.Desires.Production.Enabled = false;
-            options.Agents.Desires.Production.Goals.Clear();
+            if (cli.NoProduction)
+            {
+                options.Agents.Desires.Production.Enabled = false;
+                options.Agents.Desires.Production.Goals.Clear();
+            }
+            else if (!string.IsNullOrWhiteSpace(cli.Production))
+            {
+                options.Agents.Desires.Production.Enabled = true;
+                options.Agents.Desires.Production.Goals = cli.Production
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .ToList();
+            }
         }
-        else if (!string.IsNullOrWhiteSpace(cli.Production))
+
+        return ApplyDisableSections(options, cli.Disable);
+    }
+
+    /// <summary>
+    /// Retire les capacités nommées par <c>--disable</c> (ablation par rapport à la
+    /// pile complète). Une section inconnue est déjà refusée à l'analyse des
+    /// arguments ; ici, chaque nom éteint exactement le drapeau de sa section.
+    /// </summary>
+    public static SimulationOptions ApplyDisableSections(
+        SimulationOptions options,
+        IReadOnlyList<string>? sections)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        if (sections is null || sections.Count == 0)
         {
-            options.Agents.Desires.Production.Enabled = true;
-            options.Agents.Desires.Production.Goals = cli.Production
-                .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-                .ToList();
+            return options;
+        }
+
+        foreach (string section in sections)
+        {
+            switch (section)
+            {
+                case "knowledge":
+                    options.Agents.Knowledge.Enabled = false;
+                    break;
+                case "planner":
+                    options.Agents.Planner.Enabled = false;
+                    break;
+                case "plans":
+                    options.Agents.Actions.Plans.Enabled = false;
+                    break;
+                case "inventory":
+                    // Un stock ne va pas sans contenant : les désirs instrumentaux
+                    // dépendent de l'inventaire (le validateur le refuse).
+                    options.Agents.Actions.Inventory.Enabled = false;
+                    options.Agents.Desires.Instrumental.Enabled = false;
+                    break;
+                case "salience":
+                    options.Agents.Actions.Salience.Enabled = false;
+                    break;
+                case "commitments":
+                    options.Agents.Actions.Commitments.Enabled = false;
+                    break;
+                case "instrumental":
+                    options.Agents.Desires.Instrumental.Enabled = false;
+                    break;
+                case "production":
+                    options.Agents.Desires.Production.Enabled = false;
+                    options.Agents.Desires.Production.Goals.Clear();
+                    break;
+                case "seasons":
+                    options.World.Seasons.Enabled = false;
+                    break;
+                case "territories":
+                    options.World.Territories.Enabled = false;
+                    break;
+                case "co-presence":
+                    options.Groups.CoPresenceTrust.Enabled = false;
+                    break;
+                case "relay":
+                    options.Communication.RelayEnabled = false;
+                    break;
+                default:
+                    throw new ArgumentException($"Section inconnue pour --disable : \"{section}\".");
+            }
         }
 
         return options;

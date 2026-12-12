@@ -170,6 +170,8 @@ public class InstrumentalDesiresTests
     {
         var options = ConfigLoader.LoadDefaults();
         options.Agents.Desires.Instrumental.Enabled = true;
+        // L'inventaire est actif par défaut : c'est ici l'ablation testée.
+        options.Agents.Actions.Inventory.Enabled = false;
 
         Assert.Contains(
             SimulationOptionsValidator.Validate(options),

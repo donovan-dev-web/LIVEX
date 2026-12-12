@@ -51,8 +51,30 @@ public sealed record CliOptions(
     string? Production = null,
     bool NoProduction = false,
     bool PrismStandby = false,
-    double? PrismTicksPerSecond = null)
+    double? PrismTicksPerSecond = null,
+    IReadOnlyList<string>? Disable = null)
 {
+    /// <summary>
+    /// Sections de capacité connues de <c>--disable</c>. Chaque nom retire une
+    /// capacité de la pile <b>complète</b> (la configuration de référence) : les
+    /// drapeaux servent à mesurer l'ablation, jamais à allumer ce qui manque.
+    /// </summary>
+    public static readonly IReadOnlyList<string> DisableableSections =
+    [
+        "knowledge",
+        "planner",
+        "plans",
+        "inventory",
+        "salience",
+        "commitments",
+        "instrumental",
+        "production",
+        "seasons",
+        "territories",
+        "co-presence",
+        "relay",
+    ];
+
     /// <summary>Ports d'écoute acceptés par les écouteurs BCL.</summary>
     public const int MinPort = 1;
 
@@ -132,6 +154,18 @@ public sealed record CliOptions(
                                            agents par identifiant (ex. stone_pickaxe,chest).
           --no-production                  Désactive le désir de production.
 
+        Ablation (toute la pile est active par défaut) :
+          --disable <sections>             Retire une ou plusieurs capacités pour
+                                           mesurer leur ablation. Liste séparée par des
+                                           virgules, répétable. Valeurs :
+                                           knowledge, planner, plans, inventory,
+                                           salience, commitments, instrumental,
+                                           production, seasons, territories,
+                                           co-presence, relay.
+                                           --disable inventory retire aussi les désirs
+                                           instrumentaux, qui n'existent pas sans
+                                           inventaire.
+
         Aides :
           --help, -h                      Affiche cette aide.
 
@@ -203,6 +237,7 @@ public sealed record CliOptions(
         string? production = null;
         var noProduction = false;
         var prismStandby = false;
+        var disable = new List<string>();
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -273,6 +308,21 @@ public sealed record CliOptions(
                     break;
                 case "--no-production":
                     noProduction = true;
+                    break;
+                case "--disable":
+                    foreach (string section in RequireValue(args, ref i, "--disable")
+                                 .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                    {
+                        if (!DisableableSections.Contains(section, StringComparer.Ordinal))
+                        {
+                            throw new ArgumentException(
+                                $"Section inconnue pour --disable : \"{section}\". " +
+                                $"Valeurs acceptées : {string.Join(", ", DisableableSections)}.");
+                        }
+
+                        disable.Add(section);
+                    }
+
                     break;
                 case "--prism-checkpoint-id":
                     prismCheckpointId = RequireValue(args, ref i, "--prism-checkpoint-id");
@@ -428,7 +478,7 @@ public sealed record CliOptions(
             instanceId, controlPort, workDirectory, logDirectory, correlationId,
             prismUrl, prismTicks, prismSeed, prismContentHash, prismContentDir, prismAgents,
             prismCheckpointId, prismCheckpointEvery, prismRestoreCheckpoint, prismCheckpointDir, externalWorld,
-            production, noProduction, prismStandby, prismTicksPerSecond);
+            production, noProduction, prismStandby, prismTicksPerSecond, disable);
     }
 
     /// <summary>

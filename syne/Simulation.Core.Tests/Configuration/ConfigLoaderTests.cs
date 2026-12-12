@@ -103,7 +103,9 @@ public class ConfigLoaderTests
         Assert.Equal(100.0, options.World.ObstacleLayout[0].X);
         Assert.Equal(10.0, options.World.ObstacleLayout[0].Radius);
         Assert.Equal(20.0, options.World.ObstacleLayout[1].Radius);
-        Assert.False(options.World.Seasons.Enabled);
+        // Le cycle des saisons est actif par défaut (pile complète, REV-73) ;
+        // le fichier partiel ne le mentionne pas et n'a donc rien à en dire.
+        Assert.True(options.World.Seasons.Enabled);
         Assert.Equal("spring", options.World.Seasons.InitialSeason);
         Assert.Equal(360, options.World.Seasons.SeasonLengthTicks);
         Assert.Equal(4, options.World.Seasons.Cycle.Count);

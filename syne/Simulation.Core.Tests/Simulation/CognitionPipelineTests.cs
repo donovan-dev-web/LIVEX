@@ -229,6 +229,10 @@ public class CognitionPipelineTests
         options.Agents.Needs.SafetyDriftRate = 0;
         options.Agents.Needs.SocialDriftRate = 0;
         options.Agents.Needs.CuriosityDriftRate = 0;
+        // Le contrôle de saillance (actif par défaut) décide AUSSI quand
+        // délibérer : il masquerait le déclencheur d'interruption que ce cas
+        // isole. L'ablation garde le cas sur son objet.
+        options.Agents.Actions.Salience.Enabled = false;
 
         (_, SimulationLoop loop) = BuildSingleLoop(options);
         for (int tick = 1; tick <= 17; tick++)

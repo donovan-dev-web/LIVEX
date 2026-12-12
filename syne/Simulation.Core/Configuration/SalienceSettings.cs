@@ -9,8 +9,11 @@ namespace Simulation.Core.Configuration;
 
 public sealed class SalienceSettings
 {
-    /// <summary>Contrôle de saillance actif (D2).</summary>
-    public bool Enabled { get; set; }
+    /// <summary>
+    /// Contrôle de saillance actif (D2) — <b>vrai par défaut</b> (pile complète).
+    /// <c>--disable salience</c> le retire.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
 
     /// <summary>Seuil de score déclenchant la délibération complète.</summary>
     public double ReconsiderThreshold { get; set; } = 1.0;

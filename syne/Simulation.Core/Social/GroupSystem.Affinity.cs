@@ -54,6 +54,16 @@ public sealed partial class GroupSystem
                 continue;
             }
 
+            // La connaissance innée (`agents.knowledge`, source `config`) est
+            // identique pour tous par construction : la compter rendrait le
+            // critère « une part commune avec ce pair » vrai pour toute paire,
+            // sans rien dire de leur histoire. Décision n°24 : l'affinité se
+            // mesure sur un vécu commun (observation, mémoire, message).
+            if (string.Equals(belief.Source, KnowledgeBuilder.InnateSource, StringComparison.Ordinal))
+            {
+                continue;
+            }
+
             if (other.Beliefs.TryGet(belief.Fact, out Belief? counterpart) && counterpart.Confidence >= 0.5)
             {
                 shared++;

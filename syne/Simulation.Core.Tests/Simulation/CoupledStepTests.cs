@@ -204,7 +204,11 @@ public sealed class CoupledStepTests
         IReadOnlyList<DecisionRecord> decisions = loop.Cognition.StepCoupled(currentTick: 11);
 
         DecisionRecord decision = Assert.Single(decisions, record => record.EntityId == 3);
-        Assert.Equal(DesireKind.SeekFood, decision.Chosen);
+        // La décision collective est SeekFood, et le planificateur (actif par
+        // défaut depuis ce lot) publie l'étape RÉELLEMENT exécutée : l'agent est
+        // déjà à portée du gisement cru, donc l'étape de poursuite est franchie
+        // et c'est la consommation sur place (Eat) qui part.
+        Assert.Equal(DesireKind.Eat, decision.Chosen);
         Assert.Contains(decision.Evidence!, evidence => evidence.Source == "group_consensus");
         Assert.Equal("node", decision.Target?.TargetType);
     }

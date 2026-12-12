@@ -275,6 +275,8 @@ public class AdrCognitivePrimitivesTests
     public void Primitives_AreBlocked_WhenInventoryIsDisabled()
     {
         var disabledOptions = ConfigLoader.LoadDefaults();
+        // Ablation : l'inventaire est actif par défaut (pile complète).
+        disabledOptions.Agents.Actions.Inventory.Enabled = false;
         var catalog = new ActionCatalog(disabledOptions.Agents.Actions);
         var executor = new ActionExecutor(_world, catalog, _stocks, disabledOptions);
         var disabledMind = new MindState(disabledOptions);

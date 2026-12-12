@@ -12,18 +12,36 @@ namespace Simulation.Core.Configuration;
 /// que tout agent sait au départ, sous <c>agents.knowledge</c>.
 /// </summary>
 /// <remarks>
-/// Désactivé par défaut : la trajectoire du scénario de référence reste
-/// <b>bit-à-bit identique</b> tant qu'aucune recette n'est déclarée (même
-/// doctrine que <c>agents.inventory.enabled</c> ou <c>agents.plans.enabled</c>).
-/// Le savoir des recettes appris par les livres relève de SYNE-224.
+/// <b>Active par défaut</b> (règle du projet : la pile complète est la
+/// configuration de référence). Le drapeau sert à <b>retirer</b> la capacité :
+/// <c>--disable knowledge</c>. Le savoir des recettes appris par les livres
+/// relève de SYNE-224.
 /// </remarks>
 public sealed class KnowledgeSettings
 {
     /// <summary>Active l'injection des recettes déclarées dans les croyances durables.</summary>
-    public bool Enabled { get; set; }
+    public bool Enabled { get; set; } = true;
 
-    /// <summary>Recettes connues au départ (identifiant unique).</summary>
-    public List<RecipeKnowledgeSettings> Recipes { get; set; } = [];
+    /// <summary>
+    /// Recettes connues au départ (identifiant unique). Les deux recettes de
+    /// référence des campagnes R1 sont déclarées pour que la section ne soit pas
+    /// une coquille vide : sans recette, l'activer n'injecterait rien.
+    /// </summary>
+    public List<RecipeKnowledgeSettings> Recipes { get; set; } =
+    [
+        new()
+        {
+            Id = "make_stone_head",
+            Inputs = [new() { Item = "stone", Quantity = 2 }],
+            Outputs = [new() { Item = "stone_head", Quantity = 1 }],
+        },
+        new()
+        {
+            Id = "craft_stone_pickaxe",
+            Inputs = [new() { Item = "stone_head", Quantity = 1 }],
+            Outputs = [new() { Item = "stone_pickaxe", Quantity = 1 }],
+        },
+    ];
 
     /// <summary>
     /// Un livre lu transmet les recettes qu'il déclare (SYNE-224) : les lignes

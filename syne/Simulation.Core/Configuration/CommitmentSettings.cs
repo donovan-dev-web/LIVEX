@@ -9,8 +9,11 @@ namespace Simulation.Core.Configuration;
 
 public sealed class CommitmentSettings
 {
-    /// <summary>Engagements actifs (D5).</summary>
-    public bool Enabled { get; set; }
+    /// <summary>
+    /// Engagements actifs (D5) — <b>vrais par défaut</b> (pile complète).
+    /// <c>--disable commitments</c> les retire.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
 
     /// <summary>Durée de validité d'un engagement : non honoré au-delà → Broken (expiryTick).</summary>
     public ulong ExpiryTicks { get; set; } = 100;

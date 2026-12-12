@@ -14,7 +14,7 @@
     }
   },
   "communication": {
-    "relayEnabled": false,
+    "relayEnabled": true,
     "maxSendsPerTick": 1,
     "maxReceivesPerTick": 1,
     "sendEnergyCost": 0,
@@ -27,16 +27,36 @@
       "socialDriftRate": 0.003,
       "curiosityDriftRate": 0.002
     },
+    "knowledge": {
+      "enabled": true
+    },
+    "planner": {
+      "enabled": true
+    },
     "actions": {
       "moveEnergyCost": 0.03,
       "restEnergyGain": 1.5,
       "restFatigueRecovery": 2,
+      "plans": { "enabled": true },
+      "inventory": { "enabled": true },
+      "salience": { "enabled": true },
+      "commitments": { "enabled": true },
       "catalog": {
         "entries": {
           "eat": { "energyRecovery": 2.0 },
           "drink": { "energyRecovery": 1.0 }
         }
       }
+    },
+    "desires": {
+      "instrumental": { "enabled": true }
     }
+  },
+  "groups": {
+    "coPresenceTrust": { "enabled": true }
+  },
+  "world": {
+    "seasons": { "enabled": true },
+    "territories": { "enabled": true }
   }
 }

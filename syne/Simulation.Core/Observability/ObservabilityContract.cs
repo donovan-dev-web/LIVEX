@@ -159,6 +159,16 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// pile complète par défaut → 0.20.0 (REV-73, 12 décembre 2026) :
+    /// **altération volontaire de trajectoire**. La configuration de référence
+    /// n'est plus un profil appauvri : `agents.knowledge` (avec ses deux recettes
+    /// de référence), `agents.planner`, `agents.actions.plans`, `inventory`,
+    /// `salience`, `commitments`, `agents.desires.instrumental`, `world.seasons`,
+    /// `world.territories`, `groups.coPresenceTrust` et
+    /// `communication.relayEnabled` sont actifs par défaut. Chaque section
+    /// s'éteint par <c>--disable section</c> (ablation mesurable). Empreinte de
+    /// perception de référence 0x61d66ce1d9143f2d → 0x1154163047aa036c.
+    ///
     /// arbitrage A0-3 (groupes) → 0.17.0 : **altération volontaire de trajectoire**
     /// (1) la décision collective n'est plus INJECTÉE dans l'utilité individuelle :
     /// la propagation SYNE-076 (`PropagateObjectives`, `GroupObjective`, bonus

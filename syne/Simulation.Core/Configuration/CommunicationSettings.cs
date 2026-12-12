@@ -40,8 +40,12 @@ public sealed class CommunicationSettings
     /// <summary>Portée effective de transmission d'une pulsation (50 u., valeur de référence REV-39).</summary>
     public int TransmissionRange { get; set; } = 50;
 
-    /// <summary>Relais entité-à-entité actif (SYNE-050) — neutralisé en calibration B1 avec les coûts énergétiques.</summary>
-    public bool RelayEnabled { get; set; } = false;
+    /// <summary>
+    /// Relais entité-à-entité actif (SYNE-050) — <b>vrai par défaut</b> depuis
+    /// REV-73 (pile complète) ; <c>--disable relay</c> le retire. Les coûts
+    /// énergétiques restent neutres : relayer ne coûte pas d'énergie par défaut.
+    /// </summary>
+    public bool RelayEnabled { get; set; } = true;
 
     /// <summary>Nombre maximal de sauts d'un message relayé (anti-boucle, borne de dégradation).</summary>
     public int MaxHops { get; set; } = 2;

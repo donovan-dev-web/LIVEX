@@ -220,7 +220,10 @@ public class SeasonTests
     [Fact]
     public void Loop_SeasonsDisabled_ProducesNoSeasonChange()
     {
-        SimulationLoop loop = Build(seed: 7, options: ConfigLoader.LoadDefaults());
+        // Ablation : le cycle est actif par défaut (REV-73).
+        SimulationOptions options = ConfigLoader.LoadDefaults();
+        options.World.Seasons.Enabled = false;
+        SimulationLoop loop = Build(seed: 7, options: options);
         loop.Run(200);
 
         Assert.False(loop.SeasonsEnabled);

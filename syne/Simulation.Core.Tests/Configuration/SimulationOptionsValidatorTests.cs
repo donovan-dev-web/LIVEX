@@ -190,15 +190,17 @@ public class SimulationOptionsValidatorTests
     }
 
     [Fact]
-    public void ObstacleLayout_WithoutEnabledFlag_IsRejected()
+    public void ObstacleLayout_WithoutEnabledFlag_IsAcceptedAndIgnored()
     {
+        // Ablation : `--disable obstacles` sur un profil qui déclare un layout
+        // (`full.json`) doit être valide — la section éteinte ignore son contenu.
         var options = ConfigLoader.LoadDefaults();
         options.World.ObstacleLayout =
         [
             new StaticObstacleSettings { Id = "maison-1", X = 100, Y = 100, Radius = 10 },
         ];
 
-        Assert.Contains(SimulationOptionsValidator.Validate(options), e => e.Contains("world.obstacles est false"));
+        Assert.Empty(SimulationOptionsValidator.Validate(options));
     }
 
     [Fact]

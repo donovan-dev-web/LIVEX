@@ -9,6 +9,9 @@ namespace Simulation.Core.Configuration;
 
 public sealed class PlansSettings
 {
-    /// <summary>Bibliothèque de plans active (D3).</summary>
-    public bool Enabled { get; set; }
+    /// <summary>
+    /// Bibliothèque de plans active (D3) — <b>vraie par défaut</b> (pile complète).
+    /// Le drapeau <c>--disable plans</c> la retire.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
 }

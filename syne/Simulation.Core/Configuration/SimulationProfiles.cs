@@ -64,8 +64,8 @@ public static class SimulationProfiles
     /// dépôt connu, V4 compétition sur gisement). Les réserves globales restent le
     /// **modèle baseline historique** — déclaré et testé séparément — pour la
     /// continuité des baselines ;</item>
-    /// <item>communication : coûts énergétiques neutres, relais coupé, 1 envoi /
-    /// 1 réception par tick (hérité de D1).</item>
+    /// <item>communication : coûts énergétiques neutres, relais actif (pile
+    /// complète depuis REV-73), 1 envoi / 1 réception par tick (hérité de D1).</item>
     /// </list>
     /// </remarks>
     public static SimulationOptions Reference()
@@ -82,7 +82,10 @@ public static class SimulationProfiles
         options.Resources.Food.DegradationTick = null;
         options.Resources.Water.Initial = 20_000;
         options.Resources.Water.RegenerationRate = 10;
-        options.Communication.RelayEnabled = false;
+        // Pile complète (REV-73) : le relais est actif. Il est déclaré ici
+        // explicitement parce que le chemin HTTP (`config ?? ReferenceJson()`)
+        // ne doit jamais dépendre d'un défaut qu'on pourrait oublier de recaler.
+        options.Communication.RelayEnabled = true;
         options.Communication.SendEnergyCost = 0;
         options.Communication.SendEnergyPayloadFactor = 0;
         options.Communication.ReceiveEnergyCost = 0;

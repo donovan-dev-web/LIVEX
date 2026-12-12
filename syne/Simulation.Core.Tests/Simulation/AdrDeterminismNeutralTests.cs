@@ -3,9 +3,9 @@
 
 // Projet : LIVEX (SYNE)
 // Auteur : CHARTRAIN Donovan
-// Rôle : Non-régression du jalon cognitifs (engineVersion 0.14.0) : avec les drapeaux D7/D8/D3/D5/D2 désactivés
-//        (défaut), la trajectoire bit-à-bit du scénario de référence est inchangée — le checksum 0x46769cfb11c8b3a7
-//        (pinné depuis la calibration D1, engineVersion 0.13.0) est conservé, seul le pin de version a bougé.
+// Rôle : Mécaniques cognitives optionnelles (D7/D8/D3/D5/D2) : elles sont actives par défaut depuis REV-73
+//        (pile complète). Ce fichier vérifie l'ABLATION — section éteinte, mécanisme inerte — et le fait que
+//        la version complète change bien la trajectoire par rapport à l'ablation.
 
 using System.Globalization;
 using System.Text;
@@ -21,12 +21,11 @@ using WorldType = Simulation.Core.World.PrismWorldAdapter;
 namespace Simulation.Core.Tests;
 
 /// <summary>
-/// Non-régression du jalon cognitifs (engineVersion 0.14.0) : avec les
-/// drapeaux D7/D8/D3/D5/D2 **désactivés** (défaut), la trajectoire bit-à-bit
-/// du scénario de référence est inchangée — le checksum 0x46769cfb11c8b3a7
-/// (pinné depuis la calibration D1, engineVersion 0.13.0) est conservé, seul
-/// le pin de version a bougé. Puis vérification que les drapeaux **activés**
-/// changent la trajectoire (les nouvelles mécaniques sont bien branchées).
+/// Mécaniques cognitives optionnelles (D7/D8/D3/D5/D2) : elles sont actives
+/// **par défaut** depuis REV-73 (la pile complète est la configuration de
+/// référence). L'ablation — section éteinte — doit les rendre **inertes**, et la
+/// version complète doit changer la trajectoire (preuve que les mécaniques sont
+/// bien branchées, et que le drapeau retire quelque chose de réel).
 /// </summary>
 public class AdrDeterminismNeutralTests
 {
@@ -83,14 +82,24 @@ public class AdrDeterminismNeutralTests
         return hash;
     }
 
-    [Fact]
-    public void FlagsDisabled_NewMechanicsStayInert()
+    /// <summary>Options de la pile complète privée des cinq mécaniques D2/D3/D5/D7/D8.</summary>
+    private static SimulationOptions Ablation()
     {
-        // Le checksum de référence du scénario (0x46769cfb11c8b3a7, pinné depuis
-        // la calibration D1) est conservé — assertion portée par
-        // DeterminismRegressionTests.GoldenChecksum_IsPinned. Ici : inertie
-        // comportementale des nouvelles mécaniques quand les drapeaux sont éteints.
-        SimulationLoop loop = BuildScenario(seed: 7);
+        SimulationOptions options = ConfigLoader.LoadDefaults();
+        options.Agents.Actions.Inventory.Enabled = false;
+        options.Agents.Actions.Plans.Enabled = false;
+        options.Agents.Actions.Salience.Enabled = false;
+        options.Agents.Actions.Commitments.Enabled = false;
+        options.Agents.Desires.Instrumental.Enabled = false;
+        return options;
+    }
+
+    [Fact]
+    public void Ablation_LeavesTheNewMechanicsInert()
+    {
+        // Sections éteintes : les mécaniques ne produisent ni inventaire, ni
+        // engagement, ni saillance, ni désir de manipulation.
+        SimulationLoop loop = BuildScenario(seed: 7, Ablation());
         RunLog(loop, ticks: 200);
 
         foreach (Simulation.Core.Entities.Entity entity in loop.World.Entities)
@@ -111,14 +120,8 @@ public class AdrDeterminismNeutralTests
     [Fact]
     public void FlagsEnabled_ChangesTrajectory()
     {
-        SimulationOptions enabled = ConfigLoader.LoadDefaults();
-        enabled.Agents.Actions.Inventory.Enabled = true;
-        enabled.Agents.Actions.Plans.Enabled = true;
-        enabled.Agents.Actions.Salience.Enabled = true;
-        enabled.Agents.Actions.Commitments.Enabled = true;
-
-        string enabledLog = RunLog(BuildScenario(seed: 7, enabled), ticks: 120);
-        string disabledLog = RunLog(BuildScenario(seed: 7), ticks: 120);
+        string enabledLog = RunLog(BuildScenario(seed: 7), ticks: 120);
+        string disabledLog = RunLog(BuildScenario(seed: 7, Ablation()), ticks: 120);
 
         Assert.NotEqual(Fnv1a(disabledLog), Fnv1a(enabledLog));
         // L'inventaire produit un état observable nouveau (poids porté > 0 dès
@@ -130,8 +133,6 @@ public class AdrDeterminismNeutralTests
     public void SameSeedAndFlags_RunIdentically()
     {
         SimulationOptions options = ConfigLoader.LoadDefaults();
-        options.Agents.Actions.Inventory.Enabled = true;
-        options.Agents.Actions.Plans.Enabled = true;
 
         string first = RunLog(BuildScenario(seed: 42, options), ticks: 100);
         string second = RunLog(BuildScenario(seed: 42, options), ticks: 100);

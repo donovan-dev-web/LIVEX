@@ -157,13 +157,18 @@ public class RecipeKnowledgeTests
     }
 
     [Fact]
-    public void RecipesWithoutEnabledKnowledge_AreRejectedByTheValidator()
+    public void RecipesOnDisabledKnowledge_AreIgnoredAndAccepted()
     {
+        // Doctrine de la pile complète : le drapeau RETIRE une capacité. Une
+        // section éteinte ignore son contenu au lieu de le refuser — sinon
+        // `--disable knowledge` serait invalide sur le profil par défaut, qui
+        // déclare ses deux recettes de référence.
         SimulationOptions options = OptionsWithRecipe(enabled: false);
 
         IReadOnlyList<string> errors = SimulationOptionsValidator.Validate(options);
 
-        Assert.Contains(errors, error => error.Contains("agents.knowledge.recipes est fourni alors que agents.knowledge.enabled est false", StringComparison.Ordinal));
+        Assert.DoesNotContain(errors, error => error.Contains("agents.knowledge", StringComparison.Ordinal));
+        Assert.Empty(new MindState(options).Beliefs.All);
     }
 
     [Fact]

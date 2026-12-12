@@ -67,7 +67,10 @@ public class RecipeKnowledgePersistenceTests
     [Fact]
     public void WithoutDeclaredKnowledge_NoDurableBeliefIsPersisted()
     {
+        // Ablation : la connaissance déclarée est active par défaut ; on la
+        // retire ici pour vérifier qu'aucune croyance durable n'apparaît alors.
         SimulationOptions options = new SimulationOptions();
+        options.Agents.Knowledge.Enabled = false;
         (SimulationLoop loop, Entity entity) = Build(options);
         loop.AdvanceOneTick();
 

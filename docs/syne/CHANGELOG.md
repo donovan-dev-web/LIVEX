@@ -9,6 +9,31 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Changed — **la pile complète par défaut (REV-73, 12 décembre 2026)** — engineVersion 0.20.0
+
+- **Onze sections allumées** : `agents.knowledge` (deux recettes de référence), `agents.planner`,
+  `agents.actions.plans`, `agents.actions.inventory`, `agents.actions.salience`,
+  `agents.actions.commitments`, `agents.desires.instrumental`, `world.seasons`,
+  `world.territories`, `groups.coPresenceTrust`, `communication.relayEnabled`. La règle du
+  projet s'applique partout : la référence est la pile complète, un drapeau ne fait que retirer.
+- **`--disable <sections>`** : douze valeurs, répétable, refus explicite d'une valeur inconnue.
+  `--disable inventory` retire aussi les désirs instrumentaux (stock sans contenant refusé).
+  `--no-production` reste l'alias de `--disable production`.
+- **`--simulation reference` fait ce qu'il annonce** : il applique `SimulationProfiles.Reference()`
+  comme base explicite, puis `--config` surcouche. Profil égal aux défauts (ADR-016) : aucune
+  trajectoire ne change.
+- **Trois sections restent éteintes, faute de fonction** : `world.events` (aucun consommateur),
+  `world.obstacles` (géométrie PRISM depuis SYNE-220 étape 3c), `world.books` (API sans appelant).
+- **Défauts corrigés** : l'affinité de groupe ne compte plus la connaissance innée (elle rendait
+  « part commune » vrai pour toute paire) ; le désir de production exige un exécutif de production
+  (couplé PRISM) et non un simple graphe de recettes ; les trois gardes de coquille du validateur
+  qui refusaient un contenu sur une section éteinte sont retirés (ils interdisaient l'ablation).
+- **Empreintes recalées** : perception `0x61d66ce1d9143f2d` → `0x1154163047aa036c` ;
+  `stateChecksum` CLI 100 agents × 200 ticks `0x9b1846106418c88b` (deux runs identiques) ;
+  avec `--disable salience`, `0x76d81287deaade07`. Déterminisme bit à bit conservé.
+- Suites SYNE **896/896** (647 Core, 249 Console). Rapport :
+  `docs/reviews/REV-73-PILE-COMPLETE-PAR-DEFAUT-2026-12-12.md`.
+
 ### Removed — **retraits du contrat d'observabilité 0.7.0 (11 décembre 2026)**
 
 - `readCount` dans `books[]` et `memberCount` dans `territories[]` : ils valaient `readers.Count` et `members.Count`, recalculables par le lecteur. Aucun autre champ n'est retiré. Doc : `docs/syne/API_CONTRACTS.md` §2.1.

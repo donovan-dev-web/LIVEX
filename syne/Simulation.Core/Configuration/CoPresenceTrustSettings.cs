@@ -13,12 +13,12 @@ namespace Simulation.Core.Configuration;
 /// fois par tick. La règle est <b>explicite et séparée</b> de la communication,
 /// pour qu'une campagne puisse l'étudier sans effet caché.
 /// <para>
-/// <b>Fausse par défaut</b> : aucun profil de référence ne l'allume, donc aucune
-/// empreinte dorée du projet n'est recalée par son existence. Les valeurs de
-/// <see cref="Radius"/>, <see cref="BonusPerTick"/> et <see cref="Ceiling"/> sont
-/// des <b>paramètres de campagne</b>, fixés et datés dans le protocole concerné
-/// (E1 en premier) — pas des défauts du moteur. Les valeurs portées ici ne
-/// servent qu'à une activation sans réglage.
+/// <b>Vraie par défaut</b> depuis REV-73 (règle du projet : la pile complète est
+/// la configuration de référence) ; <c>--disable co-presence</c> la retire. Les
+/// valeurs de <see cref="Radius"/>, <see cref="BonusPerTick"/> et
+/// <see cref="Ceiling"/> restent des <b>paramètres de campagne</b> : un protocole
+/// (E1) peut les fixer et les dater, le défaut n'est qu'une activation sans
+/// réglage.
 /// </para>
 /// <para>
 /// Motif : sans cette règle, un profil qui coupe la communication
@@ -30,10 +30,10 @@ namespace Simulation.Core.Configuration;
 public sealed class CoPresenceTrustSettings
 {
     /// <summary>
-    /// Active le bonus de co-présence. <b>Faux par défaut</b> : l'activer change la
-    /// trajectoire, c'est donc une décision de campagne visible dans le profil.
+    /// Active le bonus de co-présence. <b>Vrai par défaut</b> (pile complète) :
+    /// le drapeau <c>--disable co-presence</c> le retire.
     /// </summary>
-    public bool Enabled { get; set; }
+    public bool Enabled { get; set; } = true;
 
     /// <summary>
     /// Distance horizontale maximale, en blocs. Au-delà, aucune confiance n'est

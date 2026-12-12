@@ -4,12 +4,12 @@
 // Projet : LIVEX (SYNE)
 // Auteur : CHARTRAIN Donovan
 // Rôle : Audit BL-19 des primitives optionnelles (plans, inventory, commitments,
-//        salience, seasons, territories, books). Garde : aucune d'elles n'est
-//        active par défaut (ni dans les défauts intégrés, ni dans le profil de
-//        référence), et les primitives d'observation seule (territoires, livres)
-//        ne peuvent pas modifier une décision d'agent. L'audit statique de chaque
-//        primitive (lecture de son état propre ou d'une abstraction globale
-//        déclarée, jamais d'un état privé d'autrui) est consigné dans
+//        salience, seasons, territories, books). Garde : elles sont actives par
+//        défaut (règle de la pile complète, REV-73), et les primitives
+//        d'observation seule (territoires, livres) ne peuvent pas modifier une
+//        décision d'agent. L'audit statique de chaque primitive (lecture de son
+//        état propre ou d'une abstraction globale déclarée, jamais d'un état
+//        privé d'autrui) est consigné dans
 //        docs/realignment-evidence/BL19-OPTIONAL-PRIMITIVES-AUDIT.md.
 
 using System.Globalization;
@@ -25,11 +25,12 @@ using WorldType = Simulation.Core.World.PrismWorldAdapter;
 namespace Simulation.Core.Tests;
 
 /// <summary>
-/// Garde de l'audit BL-19 : les sept primitives optionnelles restent
-/// <b>désactivées par défaut</b> et les deux primitives purement observatrices
-/// (territoires, livres) ne modifient aucune décision. Elles ne peuvent donc pas
-/// réintroduire, sans décision explicite, une information globale dans la
-/// politique agentique.
+/// Garde de l'audit BL-19, retournée par REV-73 : les primitives optionnelles
+/// sont <b>activées par défaut</b> (la pile complète est la configuration de
+/// référence), et les deux primitives purement observatrices (territoires,
+/// livres) ne modifient aucune décision. L'audit garde aussi <b>l'ablation</b> :
+/// chaque section peut être retirée, et la retirer doit rendre son mécanisme
+/// inerte.
 /// </summary>
 public class OptionalPrimitivesAuditTests
 {
@@ -64,26 +65,100 @@ public class OptionalPrimitivesAuditTests
         return log.ToString();
     }
 
-    private static void AssertAllOptionalPrimitivesOff(SimulationOptions options)
+    /// <summary>
+    /// Sections actives par défaut après REV-73 (pile complète). <c>world.books</c>
+    /// et <c>world.events</c> restent hors de cette liste : le premier est une API
+    /// sans appelant en run, le second n'a aucun consommateur — ils ne s'allument
+    /// pas tant qu'une fonction n'existe pas.
+    /// </summary>
+    private static void AssertCapabilityDefaultsOn(SimulationOptions options)
     {
-        Assert.False(options.Agents.Actions.Plans.Enabled, "plans doit être désactivé par défaut");
-        Assert.False(options.Agents.Actions.Inventory.Enabled, "inventory doit être désactivé par défaut");
-        Assert.False(options.Agents.Actions.Salience.Enabled, "salience doit être désactivé par défaut");
-        Assert.False(options.Agents.Actions.Commitments.Enabled, "commitments doit être désactivé par défaut");
-        Assert.False(options.World.Seasons.Enabled, "seasons doit être désactivé par défaut");
-        Assert.False(options.World.Territories.Enabled, "territories doit être désactivé par défaut");
-        Assert.False(options.World.Books.Enabled, "books doit être désactivé par défaut");
+        Assert.True(options.Agents.Actions.Plans.Enabled, "plans est actif par défaut");
+        Assert.True(options.Agents.Actions.Inventory.Enabled, "inventory est actif par défaut");
+        Assert.True(options.Agents.Actions.Salience.Enabled, "salience est actif par défaut");
+        Assert.True(options.Agents.Actions.Commitments.Enabled, "commitments est actif par défaut");
+        Assert.True(options.World.Seasons.Enabled, "seasons est actif par défaut");
+        Assert.True(options.World.Territories.Enabled, "territories est actif par défaut");
+        Assert.False(options.World.Books.Enabled, "books reste éteint : aucune action ne l'appelle");
+        Assert.False(options.World.Events, "world.events reste éteint : aucun consommateur");
     }
 
     [Fact]
-    public void Defaults_DisableAllOptionalPrimitives()
+    public void Defaults_EnableEveryFunctionalCapability()
     {
         // Défauts intégrés : c'est la base de tout run sans surcouche.
-        AssertAllOptionalPrimitivesOff(ConfigLoader.LoadDefaults());
+        AssertCapabilityDefaultsOn(ConfigLoader.LoadDefaults());
 
-        // Profil de référence rejoué explicitement (chemin HTTP/Launcher) : il ne
-        // doit pas activer silencieusement une primitive optionnelle.
-        AssertAllOptionalPrimitivesOff(SimulationProfiles.Reference());
+        // Profil de référence rejoué explicitement (chemin HTTP/Launcher) : même
+        // pile complète, sinon deux configurations de référence coexisteraient.
+        AssertCapabilityDefaultsOn(SimulationProfiles.Reference());
+    }
+
+    [Fact]
+    public void Ablation_TurnsEachCapabilityOff()
+    {
+        // Le drapeau n'a de sens que s'il retire vraiment la capacité : la même
+        // graine, avec une section éteinte, doit rendre une trajectoire différente
+        // dès qu'un mécanisme de décision est concerné.
+        SimulationOptions full = ConfigLoader.LoadDefaults();
+        string baseline = DecisionLog(BuildScenario(seed: 7, full), ticks: 120);
+
+        foreach (string section in new[] { "inventory", "salience", "commitments" })
+        {
+            SimulationOptions ablated = ConfigLoader.LoadDefaults();
+            switch (section)
+            {
+                case "inventory":
+                    ablated.Agents.Actions.Inventory.Enabled = false;
+                    break;
+                case "salience":
+                    ablated.Agents.Actions.Salience.Enabled = false;
+                    break;
+                case "commitments":
+                    ablated.Agents.Actions.Commitments.Enabled = false;
+                    break;
+            }
+
+            SimulationLoop loop = BuildScenario(seed: 7, ablated);
+            for (int tick = 1; tick <= 120; tick++)
+            {
+                loop.AdvanceOneTick();
+            }
+
+            // L'ablation se prouve sur le MÉCANISME, pas seulement sur la
+            // trajectoire : l'inventaire retiré n'existe plus (REV-41 notait déjà
+            // qu'il ne changeait aucune décision du scénario de référence), et la
+            // saillance retirée ne produit plus de score.
+            if (section == "inventory")
+            {
+                foreach (Entity entity in loop.World.Entities)
+                {
+                    Assert.Null(loop.Cognition.MindOf(entity.Id.Value).Inventory);
+                }
+            }
+
+            if (section == "salience")
+            {
+                foreach (Entity entity in loop.World.Entities)
+                {
+                    Assert.Equal(0.0, loop.Cognition.MindOf(entity.Id.Value).LastSalienceScore, 10);
+                }
+            }
+
+            if (section == "commitments")
+            {
+                foreach (Entity entity in loop.World.Entities)
+                {
+                    Assert.Empty(loop.Cognition.MindOf(entity.Id.Value).Commitments);
+                }
+            }
+        }
+
+        // La saillance retirée change aussi la trajectoire observable : elle décide
+        // quand délibérer, donc quand l'intention est conservée ou re-tirée.
+        SimulationOptions noSalience = ConfigLoader.LoadDefaults();
+        noSalience.Agents.Actions.Salience.Enabled = false;
+        Assert.NotEqual(baseline, DecisionLog(BuildScenario(seed: 7, noSalience), ticks: 120));
     }
 
     [Fact]

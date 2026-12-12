@@ -94,11 +94,10 @@ phase P9 restent **0 tirage PRNG** et **neutres par défaut** :
   demande le tick suivant (`NextTickAfterRestore`).
 - **Persistance additive** : la mémoire spatiale (SYNE-221) n'est écrite que
   quand elle est non vide, une croyance durable porte un drapeau `durable`
-  absent quand il est faux, et les sections `agents.knowledge`,
-  `agents.planner`, `agents.desires.instrumental` sont **désactivées par défaut**
-  — les empreintes des runs locaux restent donc **inchangées**, et
-  `DeterminismRegressionTests` / `Ph10DeterminismBaselineTests` continuent
-  d'épingler `0x27fad50065d8c4a4` et `0x072a488aa18c05eb`.
+  absent quand il est faux. Les valeurs `0x27fad50065d8c4a4` et
+  `0x072a488aa18c05eb` citées ici étaient celles du jalon U8 : elles ont bougé
+  depuis (voir le jalon pile complète, engineVersion 0.20.0, et ses prédécesseurs
+  ci-dessous).
 - **Planificateur** (SYNE-223, ADR-019) : plan = fonction pure de l'intention, de
   la cible crue et de l'issue d'action ; avancement sur arrivée à portée
   d'interaction ; invalidation sur `Blocked` seulement ; plans **transitoires**
@@ -156,6 +155,27 @@ assumés, même commit que l'ADR (procédure §7) :
 | :-- | :-- | :-- | :-- |
 | Golden de perception (25 entités, 200 ticks, seed 12345) | `0x46769cfb11c8b3a7` | `0xf4aaa2733e491935` | `DeterminismRegressionTests.GoldenChecksum_IsPinned`, `TickBudgetTests.GoldenChecksum_IsUnaffectedByInstrumentation`, `ObservabilityNonIntrusionTests` |
 | Baseline d'état complet (25 entités, 200 ticks, seed 12345) | `0xe62395429b50b7c1` | `0x954b8e0e70c0af5f` | `Ph10DeterminismBaselineTests.FullPipeline_StateBaseline_IsPinned` |
+
+**Jalon pile complète par défaut (engineVersion 0.20.0, REV-73, 12 décembre 2026)** :
+la configuration de référence n'est plus un profil appauvri. `agents.knowledge`,
+`agents.planner`, `agents.actions.plans`, `inventory`, `salience`, `commitments`,
+`agents.desires.instrumental`, `world.seasons`, `world.territories`,
+`groups.coPresenceTrust` et `communication.relayEnabled` sont actifs par défaut.
+C'est une **altération volontaire de trajectoire** : checksums re-calés et assumés
+dans le même commit que le rapport.
+
+| Empreinte | Avant (0.19.0) | Après (0.20.0) | Test épinglé |
+| :-- | :-- | :-- | :-- |
+| Golden de perception (25 entités, 200 ticks, seed 12345) | `0x61d66ce1d9143f2d` | `0x1154163047aa036c` | `ObservabilityNonIntrusionTests.PlainRun_StillReproducesThePinnedPerceptionChecksum` |
+
+Cause mesurée : la **saillance** décide désormais quand délibérer (une intention
+est re-tenue au lieu d'être retirée à chaque tick), et les **désirs instrumentaux**
+ajoutent un candidat de constitution de stock porté par l'inventaire actif. Le
+déterminisme bit-à-bit reste vrai : deux exécutions de la même graine rendent
+`0x1154163047aa036c` (`CapabilityAblationTests`, `FullPipeline_SameSeed_…`).
+Ablation mesurée sur un run CLI de 100 agents × 200 ticks, graine 12345 :
+`0x9b1846106418c88b` pour la pile complète, `0x76d81287deaade07` avec
+`--disable salience` — deux exécutions rendent la même empreinte dans chaque cas.
 
 Cause isolée et vérifiée : cette fois le recalage porte sur les **défauts** (et non
 sur le profil), donc le scénario de référence du test — construit avec

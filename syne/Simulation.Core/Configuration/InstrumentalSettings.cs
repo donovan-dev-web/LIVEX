@@ -15,9 +15,9 @@ namespace Simulation.Core.Configuration;
 /// </summary>
 /// <remarks>
 /// <para>
-/// Désactivé par défaut : la trajectoire du scénario de référence reste
-/// <b>bit-à-bit identique</b> (même doctrine que <c>agents.planner</c>,
-/// <c>agents.knowledge</c> ou <c>agents.actions.inventory</c>).
+/// <b>Actif par défaut</b> (règle du projet : la pile complète est la
+/// configuration de référence), et il exige l'inventaire — le validateur refuse
+/// un stock sans contenant. Le drapeau <c>--disable instrumental</c> le retire.
 /// </para>
 /// <para>
 /// Le moyen n'invente aucun vocabulaire d'action : l'agent <b>va</b> vers une
@@ -28,8 +28,8 @@ namespace Simulation.Core.Configuration;
 /// </remarks>
 public sealed class InstrumentalSettings
 {
-    /// <summary>Active les désirs instrumentaux (faux par défaut : pin de référence).</summary>
-    public bool Enabled { get; set; }
+    /// <summary>Active les désirs instrumentaux (vrai par défaut : pile complète).</summary>
+    public bool Enabled { get; set; } = true;
 
     /// <summary>
     /// Horizon d'anticipation en ticks : l'agent se met en quête d'un stock quand

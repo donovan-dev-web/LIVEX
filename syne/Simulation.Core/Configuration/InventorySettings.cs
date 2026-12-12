@@ -9,8 +9,11 @@ namespace Simulation.Core.Configuration;
 
 public sealed class InventorySettings
 {
-    /// <summary>Inventaire actif (D8) — les primitives Take/Give/Trade opèrent dessus.</summary>
-    public bool Enabled { get; set; }
+    /// <summary>
+    /// Inventaire actif (D8) — les primitives Take/Give/Trade opèrent dessus.
+    /// <b>Vrai par défaut</b> (pile complète) ; <c>--disable inventory</c> le retire.
+    /// </summary>
+    public bool Enabled { get; set; } = true;
 
     /// <summary>Capacité de poids par entité (capacitePoids — défaut posé, calibrable).</summary>
     public double CapacityWeight { get; set; } = 20.0;

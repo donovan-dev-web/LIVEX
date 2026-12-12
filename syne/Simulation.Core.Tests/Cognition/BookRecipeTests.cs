@@ -27,6 +27,9 @@ public class BookRecipeTests
         var options = new SimulationOptions();
         options.World.Books.Enabled = true;
         options.Agents.Knowledge.LearnFromBooks = learnFromBooks;
+        // Les recettes de référence du défaut ne doivent pas se mêler au savoir
+        // appris : ces tests isolent ce qu'un livre enseigne.
+        options.Agents.Knowledge.Recipes.Clear();
         return options;
     }
 
