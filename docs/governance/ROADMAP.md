@@ -255,8 +255,26 @@ Chaque lot renvoie au relevé détaillé, qui nomme la page, la phrase fautive e
 | **G6-06** | À l'arrêt d'une simulation, tout plante et le Launcher se ferme. | Bloquant | Corrigé le 12 décembre 2026 | §10.1, `ViewerControlServer`, `OrchestrationFacade` |
 | **G6-07** | Le viewer n'a pas d'icône dans la barre des tâches alors que l'icône existe dans le dépôt. | Modéré | Corrigé le 12 décembre 2026 | §10.1, `Prism.Viewer.csproj` |
 | **G6-08** | Une passe d'audit UI/UX et design pour un vrai produit V2. | À ouvrir | Lot ouvert, hors correction de recette | Lot S7 (§8.2) ; rapport à produire |
+| **G6-09** | Parcours utilisateur et problème de fond du Launcher. | À qualifier en début de phase | À ouvrir après G6-08 | §10.2 ; lot S7 (§8.2) |
 
 **Détail des corrections** : [rapport de correction G6](../reviews/REV-71-RECETTE-G6-CORRECTIONS-2026-12-12.md).
+
+### 10.2 G6-09 — Parcours utilisateur et problème de fond du Launcher
+
+**Origine** : demande du propriétaire après la lecture des constats de recette. Ce sujet s'étudie
+comme une **phase à part, après l'audit UI/UX (G6-08 / lot S7)**, et ne se traite pas maintenant :
+l'audit UI/UX corrigera peut-être déjà une partie des défauts de parcours.
+
+**Questions à instruire, sans réponse décidée d'avance :**
+
+- ce que l'utilisateur fait au lancement, et ce que l'application lui propose à ce moment-là ;
+- ce que la configuration par défaut implique réellement pour lui (profil, population, graine,
+  pack, mode de démarrage) ;
+- la cohérence entre la carte PRISM de l'accueil, le sélecteur *Hôte* / *Hôte + viewer* de
+  l'écran PRISM, et ce qui se passe une fois la pile lancée.
+
+**Gravité** : à qualifier en début de phase. **État** : à ouvrir après G6-08. Aucune ligne de code,
+ni d'interface, n'est modifiée par la seule inscription de ce point.
 
 ### 10.1 Ce que la correction a changé, et ce qu'elle n'a pas changé
 
@@ -285,3 +303,4 @@ Chaque lot renvoie au relevé détaillé, qui nomme la page, la phrase fautive e
 | 9 décembre 2026 | Ajout de la phase de nettoyage (section 9, devenue section 8) | Décisions du propriétaire du 9 décembre 2026 et inventaire factuel du même jour (§8.1) |
 | 9 décembre 2026 | Décisions D1 à D5 et inversion des phases : nettoyage (§8) avant site (§9, dernière étape) | Arbitrages du propriétaire du 9 décembre 2026 : ordre des phases, `stash@{0}` abandonné, deux composants PRISM conservés (host et viewer), profil `full` défini, module nommé PRISM |
 | 12 décembre 2026 | Ajout de la section 10 « G6 — constats de recette » (G6-01 à G6-08) | Les huit constats du propriétaire après la recette G6 sur machine neuve ; aucun point omis, chacun avec identifiant, gravité, état et renvoi |
+| 12 décembre 2026 | Ajout de G6-09 « Parcours utilisateur et problème de fond du Launcher » (§10 et §10.2) | Demande du propriétaire : étudier ce sujet comme une phase à part, après l'audit UI/UX (G6-08 / lot S7), et non maintenant |
