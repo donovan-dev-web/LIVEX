@@ -181,7 +181,7 @@ Publier une information de plus dans le flux d'observation, pour qu'un consommat
 | 4 | L'émetteur, dans `prism/Prism.Host/Ticking/` (dossier de `prism/Prism.Host/Ticking/MacroActionTickPhase.cs`) | Le motif existant est `prism/Prism.Host/Ticking/MacroActionTickPhase.cs:363` pour `macro_step_completed`, `:129` pour `macro_stalled` |
 | 5 | `prism/Prism.Host/Hosting/PrismHostRuntime.cs:722` | Le dispatch refuse une commande absente de `CommandKinds.All` : la liste et le dispatch doivent rester d'accord |
 | 6 | `prism/Prism.Core/Perception/PerceptionSystem.cs` | Si le champ entre dans l'observation de soi : c'est le système qui produit l'état perçu par l'agent (position, inventaire, abri, site d'abri, bonus de récupération). Un champ ajouté ici change ce que l'agent croit de lui-même |
-| 7 | Le consommateur côté SYNE | `syne/Simulation.Core/Cognition/CognitionPipeline.Observation.cs` mappe l'observation vers les croyances. C'est ici que le champ entre dans la cognition |
+| 7 | Le consommateur côté SYNE — **conditionnel** | `syne/Simulation.Console/Integration/PrismObservationMapper.cs` traduit l'enveloppe, `syne/Simulation.Core/Cognition/CognitionPipeline.Observation.cs` range le fait en croyance. Ce geste ne se fait que si la condition de § 3bis est remplie ; sinon la clé entre dans le tableau de § 3ter comme « non consommée », avec sa raison |
 | 8 | Le consommateur côté viewer | `prism/Prism.Viewer/ViewerEntityStore.cs:176` pour un événement affiché |
 | 9 | `prism/Prism.Contracts/ProtocolVersion.cs:7` | **Ne pas bumper ici.** La version du contrat a une seule autorité : `docs/prism/CONTRAT-VERSIONS.md`. Un ajout de champ facultatif est un changement MINOR du document ; l'alignement du fil (`ProtocolVersion.Current`) se fait **dans le même changement que PRISM-144**, jamais champ par champ |
 | 10 | `docs/prism/API_CONTRACTS.md` | La section concernée, la version, la date, la ligne du journal des changements du contrat |
@@ -189,11 +189,55 @@ Publier une information de plus dans le flux d'observation, pour qu'un consommat
 | 12 | `docs/echos/METRICS_DICTIONARY.md` | Décrire la métrique conservée : libellé, unité, plage, fenêtre, provenance. **V2 : l'analyse est hors périmètre** ; on décrit ce qui est stocké pour que la V3 puisse l'analyser |
 | 13 | `docs/echos/API_REST.md` | Si le champ ouvre une route de lecture, la documenter. Une route d'analyse n'ouvre qu'en V3 |
 
+### 3bis. Trois gestes obligatoires, un quatrième conditionnel
+
+Ajouter un élément d'observation demande **trois gestes obligatoires** :
+
+1. l'**émettre** dans `prism/Prism.Core/Perception/PerceptionSystem.cs`, ou dans le système qui remplit `SelfObservation` ;
+2. le **décrire** dans `docs/prism/API_CONTRACTS.md` § 5.1 ;
+3. l'**ajouter au schéma** `docs/prism/schemas/observation-envelope.schema.json`.
+
+Le quatrième — **le consommer côté SYNE** — est **conditionnel**. Il se fait quand un consommateur peut en faire quelque chose sans qu'on lui invente une règle. La condition tient en deux questions, et il faut deux « oui » :
+
+1. **Le fait manque-t-il à SYNE, ou est-il plus frais que sa source locale ?** Si SYNE produit déjà l'information, la clé est un doublon : son propre ordre de déplacement, son propre temps, sa propre décision. Un consommateur n'y trouverait rien de neuf.
+2. **Se rattache-t-il à un objet que SYNE connaît déjà ?** Un identifiant qu'il a lui-même émis, une case qu'il croit, une entité qu'il perçoit, un concept qu'il modélise. Sans ce rattachement, il n'y a rien à comparer et rien à décider : la clé serait rangée et jamais lue.
+
+**L'exemple, et il est récent : `self.lastToolUse` (PRISM-147, 12 décembre 2026).** La clé est émise (`AgentBody.LastToolUse`), décrite au § 5.1, présente au schéma, et **non consommée**. Pourquoi : elle porte `{toolItemTypeId, tick}` et **aucun `commandId`**. SYNE envoie ses ordres avec un identifiant de sa fabrication (`syne:<tick>:<agent>:<kind>`) ; sans cet identifiant dans la clé, il ne peut pas dire lequel de **ses** ordres a pris cet outil. Un consommateur écrirait « un outil a servi au tick N », un fait que ni un désir, ni un planner, ni une priorité ne lit — exactement le code mort qu'une recette à quatre gestes fabrique. **Trois gestes ont suffi, et c'est le bon compte.**
+
+**Le contre-exemple, pour la même période.** `self.sheltered`, `self.shelterSiteId` et `self.fatigueRecoveryBonusPermille` ont un consommateur commun : la croyance `structure-<siteId>` (`PrismObservationMapper.TryMapStructureUse`). Trois clés, un seul consommateur, parce que chacune dit à SYNE quelque chose qu'il ne sait pas : qu'il est abrité, sous quel toit, et avec quel bonus de récupération.
+
+**Le tableau de § 3ter se tient à la main, et il n'y a pas de contrôle automatique.** `scripts/check_docs.py` compare des chemins, des renvois et des sources uniques ; il ne sait pas comparer une promesse de documentation à un consommateur de code. Un contrôle de ce genre coûterait cher en CI et se tromperait souvent. La ligne fausse se corrige au moment où on la voit fausse.
+
+### 3ter. L'état de chaque élément du contrat d'observation
+
+Quatorze éléments : neuf dans `self`, cinq genres d'entrée dans `changes[]`. **Dix sont consommés par SYNE, quatre ne le sont pas** — et chaque absence a sa raison. Une clé déclarée et non consommée n'est pas une faute : c'est un état, écrit ici une fois pour toutes.
+
+| Élément | Émetteur | Consommateur SYNE | État |
+| :-- | :-- | :-- | :-- |
+| `self.position` | `PerceptionSystem.SelfObservation`, rempli par `AgentLifecycleSystem.ObserveAgents` | `PrismWorldSynchronizer.Apply` (position autoritaire) et `TryReadSelfFeet` (case des pieds) | **Consommé** |
+| `self.inventory[]` | idem | `PrismObservationMapper.ToCarriedItemIds` et `ToCarriedQuantities` → `ApplyExternalInventory` (SYNE-223) | **Consommé** |
+| `self.sheltered` | `StructureEffectConsumer.QueryShelter`, appelé par `ObserveAgents` | `PrismObservationMapper.TryMapStructureUse` → croyance `structure-<siteId>` (SYNE-222) | **Consommé** |
+| `self.shelterSiteId` | idem | idem | **Consommé** |
+| `self.fatigueRecoveryBonusPermille` | idem | idem, en attribut `shelterBonusPermille` | **Consommé** |
+| `self.onPath` | `AgentLifecycleSystem`, ordre de déplacement en cours | aucun | **Non consommé** : SYNE a émis cet ordre lui-même, il le connaît déjà ; un consommateur rangerait un doublon |
+| `self.night` | `AgentPerceptionTickPhase`, `CalendarSnapshot.IsNight` | aucun | **Non consommé** : aucune règle de SYNE ne dépend du jour ou de la nuit (`SimulationClock` ne donne qu'une échelle de temps) |
+| `self.masteries` | `MasterySystem.Snapshot()`, une passe par tick | aucun | **Non consommé** : SYNE n'a aucune notion de maîtrise (aucune occurrence de `maîtrise` ni de `mastery` dans `syne/`) |
+| `self.lastToolUse` | `AgentBody.LastToolUse`, depuis PRISM-147 | aucun | **Non consommé** : la clé ne porte pas de `commandId`, donc SYNE ne peut pas la rattacher à l'ordre qui a pris l'outil (§ 3bis) |
+| `changes[]` — `Block` | `PerceptionSystem.AddColumnBlocks` | obstacle (`PrismObservationMapper.MapEntry`) et cible de gisement (`TryMapResourceNode`) | **Consommé** |
+| `changes[]` — `GroundItem` | `PerceptionSystem.AddNearbyGroundItems` | `node` : libellé, quantité, cible de nourriture | **Consommé** |
+| `changes[]` — `Agent` (dont `engagement`) | `PerceptionSystem.AddNearbyAgents`, `AgentLifecycleSystem.EngagementFor` | croyance `entity-<id>` pour la position, croyance `activity` pour l'engagement | **Consommé** (croyance seulement, voir la note) |
+| `changes[]` — `RegionSummary` | `PerceptionSystem.AddRegionSummaries` | `PrismObservationMapper.ToSpatialChunks` → mémoire spatiale par chunk (SYNE-221) | **Consommé** |
+| `changes[]` — `ConstructionSite` | `PerceptionSystem.AddNearbyConstructionSites` | croyances `site-<id>` : état et avancement (SYNE-222) | **Consommé** |
+
+**Compte : 14 éléments, 10 consommés, 4 non consommés** (`onPath`, `night`, `masteries`, `lastToolUse`). Les quatre sont dans `self` ; les cinq genres de `changes[]` sont tous consommés.
+
+**Ce que « consommé » ne dit pas.** Remplir une croyance ne prouve pas qu'une décision la lit. La croyance `activity`, écrite depuis `engagement`, est relue par `ContentionCost.FreshestOccupationAge` (une fonction testée, sans appelant de production) et par la console ; aucun planner, désir ni priorité ne la lit. C'est l'état assumé depuis REV-60, pas un oubli.
+
 ### 4. Points de vigilance
 
-- **Le fil et le document ne sont pas au même numéro.** `ProtocolVersion.Current` vaut `1.0.0`, le document est en `1.1.0` : c'est PRISM-144, encore ouverte. Ne pas empiler un troisième numéro.
+- **Le fil et le document disent le même numéro.** `ProtocolVersion.Current` vaut `1.2.0`, comme le document (en-tête, § 8 et journal de `docs/prism/API_CONTRACTS.md`) : PRISM-144 est fermé. Le numéro s'écrit dans `docs/prism/CONTRAT-VERSIONS.md` et se propage dans le même changement ; ne pas empiler un numéro de plus.
 - **Une commande sans schéma casse la matrice.** `prism/Prism.Contracts/CommandKinds.cs` porte le commentaire : la liste est partagée par le dispatch, le schéma publié et les tests. Ajouter un kind sans son cas de matrice fait échouer `CommandMatrixContractTests`.
-- **L'état de soi tient en neuf éléments, et le contrat dit les neuf.** `position`, `inventory`, `sheltered`, `shelterSiteId`, `fatigueRecoveryBonusPermille`, `onPath`, `night`, `masteries` et `lastToolUse` (`prism/Prism.Core/Perception/PerceptionSystem.cs:136-163`) : c'est ce que le contrat décrit (`docs/prism/API_CONTRACTS.md` § 5.1) et ce que le host émet depuis PRISM-147 (fermé le 12 décembre 2026). **Deux éléments sont facultatifs, et pour deux raisons différentes** : `masteries` manque seulement quand l'hôte tourne sans système de maîtrise (« non publié »), `lastToolUse` manque tant qu'aucune action réussie n'a pris d'outil (« rien à dire encore »). **L'outil en main n'est pas émis** : le noyau n'a pas d'état « outil tenu », il choisit le meilleur outil porté au moment de l'action — c'est une décision de conception, pas un raccordement. `lastToolUse` est un fait passé, pas un état présent. **Ajouter une clé demande quatre gestes** : l'émettre dans `PerceptionSystem`, la décrire dans `API_CONTRACTS.md` § 5.1, l'ajouter au schéma `docs/prism/schemas/observation-envelope.schema.json`, et la consommer côté SYNE. Sans les quatre, la clé est morte.
+- **L'état de soi tient en neuf éléments, et le contrat dit les neuf.** `position`, `inventory`, `sheltered`, `shelterSiteId`, `fatigueRecoveryBonusPermille`, `onPath`, `night`, `masteries` et `lastToolUse` (`prism/Prism.Core/Perception/PerceptionSystem.cs:136-163`) : c'est ce que le contrat décrit (`docs/prism/API_CONTRACTS.md` § 5.1) et ce que le host émet depuis PRISM-147 (fermé le 12 décembre 2026). **Deux éléments sont facultatifs, et pour deux raisons différentes** : `masteries` manque seulement quand l'hôte tourne sans système de maîtrise (« non publié »), `lastToolUse` manque tant qu'aucune action réussie n'a pris d'outil (« rien à dire encore »). **L'outil en main n'est pas émis** : le noyau n'a pas d'état « outil tenu », il choisit le meilleur outil porté au moment de l'action — c'est une décision de conception, pas un raccordement. `lastToolUse` est un fait passé, pas un état présent. **Ajouter une clé demande trois gestes obligatoires et un quatrième conditionnel** : l'émettre dans `PerceptionSystem`, la décrire dans `API_CONTRACTS.md` § 5.1, l'ajouter au schéma `docs/prism/schemas/observation-envelope.schema.json` — puis, **seulement si** la condition de § 3bis est remplie, la consommer côté SYNE. `self.lastToolUse` est l'exemple d'une clé qui s'arrête aux trois : la consommer aurait écrit un fait que personne ne lit.
 - **Le viewer n'est pas la source.** Il affiche ce que le host publie ; ne pas y calculer une valeur absente du flux.
 - **Un champ non ingéré casse la chaîne en silence.** Publier, consommer et afficher ne suffit pas : si ECHOS n'ingère pas le champ, il est perdu à la fin du run. Le run aura l'air complet, et la donnée manquera. C'est l'oubli le plus coûteux de cette recette.
 - **L'analyse est hors périmètre V2.** Toute la partie analyse d'ECHOS est mise de côté : la refonte est décidée pour la V3 (`docs/echos/ROADMAP.md` § 2 bis). Concrètement, un champ ajouté aujourd'hui s'arrête à l'ingestion et au stockage. Il ne produit ni métrique, ni corrélation, ni écran. La V2 doit donc **émettre et conserver** ce que la V3 analysera — sinon la V3 sera aveugle sur la question, sans moyen de revenir en arrière.
@@ -463,7 +507,7 @@ Aucun sur les empreintes de run : distribuer ne change pas la simulation. Un cha
 
 ## Vérifier avant d'envoyer
 
-1. La clé ou le kind ajouté est lu quelque part : cherche son nom dans le code, pas seulement dans la doc.
+1. La clé ou le kind ajouté est émis et décrit. Si aucun consommateur ne peut le lire aujourd'hui, le tableau de R3 § 3ter dit pourquoi — et cette ligne compte autant qu'un consommateur.
 2. Le test qui couvre le changement passe.
 3. La page de référence du composant porte la ligne correspondante.
 4. Le `CHANGELOG` dit ce qui change pour un lecteur, pas pour un auteur.
