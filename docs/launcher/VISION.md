@@ -58,7 +58,7 @@ et PRISM sont deux usages différents de ce moteur pour des objectifs différent
 | Mode | Composant | Objectif | Nature du flux | Sortie |
 | :-- | :-- | :-- | :-- | :-- |
 | **Analyse** | ECHOS | Comprendre, mesurer, comparer, calibrer | Durable, post-run, reproductible | Campagnes analysées, rapports, métriques |
-| **Immersion** | PRISM | Observer, explorer, vivre le monde | Immédiat, temps réel, non reproductible | Représentation interactive |
+| **Immersion** | PRISM | Observer, explorer, vivre le monde | Rendu d'une session ; hors du périmètre de reproductibilité des runs | Représentation interactive |
 
 Ces deux modes sont **de poids égal**, et s'inscrivent dans une **matrice à deux
 axes** : un mode d'usage — analyse pur, analyse et télémétrie, immersif, expérience,

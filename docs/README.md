@@ -10,12 +10,20 @@
 Cette page distingue les documents de référence actuels des spécifications
 historiques conservées pour leur valeur d'archive.
 
+## Par où commencer
+
+| Vous voulez… | Lire… |
+|:--|:--|
+| Comprendre le projet | [`../README.md`](../README.md), puis [`presentation/VISION.md`](presentation/VISION.md) (essai) et [`presentation/FAQ.md`](presentation/FAQ.md) |
+| Installer et lancer | [`installer/GUIDE-UTILISATEUR.md`](installer/GUIDE-UTILISATEUR.md), [`INSTALLATION.md`](INSTALLATION.md) |
+| Vérifier une version ou un relevé | [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md) |
+| Contribuer | [`../CONTRIBUTING.md`](../CONTRIBUTING.md), [`NAMING_CONVENTIONS.md`](NAMING_CONVENTIONS.md) |
+
 ## Structure
 
 ```text
 docs/
 ├── captures/         # Captures d'écran de présentation
-├── codebase/         # Cartographie interactive des fichiers, symboles et relations
 ├── presentation/     # Vision, FAQ, glossaire, périmètre éthique
 ├── governance/       # Feuille de route, état du dépôt, gitflow, plan de refonte
 ├── reviews/          # Revues transverses, risques et propositions de backlog
