@@ -18,6 +18,10 @@ Une remarque sur la granularité, avant les familles d'observables. Ce que je pe
 
 Cette dépendance est une limite, pas un défaut. Un monde qui publierait tout à chaque tick serait illisible et coûteux ; un monde qui ne publierait que des moyennes rendrait les événements invisibles. Le dispositif choisit un compromis, le publie, et le lecteur doit savoir lequel il regarde.
 
+Lire ces observables sans surinterpréter exige ce contexte, à chaque fois. Toute capture doit être rapportée à sa version.
+
+Cette exigence peut sembler tatillonne. Elle est ce qui protège ce livre. Un lecteur qui accepte un chiffre sans son contexte acceptera aussi une conclusion sans preuve, et le projet aura formé un lecteur crédule au lieu d'un lecteur exigeant.
+
 ## 26.2 Les trajectoires individuelles
 
 Le premier observable est la trajectoire d'une entité. Je peux suivre son état, position, énergie, faim, soif, fatigue ; ses décisions chiffrées, avec l'action choisie et son score ; ses actions et leurs conséquences en variations d'état. Je peux remonter une chaîne causale bornée, de l'action jusqu'aux besoins et aux perceptions, sans que le système conclue seul. Je peux inspecter ses croyances au tick récent, son réseau de confiance, ses groupes actifs et sa mémoire bornée.
@@ -92,13 +96,7 @@ Un lecteur qui veut vérifier une observation dispose de trois voies. La premiè
 
 Ces trois voies ne se remplacent pas. La trace explique un choix, le journal raconte une transition, la comparaison isole un effet. Un lecteur qui n'utilise qu'une voie conclura trop vite, et c'est souvent ainsi que naissent les surinterprétations.
 
-## 26.8 Ce qu'une lecture prudente demande
-
-Lire ces observables sans surinterpréter exige de préciser, à chaque fois, la version, la graine, les réglages, l'effectif, la durée et le régime. Toute capture doit être rapportée à sa version.
-
-Cette exigence peut sembler tatillonne. Elle est ce qui protège ce livre. Un lecteur qui accepte un chiffre sans son contexte acceptera aussi une conclusion sans preuve, et le projet aura formé un lecteur crédule au lieu d'un lecteur exigeant.
-
-## 26.9 L'expérience négative
+## 26.8 L'expérience négative
 
 Un résultat nul n'est pas un échec du projet : il peut être une information. Une absence d'émergence, documentée, reste un résultat ; ce qui serait inacceptable serait de la présenter comme une réussite, ou de maquiller une absence de mesure en zéro observé.
 

@@ -14,8 +14,6 @@ Une règle est nette : le domaine ne référence jamais le cadre d'interface, n
 
 Cette règle d'indépendance garantit qu'un composant peut être remplacé sans recompiler le Launcher. Puisqu'il ne référence pas leurs assemblages, il ne dépend que de leurs contrats. Un composant peut changer d'implémentation interne, ou être réécrit dans un autre langage, tant que son contrat ne change pas. C'est aussi ce qui permet d'orchestrer un composant qui n'existe pas encore : l'installateur sera un exécutable à lancer, sans que le Launcher en connaisse le code.
 
-## 19.2 Les deux frontières
-
 La distinction la plus importante de l'architecture sépare deux frontières.
 
 La **frontière de contrôle** couvre le démarrage, l'arrêt, la suspension, la configuration, les requêtes d'état et les requêtes d'analyse. Le Launcher y intervient pleinement. La **frontière de données** couvre les instantanés, les changements, les événements, les résultats d'analyse et les rapports. Le Launcher n'y touche qu'en bordure, pour l'archivage, jamais pour relayer.
@@ -24,7 +22,7 @@ Trois conséquences en découlent. Le Launcher ne dégrade jamais un composant 
 
 Cette notion de non-dégradation est plus profonde qu'elle n'en a l'air. Il serait tentant, lorsqu'un composant est indisponible, de compenser : estimer une métrique manquante, reconstruire un état par interpolation. Le Launcher s'interdit cette compensation. Une absence reste une absence, elle est signalée, jamais comblée. C'est la même règle que l'observatoire applique à ses trous, portée à l'échelle de l'orchestration.
 
-## 19.3 Le modèle de concurrence
+## 19.2 Le modèle de concurrence
 
 Le Launcher est un processus de bureau événementiel. Il n'exécute aucun calcul scientifique. Quatre unités le composent : le fil d'interface, mono-thread et asynchrone ; une boucle d'orchestration en tâche de fond unique ; un pool de supervision pour le sondage et la collecte ; et une tâche séquentielle dédiée à l'écriture du paquet.
 
@@ -32,7 +30,7 @@ Quatre règles garantissent la robustesse. Une seule séquence d'orchestration, 
 
 Ces règles répondent à des situations concrètes. Un composant qui se fige ne doit pas geler l'interface. Un utilisateur qui annule ne doit pas laisser un paquet à moitié écrit. Une reprise automatique ne doit pas entrer en conflit avec une action manuelle. Ces contraintes sont techniques, mais leur effet est visible : l'application reste réactive quand un composant se comporte mal.
 
-## 19.4 La supervision à six niveaux
+## 19.3 La supervision à six niveaux
 
 Superviser une pile, c'est l'observer à plusieurs échelles. Le Launcher distingue six niveaux emboîtés.
 
@@ -51,7 +49,7 @@ Trois exigences structurent cette supervision. Elle ne modifie jamais le résult
 
 La première exigence mérite d'être rappelée : aucune métrique consommée par la supervision n'entre dans la simulation. Un compteur de latence, un taux d'occupation mémoire, un nombre de redémarrages sont des informations sur le système, pas des entrées du système. Les mêler au générateur ou à la logique simulée introduirait une dépendance invisible entre l'observation et le phénomène.
 
-## 19.5 Les états d'un composant
+## 19.4 Les états d'un composant et leur agrégation
 
 Neuf états décrivent un composant. Quatre portent une décision, et ce sont ceux que je décris ici.
 
@@ -70,8 +68,6 @@ Les cinq autres — non installé, arrêté, démarrage, arrêt en cours, inconn
 
 **« Connecté » n'est pas un état.** C'est une relation entre deux composants : « l'observatoire est connecté au moteur » décrit un lien, et s'affiche comme attribut de ce lien, jamais comme l'état de l'un des deux. Confondre les deux rendrait deux problèmes distincts illisibles : un service en panne, et un lien rompu entre deux services sains.
 
-## 19.6 La règle d'agrégation
-
 Chaque composant porte un poids selon le profil actif, requis ou optionnel.
 
 | Situation | État global |
@@ -85,7 +81,7 @@ L'état global suit le composant requis le plus dégradé : pour les optionnels
 
 L'état global affiche toujours sa cause principale : non pas « dégradé », mais « dégradé, moteur, cadence de tick basse ». Un état sans cause oblige l'utilisateur à enquêter, ce qui est exactement le travail qu'un tableau de bord doit épargner.
 
-## 19.7 Le contrat de santé
+## 19.5 Le contrat de santé et ses métriques
 
 Chaque composant expose, sur son point de contrôle, cinq points d'entrée.
 
@@ -103,19 +99,17 @@ Le point d'information joue un rôle particulier pour la mesure : il publie la 
 
 Être prêt a un sens différent selon le composant. Pour le moteur, être prêt signifie que l'interface de contrôle écoute et qu'un monde est chargé ou chargeable. Pour l'observatoire, être prêt signifie que son interface d'analyse répond ; sa connexion au moteur est un état de lien, non une condition de disponibilité, car un observatoire sans flux reste un observatoire. Pour le visualiseur, la question est explicitement en attente : la spécification de supervision ne tranche pas ce que « prêt » veut dire pour un client de rendu.
 
-## 19.8 Nommer les métriques
-
 Les métriques suivent une convention unique : un préfixe de projet, le composant, le nom de la mesure et l'unité. Les étiquettes sont volontairement restreintes : instance, expérience, run, composant.
 
 Une interdiction mérite d'être citée telle quelle : aucune étiquette par entité. Une étiquette qui prendrait pour valeur l'identifiant d'une entité produirait un nombre de séries égal au nombre d'entités, multiplié par le nombre de métriques. À mille entités, la collecte s'effondre. Ce n'est pas une limite technique anodine, c'est une contrainte de conception : je supervise un système par ses grandeurs agrégées, pas par ses individus. Les individus sont dans les traces, qui n'ont ni la même structure ni le même coût.
 
-## 19.9 Journaux, corrélation, innocuité
+## 19.6 Journaux, corrélation, innocuité
 
 Deux exigences complètent la collecte. Les journaux doivent être corrélables : un même identifiant permet de relier une entrée d'un composant à celle d'un autre, et de rattacher une ligne au run et à la campagne en cours. Sans corrélation, un incident multi-composants devient une énigme.
 
 Et la supervision doit être innocue : son coût en temps et en volume reste borné, et elle n'introduit aucun tirage dans le moteur. C'est la même règle que pour la mesure analytique : observer n'est acceptable que si l'observation ne change pas ce qui est observé.
 
-## 19.10 Le plan de communication
+## 19.7 Le plan de communication
 
 Le Launcher distingue le contrôle et les données. Le contrôle est faible en volume et centralisé : il passe par le Launcher. Les données sont volumineuses et directes : elles ne passent pas par lui.
 
@@ -125,15 +119,13 @@ L'espace d'adressage interne du Launcher réserve une plage de ports, et les por
 
 Ce plan de communication distingue le Launcher d'un courtier de messages. Un courtier est sur le chemin de toutes les données ; il peut les inspecter, les transformer, les rediriger, mais il devient un point de défaillance unique et un goulot d'étranglement. Le Launcher, lui, est un orchestrateur : il commande le début et la fin, et les données vont directement du producteur au consommateur. Si le Launcher s'arrêtait au milieu d'un run, la simulation continuerait de produire ses instantanés vers l'analyse et le visualiseur ; seul le commandement serait interrompu.
 
-## 19.11 Blocage et sécurité
+## 19.8 Blocage, sécurité et déploiement
 
-Deux sujets complètent l'orchestration. La détection de blocage : un run est déclaré bloqué si le tick n'avance pas pendant un délai donné alors que la simulation est en cours. La sécurité : le Launcher ne fait pas d'hypothèse sur la confiance des entrées, les chemins de paquet sont validés, et les ports sont vérifiés avant usage.
+Deux sujets complètent l'orchestration, avant sa distribution. La détection de blocage : un run est déclaré bloqué si le tick n'avance pas pendant un délai donné alors que la simulation est en cours. La sécurité : le Launcher ne fait pas d'hypothèse sur la confiance des entrées, les chemins de paquet sont validés, et les ports sont vérifiés avant usage.
 
 La détection de blocage est un garde-fou, non un diagnostic. Elle indique qu'un run ne progresse plus, sans prétendre dire pourquoi. La cause peut être un composant figé, une ressource saturée, un verrou. Le Launcher alerte, et l'humain diagnostique. Cette répartition est cohérente avec le reste du système : le Launcher signale l'anomalie, il n'invente pas l'explication.
 
-## 19.12 Le déploiement
-
-Le Launcher est distribué comme une application de bureau autonome, sans installation de langage ni de base de données. La version 0.1.0 cible Windows et Linux ; macOS n'est pas prévu. Il ne s'installe pas comme service et ne s'exécute pas dans un conteneur : il suppose un poste de travail, une session interactive et un système de fichiers local.
+**Le déploiement.** Le Launcher est distribué comme une application de bureau autonome, sans installation de langage ni de base de données. La version 0.1.0 cible Windows et Linux ; macOS n'est pas prévu. Il ne s'installe pas comme service et ne s'exécute pas dans un conteneur : il suppose un poste de travail, une session interactive et un système de fichiers local.
 
 Ce choix découle du rôle : le Launcher est un poste de commandement, non un service d'arrière-plan. Il suppose un humain devant l'écran. Un utilisateur qui voudrait le faire tourner sur un serveur sans écran se tromperait de composant : la production scientifique se fait par des scripts de campagne, pas par l'interface.
 

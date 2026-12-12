@@ -6,7 +6,7 @@ Une campagne est ce qui distingue une observation d'une preuve. Observer, c'est 
 
 **Pourquoi ce chapitre compte pour la question directrice.** Regarder un monde tourner n'apprend pas grand-chose ; lui poser une question précise, avec un protocole et une preuve, en apprend davantage. Les campagnes substituent à l'impression une méthode : mesurer, isoler, corriger, rejouer. Et elles comptent doublement parce qu'elles publient leurs échecs.
 
-## 24.1 Le gabarit d'une enquête
+## 24.1 Le gabarit d'une enquête et de son verdict
 
 Une campagne n'est pas une démonstration, c'est une question posée au système. Le gabarit comporte six éléments : le contexte et la question, les options envisagées, la décision et ses raisons, la preuve, les limites, la suite.
 
@@ -21,15 +21,13 @@ Une campagne n'est pas une démonstration, c'est une question posée au système
 
 Ce gabarit rend visible le raisonnement, pas seulement le résultat. Une campagne qui publierait uniquement sa conclusion serait dogmatique ; une campagne qui publie ses options et ses limites est discutable.
 
-## 24.2 Le gabarit de verdict
-
 Une campagne qui prétend à un verdict, et non à une simple observation, doit fixer ses conditions avant le premier run. Le gabarit retenu comporte quatre exigences : le phénomène candidat, formulé sans référence au résultat attendu ; la définition des métriques et des seuils numériques avec leur direction ; les graines, la population, l'horizon et les bras, c'est-à-dire une référence et un contraste ; la logique de verdict et le nombre de graines qui doivent passer.
 
 Le rapport publie ensuite la provenance de chaque métrique, mesurée, absente ou zéro observé, et le verdict avec les graines en échec. Toute condition qui échoue est publiée comme telle, et aucun seuil n'est retouché après observation.
 
 Cette dernière règle est la plus difficile à tenir, et la plus importante. Il est toujours tentant, devant un résultat presque conforme, d'ajuster un seuil de quelques points. Un seuil déplacé après le run transforme une prédiction en description, et la description en récit.
 
-## 24.3 La stabilisation : rendre le monde viable
+## 24.2 La stabilisation : rendre le monde viable
 
 La première campagne visait la survie, et la première question du projet n'était pas scientifique : elle était mécanique, le monde tient-il ? Cette question précède toutes les autres, parce qu'un monde qui meurt ne peut rien produire, et parce qu'un monde maintenu en vie artificiellement ne produirait que l'artefact de son maintien.
 
@@ -47,7 +45,7 @@ La limite est explicite : cette campagne établit une viabilité sur un horizon
 
 Une campagne a aussi besoin d'un bras de contrôle, et ce point est souvent réduit à une formalité. Sans contrôle, un effet observé n'est pas attribuable : la population a peut-être changé pour dix raisons simultanées. Le contrôle consiste à rejouer la même chose en retirant un mécanisme, et à regarder si le comportement disparaît. C'est la seule manière de transformer une corrélation en attribution.
 
-## 24.4 L'enchaînement : comparer sans rouvrir le monde
+## 24.3 L'enchaînement : comparer sans rouvrir le monde
 
 Deux chemins d'enchaînement donnent les mêmes séries, et c'est le résultat de la deuxième campagne : comparer plusieurs populations ne demande pas de rouvrir le monde.
 
@@ -55,15 +53,13 @@ La réponse est l'enchaînement par réinitialisation : dans une session unique
 
 La limite porte sur un nombre de populations et de graines fixé. La campagne ne tranche pas la question ouverte du nombre de runs nécessaires pour conclure statistiquement.
 
-## 24.5 La cadence et la pression
+## 24.4 La cadence, la pression et les essais de charge
 
 La troisième campagne visait la résistance : que se passe-t-il quand un travailleur ralentit ou se fige, quand la connexion meurt ?
 
 Le protocole a fait tourner le système en trois phases, régime nominal, travailleur gelé, reprise, à deux cadences demandées. Les observations sont nettes : la base reste figée au tick exact pendant le gel, le rattrapage se fait par lots, un retard apparaît entre la demande et l'exécution, des trous apparaissent à la cadence la plus élevée et disparaissent à la plus basse, et une reconnexion après mort violente se produit en une fraction de seconde.
 
 Je ne recopie pas ces valeurs. Elles décrivent une machine, une version et un profil, et le document qui les porte est daté d'octobre 2026 ; les citer sans leur machine donnerait une fausse impression de généralité. Ce que je retiens est la leçon, qui ne dépend pas des chiffres : sous pression, l'honnêteté de l'instrument compte plus que la performance brute. Un trou visible vaut mieux qu'un trou recousu.
-
-## 24.6 Les essais de charge : mesurer là où ça casse
 
 La quatrième campagne visait le débit. Le résultat est documenté et publié tel quel : le système tient à certaines populations et plafonne au-delà, à cause d'un goulot dans la perception, et le document indique la machine, la version et le protocole.
 
@@ -73,7 +69,7 @@ Une deuxième leçon accompagne celle-là. Un plafond de débit n'est pas une pr
 
 Une réserve de lecture s'impose : ces mesures ne concernent pas le monde de la V2. Elles portent sur le moteur historique, à une version et sur un poste. Le chapitre 27 les classe parmi les limites de provenance.
 
-## 24.7 La validation sur une seconde plateforme
+## 24.5 La validation sur une seconde plateforme
 
 Porter la pile sur une seconde plateforme a révélé quatre défauts que les tests de la première ne voyaient pas : c'est le résultat de la cinquième campagne. Sur une machine réelle, la construction s'est faite sans avertissement, le parcours de bout en bout a fonctionné contre un moteur publié et une analyse réelle, et plusieurs travaux d'intégration sont passés au vert après correction de quatre défauts révélés par les premiers lancements.
 
@@ -87,7 +83,7 @@ Trois cas reviennent. Une campagne de viabilité établit qu'une population surv
 
 La règle de lecture qui en découle est simple : je nomme toujours le critère qu'une campagne satisfait, et je m'interdis de le transformer en critère voisin. Une preuve de transport n'est pas une preuve de reproduction ; une preuve de reproduction n'est pas une preuve de phénomène ; et une preuve d'identité, c'est-à-dire deux séries qui se superposent, n'est pas une preuve de justesse.
 
-## 24.8 La campagne d'octobre et son verdict
+## 24.6 La campagne d'octobre et son verdict
 
 Une campagne distincte mérite d'être racontée, parce qu'elle est la seule qui ait produit un verdict avec contraste. Elle porte sur une question précise, avec des seuils figés avant le premier run, un bras de référence et un bras d'ablation, et elle est conservée dans un rapport pérenne daté d'octobre 2026.
 
@@ -97,7 +93,7 @@ Le contraste a une forme précise qu'il faut décrire, parce qu'elle distingue u
 
 Je souligne ce point parce qu'il est le seul endroit du texte où un mécanisme est confirmé par contraste. Ce n'est pourtant pas un résultat sur la question directrice : la quête spatiale est une conduite individuelle et la confirmation porte sur un mécanisme, pas sur une structure collective. Le cycle social, qui touche au collectif, n'a pas passé le contraste.
 
-## 24.9 La reprise d'une campagne interrompue
+## 24.7 La reprise d'une campagne interrompue
 
 Une campagne dure des heures, et elle est interrompue. La question de la reprise n'est donc pas théorique : elle décide si une nuit de calcul est perdue ou conservée.
 
@@ -107,15 +103,13 @@ Ce dispositif a une conséquence sur la lecture des résultats. Une campagne rep
 
 La limite est celle du paquet : un paquet interrompu est récupérable, pas valide. La reprise restaure un état de travail, elle ne transforme pas un paquet incomplet en archive scellée.
 
-## 24.10 Ce que ces campagnes ne prouvent pas
+## 24.8 Ce que ces campagnes ne prouvent pas, et ce qu'elles ont appris
 
 Il faut être précis sur ce que ces enquêtes n'établissent pas. Elles établissent que le monde tient, que les comparaisons sont reproductibles, que l'instrument signale ses trous, que la plateforme est portable et qu'un mécanisme individuel réagit à son ablation.
 
 Elles ne prouvent pas qu'un phénomène émergent intéressant apparaîtra, ni qu'un résultat observé soit autre chose qu'une conséquence des paramètres choisis. Ce sont des campagnes de mécanique : elles vérifient que la machine fonctionne. Elles ne sont pas des campagnes de phénomène.
 
 Cette distinction est le cœur du chapitre. Une plateforme qui fonctionne est la condition d'une découverte, pas la découverte elle-même. Confondre les deux est l'erreur la plus flatteuse et la plus fréquente dans un projet de simulation.
-
-## 24.11 Ce que ces campagnes ont appris sur la méthode
 
 Cinq leçons se dégagent, et elles sont toutes des leçons de méthode.
 
