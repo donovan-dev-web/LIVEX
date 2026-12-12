@@ -46,3 +46,15 @@ Aucun chiffre n'est consigné ici. À la préparation de l'édition 2, chaque va
 | Date | Changement |
 |:--|:--|
 | 12 décembre 2026 | Création du registre, à l'ouverture du lot L1 de la mise à jour documentaire. |
+
+## 5. Termes abandonnés
+
+Corrections de vocabulaire décidées le 12 décembre 2026. Aucun chapitre n'est retouché : l'édition garde ses mots, le registre porte la règle.
+
+| Terme retiré | Terme retenu | Raison |
+|---|---|---|
+| habitant | agent | Désigne les personnages scriptés que le projet critique, pas des agents autonomes. |
+| entité, seul, pour un agent de LIVEX | agent | Terme générique, réservé aux définitions abstraites (BDI, ontologie). |
+| jalon | porte | Une seule échelle de décision ; « jalon » servait aussi pour de simples passages. |
+| scénario, pour un cas de test | profil | « Scénario » désigne un récit prescrit ; un cas de test est un profil. |
+| société, culture, comme acquis | groupe, communauté, transmission | Non mesurés : horizon de recherche, jamais un résultat. |

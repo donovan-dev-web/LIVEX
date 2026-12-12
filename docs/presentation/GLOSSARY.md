@@ -18,10 +18,18 @@ Unité de comportement exécutable d'une entité (se déplacer, manger, boire, s
 ### ADR
 Architecture Decision Record — document structuré qui consigne une décision d'architecture (contexte, décision, conséquences, alternatives). Voir `../adr/0000-template.md`.
 
-### Agent / Entité
-L'entité est la notion centrale de LIVEX : un être simulé autonome doté d'un état, de besoins, d'une perception, d'une mémoire, de croyances, de capacités, d'un système de décision et d'actions. Le moteur fournit les structures, jamais les conduites. (Monographie §3.7)
+### Agent (entité)
+L'**agent** est l'être simulé de LIVEX : un état, des besoins, une perception, une mémoire, des croyances, des capacités, une décision et des actions. Le moteur fournit les structures, jamais les conduites. (Monographie §3.7)
+
+`Entité` est un terme générique, réservé aux définitions abstraites (BDI, ontologie) ; dans la documentation de LIVEX, écrire `agent`. `Habitant` désigne les personnages des jeux scriptés que le projet critique, jamais un agent de LIVEX.
 
 ## B
+
+### Atomicité
+Propriété d'une action qui réussit entièrement ou échoue entièrement, sans effet partiel. Un déplacement qui tombe dans un obstacle laisse l'agent sur place.
+
+### Autonomie fonctionnelle
+Capacité de choisir ses actions sans commande externe, à partir de son état interne et de son modèle. Sans conscience, volonté ni libre arbitre.
 
 ### Besoin
 Tension comportementale (faim, soif, fatigue, sécurité, social, curiosité) exprimée sur une échelle 0-100 (ou 0-1). Un besoin élevé alimente la génération d'objectifs et la fonction d'utilité — il ne déclenche pas de comportement direct. (Monographie §3.12)
@@ -37,30 +45,54 @@ Séquence d'opérations causales exécutée à chaque tick. Cible V0.1 : 15 éta
 
 ## C
 
+### Calibration
+Modification volontaire de paramètres pour rendre un monde viable. Elle change la trajectoire : elle impose donc un changement de version et le recalcul des empreintes.
+
+### Campagne
+Ensemble paramétré de runs reproductibles, unité de partage et d'archivage. Le run reste l'unité d'échec et de reprise.
+
 ### Chantier
 Structure en cours de construction dans PRISM V2 : un **gabarit** (template) posé sur un site, avec un volume, un travail requis en ticks et des matériaux dus. Un chantier est réservé par son initiateur, progresse par contributions horodatées (plusieurs agents, sans message dirigé), publie son avancement par la **perception différentielle** et peut être abandonné. Ses droits (`build`, `use`) séparent propriétaire, agents et groupes. (PRISM-090/091/093)
 
 ### Chunk / Région
 Subdivision horizontale du monde de PRISM V2 : `regionSize` blocs de côté (16 par défaut), indexée `regionId = regionX + regionCountX * regionY`. La région est l'unité de **dirty flag**, de maillage incrémental (PRISM-110) et de mise à jour aléatoire parallèle (PRISM-042) ; « chunk » désigne la même subdivision dans la documentation de génération et de rendu. Le protocole de lecture parle de **delta régional**. (ADR-011, PRISM-023)
 
+### Classes A, B, C
+Classement des quantités face à un changement d'échelle temporelle : classes mises à l'échelle (temps simulé), cadences en ticks, effets ponctuels par action.
+
+### Cohésion
+Force d'un lien social, `min(confiance réciproque) × affinité`. Un lien exige une confiance réciproque suffisante et une affinité supérieure à un.
+
 ### Croyance (Belief)
 Représentation structurée d'un fait avec une **confiance** (0-1) et une source (perception, mémoire, communication, inférence). Une croyance est « vraie » pour l'entité si confiance ≥ 0.5. (Monographie §3.11)
 
 ## D
 
+### Culture
+Transmission et évolution de savoirs ou de normes d'un agent à l'autre. **Non mesuré à ce jour** : le mot désigne un horizon de recherche, jamais un résultat observé.
+
 ### Déterminisme bit-à-bit
 Propriété selon laquelle deux exécutions identiques (même seed, même config, même version moteur, même état initial) produisent exactement la même trajectoire. (Monographie §2.3.4, §3.6.3)
+
+### Disponibilité (statut)
+Qualifie une capacité livrée et vérifiée dans la version annoncée. Les autres statuts sont : expérimental, en développement, envisagé, hors périmètre.
 
 ### DecisionRecord
 Trace complète d'une décision : besoins, croyances considérées, scores d'utilité, action choisie. Base de l'observabilité causale. (Monographie §3.14.12)
 
 ## E
 
+### Écart cognitif, écart social
+Normes bornées qui comparent les distributions de croyances et les réseaux de confiance de deux runs.
+
 ### ECHOS
 Emergent Cognition & Holistic Observation System — module d'observation, d'analyse et de pilotage. (Monographie §2.3.2)
 
 ### Emergence
 Dans le cadrage LIVEX, apparition de motifs collectifs (groupes, échanges, spécialisations, conflits) qui ne sont pas prescrits par un scénario et résultent d'interactions locales sous contraintes. Le projet parle d'émergence collective « faible » : les causes restent traçables aux règles explicites. L'apprentissage individuel n'est pas l'objet de recherche ; un changement d'état ou de maîtrise défini par une règle n'est pas, à lui seul, une émergence collective. (Monographie §1.1, Partie 6)
+
+### Empreinte
+Hachage d'une trajectoire ou d'un état, épinglé par un test. Deux runs comparables ont la même empreinte ; une empreinte différente signale une trajectoire différente.
 
 ### Événement (event)
 Fait observable et horodaté produit par la simulation (`spawn`, `mort`, `décision`, `message`...). (Monographie §3.15)
@@ -73,18 +105,30 @@ Formule centrale de décision : `utility = (benefit − cost − risk) × confid
 ## G
 
 ### Groupe
-Regroupement d'entités formé par émergence, doté d'un leader, d'une cohésion et de rôles. (Monographie §3.17)
+Structure sociale émergente, déduite d'un graphe de cohésion (confiance réciproque et affinité), d'au moins trois membres, revue à intervalle régulier. **Jamais scriptée, sans leader prescrit.** Un groupe se mesure ; il ne s'annonce pas.
 
 ### Grille spatiale
 Structure de données (cellules uniformes) accélérant les requêtes de perception et de communication de O(n²) à quasi-linéaire. (Monographie §3.9.6)
 
 ## M
 
+### Hystérésis
+Marge qu'une action concurrente doit dépasser avant de remplacer l'action courante, pour éviter l'oscillation.
+
+### Instantané (snapshot)
+État complet du monde à un tick donné. Source de vérité pour mettre à jour un consommateur ; les événements ne le remplacent pas.
+
+### Loi fondamentale
+Règle locale et aveugle, sans cas spécial pour le collectif : elle contraint sans ordonner. C'est le sens du mot dans la question directrice.
+
 ### Macro-action
 Action composée, pilotée par une **machine à états** côté PRISM V2 (`ObtenirObjet`, `FabriquerMacro`, `Cultiver`) : elle enchaîne des actions primitives (se déplacer, prendre, miner, planter) pour atteindre un but exprimé en objet, en recette ou en parcelle. Elle n'écrit jamais de décision : elle exécute une intention reçue, renvoie un échec motivé (`source_not_found`, `agent_busy`…) et son avancement survit au point de reprise. (PRISM-067)
 
 ### Mémoire
 Enregistrement des expériences passées selon une décroissance exponentielle de la salience. Capacité bornée (jusqu'à 1000 entrées). À ne pas confondre avec les croyances. (Monographie §3.10)
+
+### Métrique
+Valeur calculée par ECHOS à partir du flux observé, avec son unité, sa source et sa provenance. Une métrique n'est pas une preuve.
 
 ### Message
 Unité de communication inter-entités (pulsation lumineuse). 7 types : Information, Request, Response, Announcement, Warning, Trading, Acknowledgement. (Monographie §3.16)
@@ -96,6 +140,9 @@ Unité de communication inter-entités (pulsation lumineuse). 7 types : Informat
 
 ### Obstacle
 Élément statique qui bloque le mouvement (et en V2 la ligne de vue). Formes : rectangle, cercle. (Monographie §3.5.2)
+
+### Observabilité
+Deux faces distinctes. Côté **observateur** : traces, instantanés et événements rendent l'exécution inspectable. Côté **agent** : la perception reste locale et partielle. Voir `Observabilité partielle`.
 
 ### Observabilité partielle
 Une entité ne connaît qu'une partie du monde (rayon de perception). Source de diversité, d'erreur et d'exploration. (Monographie §3.9)
@@ -111,6 +158,9 @@ Première étape de la boucle BDI : transformation de l'état du monde en observ
 ### Pack (pack de contenu)
 Jeu de fichiers JSON versionné qui **définit** les règles de PRISM V2 : manifeste, matériaux, objets, recettes, gabarits, croissance, effets, tags et paramètres. Il est compilé et validé au démarrage (erreurs structurées, pack invalide = démarrage refusé) et résumé par un `contentHash` : deux runs ne sont comparables que si le hash est identique. Le pack minimal `prism/content/minimal` est le pack de référence. (PRISM-021/022)
 
+### Paquet `.livexp`
+Format unique du Launcher : conteneur qui porte une campagne, vivant pendant l'exécution puis scellé. Déterministe au scellement.
+
 ### PRISM
 *Perceptual Rendering & Interactive Simulation Module* — le sigle est le même en V1 et en V2. La V1 est le projet Unreal de représentation livré dans LIVEX 1.0.0 ; la cible V2 en fait l'autorité .NET headless du monde physique, SYNE conservant la cognition et le viewer Silk.NET facultatif lisant le flux publié.
 
@@ -122,6 +172,21 @@ Générateur pseudo-aléatoire rapide et de haute qualité, utilisé pour tous l
 
 ## R
 
+### Profil
+Jeu de paramètres nommé qui définit une exécution (configuration et surcouche). Un cas de test est un **profil** ; le mot `scénario` est réservé au récit prescrit que le projet refuse.
+
+### Provenance
+État d'une valeur mesurée : mesurée, absente, ou zéro observé. Une provenance inattendue est un échec de critère, pas un silence.
+
+### Rapport de référence
+Fichier unique où vit l'analyse agrégée d'une campagne, sans emplacement concurrent.
+
+### Récupérable (état de paquet)
+État d'un paquet dont l'écriture a été interrompue : la reprise est possible, le contenu est incomplet.
+
+### Relais
+Retransmission d'un message compris par un récepteur, au plus une fois par agent, dans la limite d'un nombre de sauts. Désactivé par défaut.
+
 ### Ressource
 Élément spatial consommable (nourriture, eau, bois...) : fini ou régénérant, source de contraintes comportementales. (Monographie §3.18, §6.9)
 
@@ -130,11 +195,20 @@ Exécution complète et reproductible d'une expérience, définie par seed + con
 
 ## S
 
+### Score d'émergence
+Indicateur composite exploratoire d'ECHOS, avec ses contributions publiées. Jamais une preuve, jamais un verdict à lui seul.
+
 ### Seed
 Entier 64 bits initialisant le PRNG ; elle rend deux runs comparables et reproductibles. (Monographie §3.6.2)
 
 ### Scheduler
 Composant qui exécute les sous-systèmes à des fréquences différentes (élevée, moyenne, adaptative, faible) selon leur coût et leur besoin. (Monographie §3.4)
+
+### Session
+Pile démarrée sous le Launcher, avec les runs qu'elle produit et ses journaux. Une session ne démarre aucun tick avant l'action Play.
+
+### Société
+Forme collective durable : institutions, rôles reconnus, règles partagées. **Non mesuré à ce jour** : le projet mesure des groupes et des communautés, pas une société.
 
 ### SYNE
 Systems & Emergent Network Engine. En V1 autonome, moteur de simulation qui possède le monde ; dans le couplage V2, moteur cognitif qui échange commandes et observations avec PRISM. L'extraction de ses anciens systèmes de monde est achevée : `Simulation.Core` ne contient plus de classes de monde. (Monographie §2.3.1)
