@@ -99,3 +99,127 @@ Les corrections se feront dans un lot séparé, avec une case par ligne de ce fi
 L'ordre retenu : `docs/prism/` (contrats et ADR d'abord), puis `docs/syne/`, `docs/echos/`, `docs/launcher/`, `docs/installer/`, `docs/governance/`, `docs/adr/`, `docs/experiments/`.
 
 Chaque dossier ajoutera sa section à ce fichier, sans réécrire les précédentes.
+---
+
+# Dossier `docs/prism/` — 12 décembre 2026
+
+Ordre suivi : contrats, puis specs, puis ADR. Les contrats sont lus **section par section** : ce que le contrat promet, où le code le tient, ce qui n'est pas tenu.
+
+## 10. Contrat gelé 1.0.0 — `docs/prism/API_CONTRACTS.md`
+
+Les quatre écarts de ce contrat sont les P1 à P4 du bilan ; ils sont repérés dans le tableau par leur §.
+
+| § | Ligne | Ce que le contrat promet | Où le code le tient | Verdict |
+| :-- | :-- | :-- | :-- | :-- |
+| 1 | 20-28 | Familles de messages, identifiants stables, commandes idempotentes, échec motivé | `prism/Prism.Contracts/CommandPayloadValidator.cs:10` ; fenêtre d'idempotence checkpointée | `confirmé` |
+| 2.1 | 51-72 | Plafond de 8 Mio, pagination à curseur, `413` non paginable | `prism/Prism.Contracts/TickPaging.cs:17` (`MaximumTickResponseBytes = 8 * 1024 * 1024`) ; `Prism.Contracts.Tests/TickPagingContractTests.cs:112` | `confirmé` |
+| 3 | 117 | `Miner`/`Fabriquer`/… occupent l'agent jusqu'à `busyUntilTick` | `prism/Prism.Core/Actions/ActionDurationTracker.cs:16` ; `CommandDispatchPhase.cs:15` | `confirmé` |
+| 3 | 121 | Fraîcheur des inventaires d'agents : 1 000 ‰/tick | `prism/Prism.Host/Ticking/AgentLifecycleTickPhase.cs:10` (`freshnessDecayPermillePerTick = 1_000`) | `confirmé` |
+| 3 | 109 | ACL de groupe stockée et **inerte** en 1.0.0 | `prism/Prism.Host/Ticking/AgentPerceptionTickPhase.cs:34` (`groupMembership: null`) | `confirmé` |
+| **4** | **115-133** | Table des événements émis ; « les quatre événements réellement émis qui manquaient sont listés » (l. 178) | `macro_step_completed` est émis par le host (`prism/Prism.Host/Ticking/MacroActionTickPhase.cs:363`, `:708`), consommé par le viewer (`prism/Prism.Viewer/ViewerEntityStore.cs:176`), et **absent de la table** | `faux` |
+| 4 | 128-131 | Six événements « réservés, non promis » | Aucune occurrence de `structure_completed`, `site_progress`, `block_changed_nearby`, `agent_status_changed`, `action_interrupted` hors tests | `confirmé` |
+| **5.1** | **146** | « L'observation contient aussi l'état de soi : position, inventaire, outil en main, maîtrises, `status{ sheltered, onPath, night }` » — puis, même paragraphe : « l'outil en main, les maîtrises, `onPath` et `night` restent à raccorder » | Aucune occurrence de `onPath`, `night`, `heldTool` dans `prism/` : les quatre champs annoncés ne sont pas émis | `ambigu` |
+| 5.2 | 158 | Positions de tous les agents, rayon de communication 50 | `syne/Simulation.Core/Configuration/CommunicationSettings.cs:41` (`TransmissionRange = 50`) | `confirmé` |
+| **6** | **168** | « l'option `--connect` n'est pas encore exposée par son CLI » | `prism/Prism.Viewer/Program.cs:25` et `:311` : l'option existe, avec `--record` | `faux` |
+| 7 | 170-172 | Plan de contrôle HTTP, routes de données, `/metrics` Prometheus | Routes réelles : `/control/prepare`, `/control/start`, `/control/pause`, `/control/resume`, `/control/stop`, `/control/checkpoint`, `/control/restore`, `/control/shutdown`, `/control/intervention`, `/control/status`, `/data/tick`, `/data/tick/result`, `/data/lockstep`, `/data/read`, `/metrics`, `/info`, `/health/*` | `confirmé` |
+| 7 | 172 | « la compression du flux reste à implémenter » | Aucune occurrence de `gzip`/`Brotli`/`compression` dans `prism/Prism.Host` | `confirmé` |
+| 8 | 174-186 | Matrice `CommandMatrixContractTests`, schémas JSON dans `schemas/` | Le test est dans `prism/Prism.Host.Tests/CommandMatrixContractTests.cs` ; `docs/prism/schemas/` contient trois schémas | `confirmé` |
+| **9** | **189-197** | Tailles de départ « à confirmer par les benchmarks B2/B4 » | Les mesures existent : `docs/prism/PERFORMANCE.md`, `docs/prism/PERF-P9-PROFILE.md`, `docs/prism/G5-R3-REPORT.md` | `périmé` |
+
+## 11. Contrat 2.0.0 en pré-release — `docs/prism/API_CONTRACTS-2.0.0.md`
+
+| # | Ligne | Constat | Preuve | Verdict |
+| :-- | :-- | :-- | :-- | :-- |
+| P5 | 13 et 531 | Le §1 s'annonce « contrat **normatif** » ; le §15 dit « **La `2.0.0` n'est pas en vigueur** » | Les deux phrases sont dans le même document, sans renvoi de l'une à l'autre | `ambigu` |
+| P6 | — | La mention « non en vigueur » est présente là où le contrat est **présenté** (`docs/prism/README.md:69`), mais absente là où il est **cité comme règle** | `docs/prism/DETERMINISM.md:58` (« règle : API_CONTRACTS-2.0.0.md §13 ») ; `docs/syne/CONFIGURATION.md:317` (« annonce 50 blocs, le code s'aligne ») | `incomplet` |
+| — | 544-557 | Neuf conditions avant mise en vigueur | La condition C3 (rayon 50 par défaut) est déjà vraie dans le code : `CommunicationSettings.cs:41` ; `configs/simulation/reference.json` ne porte pas la clé, donc ne la contredit pas | `confirmé` (constat) |
+
+Le contrat gelé reste la référence par défaut : les quatre rappels internes du 1.0.0 (l. 49, 109, 134, 178) renvoient bien à la `2.0.0` comme cible, jamais comme règle du fil.
+
+## 12. Contrat d'observabilité 0.9.0 — `docs/syne/API_CONTRACTS.md`
+
+Le code déclare `0.9.0` : `syne/Simulation.Core/Observability/ObservabilityContract.cs:63`. Le document, lui, s'arrête à `0.8.0`.
+
+| # | Ligne | Constat | Preuve | Verdict |
+| :-- | :-- | :-- | :-- | :-- |
+| P7 | 5 | En-tête « Dernière mise à jour : 4 novembre 2026 », aucune mention de la version `0.9.0`. Les versions `0.6.0` et `0.7.0` ne sont pas non plus situées | `ObservabilityContract.cs:63` (`Version = "0.9.0"`) | `périmé` |
+| P8 | — | Le message `world.events` (une trame par tick, REV-47) n'est décrit nulle part | `ObservabilityContract.cs:299` (`WorldEvents = "world.events"`) ; `ObservabilitySerializer.cs:317` (`WorldEventsMessage`) ; aucune occurrence dans `docs/syne/*.md` | `faux` |
+| P9 | 190 | `conflict` figure dans la liste des types d'événements | Aucune occurrence de `"conflict"` dans `syne/` ni `echos/` | `faux` |
+| P10 | 272 | `readCount` (livres) et `memberCount` (territoires) : retirés en `0.7.0` | Le texte ne les cite plus, mais **ne dit pas** qu'ils ont existé puis disparu : un consommateur qui les lit encore ne trouve aucune trace du retrait | `incomplet` |
+| P11 | 137-158 | Exemple de snapshot : `version 0.2.0`, `engineVersion 0.11.0`, `runId: run-abc` | `runId` réel : `run-{seed}` (`ObservabilityContract.cs`, `RunIdFor`) ; l'exemple contredit le texte du même document | `périmé` |
+| — | 186-273 | `plan_changed`, `production_engagement`, `world_delta`, absence de `failures`, `maxBondDistance` nullable | Conforme au code (`ProductionEngagement`, `WorldDelta`, `groups[]`) | `confirmé` |
+
+Note de code, pas de document : le commentaire de `ProductionEngagement` (`ObservabilityContract.cs`, l. 226) annonce encore `failures` dans la charge utile, alors que la remarque du même fichier (l. 68) le déclare retiré en `0.9.0`. À corriger côté code.
+
+## 13. Specs — `docs/prism/`
+
+| # | Document | Affirmation | Preuve | Verdict |
+| :-- | :-- | :-- | :-- | :-- |
+| P12 | `RENDERING_SPEC.md:89` | « Le branchement au flux WebSocket et l'affichage des calques dans la fenêtre restent à faire » | `prism/Prism.Viewer/ViewerReadStreamClient.cs` et `ViewerControlServer.cs` existent ; `Program.cs:311` accepte `--connect` | `périmé` |
+| P13 | `PERSISTENCE.md:15` | « un fichier SQLite par run … avec compression de chunks par `Deflate`/`Brotli` de la BCL » | Aucune occurrence de `Deflate`/`Brotli` dans `prism/Prism.Host/Persistence` ; `WorldCheckpointStore.cs:187` écrit `user_version = 2` sans compression | `faux` |
+| — | `SIMULATION_LOOP.md` | Douze phases de tick | `prism/Prism.Host/Ticking/WorldTickPhase.cs:5-16` : douze valeurs, `Output` en 12 | `confirmé` |
+
+Specs non auditées dans cette passe, à traiter au prochain lot : `AGENT_INTERFACE.md`, `ARCHITECTURE.md`, `ASSETS.md`, `CONFIGURATION.md`, `CONTENT_SPEC.md`, `DATA_MODEL.md`, `DETERMINISM.md`, `PACKAGING.md`, `PERFORMANCE.md`, `RESPONSIBILITIES.md`, `SYSTEMS_SPEC.md`, `VISION.md`, `MANUAL_RUN.md`.
+## 14. ADR — `docs/prism/adr/`
+
+| # | ADR | Statut affiché | État réel | Preuve | Verdict |
+| :-- | :-- | :-- | :-- | :-- | :-- |
+| P14 | ADR-004 | `[Proposed]` | Décision en service : PRISM V2 porte le monde, refonte livrée P2–P11 | `docs/prism/README.md` (statut V2), `docs/prism/G2-REPORT.md` | `faux` |
+| P15 | ADR-005 | `[Proposed]` | Stack Silk.NET en service | `prism/Prism.Viewer/Prism.Viewer.csproj:12-13` (`Silk.NET.GLFW`, `Silk.NET.Input` 2.22.0) | `faux` |
+| P16 | ADR-007 | `[Proposed]` | RNG entier en service | `prism/Prism.Core/Determinism/Xoshiro256StarStar.cs` | `faux` |
+| P17 | ADR-008 | `[Proposed]` | Contrat SYNE↔PRISM `1.0.0` gelé et implémenté | `docs/prism/API_CONTRACTS.md` (gel du 4 novembre) ; `CommandPayloadValidator.cs` | `faux` |
+| P18 | ADR-009 | `[Proposed]` | Planification dans SYNE livrée | `syne/Simulation.Core/Cognition/CognitionPipeline.Planning.cs` | `faux` |
+| P19 | ADR-010 | `[Proposed]` | Eau statique et gabarits en service | `prism/Prism.Content/ContentPackCompiler.cs` et compilateurs de règles | `faux` |
+| — | ADR-015 | `[Superseded]` avec motif daté | Retrait motivé par une mesure, lien vers le rapport | `docs/prism/adr/ADR-015-champs-distance-bfs-par-classe.md:3` | `confirmé` — modèle à suivre |
+
+Aucune contradiction de décision trouvée entre deux ADR acceptés dans cette passe. Le problème est de statut, pas de fond : six ADR « proposés » décrivent le code qui tourne.
+
+## 15. Promesses de contrat non tenues — à trancher par le propriétaire
+
+Ces points demandent une décision de conception. L'audit les signale, il ne les tranche pas.
+
+1. **État de soi de l'observation** (§5.1 du contrat `1.0.0`) : `onPath`, `night`, outil en main et maîtrises sont annoncés puis dits « à raccorder ». Soit on les émet, soit on les retire du paragraphe.
+2. **Compression du stockage** (`PERSISTENCE.md:15`) : le format promet `Deflate`/`Brotli`. Le code écrit du SQLite brut.
+3. **`macro_stalled`** : le host l'émet comme motif d'`action_failed` (`MacroActionTickPhase.cs:129`), la `2.0.0` le documente comme ajout MINOR du 11 décembre, mais le contrat **gelé** `1.0.0` ne le liste pas. Le fil a donc changé sous une version gelée.
+4. **`macro_step_completed`** : même question, côté événement.
+5. **`conflict`** : type d'événement documenté et jamais émis.
+6. **ACL de groupe** : stockée et inerte, documentée comme telle ; la décision D3 du contrat `2.0.0` la rendra effective.
+
+## 16. Ce que le code émet sans contrat
+
+| Source | Ce qui est émis | Où c'est émis | Où c'est documenté |
+| :-- | :-- | :-- | :-- |
+| PRISM | événement `macro_step_completed`, charge `{step, quantityAcquired}` | `MacroActionTickPhase.cs:363`, `:708` | nulle part |
+| PRISM | motif d'échec `macro_stalled` | `MacroActionTickPhase.cs:129` | `API_CONTRACTS-2.0.0.md` seulement, pas la `1.0.0` |
+| SYNE | message `world.events` (une trame par tick) | `ObservabilityContract.cs:299`, `ObservabilitySerializer.cs:317` | nulle part |
+| SYNE | retrait de `readCount` et `memberCount` | `ObservabilityContract.cs:41-48` | retrait non consigné dans le document |
+
+## 17. Constat hors périmètre : l'installateur n'a pas de job de CI
+
+À consigner, pas à corriger ici. `.github/workflows/ci.yml` ne contient aucune occurrence de `installer` : ni build, ni tests, alors que `installer/Setup.Tests.*` existe et que `docs/CI_CD.md` ne mentionne pas ce trou.
+
+Ligne de correction proposée, à appliquer par le propriétaire du pipeline :
+
+```yaml
+  installer-dotnet:
+    name: Build & tests (installer .NET)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: installer/global.json   # ou la version du socle
+      - run: dotnet restore installer/Setup.sln
+      - run: dotnet build installer/Setup.sln --no-restore --configuration Release --warnaserror
+      - run: dotnet test installer/Setup.sln --no-build --configuration Release
+```
+
+La CI n'est pas modifiée dans ce lot.
+
+## 18. Bilan du dossier PRISM
+
+**19 écarts** : 11 `faux`, 4 `périmé`, 2 `incomplet`, 2 `ambigu`.
+
+Le motif du dossier n'est plus la recopie : c'est le **statut qui n'a pas suivi le travail**. Six ADR sont marqués « proposés » et décrivent le code en service. Le contrat d'observabilité est daté de novembre et décrit `0.8.0` quand le code est en `0.9.0`. Deux documents disent qu'une chose manque : le `--connect` du viewer est livré, la compression ne l'est pas.
+
+Le cas le plus grave reste celui demandé : **un champ promis que personne n'émet**. Ici, c'est l'état de soi de l'observation (§5.1), et un consommateur peut coder dessus.
