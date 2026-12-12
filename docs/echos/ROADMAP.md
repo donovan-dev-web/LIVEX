@@ -76,7 +76,7 @@ qu'il portait.
 
 ## 4. Dépendances externes
 
-- SYNE : WebSocket :5180 (snapshot/event), HTTP :5181 (contrôle), schéma SQLite Annexe G. Version moteur : **0.18.0** sur la branche V2 (release V1 : **0.17.0**, calibration B1, ADR-016).
+- SYNE : WebSocket :5180 (snapshot/event), HTTP :5181 (contrôle), schéma SQLite Annexe G. Version moteur : **0.19.0** sur la branche V2 (release V1 : **0.17.0**, calibration B1, ADR-016).
 - PRISM V1 : Unreal/PRISM-LDK est un consommateur historique des flux SYNE.
 - PRISM V2 : ECHOS ingère séparément le flux de lecture du host et le rejoue en métriques propres à PRISM (jamais en métriques SYNE inventées) ; l'orchestration supervisée de la pile reste portée par le Launcher. ECHOS n'est pas l'interface graphique de PRISM.
 

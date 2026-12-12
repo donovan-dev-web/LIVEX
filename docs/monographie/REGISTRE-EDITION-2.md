@@ -58,3 +58,9 @@ Corrections de vocabulaire décidées le 12 décembre 2026. Aucun chapitre n'est
 | jalon | porte | Une seule échelle de décision ; « jalon » servait aussi pour de simples passages. |
 | scénario, pour un cas de test | profil | « Scénario » désigne un récit prescrit ; un cas de test est un profil. |
 | société, culture, comme acquis | groupe, communauté, transmission | Non mesurés : horizon de recherche, jamais un résultat. |
+
+## 6. Notes de version internes au livre
+
+Deux endroits du livre portent une note de version interne : le sommaire et le chapitre des contrats. Ces notes datent l'édition ; elles ne décrivent pas l'état courant.
+
+À la prochaine édition : les remplacer par un renvoi au statut transversal, et non par une valeur recopiée.

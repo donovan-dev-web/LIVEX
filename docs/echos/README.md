@@ -4,14 +4,14 @@
 [![Statut: STABLE](https://img.shields.io/badge/Statut-STABLE-00d4a0.svg)](README.md)
 [![7 moteurs](https://img.shields.io/badge/Moteurs-7-1f7f6f.svg)](METRICS_SPEC.md)
 [![API: REST 5000](https://img.shields.io/badge/API-REST%205000-1f7f6f.svg)](API_REST.md)
-[![Tests: 393](https://img.shields.io/badge/Tests-393-1f7f6f.svg)](TESTING.md)
+[![Tests: 419](https://img.shields.io/badge/Tests-419-1f7f6f.svg)](TESTING.md)
 [![Couverture: 91,14 %](https://img.shields.io/badge/Couverture-91%2C14%25-1f7f6f.svg)](TESTING.md)
 
 **Composant** : ECHOS
 **Statut** : [STABLE]
 **Version** : 0.1.0
 **Dernière mise à jour** : 15 novembre 2026
-**Dépend de** : la documentation transversale (../), SYNE 0.18.0 (contrat d'observabilité 0.6.0)
+**Dépend de** : la documentation transversale (../), SYNE 0.19.0 (contrat d'observabilité 0.9.0)
 **Source Monographie** : Partie 4
 
 Dernier résultat de suite connu : **419 réussis, 14 ignorés et 91,14 %** de

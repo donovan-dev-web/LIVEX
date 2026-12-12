@@ -75,7 +75,7 @@ Ces conventions alimentent directement le changelog et la détermination du nive
 
 ## 8. Stratégie de branches de la refonte PRISM V2
 
-La V2 (`prism` `2.0.0`, `syne` `0.18.0`+, LIVEX `2.0.0`) ne casse pas la V1 `1.x` tant que `2.0.0` n'est pas livrée : elle avance sur une **branche d'intégration dédiée** et non directement sur `develop`.
+La V2 (`prism` `2.0.0`, `syne` `0.19.0`+, LIVEX `2.0.0`) ne casse pas la V1 `1.x` tant que `2.0.0` n'est pas livrée : elle avance sur une **branche d'intégration dédiée** et non directement sur `develop`.
 
 | Branche | Rôle | Base | Cible |
 | :-- | :-- | :-- | :-- |

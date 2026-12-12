@@ -49,7 +49,7 @@ La phase 4 de `docs/governance/ROADMAP.md` (*Intégration Unreal*) est **close**
 
 | Phase projet | Intitulé | Sortie |
 | :-- | :-- | :-- |
-| **6 (nouvelle)** | Refonte PRISM V2 (monde voxel autoritaire) | PRISM `2.0.0`, SYNE `0.18.0`+, ECHOS adapté, Launcher/installateur adaptés, LIVEX `2.0.0` |
+| **6 (nouvelle)** | Refonte PRISM V2 (monde voxel autoritaire) | PRISM `2.0.0`, SYNE `0.19.0`+, ECHOS adapté, Launcher/installateur adaptés, LIVEX `2.0.0` |
 
 ## 3. Vue d'ensemble
 

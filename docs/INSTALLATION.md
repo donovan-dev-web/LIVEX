@@ -15,7 +15,7 @@
 > (`../VERSIONING.md`).
 >
 > **Développement courant (branche V2, 15 novembre 2026)** : SYNE est en
-> **0.18.0** avec le contrat d'observabilité **0.6.0** ; PRISM V2 vise `2.0.0`
+> **0.19.0** avec le contrat d'observabilité **0.9.0** ; PRISM V2 vise `2.0.0`
 > et le contrat SYNE↔PRISM `1.0.0`. Les chiffres de la release V1 ci-dessus ne
 > décrivent donc pas l'arbre de travail : voir
 > [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md).
