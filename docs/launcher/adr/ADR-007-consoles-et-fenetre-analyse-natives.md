@@ -87,7 +87,7 @@ dans des fenêtres natives.**
 - Le modèle de vue vit dans `Launcher.Presentation`, la collecte HTTP dans
   `Launcher.App` (composition), conformément au découpage de l'ADR-001.
 - La fenêtre porte un **menu de sous-écrans** organisés autour des questions
-  (`USER_INTERFACE.md` §9.2) : **Viabilité** (écran par défaut : issue,
+  (`USER_INTERFACE.md` §10.2) : **Viabilité** (écran par défaut : issue,
   population, besoins, ressources, complétude), **Comportements**, **Statistiques
   exactes**, **Comparer**, **Relations et groupes**, **Monde observé**,
   **Entités**, **Chaîne causale** (ajouté après réalignement : trace décisionnelle

@@ -158,7 +158,7 @@ soi est **déjà publié** et lu depuis l'étape 3b.
 | **ECHOS** | Nouvelle source d'ingestion : flux de lecture PRISM. Le moteur 6 (`ResourceSustainabilityMetrics`) repose aujourd'hui sur `resources` et `resource_consumed` : à refondre sur stocks, production, consommation et usure. Nouveaux indicateurs (coopération, spécialisation, infrastructures) | `docs/echos/METRICS_SPEC.md`, `EMERGENCE_INDICATORS.md`, `DYNAMIC_VIABILITY_INDEX.md`, `API_REST.md` |
 | **Launcher** | PRISM headless devient un composant **requis** de toute session (et non seulement du mode Immersion) ; ADR-006 du Launcher (verrou) à réviser ; manifeste PRISM conforme au schéma v1 ; empreinte du pack de contenu ajoutée au format de paquet `.livexp` et à la reproductibilité | `docs/launcher/INTEGRATION_CONTRACT.md` §11, `COMPONENTS.md`, `PACKAGE_FORMAT.md`, `ADR-005/006` |
 | **Installateur** | Les paquets PRISM Windows/Linux (Unreal) sont remplacés par des publications .NET autonomes (host + viewer) ; la production « hors CI » d'Unreal (ADR-010 de l'installateur) disparaît | `docs/installer/COMPONENTS.md`, `adr/ADR-010` |
-| **Gouvernance** | Phases 4 et 5 de `docs/governance/ROADMAP.md` ; `VERSIONING.md` (tag `prism-v2.0.0`) ; `THIRD-PARTY-NOTICES.md` ; `LIVEX-STATUS.md` | racine et `docs/governance/*` |
+| **Gouvernance** | Phases 4 et 5 de `docs/governance/ROADMAP.md` ; `VERSIONING.md` (tag `prism-v2.0.0`) ; `THIRD-PARTY-NOTICES.md` ; `LIVEX-CURRENT-STATUS.md` | racine et `docs/governance/*` |
 | **syne-mock** | Le mock Node.js de SYNE perd son objet (il servait à PRISM-LDK). Remplacé par `Prism.Bots` ; à retirer ou à réorienter | `syne-mock/`, `docs/prism/TESTING.md` |
 
 ## 6. Calendrier d'extraction

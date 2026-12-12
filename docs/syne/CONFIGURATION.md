@@ -30,7 +30,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
     "traits": { "bravery": 1.0, "curiosity": 1.0, "sociability": 1.0, "greed": 1.0,
                  "pessimism": 1.0, "aggressiveness": 1.0, "strength": 1.0, "speed": 1.0 },
     "needs": { "hungerRate": 0.5, "thirstRate": 0.7, "fatigueRate": 0.3,
-               "safetyDriftRate": 0.001, "socialDriftRate": 0.0002, "curiosityDriftRate": 0.0005,
+               "safetyDriftRate": 0.001, "socialDriftRate": 0.003, "curiosityDriftRate": 0.002,
                "hungerTriggerThreshold": 50, "thirstTriggerThreshold": 50, "fatigueTriggerThreshold": 70 },
     "perception": { "radius": 50, "confidenceFalloff": 0.3, "rotationInterval": 4, "lineOfSight": true },
     "memory": { "maxCapacity": 1000, "recallThreshold": 0.01,
@@ -69,7 +69,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
     "mineral": { "initial": 0, "regenerationRate": 0 }
   },
   "communication": {
-    "transmissionRange": 55,
+    "transmissionRange": 50,
     "relayEnabled": false,
     "maxHops": 2,
     "maxSendsPerTick": 1,
@@ -111,12 +111,21 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
 }
 ```
 
+## 2bis. Deux fichiers, deux rôles
+
+- **`configs/simulation/reference.json` est la référence.** Le profil par défaut du moteur lui correspond : `SimulationProfiles.Reference()` (`syne/Simulation.Core/Configuration/SimulationProfiles.cs:71`) et `ReferenceJson()` (`:109`). Le test `syne/Simulation.Core.Tests/Configuration/ReferenceProfileParityTests.cs` verrouille l'égalité entre les défauts, le profil et ce fichier.
+- **`configs/simulation/full.json` est un exemple complet.** Aucun code ne le lit par défaut : il montre toutes les clés et leurs valeurs. Une clé qui n'y figure pas reste active par son défaut.
+
+Les deux ne portent pas le même contrat : modifier `reference.json` change le run par défaut ; modifier `full.json` change un exemple.
+
 ## 3. Plages des traits initiaux
 
 `agents.traitRanges` permet de définir les bornes de chaque trait tiré
 à la création d'un agent. Le tirage suit `[min, max)`; une plage dégénérée
 (`min` égal à `max`) rend ce trait identique pour tous les agents initiaux sans
 modifier la consommation du PRNG.
+Deux clés nomment le même trait, à deux niveaux différents, et il ne faut pas les confondre : `agents.traits` porte la clé de configuration `aggressiveness` (`syne/Simulation.Core/Configuration/AgentSettings.cs:20`), que la fabrique d'entités mappe sur le trait `aggression` ; `agents.traitRanges` et `TraitSet` portent le nom de trait `aggression` (`syne/Simulation.Core/Entities/TraitSet.cs:21`). Le validateur contrôle la valeur, pas le nom : `syne/Simulation.Core/Configuration/SimulationOptionsValidator.cs:77`.
+
 Les traits non indiqués conservent la plage historique `[0.5, 1.5]`. Par exemple,
 pour partir avec le vecteur de traits neutre et identique :
 
@@ -195,7 +204,7 @@ le mock séparé `syne-mock` dispose de sa propre configuration.
   - `actions.interruption.utilityExcessMargin` ≥ 0 ; `criticalHunger` ∈ (0, 100] ; `criticalEnergy` ∈ [0, 100) ;
   - `needs.hungerTriggerThreshold`/`thirstTriggerThreshold`/`fatigueTriggerThreshold` ∈ (0, 100] ;
   - `actions.catalog` complet : une entrée **obligatoire** pour chaque action (`idle`, `seekFood`, `seekWater`, `eat`, `drink`, `rest`, `flee`, `socialize`, `explore`, `take`, `give`, `trade`, `attack`, `defend`, `secureFood` — les 5 primitives atomiques D7 depuis engineVersion 0.14.0, `secureFood` depuis SYNE-222) — échec déclaratif si une clé manque.
-  - `communication.transmissionRange` ∈ (0, 70] ; `maxSendsPerTick`/`maxReceivesPerTick` ≥ 0 ; `maxHops` ≥ 1 ; `incomprehensionRate`/`hopConfidenceDecay`/`trustDecay` ∈ [0, 1] ; coûts (base + facteurs) ≥ 0 (SYNE-052/053) ; `transmissionRange` > `perceptionRange` invalide (la perception doit rester strictement supérieure).
+  - `communication.transmissionRange` ∈ [1, 70] (`syne/Simulation.Core/Configuration/SimulationOptionsValidator.cs:144-147` : seul contrôle, `< = 0` ou `> 70`) ; `maxSendsPerTick`/`maxReceivesPerTick` ≥ 0 ; `maxHops` ≥ 1 ; `incomprehensionRate`/`hopConfidenceDecay`/`trustDecay` ∈ [0, 1] ; coûts (base + facteurs) ≥ 0 (SYNE-052/053). **Aucun contrôle croisé avec la perception** : `transmissionRange` > `perceptionRange` est une configuration **acceptée**, et c'est celle de `configs/simulation/reference.json` (50 contre 50 — voir § 6.3).
    - `groups.enabled`/`reproduction.enabled` booléens ; `reviewIntervalTicks`/`intervalTicks` ≥ 1 ; `trustThreshold`/`consensusThreshold`/`consentTrustThreshold` ∈ [0, 1] ; `minGroupSize` ≥ 2 ; `maxBirthsPerTick` ≥ 1 ; `agents.inheritance.salienceThreshold` > 0.
   - `resources.<type>.initial` ≥ 0 ; `regenerationRate` ≥ 0 ; `degradationTick` > 0 ou absent (SYNE-070).
   - dimensions `worldWidth`/`worldHeight` > 0 ; `maxTicks` > 0 ; traits dans [0, 2] ; moteur `"xoshiro256**"` exclusif.
@@ -279,11 +288,11 @@ intégrant les défauts **eux-mêmes**, pour qu'un run lancé sans surcouche (do
 chemin Launcher `--simulation reference`, qui ne fait que pousser
 `agents.initialCount` + `ticksPerSecond`) soit viable à horizon 2500 ticks :
 
-| Levier | Avant (0.14.0) | Après (0.15.0) | Pourquoi |
+| Levier | Avant (0.14.0) | Après (courant) | Pourquoi |
 | :-- | :-- | :-- | :-- |
 | `agents.actions.moveEnergyCost` | 0,5 | **0,03** | mouvement = 75 à 98 % des ticks en régime établi : à 0,5 (puis 0,05 en D1) son coût dépasse le revenu amorti de Eat/Drink |
-| `agents.needs.socialDriftRate` | 0,001 | **0,0002** | besoin **sans mécanisme de satisfaction** : franchissait 0,7 au tick ~700 et déclenchait Socialize en permanence (96 % des décisions en fin de run) |
-| `agents.needs.curiosityDriftRate` | 0,002 | **0,0005** | idem (seuil 0,3 franchi au tick ~600 au lieu de ~150) |
+| `agents.needs.socialDriftRate` | 0,001 | **0,003** | besoin **sans mécanisme de satisfaction** : franchissait 0,7 au tick ~700 et déclenchait Socialize en permanence (96 % des décisions en fin de run) |
+| `agents.needs.curiosityDriftRate` | 0,002 | **0,002** | idem (seuil 0,3 franchi au tick ~600 au lieu de ~150) |
 | `resources.food` | 100, régén 0, dégrad. 100 | **20 000, régén 20, pas de dégradation** | la dégradation annulait la régénération en fin de période : réserve réduite à sa valeur initiale, épuisée avant t2000 à 100 agents |
 | `resources.water` | 1 000, régén 5 | **20 000, régén 10** | idem sans dégradation |
 | coûts de communication | 0,5 / 0,2 (+payload), relais, 5/3 | **0, relais coupé, 1/1** | ~0,12 énergie/tick d'envoi, soit 4× le coût de déplacement recalibré |
@@ -296,17 +305,19 @@ oublierait de recaler) ; `../../configs/simulation/raw.json` reste le **jalon
 historique non calibré**, qui reproduit l'ancien comportement — il s'éteint aux
 alentours du tick 300, c'est mesuré et documenté (ADR-016).
 
+Les deux dérives ont été recalibrées une seconde fois après 0.15.0 : elles valent **0,003** et **0,002** aujourd'hui (`syne/Simulation.Core/Configuration/NeedsSettings.cs:44,52`, `syne/Simulation.Core/Configuration/SimulationProfiles.cs:92-93`, `configs/simulation/reference.json`) ; `syne/Simulation.Core.Tests/Configuration/ReferenceProfileParityTests.cs` verrouille ces valeurs. Les anciennes valeurs 0,0002 et 0,0005 venaient de la calibration B1 et servaient à masquer le besoin, pas à le faire cycler.
+
 ### 6.3 Clés de communication (jalon SYNE ph5)
 
 | Clé | Défaut | Décision | Rôle |
 | :-- | :-- | :-- | :-- |
-| `communication.transmissionRange` | 55 | n°7 | Portée effective d'une pulsation (recalibrée au jalon ph6 ; bornes [1, 70] indépendantes de la perception [20, 70]) |
+| `communication.transmissionRange` | 50 | n°7 | Portée effective d'une pulsation (recalibrée au jalon ph6 ; bornes [1, 70] indépendantes de la perception [20, 70]) |
 | `communication.relayEnabled` | false (B1) | n°10, ADR-016 | Relais des messages compris au-delà du rayon — coupé en B1 avec les coûts énergétiques |
 | `communication.maxHops` | 2 | n°10 | Nombre maximal de sauts avant abandon du relais |
 | `communication.maxSendsPerTick` | 1 | Annexe H, ADR-016 | Cap d'émission (envois + relais) par entité et par tick |
 | `communication.maxReceivesPerTick` | 1 | Annexe H, ADR-016 | Cap de réception traitée par tick |
 | `communication.incomprehensionRate` | 0.05 | Annexe H | Probabilité d'incompréhension (tirage déterministe) |
-| `communication.trustDecay` | 0.9 | n°10 | Décroissance de confiance par tick sans interaction |
+| `communication.trustDecay` | 0.9 | n°10 | **Non lue** : le pipeline de confiance utilise `agents.trust.decayFactorPerTick` (`syne/Simulation.Core/Configuration/TrustSettings.cs:16`, défaut 0.9). Clé à retirer ou à brancher — voir `docs/ETAT-DES-MODULES.md` |
 | `communication.hopConfidenceDecay` | 0.9 | n°10 | Dégradation de confiance par hop (× 0.9) |
 | `communication.sendEnergyCost` | 0 (B1) | n°9, ADR-016 | Coût d'émission d'une pulsation (SYNE-052) — **neutre** depuis B1 : à ~0,2 envoi/agent/tick l'envoi coûtait ~0,12 énergie/tick, soit 4× le coût de déplacement recalibré |
 | `communication.sendEnergyPayloadFactor` | 0 (B1) | n°9, ADR-016 | Coût d'émission par caractère de payload |
@@ -314,9 +325,9 @@ alentours du tick 300, c'est mesuré et documenté (ADR-016).
 | `communication.receiveEnergyPayloadFactor` | 0 (B1) | n°9, ADR-016 | Coût de réception par caractère de payload |
 
 > `transmissionRange` défaut **50** depuis REV-39 (10 décembre 2026) : le contrat écrit
-> (`AGENT_INTERFACE.md` §6, `API_CONTRACTS-2.0.0.md` §9) annonce 50 blocs, le code s'aligne sur le
+> (`../prism/AGENT_INTERFACE.md` §6, `../prism/API_CONTRACTS-2.0.0.md` §9) annonce 50 blocs, le code s'aligne sur le
 > texte. Historique : 20 u. au prototype (les pulsations du scénario défaut n'atteignaient aucune
-> entité, SYNE-060), puis 55 u. au jalon ph6. Validation en
+> entité, SYNE-060), puis 55 u. au jalon ph6 — valeur remplacée par 50. Validation en
 > **bornes indépendantes** : `transmissionRange` ∈ [1, 70] et `agents.perception.radius` ∈ [20, 70]
 > — la portée de pulsation peut donc dépasser le rayon de perception sans violation de config.
 

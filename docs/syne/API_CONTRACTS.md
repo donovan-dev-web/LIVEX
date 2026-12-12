@@ -2,7 +2,8 @@
 
 **Composant** : SYNE
 **Statut** : [STABLE]
-**Dernière mise à jour** : 4 novembre 2026
+**Version du contrat** : `0.9.0` (`syne/Simulation.Core/Observability/ObservabilityContract.cs:63`)
+**Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : `../COMMUNICATION.md`, `DATA_MODEL.md`
 **Source Monographie** : §2.4 (contrats de transport), §5.4 (PRISM), §3.24 (événements), ADR-003/ADR-004
 
@@ -24,6 +25,8 @@ mais n'est ni SYNE ni une référence d'équivalence algorithmique ; il ne défi
 pas les résultats attendus de la simulation réelle.
 
 ## 2. Contrat temps réel — WebSocket (5180 par défaut)
+
+Trois types de trame existent : `snapshot`, `event` et `world.events` (journal du monde, une trame par tick, §2.3).
 
 Avant tout `snapshot`, SYNE émet `world_initialized` avec `version`, `seed` et
 `world`. La description versionnée contient `width`, `height`, `cellSize`,
@@ -137,8 +140,8 @@ client de corréler le pilotage et le flux.
 Exemple (format condensé) :
 
 ```json
-{ "type": "snapshot", "version": "0.2.0", "engineVersion": "0.11.0", "runId": "run-abc",
-  "tick": 5010, "simulatedTimeMinutes": 5010, "aliveCount": 98, "season": "spring", "seasonIndex": 0,
+{ "type": "snapshot", "version": "0.9.0", "engineVersion": "0.19.0", "runId": "run-12345",
+  "tick": 5010, "simulatedTimeMinutes": 5010, "simulatedTimeSeconds": 300600, "aliveCount": 98, "season": "spring", "seasonIndex": 0,
   "agents": [ { "id": "1", "species": "Entité A", "position": {"x": 53.0, "y": 76.5},
                 "energy": 60, "hunger": 30, "thirst": 40,
                 "currentIntention": "Explore", "currentAction": "Explore" } ],
@@ -177,6 +180,8 @@ Exemple (format condensé) :
 > (syne-060/061, ajout **additif**, MINOR) liste les groupes actifs au tick : `groupId`,
 > `members[]`, `size`, `leaderId`, `bornTick`, `cohesion` (cohésion moyenne au dernier LOD),
 > `decision`/`consensus` (dernière décision collective, `SYSTEMS_SPEC` §5).
+**Retraits 0.7.0 (11 décembre 2026).** `readCount` (dans `books[]`) et `memberCount` (dans `territories[]`) ont été retirés : ils valaient `readers.Count` et `members.Count`, recalculables par le lecteur. Aucun autre champ n'a été retiré.
+
 > **Contrat 0.5.0 (arbitrage A0-3, additif)** : `maxBondDistance` et
 > `meanBondDistance` (distance maximale / moyenne des paires liées, arrondies à
 > 4 décimales) sont **émis dans `groups[]`** et dans `group_formed` ; la valeur
@@ -187,7 +192,7 @@ Exemple (format condensé) :
 
 | Champ | Type | Description |
 | :-- | :-- | :-- |
-| `type` | string | Type d'événement (`decision_made`, `action_completed`, `tick_summary`, `agent_spawned`, `agent_died`, `message_sent`, `message_received`, `group_formed`, `group_dissolved`, `group_decision`, `world.construction_placed`, `world.construction_removed`, `world.season_changed`, `world.territory_membership_changed`, `world.book_written`, `world.book_read`, `conflict`...) |
+| `type` | string | Type d'événement (`decision_made`, `action_completed`, `tick_summary`, `agent_spawned`, `agent_died`, `message_sent`, `message_received`, `group_formed`, `group_dissolved`, `group_decision`, `world.construction_placed`, `world.construction_removed`, `world.season_changed`, `world.territory_membership_changed`, `world.book_written`, `world.book_read`...) |
 | `tick` | uint | Tick |
 | `agentId?` | string | Entité concernée |
 | `targetId?` | string | Cible |
@@ -271,6 +276,19 @@ Exemple :
 > compteur, aucune moyenne.
 
 > **`world.book_written` / `world.book_read` (SYNE-121)** : mutations émises après le snapshot correspondant. Écriture : `agentId` auteur, `targetId` livre, `value = {id, title, writtenTick, cost}`. Lecture : `agentId` lecteur, `targetId` livre, `value = {id, readBenefit}`. Le snapshot `books[]` (seulement si `world.books.enabled`) contient `{id, authorId, title, content, writtenTick, readers[]}`. Les lecteurs distincts conservent l’ordre de première lecture. Aucun effet cognitif n’est appliqué avant le futur moteur mémoire.
+
+### 2.3 `world.events` — journal du monde (contrat 0.9.0)
+
+Émis une fois par tick, et seulement si le tick a produit au moins un fait du monde. Charge utile :
+`{ "type": "world.events", "runId", "tick", "events": [ ... ] }` (`syne/Simulation.Core/Observability/ObservabilitySerializer.cs:317`).
+
+Chaque entrée du tableau est l'objet d'origine, avec son type et ses clés : `world_delta`, `world.season_changed`,
+`world.territory_membership_changed`, `world.book_written`, `world.book_read`, `world.construction_placed`,
+`world.construction_removed`, `agent_spawned`, `agent_died`, `group_formed`, `group_dissolved`, `group_decision`,
+`message_sent`, `message_received`. Aucun compteur, aucun total : une entrée ne porte que ce que la trame d'origine portait.
+
+Les traces par agent et par tick (`decision_made`, `action_completed`, `plan_changed`, `production_engagement`,
+`tick_summary`) restent **hors du journal**.
 
 ## 3. Contrat de contrôle — HTTP (5181 par défaut)
 

@@ -1,5 +1,7 @@
 # ARCHITECTURE.md
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./prism/CONTRAT-VERSIONS.md) · [statut des portes](./governance/PORTES-G0-G8.md) · [empreintes et leur historique](./prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
 **Statut** : [V1 LIVRÉE — PRISM V2 P2–P11 LIVRÉES ; RECETTE G6 ET PREUVES P11 RESTANTES]
 **Dernière mise à jour** : 15 novembre 2026
@@ -10,7 +12,7 @@
 
 ## 1. Vue d'ensemble
 
-Après la release V1, LIVEX développe PRISM V2 comme autorité du monde physique. Les rôles V2 décrits ici sont en service pour le socle : le host PRISM exécute la génération, le tick et les systèmes d'action ; le couplage applique les observations à SYNE et l'extraction du monde historique de SYNE est achevée. Les validations de release (viewer complet, intégration ECHOS/Launcher V2, empreinte de monde v2) restent ouvertes. SYNE porte la cognition, ECHOS l'observation et l'analyse, et le Launcher orchestre les processus.
+Après la release V1, LIVEX développe PRISM V2 comme autorité du monde physique. Les rôles V2 décrits ici sont en service pour le socle : le host PRISM exécute la génération, le tick et les systèmes d'action ; le couplage applique les observations à SYNE et l'extraction du monde historique de SYNE est achevée. Le viewer est livré (P11), l'intégration ECHOS/Launcher V2 est livrée et l'empreinte de monde v2 est épinglée (G2 franchie le 29 novembre 2026, `docs/prism/G2-REPORT.md`) ; la recette G6 reste ouverte. SYNE porte la cognition, ECHOS l'observation et l'analyse, et le Launcher orchestre les processus.
 
 ```mermaid
 flowchart TB
@@ -60,9 +62,9 @@ Voir `syne/ARCHITECTURE.md`.
 
 Source : Monographie Partie 4.
 
-- **Rôle** : observe, analyse et pilote la simulation ; expose des métriques, un score d'émergence, une analyse causale et la comparaison d'expériences.
+- **Rôle** : observe, analyse et pilote la simulation ; expose des métriques, un indice d'émergence, une analyse causale et la comparaison d'expériences.
 - **Implémentation V0.1** : backend d'analyse **Python (FastAPI, API locale)** sur la base des moteurs de métriques ; stockage SQLite / fichiers Parquet. **Moteur sans interface** : aucune page web, aucun shell de bureau (ADR-007) ; les séries et le rapport sont présentés par le Launcher, dans ses fenêtres natives.
-- **Contrats d'entrée** : ingestion SYNE historique par WebSocket 5180 ; un adaptateur distinct valide et persiste aussi les enveloppes du flux de lecture PRISM, avec `contentHash` et séquence. L'ingestion PRISM n'est pas encore intégrée au cycle de production d'un run.
+- **Contrats d'entrée** : ingestion SYNE historique par WebSocket 5180 ; un adaptateur distinct valide et persiste aussi les enveloppes du flux de lecture PRISM, avec `contentHash` et séquence. L'ingestion PRISM est branchée : le cycle de production d'un run l'appelle (`POST /ingest/prism`). Son état daté se lit dans le statut transversal.
 - **Contrats de sortie** : API REST (liste des runs, métriques, comparaison, export). Aucune interface n'est exposée par ECHOS.
 
 > Divergence documentée : la Monographie (§7.1) décrit un prototype ECHOS en **C#/.NET (Analyzer.Core + ASP.NET) avec interface web React TS**. **Décision V0.1 (utilisateur, 23/09/2026)** : backend **Python FastAPI** (analyse NumPy/Pandas/SciPy, graphes NetworkX) et stockage **SQLite/Parquet**. **Décision du 5 octobre 2026 (`ADR-007`)** : l'interface React et le shell Electron sont **retirés** — ECHOS est un moteur sans interface, et la présentation (consoles de logs, fenêtre d'analyse) est portée par le Launcher en Avalonia. La logique métier reste calquée sur les 7 moteurs de métriques de la Monographie.
@@ -102,7 +104,7 @@ Détaillé dans `COMMUNICATION.md`. Résumé contractuel :
 | :-- | :-- | :-- | :-- |
 | SYNE ↔ PRISM V2 | HTTP de contrôle et WebSocket de tick/lecture, contrat versionné | Configuré par le host | Commandes, observations, événements et resynchronisation ; boucle couplée reproductible sur 5 000 ticks (R2) et à 100 agents (R3) |
 | PRISM → ECHOS / viewer V2 | WebSocket de lecture ; ingestion ECHOS dédiée | Configuré par le host | Snapshots, deltas, entités, métriques et chantiers ; ingestion ECHOS persistante, production continue à raccorder |
-| SYNE → ECHOS (V1) | WebSocket | 5180 par défaut | `world_initialized` 1.1, snapshots et événements (contrat 0.5.0 de la release V1 ; développement courant : contrat 0.6.0) |
+| SYNE → ECHOS (V1) | WebSocket | 5180 par défaut | `world_initialized` 1.1, snapshots et événements (contrat 0.5.0 de la release V1 ; développement courant : contrat 0.9.0) |
 | Contrôle de SYNE | HTTP REST | 5181 par défaut | `prepare/ready/start/pause/resume/stop/reset`, état (moteur **0.17.0** en release V1 ; **0.19.0** sur la branche V2) |
 | ECHOS API | HTTP REST | 5000 (V0.1 FastAPI) | runs (avec `outcome` de population), métriques, export, comparaison (`?light=1`) |
 
@@ -136,8 +138,8 @@ des systèmes physiques de SYNE est achevée.
 | PRISM V2 | .NET headless (`Prism.Core`/`Prism.Host`) ; viewer Silk.NET/OpenGL facultatif |
 | PRISM V1 | Projet Unreal livré en 1.0.0 avec PRISM-LDK (`PrismLdk`) |
 | Mock SYNE | Node.js ; outil de développement, non moteur scientifique |
-| Tests C# | xUnit + Moq |
-| Tests interface | Avalonia headless + xUnit (Launcher) ; Vitest + ESLint + Prettier **retirés** avec `echos-ui` |
+| Tests C# | xUnit |
+| Tests interface | Avalonia headless + xUnit (Launcher) |
 | CI/CD | GitHub Actions |
 | Conteneurisation | **Retirée** (08/10/2026) — distribution par artefacts natifs + Launcher, arbitrage A1 |
 
@@ -158,11 +160,11 @@ LIVEX/
 │   ├── echos/
 │   ├── launcher/
 │   ├── prism/
-│   └── installer/         # Spécification seule, aucun code à ce jour
+│   └── installer/         # `Setup.App`, `Setup.Core`, `Setup.Tests.*`
 └── .github/workflows/     # GitHub Actions (ci.yml, release.yml)
 ```
 
-> Note : l'archive `docs/docs_prototype/` (spécifications historiques du prototype Godot) a été retirée par la revue documentaire V0.1 (PR #502) ; la [Monographie](presentation/Monographie-Prototype-V01/LIVEX-Monographie_SnapV0-1.md) reste la référence historique. Les références à Godot dans les documents historiques ne décrivent pas l'implémentation PRISM actuelle.
+> Note : l'archive `docs/docs_prototype/` (spécifications historiques du prototype Godot) a été retirée par la revue documentaire V0.1 (PR #502) ; la [Monographie](presentation/Monographie-Prototype-V01/LIVEX-Monographie_SnapV0-1.pdf) reste la référence historique. Les références à Godot dans les documents historiques ne décrivent pas l'implémentation PRISM actuelle.
 
 ## 7. Flux de données de référence V1 (historique)
 

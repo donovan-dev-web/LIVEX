@@ -1,5 +1,10 @@
 # Chapitre 6. ECHOS : observer sans toucher
 
+> **Édition datée du 4 novembre 2026.** Ce livre est figé par édition : il décrit le projet
+> à cette date. La documentation du dépôt fait foi pour l'état courant. La prochaine édition
+> est prévue à la livraison de la V2. Les corrections de l'édition en cours passent par
+> [`../REGISTRE-EDITION-2.md`](../REGISTRE-EDITION-2.md).
+
 **État mis à jour au 15 novembre 2026.** ECHOS conserve son ingestion et son
 analyse SYNE historiques. Un chemin distinct valide et persiste les enveloppes
 de lecture PRISM V2, avec séquence et `contentHash`. Cette ingestion brute
@@ -23,7 +28,7 @@ On pourrait croire qu'un observatoire est un accessoire : quelques compteurs ajo
 4. **API et viabilité** : les endpoints disponibles, la lecture seule, et le profil de viabilité d'un run.
 5. **Les outils mathématiques partagés** : l'entropie de Shannon, sa version normalisée, la moyenne, la variance, le rapport borné, la fonction de borne et l'indice de concordance, avec leur histoire et leurs limites.
 6. **Les formules des métriques, famille par famille** : les formules exactes des sept familles, leurs constantes et ce qu'elles ne mesurent pas.
-7. **L'indice de viabilité dynamique** : les sept composantes, le noyau géométrique, la couverture, les régimes, la trajectoire post-run, les phases d'implémentation et la calibration. Ce chapitre est une spécification de projet, pas une description de code livré; le relevé courant du [statut LIVEX](../../governance/LIVEX-STATUS.md) confirme que le DVI à sept composantes n'est pas implémenté.
+7. **L'indice de viabilité dynamique** : les sept composantes, le noyau géométrique, la couverture, les régimes, la trajectoire post-run, les phases d'implémentation et la calibration. Ce chapitre est une spécification de projet, pas une description de code livré; le relevé courant du [statut LIVEX](../../governance/LIVEX-CURRENT-STATUS.md) confirme que le DVI à sept composantes n'est pas implémenté.
 8. **Composites, reproductibilité et causalité** : le score d'émergence, la complexité, les phénomènes détectés, la comparaison de deux runs et la reconstruction d'une chaîne de causes.
 
 ## Le trajet d'une donnée

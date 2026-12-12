@@ -1,10 +1,12 @@
 # ADR-008 : Contrat SYNE↔PRISM — quatre familles, macro-actions, transport
 
 **Composant** : PRISM
-**Statut** : [Proposed]
+**Statut** : [Accepted]
 **Dernière mise à jour** : 1er novembre 2026
 **Dépend de** : ADR-004, `../../syne/API_CONTRACTS.md`, `../../launcher/INTEGRATION_CONTRACT.md`
 **Source Monographie** : §2.4 (contrats de transport)
+
+**Preuve d'application (12 décembre 2026)** : contrat gelé `1.0.0` (`docs/prism/API_CONTRACTS.md`), enveloppes dans `prism/Prism.Contracts/ContractMessages.cs:50`, hôte embarqué `prism/Prism.Contracts/IWorldHost.cs:3`, séparation des plans HTTP/WebSocket dans `prism/Prism.Host`.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Périmètre** : SYNE, PRISM, ECHOS, Launcher et installateur.
 **Principe** : portes de sortie mesurables, sans dates. Cette roadmap complète les roadmaps composants; elle ne les remplace pas.
-**Cadrage propriétaire** : complété le 5 décembre 2026 à partir des réponses de cadrage et de [`Expériences scientifiques LIVEX.txt`](../../Expériences%20scientifiques%20LIVEX.txt).
+**Cadrage propriétaire** : complété le 5 décembre 2026 à partir des réponses de cadrage et de [`Expériences scientifiques LIVEX.txt`](../../docs/experiments/archive/experiences-scientifiques-livex.txt).
 
 ## Orientation
 
@@ -40,7 +40,7 @@ Cette phase sera conduite ultérieurement par un autre agent IA. Elle exécutera
 - **Phénomènes visés** : colonies, commerce, hiérarchies, traditions, résilience, économie et coopération/conflit. Traditions et transmission intergénérationnelle sont une phase ultérieure.
 - **Résultat positif** : visé dans au moins une des cinq seeds par expérience prioritaire. Cette première occurrence est une porte de découverte, pas une preuve suffisante pour une généralisation scientifique.
 
-**Sortie** : le cadrage est accepté; les métriques et seuils spécifiques restent à préenregistrer pour chaque expérience. Un score composite ECHOS ne constitue jamais, à lui seul, une preuve.
+**Sortie** : le cadrage est accepté; les métriques et seuils spécifiques restent à préenregistrer pour chaque expérience. Un indice composite ECHOS ne constitue jamais, à lui seul, une preuve.
 
 ### R1 — Compléter et spécifier la boucle couplée
 

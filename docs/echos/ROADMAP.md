@@ -70,13 +70,13 @@ qu'il portait.
 | :-- | :-- |
 | J1 | Ingestion de 2 runs de démo → séries complètes en SQLite (déterministes et alignées sur SYNE) |
 | J2 | 7 moteurs calculés sur fixtures = golden files (18+ tests du prototype porte-unitaire reconduits) |
-| J3 | Score d'émergence dans [0,1] et stable entre runs identiques — **LIVRÉ (preuve `test_j3_determinism.py`, moteur `EmergenceIndicators`)** |
+| J3 | Indice d'émergence dans [0,1] et stable entre runs identiques — **LIVRÉ (preuve `test_j3_determinism.py`, moteur `EmergenceIndicators`)** |
 | J4 | Comparaison seed=12345, sociabilité 0.2 vs 0.8 → divergence mesurable et reproductible |
 | J5 | API REST couverte par tests, ≥ 80 % — **LIVRÉ (preuve `test_api_routes.py` + `test_sqlite_store.py`/`test_pipeline.py` étendus, couverture totale 98,2 %)** ; étendue U5 : traces de décision exposées et profilage couvert (preuve `test_instrumentation.py`, 181 tests) |
 
 ## 4. Dépendances externes
 
-- SYNE : WebSocket :5180 (snapshot/event), HTTP :5181 (contrôle), schéma SQLite Annexe G. Version moteur : **0.18.0** sur la branche V2 (release V1 : **0.17.0**, calibration B1, ADR-016).
+- SYNE : WebSocket :5180 (snapshot/event), HTTP :5181 (contrôle), schéma SQLite Annexe G. Version moteur : **0.19.0** sur la branche V2 (release V1 : **0.17.0**, calibration B1, ADR-016).
 - PRISM V1 : Unreal/PRISM-LDK est un consommateur historique des flux SYNE.
 - PRISM V2 : ECHOS ingère séparément le flux de lecture du host et le rejoue en métriques propres à PRISM (jamais en métriques SYNE inventées) ; l'orchestration supervisée de la pile reste portée par le Launcher. ECHOS n'est pas l'interface graphique de PRISM.
 

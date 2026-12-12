@@ -74,7 +74,7 @@ Le cas du Launcher illustre la distinction de la section 1. État observé :
 | G3 Campagnes | accepté selon le relevé 17/10 contre SYNE publié; le run E2E local du 18/10 est à 31/33, deux assertions J3 encore en échec |
 | G4 Interface d'orchestration | parcours principaux présents ; variantes et validation complètes ouvertes |
 | G5 Session complète avec ECHOS | livré côté Launcher, **non franchi** : la condition exige un scénario vert contre un ECHOS **réel**, l'implémentation n'a été prouvée que contre un banc de simulacres |
-| G6 Livraison | contrôle `--check` complet, installateurs multiplateformes non livrés |
+| G6 Livraison | contrôle `--check` complet ; installateurs Windows et Linux livrés en 1.0.0, preuve de session datée manquante |
 | G7 Mode Immersion | **verrouillé**, faute de PRISM conforme |
 
 Le jalon G5 mérite d'être retenu comme cas d'école : le logiciel existe, mais l'acceptation doit être rapportée avec son run et sa date. Le rapport du 17/10 documente 33/33; la vérification locale du 18/10 a deux échecs J3 sur composants réels. Pour le checkout courant, la porte reste donc ouverte — exactement le genre de distinction que la règle des preuves impose.

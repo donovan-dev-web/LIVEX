@@ -20,7 +20,7 @@ LIVEX ne cherche pas à étudier l'apprentissage ou l'amélioration individuelle
 
 ## 2. LIVEX prouve-t-il que les sociétés émergent « comme ça » ?
 
-**Non.** Un score d'émergence est une **mesure particulière**, pas une preuve. ECHOS documente explicitement ses limites (`../echos/LIMITATIONS.md`) : les catégories de mesure reflètent les choix du développeur, et un phénomène rare peut passer inaperçu.
+**Non.** Un indice d'émergence est une **mesure particulière**, pas une preuve. ECHOS documente explicitement ses limites (`../echos/LIMITATIONS.md`) : les catégories de mesure reflètent les choix du développeur, et un phénomène rare peut passer inaperçu.
 
 ## 3. Pourquoi tant d'importance au déterminisme ?
 
@@ -40,7 +40,7 @@ Dans le monde autonome SYNE V1, les entités sont des états logiques et peuvent
 
 ## 7. Quelle est la limite d'échelle visée ?
 
-Objectifs V2 (Annexe I) : 50 entités ≥ 30 t/s ≤ 15 Mo, 500 ≥ 20 t/s ≤ 40 Mo, 1000 ≥ 10 t/s ≤ 80 Mo, couverture ≥ 80 %. La scalabilité au-delà est un axe de recherche (grille spatiale, LOD, culling).
+LIVEX publie des **cibles de charge**, pas des garanties. Les cibles et les budgets de tick sont tenus dans [`../prism/PERFORMANCE.md`](../prism/PERFORMANCE.md) et [`../syne/PERFORMANCE.md`](../syne/PERFORMANCE.md) ; le fait de les atteindre se lit sur le relevé daté du [statut transversal](../governance/LIVEX-CURRENT-STATUS.md), jamais sur cette page. La scalabilité au-delà des charges mesurées est un axe de recherche (grille spatiale, LOD, culling).
 
 ## 8. LIVEX est-il multi-joueur ?
 
@@ -83,8 +83,8 @@ systèmes sociaux et son pathfinding sont simplifiés. Il sert aux tests
 d'intégration et d'interface, pas aux résultats de simulation ou aux tests
 scientifiques finaux. Valider le client contre le vrai moteur reste nécessaire.
 
-Le mock suit le contrat d'observabilité de SYNE (moteur 0.15.0, contrat
-snapshot 0.4.0) : snapshots avec champ `seed`, identifiants de run au format
+Le mock suit le contrat d'observabilité de SYNE (moteur 0.19.0, contrat
+snapshot 0.9.0) : snapshots avec champ `seed`, identifiants de run au format
 canonique `run-<seed>-<12hex>` — il est donc compatible avec l'ingestion
 ECHOS telle quelle.
 

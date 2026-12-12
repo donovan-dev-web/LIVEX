@@ -8,9 +8,9 @@
 
 ---
 
-## 1. Le score d'émergence composite
+## 1. L'indice d'émergence composite
 
-ECHOS calcule un **score d'émergence** composite (borné sur **[0, 1]**) à partir
+ECHOS calcule un **indice d'émergence** composite (borné sur **[0, 1]**) à partir
 de **six composantes déjà normalisées**. Les justifications mathématiques détaillées
 (normalisation des entropies, neutralité du délai de diffusion, provenance des
 contributions) sont dans `ANALYSIS_FOUNDATIONS.md` §11 ; ce document décrit le

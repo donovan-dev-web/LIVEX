@@ -1,5 +1,7 @@
 # Installation & démarrage
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./prism/CONTRAT-VERSIONS.md) · [statut des portes](./governance/PORTES-G0-G8.md) · [empreintes et leur historique](./prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
 **Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
@@ -15,7 +17,7 @@
 > (`../VERSIONING.md`).
 >
 > **Développement courant (branche V2, 15 novembre 2026)** : SYNE est en
-> **0.18.0** avec le contrat d'observabilité **0.6.0** ; PRISM V2 vise `2.0.0`
+> **0.19.0** avec le contrat d'observabilité **0.9.0** ; PRISM V2 vise `2.0.0`
 > et le contrat SYNE↔PRISM `1.0.0`. Les chiffres de la release V1 ci-dessus ne
 > décrivent donc pas l'arbre de travail : voir
 > [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md).
@@ -42,6 +44,23 @@ node --version
 npm --version
 curl --version
 ```
+
+## Pile 2.0
+
+La pile 2.0 s'installe et se pilote depuis le Launcher : il démarre l'hôte
+PRISM, attend la disponibilité de SYNE, ouvre le viewer et relaie les commandes
+de session. Le mode d'emploi complet est dans [`DEMARRER-V2.md`](DEMARRER-V2.md).
+
+```console
+livex-launcher --check   # diagnostic de l'environnement, sans interface
+livex-launcher           # ouverture de l'espace de travail
+```
+
+Le Launcher s'installe sans ses composants : il détecte ceux qui sont présents
+par leur manifeste. Une installation incomplète se voit dans `--check` et dans
+la liste des composants, pas au moment du lancement. Les exigences du système
+graphique et les recettes sans Launcher sont décrites dans
+[`docs/prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md).
 
 ## Développer l'intégration V1 avec `syne-mock`
 
@@ -82,12 +101,14 @@ dotnet build Prism.sln --no-restore --configuration Release --warnaserror
 dotnet test Prism.sln --no-build --configuration Release
 ```
 
-Le mode viewer ouvre un aperçu autonome ; il n'affiche pas encore une session
-PRISM live par défaut. Pour son lancement et les exigences du système
-graphique, consulter [`../prism/README.md`](../prism/README.md). Le couplage
-SYNE utilise le paramètre `--prism-url` dans le CLI SYNE ; son transport a été
-exercé sur 1 000 ticks, puis R2 (5 000 ticks) est reproductible et R3
-(100 agents × 5 000 ticks) est produit.
+Le viewer se lance depuis le Launcher et suit la session pilotée : il ouvre sa
+propre fenêtre et relaie Play, Pause, Stop et Quitter à l'hôte, qui reste
+l'autorité du monde. Il peut aussi s'ouvrir seul, branché sur un hôte, pour une
+démonstration. Pour les recettes manuelles et les exigences du système
+graphique, voir [`docs/prism/MANUAL_RUN.md`](prism/MANUAL_RUN.md) et
+[`DEMARRER-V2.md`](DEMARRER-V2.md). Le couplage SYNE utilise le paramètre
+`--prism-url` dans le CLI SYNE ; sa reproductibilité se lit dans le
+[statut transversal](governance/LIVEX-CURRENT-STATUS.md).
 
 ## PRISM V1 et son plugin PRISM-LDK (historique)
 
@@ -96,8 +117,10 @@ complet. **PRISM V1** est le projet Unreal historique de LIVEX ; il intègre le 
 **PRISM-LDK** (*LIVEX Development Kit*, nom technique du module `PrismLdk`).
 LDK désigne ce plugin, pas un projet complet distinct.
 
-Le fichier `../prism/LDK/LDK.uproject` fourni dans le dépôt est l'hôte Unreal
-technique utilisé pour ouvrir/compiler/tester le plugin. Il n'est ni le projet
+L'hôte Unreal technique utilisé pour ouvrir, compiler et tester le plugin est un
+artefact externe : `installer/build/components.json` déclare `prism-ldk` avec
+`"external": "prism-ldk"`, et le dépôt ne contient ni `prism/LDK/` ni
+`LDK.uproject`. Il n'est ni le projet
 LIVEX complet ni un second produit. PRISM-LDK expose les contrats et événements
 utiles à Blueprint, et garde le C++ au minimum pour la connexion, le transport
 et la conversion des messages. Pour l'ordre d'initialisation du monde et le

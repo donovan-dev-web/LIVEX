@@ -25,17 +25,17 @@ Il fonctionne en **mode headless** (sans interface) et expose des snapshots glob
 
 - Ce n'est **pas** un moteur physique réaliste (entités logiques, sans collisions physiques — ADR-010).
 - Ce n'est **pas** une IA d'apprentissage : la cognition est explicite, déterministe et inspectable.
-- Ce n'est **pas** un moteur de rendu : le monde simulé est un plan 2D logique.
+- Ce n'est **pas** un moteur de rendu. En V1, le monde simulé est un plan 2D logique ; en V2, le monde physique appartient à PRISM et SYNE ne porte que la cognition.
 
 ## 4. Ambition V0.1
 
-SYNE doit être un **instrument scientifique validable** :
+SYNE doit rester un instrument mesurable et rejouable :
 - capacité de 50 → 1000 entités avec un budget de tick maîtrisé ;
 - architecture BDI (boucle cognitive en 15 étapes) ;
 - communication inter-entités par pulsations lumineuses ;
 - persistance (JSON → SQLite) et reprise exacte ;
 - la perception des entités reste locale/partielle, tandis que l'observabilité externe peut exposer des snapshots globaux du monde (`world_initialized`, puis `snapshot` par tick) ;
-- ensembles de tests massifs (couverture ≥ 80 %, jalon 160+ tests).
+- ensembles de tests étendus, dont la couverture est publiée avec sa date.
 
 ## 5. Outil de développement du plugin
 

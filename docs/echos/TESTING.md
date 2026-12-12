@@ -29,7 +29,7 @@ global dans [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURREN
 | Niveau | Contenu |
 | :-- | :-- |
 | **Métriques** | Chaque moteur des 7 `METRICS_SPEC.md` testé sur des jeux de données synthétiques avec valeurs attendues calculées à la main (ex. entropie de Shannon, coefficient de clustering, communauté). |
-| **Scores** | Tests du score d'émergence composite (bornes [0,1], poids = 1.0), des phénomènes auto-détectés (conditions de seuils). |
+| **Indices** | Tests de l'indice d'émergence composite (bornes [0,1], poids = 1.0), des phénomènes auto-détectés (conditions de seuils). |
 | **API** | Tests d'endpoints (`/health`, `/api/runs/*`, `/api/compare`) avec fixtures de runs. |
 | **Ingestion** | Test du consommateur WebSocket : ingérer un fixture de `snapshot`/`event`, vérifier agrégation incrémentale. |
 | **Non-régression** | Série temporelle de référence figée : recalculer les métriques, comparer aux valeurs dorées (golden files). |

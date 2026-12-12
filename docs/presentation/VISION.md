@@ -1,22 +1,27 @@
 # VISION.md
 
 **Composant** : LIVEX (général)
-**Statut** : [STABLE]
+**Statut** : [DOCUMENT DE CADRAGE]
 **Dernière mise à jour** : 4 novembre 2026
 **Dépend de** : —
 **Source Monographie** : Partie 1 (Préface & Fondements), Partie 2 (Présentation du Projet)
 
 ---
 
+> **Document de cadrage.** Ce texte dit la direction du projet : son idée, ses objectifs
+> et la vision à venir. Il a le droit d'affirmer un cap et de parler au futur. Il ne
+> rapporte pas de résultat : les faits, les versions et les chiffres sont dans le
+> [`README.md`](../../README.md) et le [statut transversal](../governance/LIVEX-CURRENT-STATUS.md).
+
 ## 1. Ce qu'est LIVEX
 
-LIVEX — **Living Intelligent Virtual Ecosystem eXperience** — est une plateforme de simulation multi-agents à émergence, persistante, temps réel et observable, construite sur trois modules complémentaires :
+LIVEX — **Living Intelligent Virtual Ecosystem eXperience** — est une plateforme de simulation multi-agents à émergence, persistante, observable et rejouable, construite sur trois modules complémentaires :
 
 | Module | Nom complet | Rôle |
 | :-- | :-- | :-- |
 | **SYNE** | Systems & Emergent Network Engine | Moteur autonome V1 ; en couplage V2, cognition et décisions des agents |
 | **ECHOS** | Emergent Cognition & Holistic Observation System | Système d'observation, d'analyse et de pilotage |
-| **PRISM** | Perceptual Rendering & Interactive Simulation Module | En V1, rendu Unreal ; en V2, monde physique .NET headless, intégration en cours |
+| **PRISM** | Perceptual Rendering & Interactive Simulation Module | En V1, rendu Unreal ; en V2, monde physique .NET headless livré (P2–P11), viewer livré le 15 novembre 2026 |
 
 LIVEX propose une **troisième voie** entre deux extrêmes :
 - scripter des comportements prédéfinis, ou
@@ -46,7 +51,7 @@ Trois exigences dominantes structurent le projet :
 2. **À la source de la cognition** — architecture BDI (croyances, désirs, intentions) pour chaque entité.
 3. **Observabilité partielle** — une entité ne connaît qu'une partie du monde ; l'information imparfaite est un moteur de diversité comportementale, d'erreur et d'exploration.
 4. **Émergence collective par contraintes** — mémoire dégradée, communication non confidentielle, énergie comme monnaie d'action : les motifs de groupe naissent des contraintes et interactions locales, pas d'un scénario collectif. L'apprentissage individuel n'est pas la cible.
-5. **Déterminisme scientifique** — grâce à un PRNG reproductible (xoshiro256\*\*) et une persistance de l'état complet, LIVEX est un instrument valide pour l'étude de l'émergence.
+5. **Déterminisme scientifique** — grâce à un PRNG reproductible (xoshiro256\*\*) et une persistance de l'état complet, LIVEX fournit un dispositif d'expérimentation ; il ne prouve pas l'émergence.
 6. **Séparation versionnée** — en V1, SYNE porte le monde et PRISM le représente ; dans le couplage V2, PRISM porte l'état physique et SYNE la cognition. Le rendu reste indépendant de l'avancement du monde.
 
 **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*) réunit SYNE,
@@ -67,16 +72,22 @@ mais ne remplace pas SYNE et ne garantit pas des décisions ou trajectoires
 
 LIVEX est à la fois :
 - un **outil scientifique** : comparer des trajectoires contrôlées, tester l'effet d'un paramètre, reconstruire des chaînes causales ;
-- une **œuvre contemplative** : observer un monde qui vit, qui se groupe, qui parle, qui meurt ;
+- une **œuvre contemplative** : observer un monde qui vit, qui se groupe, qui échange, qui meurt ;
 - une **plateforme d'expérimentation philosophique** : qu'est-ce qui rend un système « vivant » ou « intelligent » ? (Monographie §2.1, §2.9).
 
-**Avertissement méthodologique** (Monographie §2.1.2, §4.4.1) : LIVEX ne prétend pas démontrer l'existence d'une intelligence ou d'une société. Un score d'émergence est une **mesure particulière**, jamais une preuve.
+**Avertissement méthodologique** (Monographie §2.1.2, §4.4.1) : LIVEX ne prétend pas démontrer l'existence d'une intelligence ou d'une société. Un indice d'émergence est une **mesure particulière**, jamais une preuve.
 
-## 5. Du prototype à la vision V0.1
+## 5. La direction
 
-- Le prototype (V1/V2) a validé les principes fondamentaux : moteur déterministe, 98 tests passants, émergence de comportements non scriptés (attaque émergente à 100 entités, Monographie §7.5).
-- La cible V0.1 reprend ces acquis et les **consolide** : modularité en trois composants, contrats de transport stables, documentation exhaustive.
-- La vision long terme est décrite dans `../governance/ROADMAP.md` ; la philosophie de fond est développée dans `GLOSSARY.md` et disséminée dans chaque `VISION.md` de composant.
+Le prototype a montré que les principes tiennent : un moteur déterministe, des composants séparés, des comportements non scriptés qu'on observe. Ce précédent ne prouve rien à lui seul ; il autorise la suite.
+
+La suite du projet **vise** trois choses :
+
+- **rendre la pile installable et pilotable** : un utilisateur installe, lance une session, observe un monde, sans reconstruire l'environnement ;
+- **rendre les campagnes rejouables** : une campagne se partage, se rejoue et se compare ;
+- **rendre les expériences exécutables** : les protocoles publiés deviennent des expériences qu'on peut lancer et publier, y compris quand le résultat est nul.
+
+La vision long terme est décrite dans `../governance/ROADMAP.md` ; le vocabulaire est fixé dans `GLOSSARY.md`. L'état réel, lui, se lit dans le [statut transversal](../governance/LIVEX-CURRENT-STATUS.md).
 
 ## 6. Contraintes assumées
 
@@ -88,4 +99,4 @@ LIVEX assume ses limites (détaillées dans la Monographie, Partie 8 et dans la 
 ---
 
 ## Points restés ouverts dans ce document
-- Aucun — vision stabilisée. Les nuances de ce que LIVEX prétend démontrer (score d'émergence) restent un sujet de discussion scientifique permanent, mais le cadrage méthodologique est ferme.
+- Aucun — vision stabilisée. Les nuances de ce que LIVEX prétend démontrer (indice d'émergence) restent un sujet de discussion scientifique permanent, mais le cadrage méthodologique est ferme.

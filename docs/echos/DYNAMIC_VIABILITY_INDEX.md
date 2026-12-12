@@ -1,12 +1,15 @@
 # DYNAMIC_VIABILITY_INDEX.md
 
 **Composant** : ECHOS
-**Statut** : [DRAFT]
+**Statut** : [DRAFT — SPÉCIFICATION NON IMPLÉMENTÉE ; aucun moteur DVI dans le code]
 **Dernière mise à jour** : 6 octobre 2026
 **Dépend de** : `ANALYSIS_FOUNDATIONS.md`, `METRICS_SPEC.md`, `EMERGENCE_INDICATORS.md`, `METRICS_DICTIONARY.md`, `REFERENCE_SCENARIOS.md`, `LIMITATIONS.md`
+
 **Source Monographie** : — (document indépendant ; formules alignées sur le code ECHOS et le catalogue 2.0.0)
 
 ---
+
+> **Spécification non implémentée.** Aucun moteur DVI n'existe dans le code. L'endpoint de viabilité publie des séries sources et une calibration post-run, pas cet indice. Document conservé comme spécification, pas comme description d'une capacité livrée.
 
 ## 1. Positionnement et objet
 

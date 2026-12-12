@@ -55,7 +55,9 @@ Les mises à jour aléatoires sélectionnent des colonnes sans doublon dans chaq
 
 Les deux derniers niveaux répondent à deux questions distinctes — « la simulation se comporte-t-elle pareil ? » et « le flux est-il identique ? » — et ne se comparent jamais l'un à l'autre : une optimisation se juge sur la trajectoire, une empreinte d'octets qui bouge seule est une différence d'ordre d'émission. Contrat complet : [`TESTING.md`](TESTING.md) §3.1.
 
-**Identité et comportement.** Le `contentHash` figure dans l'empreinte de monde publiée dans `checksum`, parce qu'il fait partie des métadonnées du monde généré — vérifié le 10 décembre 2026 (REV-39) : la déclaration `updates.enabled` a déplacé les trois empreintes de monde `WorldGenVersion 2` sans déplacer une seule cellule. Il n'est pas un critère de recalage : un changement qui ne modifie qu'un fichier de déclaration — ajout d'un drapeau, renommage de clé, réorganisation de `params.json` — ne change aucune cellule ni aucun événement, et ne recale donc aucune empreinte dorée. La valeur `contentHash` citée dans un document s'actualise, elle, une seule fois, avec la liste des changements d'identité (règle : [`API_CONTRACTS-2.0.0.md`](API_CONTRACTS-2.0.0.md) §13).
+**Identité et comportement.** Le `contentHash` figure dans l'empreinte de monde publiée dans `checksum`, parce qu'il fait partie des métadonnées du monde généré — vérifié le 10 décembre 2026 (REV-39) : la déclaration `updates.enabled` a déplacé les trois empreintes de monde `WorldGenVersion 2` sans déplacer une seule cellule.
+
+**Conséquence, sans exception.** Un changement du pack `prism/content/minimal` — même une réorganisation de `params.json`, sans une cellule modifiée — change le `contentHash`, donc l'empreinte de monde épinglée dans `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs:17-19`. **Le recalage des trois empreintes de monde est alors obligatoire, avec sa cause écrite.** Les empreintes de run ne bougent pas dans ce cas : cellules et événements sont identiques. Un autre pack ne touche pas ces trois-là. La valeur `contentHash` citée dans un document s'actualise, elle, une seule fois, avec la liste des changements d'identité (règle : [`API_CONTRACTS-2.0.0.md`](API_CONTRACTS-2.0.0.md) §13). La règle de recalage vit dans [`../governance/PORTES-G0-G8.md`](../governance/PORTES-G0-G8.md) § 3bis.
 
 Les empreintes sont publiées dans `checksum` (flux de lecture) et consignées dans les résultats de run. ECHOS peut comparer deux runs et situer **le premier tick de divergence**.
 
@@ -65,6 +67,8 @@ Les empreintes sont publiées dans `checksum` (flux de lecture) et consignées d
 - L'identité de contenu est **enregistrée avec** la référence, mais elle n'entre pas dans la comparaison : deux mondes dorés se comparent par leurs cellules et par leurs empreintes de comportement. Une valeur `contentHash` citée se met à jour **une seule fois**, dans la passe de recalage.
 - **Run doré** : un run de bots de 5 000 ticks (seeds `12345`, `424242`, `999`, les seeds déjà utilisées pour la calibration SYNE) ; empreintes aux ticks 500, 1000, … figées.
 - Toute altération volontaire impose `MINOR` au minimum, la mise à jour de `worldGenVersion` ou `engineVersion`, et le **re-calage assumé** des empreintes dorées dans la même PR (même règle que SYNE).
+
+**Où s'écrit un recalage.** La règle complète vit dans un seul endroit : [`../governance/PORTES-G0-G8.md`](../governance/PORTES-G0-G8.md) § 3bis, appliquée par la recette R6 de [`../MODIFIER-LE-CODE.md`](../MODIFIER-LE-CODE.md). Une empreinte nouvelle s'écrit dans le test qui l'épingle et dans la table datée de ce document ; un rapport daté n'est jamais réécrit, il est remplacé par un rapport plus récent. Toucher au pack `prism/content/minimal` oblige à recaler les trois empreintes de monde de `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs`.
 
 ## 6. Vérifications
 

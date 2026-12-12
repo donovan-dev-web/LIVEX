@@ -1,7 +1,7 @@
 # TESTING.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `ARCHITECTURE.md`, `PACKAGE_FORMAT.md`, `COMPONENTS.md`
 **Source Monographie** : —
@@ -14,7 +14,7 @@
 > **Relevé historique du 19/10/2026 (release V1)** : Unit 174/174, Integration
 > 20/20 et EndToEnd 33/33 avec SYNE publié, soit 227 cas. Ce résultat n'a pas
 > été relancé dans la mise à jour documentaire du 31/10 ; le compte global et
-> ses réserves figurent dans [`../governance/LIVEX-STATUS.md`](../governance/LIVEX-STATUS.md#4-inventaire-des-tests).
+> ses réserves figurent dans [`../ARCHIVES.md`](../ARCHIVES.md).
 
 ---
 
@@ -171,7 +171,7 @@ Launcher**, et échouent si un composant ne tient pas ses engagements.
 | **États vides** | Chaque vue vide a un contenu explicite |
 | **Mode verrouillé** | La raison du verrouillage est visible et exacte |
 | **Absence de mouvement** | Aucune animation permanente, aucun rendu temps réel parasite |
-| **Consoles et fenêtre d'analyse** | Ouverture en fenêtre native du Launcher, sans navigateur, sans webview, sans secret en URL (`USER_INTERFACE.md` §9, ADR-007) |
+| **Consoles et fenêtre d'analyse** | Ouverture en fenêtre native du Launcher, sans navigateur, sans webview, sans secret en URL (`USER_INTERFACE.md` §10, ADR-007) |
 
 ## 11. Tests de performance
 

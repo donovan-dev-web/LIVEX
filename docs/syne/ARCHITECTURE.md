@@ -139,6 +139,16 @@ le moteur .NET font autorité pour les règles et résultats de simulation.
 
 ---
 
+## 9. Décisions structurantes et périmètre
+
+| Décision | Contenu | Référence |
+| :-- | :-- | :-- |
+| Découpage | Deux projets : `Simulation.Core` (moteur) et `Simulation.Console` (exécutable), construits séparément | §4 de ce document |
+| Rôle | Simuler des entités autonomes, leurs décisions et leurs interactions | §1 de ce document |
+| Ce que SYNE ne fait pas | Aucun rendu 3D (PRISM), aucune analyse ni rapport (ECHOS), aucune installation ni cycle de vie (Launcher) | §5 de ce document |
+| Interface de contrôle | HTTP `:5181`, transport `:5180` | §5 de ce document |
+| Configuration | Hors du code : le pack de contenu et les paramètres du moteur | §5 de ce document |
+
 ## Points restés ouverts dans ce document
 - La distribution multi-fréquence exacte du scheduler sera affinée lors de l'implémentation (jalon SYNE-2 : boucle minimale).
 - Conteneurisation (`Dockerfile` SYNE) : **retirée du périmètre LIVEX** (08/10/2026, arbitrage A1) — plus aucun Docker dans le projet.

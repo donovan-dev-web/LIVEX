@@ -1,7 +1,7 @@
 # INTEGRATION_CONTRACT.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `COMPONENTS.md`, `ARCHITECTURE.md`, `OBSERVABILITY.md`, `NETWORK.md`
 **Source Monographie** : —
@@ -308,7 +308,7 @@ Elles ne sont pas le contrat de distribution du host PRISM V2.
 | **Déclarer sa cadence de rendu** | Images par seconde et temps par image. |
 | **Rester découplé** | Son indisponibilité n'interrompt pas la simulation. |
 
-### 11.1 Vérification au manifeste (jalon G7)
+### 11.1 Vérification au manifeste (jalon L7)
 
 Le verrou du mode Immersion (`adr/ADR-006`) est une condition **évaluée**, jamais
 codée en dur. Le Launcher vérifie les exigences ci-dessus là où elles sont

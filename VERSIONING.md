@@ -10,12 +10,12 @@
 
 ## 1. Objectif
 
-Ce document définit la politique de versionnement de LIVEX et de chacun de ses trois composants (SYNE, ECHOS, PRISM). Il repose sur la **sémantique des versions (SemVer 2.0.0)** appliquée de manière **indépendante par composant**, doublée d'un marqueur de version **globale** pour les livraisons transverses.
+Ce document définit la politique de versionnement de LIVEX et de chacun de ses composants (SYNE, ECHOS, PRISM, Launcher, installateur). Il repose sur la **sémantique des versions (SemVer 2.0.0)** appliquée de manière **indépendante par composant**, doublée d'un marqueur de version **globale** pour les livraisons transverses.
 
 ## 2. Principe général
 
-- Chaque composant (SYNE, ECHOS, PRISM) est versionné **indépendamment** selon SemVer : `MAJOR.MINOR.PATCH`.
-- Un **numéro global LIVEX** est publié lorsque les trois composants sont livrés ensemble (release assemblée des trois composants). Il suit aussi SemVer mais son rythme est **transverse** (décidé au niveau du dépôt racine).
+- Chaque composant (SYNE, ECHOS, PRISM, Launcher, installateur) est versionné **indépendamment** selon SemVer : `MAJOR.MINOR.PATCH`.
+- Un **numéro global LIVEX** est publié lorsque les composants sont livrés ensemble (release assemblée). Il suit aussi SemVer mais son rythme est **transverse** (décidé au niveau du dépôt racine).
 - Les dépendances inter-composants sont exprimées en **fourchettes SemVer compatibles** (`^`), jamais en versions exactes, sauf dans les contrats de compilation figés.
 
 ## 3. Définition des niveaux SemVer
@@ -81,7 +81,7 @@ Le versionnement est déclenché par les évènements suivants :
 | Contrat d'observabilité (snapshot) | **0.5.0** | **ADR-017 (additif)** : `simulatedTimeSeconds` dans le snapshot ; description `world_initialized` 1.0 → **1.1** (`simulatedSecondsPerTick`, `metersPerUnit`) ; `/api/control/status` + `simulatedSecondsPerTick`. `simulatedTimeMinutes` (plancher entier, stockage ECHOS) inchangé. (0.3.0 : champs additifs sous drapeaux — 0.2.1 : champ `seed`) |
 | Format `run_id` | `run-<seed>-<12hex>` | Seed explicite dans l'identifiant ; ECHOS ne dérive plus le seed de l'id (repli `_seed_of` conservé) |
 | **ECHOS** (paquet Python) | **0.1.0** | Version du paquet `echos` (`echos/echos/__init__.py`) — pré-1.0, sans lien automatique avec le schéma de stockage |
-| ECHOS (stockage/calibration) | schéma SQLite **v6** | Migration additive `mean_food`/`mean_water`, rapport de calibration par run avec bloc `viability` |
+| ECHOS (stockage/calibration) | schéma SQLite **v6** (donnée de la release V1) | Migration additive `mean_food`/`mean_water`, rapport de calibration par run avec bloc `viability` |
 | **Launcher** | **0.1.0** | `launcher/Directory.Build.props` (`<Version>`) — statut produit V1 (`launcher/ROADMAP-V1.md`) ; manifeste `.livexp` versionné à part (`Launcher.Protocol`) |
 | **syne-mock** | **0.1.0** | `syne-mock/package.json` ; contrats SYNE `0.5.0` / monde `1.1` |
 | **PRISM / PRISM-LDK** | **1.0.0** | PRISM packagé Windows/Linux ; plugin Unreal `PrismLdk` 1.0.0 |
@@ -99,6 +99,12 @@ SYNE↔PRISM porte sa propre version `1.0.0`.
 > `2.0.0`.
 
 ---
+
+## 9. Publication d'une valeur
+
+Une valeur publiée cite **sa date, sa source et la commande** qui la produit. Elle vit dans [`docs/governance/CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md), et les autres pages y renvoient.
+
+Aucune valeur ne se recopie d'un document vers un autre. Les écarts constatés dans ce dépôt viennent tous d'une recopie : une page annonçait une version, une autre page l'ancienne. Le remède n'est pas la vigilance, c'est le renvoi.
 
 ## Points restés ouverts dans ce document
 - Les prochaines versions globales `livex-v` suivront les règles de release assemblée ci-dessus.

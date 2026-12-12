@@ -21,9 +21,11 @@ et PRISM. Le Launcher ne fait que les coordonner.
 
 En V1, SYNE est le moteur unique ; ECHOS analyse ses sorties et PRISM/Unreal
 les représente. En V2, PRISM est un moteur physique distinct, relié à la
-cognition SYNE par un contrat versionné. Le host PRISM possède un manifeste et
-le Launcher générique peut le reconnaître, mais le cycle complet de lancement,
-de contrôle des ports, d'archivage et de distribution V2 reste à intégrer.
+cognition SYNE par un contrat versionné. Le host PRISM possède un manifeste que
+le Launcher reconnaît, et la session V2 se pilote dans les modes Hôte et Viewer
+(Play, Pause, Stop). L'état daté de cette intégration est tenu dans le
+[statut transversal](../governance/LIVEX-CURRENT-STATUS.md) ; les limites de
+distribution restent celles de l'installateur.
 
 Le Launcher est prévu comme un composant **de poids égal** à SYNE, ECHOS et PRISM
 dans l'architecture de LIVEX : il possède son modèle de données, son format
@@ -70,7 +72,7 @@ sont des participants, pas des dépendances.
 | `maquettes/livex-launcher.html` | Prototype interactif, référence de comportement |
 
 L'interface se lit dans deux documents : `USER_INTERFACE.md` pour ce qu'elle
-permet, `GUI.md` pour ce à quoi elle ressemble. Voir `GUI.md` §1.
+permet, `USER_INTERFACE.md` §6 pour ce à quoi elle ressemble et à quelle position.
 
 ## Documentation du composant
 
@@ -86,7 +88,7 @@ permet, `GUI.md` pour ce à quoi elle ressemble. Voir `GUI.md` §1.
 | `OBSERVABILITY.md` | **Six niveaux L0 à L5**, états, agrégation, catalogue de métriques, santé, journaux, alertes |
 | `NETWORK.md` | **Cartographie des flux** (contrôle, données directes, restitution), **adaptateur de protocole**, plan contrôle/données, **espace d'adressage interne LIVEX**, topologies T0-T3, registre, Node Agent, Gateway (forme de sortie), sécurité |
 | `USER_INTERFACE.md` | Design fonctionnel, navigation, principes, accessibilité |
-| `GUI.md` | **Spécification pixel** — grille, positions, couleurs, typographie |
+| `USER_INTERFACE.md` §6 | **Spécification pixel** — grille, positions, couleurs, typographie |
 | `PACKAGING.md` | Installation, premier démarrage, détection |
 | `TESTING.md` | Stratégie, niveaux, matrice de tests |
 | `ROADMAP.md` | Phases, jalons, portes de passage |

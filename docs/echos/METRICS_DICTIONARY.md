@@ -3,7 +3,7 @@
 **Composant** : ECHOS (+ lecture Launcher)
 **Statut** : [STABLE]
 **Dernière mise à jour** : 18 octobre 2026
-**Dépend de** : `METRICS_SPEC.md`, `API_REST.md`, `../launcher/USER_INTERFACE.md` §9.2
+**Dépend de** : `METRICS_SPEC.md`, `API_REST.md`, `../launcher/USER_INTERFACE.md` §10.2
 **Source Monographie** : §4.3, §4.7
 
 ---
@@ -53,7 +53,7 @@ porte son dénominateur dans `population` — le lire avant tout ratio.
 ## 3. Matrice métrique → API → vue
 
 Lecture à trois colonnes : **quelle donnée**, **par quel endpoint**, **où elle
-apparaît dans la fenêtre d'analyse** (`USER_INTERFACE.md` §9.2). Toute nouvelle
+apparaît dans la fenêtre d'analyse** (`USER_INTERFACE.md` §10.2). Toute nouvelle
 métrique ou vue doit prolonger ce tableau (revue de changement,
 `METRICS_SPEC.md` §13).
 

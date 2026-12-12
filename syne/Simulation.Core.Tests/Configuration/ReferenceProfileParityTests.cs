@@ -61,6 +61,23 @@ public sealed class ReferenceProfileParityTests
             CanonicalJson(ConfigLoader.ToJson(ConfigLoader.LoadDefaults())));
     }
 
+    /// <summary>
+    /// Valeurs que la documentation affirme désormais sur le profil de référence (REV-61, 12 décembre 2026) :
+    /// `docs/syne/CONFIGURATION.md` § 6.2 et § 6.3 écrit `transmissionRange` 50, `socialDriftRate` 0,003 et
+    /// `curiosityDriftRate` 0,002. Les tests de parité ci-dessus verrouillent l'égalité « défauts = profil =
+    /// reference.json » ; celui-ci fige les trois valeurs elles-mêmes, sinon une dérive des trois d'un seul
+    /// coup laisserait la page fausse sans qu'aucun test ne tombe.
+    /// </summary>
+    [Fact]
+    public void ReferenceProfile_PinsTheValuesTheDocumentationStates()
+    {
+        SimulationOptions reference = SimulationProfiles.Reference();
+
+        Assert.Equal(50, reference.Communication.TransmissionRange);
+        Assert.Equal(0.003, reference.Agents.Needs.SocialDriftRate);
+        Assert.Equal(0.002, reference.Agents.Needs.CuriosityDriftRate);
+    }
+
     [Fact]
     public void ReferenceProfile_DeclaresTheLocalizedResourceModel()
     {

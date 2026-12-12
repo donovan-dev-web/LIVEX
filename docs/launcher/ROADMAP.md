@@ -1,7 +1,7 @@
 # ROADMAP.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [ROADMAP ACTIF — L0–L4 LIVRÉS, L5 LIVRÉ NON FRANCHI, L6/L7 OUVERTS]
 **Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `../governance/ROADMAP.md` (racine), `VISION.md`, `adr`
 **Source Monographie** : —
@@ -39,48 +39,48 @@ contrats de SYNE et d'ECHOS, dont il dépend pour piloter, et il accompagne PRIS
 
 ## 3. Les jalons
 
-> **Relevé d’acceptation réelle (17–18/10/2026).** L’intégration Launcher a été vérifiée avec SYNE publié et ECHOS réel : les suites du 17/10 rapportent `Integration` 20/20 et `EndToEnd` 33/33 sur SYNE publié, avec un paquet `.livexp` scellé puis relu. Le relevé d’intégration du 18/10 couvre aussi la chaîne SYNE→ECHOS→Launcher et la correction des données absentes (utilité nullable, réserves sans position inventée, groupes natifs distingués des communautés ECHOS). Ces résultats répondent au critère de composants réels pour les parcours testés, mais ne ferment pas toutes les portes G4–G7 ni la livraison multi-plateforme. Sans `LIVEX_SYNE_PUBLISHED_ROOT`, quatre tests gatés peuvent être comptés à tort comme échecs par le runner : cette limite d’environnement demeure à corriger. Détail dans le [rapport d’acceptation pérenne](../governance/realignment/LAUNCHER-ACCEPTANCE-2026-10.md); la matrice et le plan Launcher V1 restent la référence du backlog.
+> **Relevé d’acceptation réelle (17–18/10/2026).** L’intégration Launcher a été vérifiée avec SYNE publié et ECHOS réel : les suites du 17/10 rapportent `Integration` 20/20 et `EndToEnd` 33/33 sur SYNE publié, avec un paquet `.livexp` scellé puis relu. Le relevé d’intégration du 18/10 couvre aussi la chaîne SYNE→ECHOS→Launcher et la correction des données absentes (utilité nullable, réserves sans position inventée, groupes natifs distingués des communautés ECHOS). Ces résultats répondent au critère de composants réels pour les parcours testés, mais ne ferment pas toutes les portes L4–L7 ni la livraison multi-plateforme. Sans `LIVEX_SYNE_PUBLISHED_ROOT`, quatre tests gatés peuvent être comptés à tort comme échecs par le runner : cette limite d’environnement demeure à corriger. Détail dans le [rapport d’acceptation pérenne](../governance/realignment/LAUNCHER-ACCEPTANCE-2026-10.md); la matrice et le plan Launcher V1 restent la référence du backlog.
 
 > **État de réalisation observé :** les sections ci-dessous décrivent la cible
 > et les portes de conception ; elles ne signifient pas que le jalon est livré.
-> Au 8 octobre 2026 : G1 et G2 sont présents dans le code ; G3 est testé contre
-> des composants simulés **et** contre SYNE publié (J2A accepté) ; G4 a ses
+> Au 8 octobre 2026 : L1 et L2 sont présents dans le code ; L3 est testé contre
+> des composants simulés **et** contre SYNE publié (J2A accepté) ; L4 a ses
 > parcours principaux (variantes UI/headless et validation complètes restent
-> ouvertes, J4) ; **G5 est livré côté Launcher mais n'est PAS franchi** —
+> ouvertes, J4) ; **L5 est livré côté Launcher mais n'est PAS franchi** —
 > arbitrage explicite du 08/10/2026 : la condition du §6.6 impose le scénario
 > vert **contre un ECHOS réel**, et l'implémentation actuelle a été prouvée
-> contre le banc de stubs (`CHANGELOG.md`, G5 → G7) — conformément à la règle
+> contre le banc de stubs (`CHANGELOG.md`, L5 → L7) — conformément à la règle
 > « stub ≠ acceptation » de `../../launcher/ROADMAP-V1.md` §1 ; la preuve réelle
-> relève du parcours J3 (étape 4) ; G6 dispose de
+> relève du parcours J3 (étape 4) ; L6 dispose de
 > `--check` complet mais pas encore des installateurs multiplateformes (étape
-> 8) ; G7 reste verrouillé faute de PRISM conforme. La matrice factuelle
+> 8) ; L7 reste verrouillé faute de PRISM conforme. La matrice factuelle
 > et le plan d'exécution à jour sont dans
 > [`../../launcher/V1-CAPABILITY-MATRIX.md`](../../launcher/V1-CAPABILITY-MATRIX.md)
 > et [`../../launcher/ROADMAP-V1.md`](../../launcher/ROADMAP-V1.md).
 
 | # | Jalon | Contenu | Livrables | Condition de franchissement |
 | :-- | :-- | :-- | :-- | :-- |
-| **G0** | Socle de conception | Vision, architecture, modèle de composants, contrat d'intégration, schémas JSON figés, ADR | `VISION.md`, `ARCHITECTURE.md`, `COMPONENTS.md`, `INTEGRATION_CONTRACT.md`, `adr/ADR-001` à `ADR-006` | Les six ADR sont écrites, cinq acceptées |
-| **G1** | Format de paquet | Lecture, écriture, cycle de vie, sécurité, déterminisme | `Launcher.Package`, `PACKAGE_FORMAT.md` | Les dix propriétés de `TESTING.md` §5 sont vérifiées |
-| **G2** | Orchestration sans interface | Machine à états, registre, résolution de profil, sondes | `Launcher.Domain`, `Launcher.Infrastructure` | Couverture du domaine ≥ 85 %, analyse statique verte |
-| **G3** | Campagnes | Planification, dérivation des graines, politiques d'échec, reprise, scellement | `Launcher.Application`, `EXPERIMENTS.md` | Scénarios de bout en bout « campagne nominale » et « pause et reprise » verts |
-| **G4** | Interface d'orchestration | Navigation par modes, vues, états vides, accessibilité | `Launcher.Presentation`, `USER_INTERFACE.md` | Tests d'interface de `TESTING.md` §10 verts, symétrie des modes vérifiée |
-| **G5** | Session complète avec ECHOS | Détection, profil, demande d'analyse, **présentation du rapport d'émergence** | `PACKAGING.md`, session de bout en bout | Scénario « session complète » vert contre un ECHOS réel, rapport affiché conforme au fichier produit |
-| **G6** | Livraison | Installation, premier démarrage, diagnostic, désinstallation | Installation Windows et Linux | `--check` correct sur les deux plateformes, cible de 72 h tenue |
-| **G7** | Déverrouillage du mode Immersion | Intégration de PRISM selon ses exigences publiées | Mode Immersion sélectionnable | `INTEGRATION_CONTRACT.md` §11 entièrement satisfaite par PRISM |
+| **L0** | Socle de conception | Vision, architecture, modèle de composants, contrat d'intégration, schémas JSON figés, ADR | `VISION.md`, `ARCHITECTURE.md`, `COMPONENTS.md`, `INTEGRATION_CONTRACT.md`, `adr/ADR-001` à `ADR-006` | Les six ADR sont écrites, cinq acceptées |
+| **L1** | Format de paquet | Lecture, écriture, cycle de vie, sécurité, déterminisme | `Launcher.Package`, `PACKAGE_FORMAT.md` | Les dix propriétés de `TESTING.md` §5 sont vérifiées |
+| **L2** | Orchestration sans interface | Machine à états, registre, résolution de profil, sondes | `Launcher.Domain`, `Launcher.Infrastructure` | Couverture du domaine ≥ 85 %, analyse statique verte |
+| **L3** | Campagnes | Planification, dérivation des graines, politiques d'échec, reprise, scellement | `Launcher.Application`, `EXPERIMENTS.md` | Scénarios de bout en bout « campagne nominale » et « pause et reprise » verts |
+| **L4** | Interface d'orchestration | Navigation par modes, vues, états vides, accessibilité | `Launcher.Presentation`, `USER_INTERFACE.md` | Tests d'interface de `TESTING.md` §10 verts, symétrie des modes vérifiée |
+| **L5** | Session complète avec ECHOS | Détection, profil, demande d'analyse, **présentation du rapport d'émergence** | `PACKAGING.md`, session de bout en bout | Scénario « session complète » vert contre un ECHOS réel, rapport affiché conforme au fichier produit |
+| **L6** | Livraison | Installation, premier démarrage, diagnostic, désinstallation | Installation Windows et Linux | `--check` correct sur les deux plateformes, cible de 72 h tenue |
+| **L7** | Déverrouillage du mode Immersion | Intégration de PRISM selon ses exigences publiées | Mode Immersion sélectionnable | `INTEGRATION_CONTRACT.md` §11 entièrement satisfaite par PRISM |
 
 ## 4. Portes de dépendance externe
 
-Les jalons **G0 à G7** sont internes au Launcher : ils décrivent son propre travail.
+Les jalons **L0 à L7** sont internes au Launcher. L'échelle s'écrit en L pour ne pas se confondre avec les portes PRISM G0 à G8 (voir [`../../docs/governance/PORTES-G0-G8.md`](../../docs/governance/PORTES-G0-G8.md)). Ces jalons décrivent le travail propre du Launcher.
 Les **portes P1 à P5** sont externes : elles dépendent de l'état de SYNE, d'ECHOS ou
 de la plateforme, et le Launcher ne peut pas les franchir seul.
 
 | # | Porte | Condition | Bloque |
 | :-- | :-- | :-- | :-- |
-| **P1** | Protocole tranché, ou contrat minimal jugé suffisant | Décision n°28 arbitrée | Intégration des flux de données, G5 |
-| **P2** | SYNE en mode batch | `--seed`, `--ticks`, `--export-dir`, sortie automatique | Les campagnes réelles, G3 |
-| **P3** | ECHOS pilotable sans interface graphique | `AnalyzeRun`, `AnalyzeExperiment`, `GenerateReport` | Les rapports, G5 |
-| **P4** | ECHOS validé sous Linux | Spike de l'exécutable et de son interface | Le format de paquet Linux, G6 |
+| **P1** | Protocole tranché, ou contrat minimal jugé suffisant | Décision n°28 arbitrée | Intégration des flux de données, L5 |
+| **P2** | SYNE en mode batch | `--seed`, `--ticks`, `--export-dir`, sortie automatique | Les campagnes réelles, L3 |
+| **P3** | ECHOS pilotable sans interface graphique | `AnalyzeRun`, `AnalyzeExperiment`, `GenerateReport` | Les rapports, L5 |
+| **P4** | ECHOS validé sous Linux | Spike de l'exécutable et de son interface | Le format de paquet Linux, L6 |
 | **P5** | Test de déterminisme réussi | Deux exécutions identiques donnent la même empreinte | Toute campagne à valeur scientifique |
 
 **P2 est la porte la plus structurante.** Tant que SYNE ne sait pas tourner seul et
@@ -102,14 +102,14 @@ que l'architecture ne dépende de sa réponse.
 | **S5** | Déterminisme : deux runs identiques donnent-ils la même empreinte, et quel écart entre Windows et Linux | Niveau de reproductibilité, P5 |
 | **S6** | ECHOS, exécutable et API, sous Linux (plus d'interface — ADR-007) | P4, format de paquet |
 | **S7** | YARP relaie-t-il le flux d'instantanés au débit réel de SYNE | Gateway, hors V0.1 |
-| **S8** | **Remplacé** : consoles de logs et fenêtre d'analyse natives, ouvertes depuis le Launcher | `USER_INTERFACE.md` §9, ADR-007 |
+| **S8** | **Remplacé** : consoles de logs et fenêtre d'analyse natives, ouvertes depuis le Launcher | `USER_INTERFACE.md` §10, ADR-007 |
 
 S1, S3 et S5 doivent être lancés en premier : ce sont celles qui peuvent remettre en
 cause l'architecture.
 
 ## 6. Contenu par jalon
 
-### 6.1 G0 — Socle de conception
+### 6.1 L0 — Socle de conception
 
 - Finalité, principes, non-objectifs, égalité des modes.
 - Frontière contrôle et données, découpage en assembly, modèle de concurrence.
@@ -118,10 +118,10 @@ cause l'architecture.
 - Six décisions d'architecture consignées.
 
 **Livrable notable** : la documentation qui gouverne le Launcher, dont l'essentiel
-n'est pas encore implémenté. G0 est un jalon documentaire, et il est le premier
+n'est pas encore implémenté. L0 est un jalon documentaire, et il est le premier
 parce que les décisions de conception conditionnent le format.
 
-### 6.2 G1 — Format de paquet
+### 6.2 L1 — Format de paquet
 
 - Écriture en incrément, index central, ordre d'écriture normatif.
 - Manifeste comme point de commit, reprise par `runs/index.json`.
@@ -131,21 +131,21 @@ parce que les décisions de conception conditionnent le format.
 **Portée testable sans composant** : l'ensemble du jalon est vérifiable sans
 démarrer SYNE, ECHOS ni PRISM.
 
-### 6.3 G2 — Orchestration sans interface
+### 6.3 L2 — Orchestration sans interface
 
 - Machine à états des composants, registre, transitions normatives.
 - Lecture de manifeste, détection, résolution de profil, validation de capacités.
 - Sondes de santé, compte-rendus, agrégation.
 - Résolution des ports, registre réseau, refus hors boucle locale.
 
-### 6.4 G3 — Campagnes
+### 6.4 L3 — Campagnes
 
 - Définition de campagne, dérivation des graines, politiques d'échec.
 - Exécution séquentielle, progression, estimation.
 - Reprise après incident, annulation, scellement.
 - Collecte des artefacts par production, périmètre d'écriture disjoint.
 
-### 6.5 G4 — Interface d'orchestration
+### 6.5 L4 — Interface d'orchestration
 
 - Sélecteur des quatre modes de lancement : Console, Standard, Développement et Personnaliser.
 - Navigation par neuf écrans : Accueil, Expériences, Campagnes, Analyse, Rapports, Configuration, Logs, Monitoring et Documentation.
@@ -156,13 +156,13 @@ démarrer SYNE, ECHOS ni PRISM.
 Le socle Avalonia et les parcours principaux sont implémentés. L'écran Logs
 permet d'ouvrir un paquet, de consulter/exporter les journaux stdout/stderr de
 ses runs ainsi que le journal de session. La configuration permet d'ajouter des
-installations valides et de choisir l'installation/version active. G4 n'est
+installations valides et de choisir l'installation/version active. L4 n'est
 pas considéré terminé tant que les variantes UI/headless déclarées, les
 parcours d'accessibilité, les états vides/erreur et le rendu visuel n'ont pas
 été acceptés. Le mode Console est un profil de lancement, pas une preuve que les
 composants réels fonctionnent sans interface.
 
-### 6.6 G5 — Session complète
+### 6.6 L5 — Session complète
 
 - Détection des composants réels, profil « Expérience », collecte des artefacts.
 - Demande d'analyse à ECHOS, puis **affichage du rapport d'émergence** dans le
@@ -171,13 +171,13 @@ composants réels fonctionnent sans interface.
   web d'ECHOS.
 - Vérification qu'un mode défaillant ne dégrade pas l'autre.
 
-### 6.7 G6 — Livraison
+### 6.7 L6 — Livraison
 
 - Arborescence d'installation, répertoire de données séparé.
 - Parcours de premier démarrage, commande `--check`.
 - Validation des cibles de performance, campagne de stabilité de 72 h.
 
-### 6.8 G7 — Déverrouillage du mode Immersion
+### 6.8 L7 — Déverrouillage du mode Immersion
 
 - Lecture du manifeste de PRISM, validation de ses exigences publiées.
 - Cycle de vie de PRISM piloté comme tout autre composant.
@@ -246,7 +246,7 @@ Ces éléments sont conçus et annoncés, et volontairement absents de la V0.1.
 | **Installation par composant** | `PACKAGING.md` §12 | Modèle de sécurité |
 | **macOS** | `ARCHITECTURE.md` §7 | Besoin fonctionnel |
 | **Thème sombre** | `USER_INTERFACE.md` §11 | Décision d'interface |
-| **Seconde langue** | `USER_INTERFACE.md` §10 | Besoin d'utilisateur |
+| **Seconde langue** | `USER_INTERFACE.md` §11 | Besoin d'utilisateur |
 
 ## 9. Dépendances externes
 
@@ -257,7 +257,7 @@ contrats sont figés.
 | :-- | :-- | :-- |
 | SYNE | Cycle `Prepare` → `Ready` → `Start`, observabilité WebSocket, contrôle HTTP | Sans ce contrat, aucun profil n'est satisfiable |
 | ECHOS | Restitution d'artefacts par run et par campagne | Sans ce contrat, aucune collecte d'analyse |
-| PRISM | Consommation des contrats du moteur, état de session, commandes de vol | Conditionne G7 uniquement |
+| PRISM | Consommation des contrats du moteur, état de session, commandes de vol | Conditionne L7 uniquement |
 | Projet | `../../VERSIONING.md`, `../COMMUNICATION.md` | Versionnage, transports, conventions |
 
 Un changement de contrat côté composant est un **changement de version** du contrat,
@@ -267,8 +267,8 @@ et impose une adaptation du Launcher, non une adaptation rétroactive du composa
 
 - `VISION.md` — finalité et non-objectifs
 - `TESTING.md` — conditions de franchissement vérifiables
-- `PACKAGE_FORMAT.md` — jalon G1
-- `EXPERIMENTS.md` — jalon G3
+- `PACKAGE_FORMAT.md` — jalon L1
+- `EXPERIMENTS.md` — jalon L3
 - `adr` — décisions de conception
 
 ---
@@ -278,13 +278,13 @@ et impose une adaptation du Launcher, non une adaptation rétroactive du composa
 - **Position exacte dans la phase racine.** Le Launcher est transversal et n'a pas
   sa propre phase racine. Il faut décider s'il mérite une phase dédiée dans
   `../governance/ROADMAP.md` ou s'il reste rattaché à la consolidation.
-- **Granularité de G4.** L'interface d'orchestration est un jalon unique. Il faut
+- **Granularité de L4.** L'interface d'orchestration est un jalon unique. Il faut
   vérifier qu'il n'est pas trop large pour servir de porte de franchissement.
-- **Critère de G6.** La campagne de stabilité de 72 heures suppose un poste
+- **Critère de L6.** La campagne de stabilité de 72 heures suppose un poste
   instrumenté, dont la disponibilité n'est pas acquise. Voir `TESTING.md` §11.
-- **Antériorité de G5.** G5 dépend d'un ECHOS réel. Si ECHOS n'est pas disponible,
-  G5 ne peut pas être franchi, et G6 s'en trouve bloqué. Il faut décider si G6 doit
+- **Antériorité de L5.** L5 dépend d'un ECHOS réel. Si ECHOS n'est pas disponible,
+  L5 ne peut pas être franchi, et L6 s'en trouve bloqué. Il faut décider si L6 doit
   pouvoir être franchi avec un banc de composants simulés.
 - **Jalon de la politique de redémarrage.** La décision est en attente
-  (`OBSERVABILITY.md` §8). Elle doit être prise avant G3, où la gestion des incidents
+  (`OBSERVABILITY.md` §8). Elle doit être prise avant L3, où la gestion des incidents
   devient visible.

@@ -14,12 +14,15 @@
 [![Contrat SYNE↔PRISM 1.0.0](https://img.shields.io/badge/Contrat%20SYNE%E2%86%94PRISM-1.0.0-f0a846?labelColor=090C16)](docs/prism/API_CONTRACTS.md)
 
 [![CI](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml)
-[![Tests projet : 2 164 réussis](https://img.shields.io/badge/Tests_projet-2164%20r%C3%A9ussis-orange)](docs/governance/LIVEX-CURRENT-STATUS.md#comptabilité-des-tests--total-projet)
-[![Couverture ECHOS : 91,14 %](https://img.shields.io/badge/Couverture_ECHOS-91%2C14%25-blue)](docs/echos/README.md)
+[![Tests projet : voir CHIFFRES](https://img.shields.io/badge/Tests_projet-voir%20CHIFFRES-orange)](docs/governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests)
+[![Couverture ECHOS : voir CHIFFRES](https://img.shields.io/badge/Couverture_ECHOS-voir%20CHIFFRES-blue)](docs/governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests)
 
-**[Site web](https://donovan-dev-web.github.io/LIVEX/)** &nbsp;·&nbsp; **[Le projet](#le-projet)** &nbsp;·&nbsp; **[Avancement](#avancement)** &nbsp;·&nbsp; **[Architecture](#architecture)** &nbsp;·&nbsp; **[Performances](#performances)** &nbsp;·&nbsp; **[Démarrage](#démarrage-rapide)** &nbsp;·&nbsp; **[Documentation](#documentation)** &nbsp;·&nbsp; **[Contribuer](#contribuer)**
+**[Site web](https://donovan-dev-web.github.io/LIVEX/)** &nbsp;·&nbsp; **[Le projet](#le-projet)** &nbsp;·&nbsp; **[Installer](#installer-livex)** &nbsp;·&nbsp; **[Avancement](#avancement)** &nbsp;·&nbsp; **[Architecture](#architecture)** &nbsp;·&nbsp; **[Performances](#performances)** &nbsp;·&nbsp; **[Démarrage](#démarrage-rapide)** &nbsp;·&nbsp; **[Documentation](#documentation)** &nbsp;·&nbsp; **[Contribuer](#contribuer)**
 
 </div>
+
+> **Voix officielle du projet : ce README.** Les essais et la monographie ne font pas foi pour les faits.
+> Pour l'état daté, voir le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md).
 
 <br />
 
@@ -50,22 +53,24 @@ Le moteur fait évoluer des entités autonomes dans un monde régi par des règl
 
 LIVEX **1.0.0** reste la release publique : SYNE y détient le monde et le projet Unreal PRISM/PRISM-LDK le représente. Le travail en cours construit **LIVEX 2.0**, dont PRISM V2 devient l’autorité physique : le monde, la matière et le temps quittent SYNE pour un hôte .NET headless, et SYNE ne conserve que la cognition. Les phases P0 à P9 ont livré leur socle — P9 est clôturée — et P11 est livrée ; P10 est livré côté ECHOS, Launcher et distribution, avec la recette d’installation encore à faire.
 
+Les compteurs ci-dessous datent du relevé indiqué. Le relevé courant est tenu dans [`docs/governance/CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) ; cette page ne le recopie pas.
+
 | Composant | Version du relevé | Tests au 15/11 | État |
 | :-- | :-- | :-- | :-- |
-| **SYNE** | `0.18.0` | **813/813** | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, **30,5 ms/tick** propre à SYNE). |
-| **PRISM V2** | `2.0.0-preview.1` | **525/525** | P0–P9 : socle livré (P9 clôturée), **P11 (viewer) livrée le 15/11** (PRISM-110 à 118) : rendu, inspecteur, sept calques, modes client/embarqué/rejeu, plan de contrôle. G3, G4 et G5 franchies ; **G1 ouverte, non bloquante**. |
-| **ECHOS** | `0.1.0` | **419** + 14 ignorés (91,14 %) | Ingestion du flux PRISM en production (`POST /ingest/prism`), analyse des runs V2 et comparaison par `contentHash`. |
-| **Launcher** | `0.1.0` | **236** + 4 cas dynamiques | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` à 5 composants valides. |
-| **Installateur** | `1.0.0` | **120/120** | Distribue la V1 ; `prism-host`, `prism-viewer` et le pack de contenu sont publiés et déclarés facultatifs dans `installer/build/components.json`. |
-| **syne-mock** | `0.1.0` | **51** + 2 ignorés | Émulateur Node.js des contrats V1, outil de test hors produit livré. |
+| **SYNE** | `0.19.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, **30,5 ms/tick** propre à SYNE). |
+| **PRISM V2** | `2.0.0-preview.1` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P0–P9 : socle livré (P9 clôturée), **P11 (viewer) livrée le 15/11** (PRISM-110 à 118) : rendu, inspecteur, sept calques, modes client/embarqué/rejeu, plan de contrôle. G3, G4 et G5 franchies ; **G1 ouverte, non bloquante**. |
+| **ECHOS** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Ingestion du flux PRISM en production (`POST /ingest/prism`), analyse des runs V2 et comparaison par `contentHash`. |
+| **Launcher** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` à 5 composants valides. |
+| **Installateur** | `1.0.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Distribue la V1 ; `prism-host`, `prism-viewer` et le pack de contenu sont publiés et déclarés facultatifs dans `installer/build/components.json`. |
+| **syne-mock** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Émulateur Node.js des contrats V1, outil de test hors produit livré. |
 
-**Ce qui reste avant LIVEX 2.0**
+**Ce qui reste, au 12 décembre 2026**
 
-- **Clore P11** : produire le relevé **B8** publiable sous Windows et valider le rendu sous Linux (fenêtre réelle). Le code, le manifeste, les tests et la chaîne gatée sont livrés.
-- **G6** : consigner une session réelle datée (Launcher → SYNE + PRISM + ECHOS + Viewer) et mener la recette **INSTALLER-200** sur machine propre.
-- **G2** : épingler une empreinte de monde `WorldGenVersion 2` et publier le rapport daté ; la comparaison Windows/Linux est déjà exécutée par la CI.
-- **G1** : ramener le tick de l’hôte sous budget — **431,5 ms/tick à 100 agents**, dont **ApplyWrites 404,7 ms (94 %)** ; le levier identifié est la suppression des recherches de chemin rejouées (PRISM-143), pas la parallélisation de la perception.
-- **G7–G8** : calibrage, ablations et candidate de livraison, reportés après l’implémentation complète.
+- **G1, ouverte et non bloquante** : le tick de l'hôte reste au-dessus du budget. Le levier « suppression des recherches de chemin rejouées » (PRISM-143) a été **retiré** après mesure : le champ de distance par classe coûte environ 36 ms par classe et n'atteint pas le critère. Le profil du 29 novembre déplace le goulot vers la perception, les macros et le pathfinding. Voir [`docs/prism/L6-REPORT.md`](docs/prism/L6-REPORT.md).
+- **G2, franchie le 29 novembre 2026** : trois empreintes de monde `WorldGenVersion 2` épinglées sur le pack minimal, rapport daté [`docs/prism/G2-REPORT.md`](docs/prism/G2-REPORT.md). Deux recalages de décembre ont déplacé les valeurs : elles vivent dans `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs` et le recalage est consigné dans [`docs/prism/G2-RECALAGE-2026-12-12.md`](docs/prism/G2-RECALAGE-2026-12-12.md).
+- **G6, ouverte** : une preuve datée de session réelle et la recette d'installation sur machine propre (INSTALLER-200) manquent encore.
+- **P11** : code, manifeste et tests livrés ; relevé B8 et validation graphique Linux différés.
+- **G7 et G8** : reportées après l'implémentation complète.
 
 Le détail par composant, les commandes et les écarts sont tenus dans le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md), le [plan d’implémentation](docs/governance/IMPLEMENTATION-PLAN-2026-11-15.md) et le [checkup PRISM du 15 novembre](docs/governance/PRISM-CHECKUP-2026-11-15.md).
 
@@ -115,9 +120,11 @@ flowchart LR
 
 | Composant | Rôle | Responsabilité |
 |:--|:--|:--|
-| **SYNE**<br/><sub>*Systems & Emergent Network Engine* — `0.18.0`</sub> | Cognition multi-agents | Porte besoins, croyances, mémoire, relations, groupes et décisions ; émet des commandes et applique les observations PRISM. L’extraction du monde historique est achevée : `PrismWorldAdapter` est la seule implémentation de `IWorld`. Les agents accomplissent les chaînes sans plan scripté. |
+| **SYNE**<br/><sub>*Systems & Emergent Network Engine* — `0.19.0`</sub> | Cognition multi-agents | Porte besoins, croyances, mémoire, relations, groupes et décisions ; émet des commandes et applique les observations PRISM. L’extraction du monde historique est achevée : `PrismWorldAdapter` est la seule implémentation de `IWorld`. Les agents accomplissent les chaînes sans plan scripté. |
 | **ECHOS**<br/><sub>*Emergent Cognition & Holistic Observation System* — `0.1.0`</sub> | Observation et analyse | Ingère le flux PRISM en production, le persiste (schéma SQLite v9 + Parquet), rejoue les runs pour les métriques de ressources et de coopération, et nomme le premier tick de divergence entre deux runs. |
 | **PRISM**<br/><sub>*Perceptual Rendering & Interactive Simulation Module (V2)* — `2.0.0-preview.1`</sub> | Monde physique autoritaire | Simulation .NET headless : monde 2,5D, matière, actions, navigation, temps physique et structures, sous contrat `1.0.0`. Le viewer Silk.NET/OpenGL est facultatif et livré ; il ne fait jamais avancer le monde. |
+
+La description détaillée des responsabilités est tenue dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) § 2 ; ce tableau n'en donne que la vue d'ensemble.
 
 ### Les outils
 
@@ -134,7 +141,7 @@ Les applications communiquent par des interfaces réseau documentées, indépend
 - **Contrat SYNE↔PRISM `1.0.0`** : commandes SYNE→PRISM, observations et événements PRISM→SYNE, flux de lecture PRISM→ECHOS/viewer. R2 est validé sur 5 000 ticks répétés (`0bf833f4bcfc1e5e` × 3 hôtes) et R3 sur 100 agents × 5 000 ticks (`855fdc2e1387e8d3` × 2 passes).
 - **Flux de lecture** : WebSocket `/data/read` ; snapshots, deltas, entités et métriques, consommés par l’ingestion ECHOS et par le viewer, sans écriture dans le monde.
 - **Plan de contrôle** : préparation et cycle de vie du run côté hôte (`prepare`, `start`, `shutdown`) ; le viewer expose `POST /control/play|pause|stop|quit` et les relaie à l’hôte. Le plan de données de tick reste indépendant du transport.
-- **Contrats versionnés** : ils cadrent l’évolution des composants et la compatibilité des messages ; l’observabilité SYNE est en `0.6.0`.
+- **Contrats versionnés** : ils cadrent l’évolution des composants et la compatibilité des messages ; l’observabilité SYNE est en `0.9.0`.
 
 Cette séparation évite de coupler le moteur à une interface graphique ou à un système d’analyse particulier.
 
@@ -145,7 +152,7 @@ Cette séparation évite de coupler le moteur à une interface graphique ou à u
 - **Autorités explicites** : PRISM est l’autorité de l’espace, de la matière et du temps physique ; SYNE est l’autorité de la cognition ; ECHOS et le viewer observent sans modifier le run.
 - **Interfaces explicites et versionnées** : des contrats documentés facilitent l’intégration, les tests et l’évolution du système.
 
-L’architecture et les contrats sont détaillés dans la [documentation technique](docs/ARCHITECTURE.md) et la [spécification des échanges inter-composants](docs/COMMUNICATION.md). Le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md) décrit l’intégration V2 ; le [relevé de release V1](docs/governance/LIVEX-STATUS.md) conserve ses versions et compteurs. Le badge de couverture décrit les rapports disponibles, sans présenter la mesure partielle comme la couverture globale complète.
+L’architecture et les contrats sont détaillés dans la [documentation technique](docs/ARCHITECTURE.md) et la [spécification des échanges inter-composants](docs/COMMUNICATION.md). Le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md) décrit l’intégration V2 ; le [relevé de release V1](docs/ARCHIVES.md) conserve ses versions et compteurs. Le badge de couverture décrit les rapports disponibles, sans présenter la mesure partielle comme la couverture globale complète.
 
 <a id="garanties-preuves-et-limites"></a>
 <img src="docs/assets/h-garanties.svg" alt="Garanties, preuves et limites" width="100%" />
@@ -156,7 +163,7 @@ L’architecture et les contrats sont détaillés dans la [documentation techniq
 | **Causalité et explicabilité** | Le pipeline BDI utilise les informations connues par l’agent ; les décisions peuvent porter cibles, preuves et candidats rejetés. Les effets différés ferment la fenêtre causale d’un tick. |
 | **Mesures non intrusives** | ECHOS observe le flux et rend explicites les états mesurés, absents ou manquants ; l’analyse ne devient pas la source de vérité de la simulation. |
 | **Validation documentée** | Les rapports versionnés de [gouvernance](docs/governance/realignment/README.md) conservent décisions, protocoles, résultats et limites du réalignement SYNE 0.15.0 → 0.17.0. Les portes G3, G4 et G5 ont leurs rapports datés ; le [statut transversal](docs/governance/LIVEX-CURRENT-STATUS.md) distingue les validations V1 et V2 par composant et par date. |
-| **Limites assumées** | L’émergence d’une société, d’une intelligence ou d’une conscience n’est pas garantie. Les campagnes sont bornées par leurs graines, horizons, scénarios et critères préenregistrés. Le viewer est livré, mais son relevé B8 et sa validation graphique Linux restent à produire ; G1, G2 et la recette G6 restent ouvertes, et les campagnes V2 ne valent pas encore validation expérimentale (G7 reportée). |
+| **Limites assumées** | L’émergence d’une société, d’une intelligence ou d’une conscience n’est pas garantie. Les campagnes sont bornées par leurs graines, horizons, scénarios et critères préenregistrés. Le viewer est livré, mais son relevé B8 et sa validation graphique Linux restent à produire ; G1 et la recette G6 restent ouvertes, G2 est franchie depuis le 29 novembre 2026 (registre : `docs/governance/PORTES-G0-G8.md`), et les campagnes V2 ne valent pas encore validation expérimentale (G7 reportée). |
 
 ### Aperçu des interfaces
 
@@ -203,8 +210,8 @@ Les chiffres ci-dessous sont des **observations datées**, pas des engagements d
 | Mesure | Coût observé | Lecture |
 |:--|--:|:--|
 | SYNE couplé, coût propre à 100 agents | **30,5 ms/tick** | R3 : 100 agents × 5 000 ticks, 25 chaînes, budget 50 ms → **G5 franchie** |
-| PRISM V2, tick couplé à 100 agents | **431,5 ms/tick** | B9 du 15/11 (2 passes) : ApplyWrites 404,7 ms (94 %), perception 15,2 ms, macros 14,4 ms ; budget 50 ms → **G1 ouverte** |
-| PRISM V2, tick couplé à 1 000 agents | 850 ms/tick | Dernière mesure valide ; perception 317 ms ; budget 250 ms |
+| PRISM V2, tick couplé à 100 agents | voir `benchmarks/` | Mesure datée : B9 du 15/11 (2 passes). Budget de référence : voir `docs/prism/PERFORMANCE.md` ; statut de G1 : registre des portes |
+| PRISM V2, tick couplé à 1 000 agents | voir `benchmarks/` | Mesure datée : rapport de performance du 15/11. Le chiffre cité ailleurs n'a pas de protocole rejouable, il n'est pas repris ici |
 | PRISM V2, 1 agent inactif | ~13,6 ms/tick | Mesure locale du 4/11 après optimisation ; ne préjuge pas du tick couplé |
 
 | Configuration | Poste de travail | Charge type |
@@ -236,6 +243,8 @@ Le guide et ces captures décrivent la distribution V1. La chaîne de publicatio
 
 ```bash
 # PRISM V2 : aperçu statique du viewer, sans hôte
+
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](docs/governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](docs/prism/CONTRAT-VERSIONS.md) · [statut des portes](docs/governance/PORTES-G0-G8.md) · [empreintes et leur historique](docs/prism/DETERMINISM.md).
 cd prism
 dotnet run --project Prism.Viewer/Prism.Viewer.csproj -- --seed 12345 --size 96
 
@@ -253,7 +262,7 @@ Les recettes complètes (hôte séparé, mode embarqué, SYNE + PRISM couplés, 
 
 ```text
 LIVEX/
-├── syne/                   # Moteur de cognition C#/.NET (0.18.0)
+├── syne/                   # Moteur de cognition C#/.NET (0.19.0)
 ├── echos/
 │   └── echos/              # API, analyse, ingestion et stockage (sans interface)
 ├── prism/                  # PRISM V2, simulation .NET headless
@@ -294,7 +303,7 @@ LIVEX/
 
 | Lire… | Pour… |
 |:--|:--|
-| [Statut transversal — 15/11/2026](docs/governance/LIVEX-CURRENT-STATUS.md) | Voir l’état réel par composant, les compteurs de tests et les portes ouvertes. |
+| [Statut transversal — relevé du 29 novembre 2026](docs/governance/LIVEX-CURRENT-STATUS.md) | Voir l’état réel par composant, les compteurs de tests et les portes ouvertes. |
 | [Plan d’implémentation](docs/governance/IMPLEMENTATION-PLAN-2026-11-15.md) · [checkup PRISM](docs/governance/PRISM-CHECKUP-2026-11-15.md) | Suivre les lots restants, leurs dépendances et les preuves attendues. |
 | [Site web](https://donovan-dev-web.github.io/LIVEX/) | Parcourir la présentation, le glossaire, la technique et le journal du projet. |
 | [Vision](docs/presentation/VISION.md) | Comprendre les objectifs, le périmètre et les limites. |
@@ -303,13 +312,15 @@ LIVEX/
 | [Feuille de route](docs/governance/ROADMAP.md) · [roadmap PRISM](docs/prism/ROADMAP.md) | Suivre les jalons et les travaux à venir. |
 | [Performances](docs/governance/LIVEX-PERFORMANCE-2026-10.md) · [PERFORMANCE PRISM](docs/prism/PERFORMANCE.md) | Connaître les débits, les budgets et les relevés B9/G5. |
 | [Tests PRISM](docs/prism/TESTING.md) | Rejouer les suites et lire les compteurs par projet. |
+| [Modules livrés mais éteints](docs/ETAT-DES-MODULES.md) | Voir les capacités présentes et désactivées — page `[DRAFT]`, liste incomplète. |
+| [**Modifier le code**](docs/MODIFIER-LE-CODE.md) | Suivre une recette de modification : fichiers dans l'ordre, tests, effet sur les empreintes. |
 | [Communication](docs/COMMUNICATION.md) | Consulter les protocoles, les ports et le plan de contrôle. |
 | [Glossaire](docs/presentation/GLOSSARY.md) · [FAQ](docs/presentation/FAQ.md) | Retrouver le vocabulaire et les réponses fréquentes. |
 | [Launcher](launcher/README.md) · [spécification complète](docs/launcher/README.md) | Lire la release V1 et l’orchestration Hôte/Viewer de la pile V2. |
 | [Installateur](docs/installer/README.md) · [guide utilisateur](docs/installer/GUIDE-UTILISATEUR.md) | Télécharger, installer, mettre à jour, réparer et désinstaller LIVEX 1.0.0. |
 | [Monographie actualisée](docs/monographie/00-SOMMAIRE-GENERAL.md) · [photographie V0.1](docs/presentation/Monographie-Prototype-V01/LIVEX-Monographie_SnapV0-1.pdf) | Lire les fondements, l’état actuel de PRISM V2 et les chapitres historiques. |
 | [SYNE](docs/syne/README.md) · [ECHOS](docs/echos/README.md) · [PRISM](docs/prism/README.md) | Entrer dans la documentation d’un composant. |
-| [Relevé de release V1](docs/governance/LIVEX-STATUS.md) · [portail documentaire](docs/README.md) · [captures](docs/captures/README.md) | Distinguer les résultats historiques de la release et parcourir les ressources. |
+| [Relevé de release V1](docs/ARCHIVES.md) · [portail documentaire](docs/README.md) · [captures](docs/captures/README.md) | Distinguer les résultats historiques de la release et parcourir les ressources. |
 
 ## Contribuer
 

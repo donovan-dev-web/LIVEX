@@ -1,7 +1,7 @@
 # COMPONENTS.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `ARCHITECTURE.md`, `INTEGRATION_CONTRACT.md`, `../COMMUNICATION.md`
 **Source Monographie** : —
@@ -252,7 +252,7 @@ La frontière porte sur le **calcul**, pas sur l'affichage :
 - le Launcher ne calcule **aucune** statistique et n'interprète **aucune** donnée.
 
 L'observation en direct est assurée par les **fenêtres natives du Launcher**
-(`USER_INTERFACE.md` §9) : les consoles de logs, ouvertes au démarrage de chaque
+(`USER_INTERFACE.md` §10) : les consoles de logs, ouvertes au démarrage de chaque
 composant, et la fenêtre d'analyse qui sonde l'API REST d'ECHOS. Aucune fenêtre
 de navigateur n'est nécessaire — et ECHOS n'en expose plus (ADR-007) : la
 télémétrie est optionnelle au sens où aucune campagne ne dépend de l'ouverture

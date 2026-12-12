@@ -1,7 +1,7 @@
 # VISION — PRISM (V2)
 
 **Composant** : PRISM
-**Statut** : [SPÉCIFICATION V2 — **P0–P9 CLÔTRÉES**, P10 EN COURS (ECHOS ET LAUNCHER LIVRÉS ; INSTALLATEUR OUVERT), **VIEWER P11 LIVRÉ LE 15 NOVEMBRE 2026** ; 525/525 TESTS VERTS AU 15 NOVEMBRE 2026]
+**Statut** : [SPÉCIFICATION V2 — **P0–P9 CLÔTRÉES**, P10 EN COURS (ECHOS ET LAUNCHER LIVRÉS ; INSTALLATEUR OUVERT), **VIEWER P11 LIVRÉ LE 15 NOVEMBRE 2026**  ; comptes de tests datés dans [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md)]
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : [`../presentation/VISION.md`](../presentation/VISION.md), [`adr/ADR-004-refonte-prism-monde-voxel-autoritaire.md`](adr/ADR-004-refonte-prism-monde-voxel-autoritaire.md)
 **Source Monographie** : —
@@ -18,12 +18,12 @@ PRISM V2 répond à ce double problème : **élargir ce que les agents peuvent f
 
 | # | Objectif | Mesure de réussite |
 | :-- | :-- | :-- |
-| O1 | **Étendre le champ des possibles** : chaînes de production (extraction, outils, agriculture, stockage, construction) à la place de « aller chercher » | Cinq chaînes jouables de bout en bout par des agents (jalon G4 — **atteint le 9 novembre 2026** : 5/5 chaînes par les bots R1, audit vert) |
-| O2 | **Créer des raisons de coopérer** sans les imposer par script | Effet mesurable des mécanismes de coopération par ablation (jalon G7 — **reporté après l'implémentation complète**, sur décision du propriétaire) |
-| O3 | **Séparer les responsabilités** : SYNE = cognition ; PRISM = matière, espace, temps physique | Aucune classe de géométrie ou de ressource dans `Simulation.Core` (jalon G5) |
+| O1 | **Étendre le champ des possibles** : chaînes de production (extraction, outils, agriculture, stockage, construction) à la place de « aller chercher » | Cinq chaînes jouables de bout en bout par des agents (porte G4 — **atteint le 9 novembre 2026** : 5/5 chaînes par les bots R1, audit vert) |
+| O2 | **Créer des raisons de coopérer** sans les imposer par script | Effet mesurable des mécanismes de coopération par ablation (porte G7 — **reporté après l'implémentation complète**, sur décision du propriétaire) |
+| O3 | **Séparer les responsabilités** : SYNE = cognition ; PRISM = matière, espace, temps physique | Aucune classe de géométrie ou de ressource dans `Simulation.Core` (porte G5) |
 | O4 | **Rendre le contenu extensible par la donnée** | Un matériau, une recette ou une culture s'ajoute sans recompiler (test de non-régression de contenu) |
 | O5 | **Donner à PRISM une identité visuelle forte** : monde voxel lisible, cohérent avec l'idée d'un monde simulé | Visualiseur Silk.NET **complet (P11 livrée le 15 novembre 2026)** : atlas procédural, entités et actions live, chantiers fantômes, suivi et coupe, inspecteur et sept calques, modes client/embarqué/rejeu, interventions journalisées, manifeste viewer et harnais B8 ; validation graphique Windows/Linux et relevé B8 différés |
-| O6 | **Préserver l'existant** : déterminisme par seed, runs headless, comparaison dans ECHOS, orchestration par le Launcher | Reprise bit-à-bit, empreintes dorées, manifestes conformes (jalons G3, G6) |
+| O6 | **Préserver l'existant** : déterminisme par seed, runs headless, comparaison dans ECHOS, orchestration par le Launcher | Reprise bit-à-bit, empreintes dorées, manifestes conformes (portes G3, G6) |
 
 ## 3. Principes de conception
 

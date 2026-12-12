@@ -4,14 +4,14 @@
 [![Statut: STABLE](https://img.shields.io/badge/Statut-STABLE-00d4a0.svg)](README.md)
 [![7 moteurs](https://img.shields.io/badge/Moteurs-7-1f7f6f.svg)](METRICS_SPEC.md)
 [![API: REST 5000](https://img.shields.io/badge/API-REST%205000-1f7f6f.svg)](API_REST.md)
-[![Tests: 393](https://img.shields.io/badge/Tests-393-1f7f6f.svg)](TESTING.md)
+[![Tests: 419](https://img.shields.io/badge/Tests-419-1f7f6f.svg)](TESTING.md)
 [![Couverture: 91,14 %](https://img.shields.io/badge/Couverture-91%2C14%25-1f7f6f.svg)](TESTING.md)
 
 **Composant** : ECHOS
 **Statut** : [STABLE]
 **Version** : 0.1.0
 **Dernière mise à jour** : 15 novembre 2026
-**Dépend de** : la documentation transversale (../), SYNE 0.18.0 (contrat d'observabilité 0.6.0)
+**Dépend de** : la documentation transversale (../), SYNE 0.19.0 (contrat d'observabilité 0.9.0)
 **Source Monographie** : Partie 4
 
 Dernier résultat de suite connu : **419 réussis, 14 ignorés et 91,14 %** de
@@ -20,6 +20,8 @@ couverture au **15 novembre 2026**.
 ---
 
 ## Rôle
+
+> **Périmètre V2.** ECHOS ingère et stocke. Toute la partie analyse — métriques nouvelles, inférence, corrélations, écrans d'analyse — est reportée à la V3 (`ROADMAP.md` § 2 bis). Un flux non ingéré en V2 est perdu pour la V3.
 
 Observatoire de LIVEX : ECHOS ingère les flux, calcule des métriques, conserve des données d'analyse et publie une API ; il n'écrit pas dans l'état simulé. Il demeure un moteur sans interface (ADR-007), présenté par le Launcher. Pour PRISM V2, un chemin dédié valide, persiste et reprend les enveloppes du flux de lecture PRISM (avec `contentHash`, séquence et reprise après coupure), les rejoue en métriques de stocks/production/usure et en quatre indicateurs, et compare deux runs par `contentHash` et premier tick de divergence.
 
@@ -54,7 +56,7 @@ uvicorn echos.api.app:app --host 127.0.0.1 --port 5000
 | `METRICS_SPEC.md` | Les 7 moteurs de métriques |
 | `ANALYSIS_FOUNDATIONS.md` | Fondements scientifiques et mathématiques : équations, justifications, interprétations (tout le cœur analytique) |
 | `DYNAMIC_VIABILITY_INDEX.md` | **[DRAFT]** Indice de viabilité dynamique (DVI) : spécification mathématique du régime dynamique viable (composantes, noyau géométrique, régimes, post-run) — successeur conceptuel d'`EmergenceScore`, non implémenté |
-| `EMERGENCE_INDICATORS.md` | Score d'émergence, auto-détection |
+| `EMERGENCE_INDICATORS.md` | Indice d'émergence, auto-détection |
 | `CAUSAL_ANALYSIS.md` | Reconstruction causale et limites |
 | `EXPERIMENT_COMPARISON.md` | Comparaison de runs, reproductibilité |
 | `API_REST.md` | Endpoints |

@@ -1,5 +1,7 @@
 # Documentation LIVEX
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./prism/CONTRAT-VERSIONS.md) · [statut des portes](./governance/PORTES-G0-G8.md) · [empreintes et leur historique](./prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
 **Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
@@ -10,12 +12,24 @@
 Cette page distingue les documents de référence actuels des spécifications
 historiques conservées pour leur valeur d'archive.
 
+## Par où commencer
+
+| Vous voulez… | Lire… |
+|:--|:--|
+| Comprendre le projet | [`../README.md`](../README.md), puis [`presentation/VISION.md`](presentation/VISION.md) (essai) et [`presentation/FAQ.md`](presentation/FAQ.md) |
+| Installer et lancer | [`installer/GUIDE-UTILISATEUR.md`](installer/GUIDE-UTILISATEUR.md), [`INSTALLATION.md`](INSTALLATION.md) |
+| Vérifier une version ou un relevé | [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md) |
+| Contribuer | [`../CONTRIBUTING.md`](../CONTRIBUTING.md), [`NAMING_CONVENTIONS.md`](NAMING_CONVENTIONS.md) |
+| **Modifier le code** | **[`MODIFIER-LE-CODE.md`](MODIFIER-LE-CODE.md)** — six recettes : clé SYNE, clé PRISM, observation, monde, capacité, mesure |
+| Connaître les versions d'un contrat | [`prism/CONTRAT-VERSIONS.md`](prism/CONTRAT-VERSIONS.md) — les trois numéros, ce qu'ils couvrent, lequel est en vigueur |
+| Vérifier la doc avant d'envoyer | [`RECETTE-LECTURE-A-FROID.md`](RECETTE-LECTURE-A-FROID.md) — protocole de lecture à froid, grille des sept points ; `python scripts/check_docs.py` vérifie les sept règles de source unique |
+| Voir les capacités livrées mais éteintes | [`ETAT-DES-MODULES.md`](ETAT-DES-MODULES.md) — **`[DRAFT]`**, liste incomplète par construction, avec la méthode de vérification |
+
 ## Structure
 
 ```text
 docs/
 ├── captures/         # Captures d'écran de présentation
-├── codebase/         # Cartographie interactive des fichiers, symboles et relations
 ├── presentation/     # Vision, FAQ, glossaire, périmètre éthique
 ├── governance/       # Feuille de route, état du dépôt, gitflow, plan de refonte
 ├── reviews/          # Revues transverses, risques et propositions de backlog
@@ -53,14 +67,14 @@ CONTRIBUTING…) restent à la racine du dépôt.
 
 ## Documentation par composant
 
-| Documentation | Contenu |
-|---|---|
-| [SYNE](syne/README.md) | Moteur autonome V1, cognition couplée V2, simulation, configuration et contrats. |
-| [ECHOS](echos/README.md) | Analyse headless, ingestion SYNE et persistance brute partielle du flux PRISM V2. |
-| [PRISM](prism/README.md) | Refonte V2 : monde voxel autoritaire, noyau .NET headless, contrat SYNE↔PRISM et visualiseur facultatif. |
-| [Launcher](launcher/README.md) | Orchestrateur de la pile : matrice des modes, campagnes, supervision à six niveaux, réseau et Gateway, flux de données et format de paquet `.livexp`. |
-| [Installateur](installer/README.md) | Installateur LIVEX 1.0.0 : parcours graphique et CLI, installation Windows/Linux, maintenance et désinstallation. |
-| [syne-mock](../syne-mock/README.md) | Serveur Node.js de développement, ses scénarios, contrats et limites. |
+Le rôle de chaque composant est décrit une seule fois, dans [ARCHITECTURE.md](ARCHITECTURE.md) § 2. Cette page ne le répète pas : elle ouvre les portes.
+
+- [SYNE](syne/README.md) — le moteur de cognition.
+- [ECHOS](echos/README.md) — l'observatoire.
+- [PRISM](prism/README.md) — le monde physique.
+- [Launcher](launcher/README.md) — l'orchestrateur de la pile.
+- [Installateur](installer/README.md) — l'installation et la maintenance.
+- [syne-mock](../syne-mock/README.md) — l'outil de développement, hors pile.
 
 ## Site vitrine
 
@@ -91,13 +105,13 @@ inspecteur et sept calques, interventions journalisées désactivées par défau
 Il porte le **plan de contrôle** de la session (Play/Pause/Stop/Quit relayés à
 l'hôte, qui reste l'autorité) et le Launcher propose les modes **Hôte** et
 **Viewer** ; aucun tick n'est exécuté avant **Play**. Relevé du 15 novembre :
-PRISM **525/525** tests, SYNE **813/813**. La clôture de P11 attend le relevé B8
+Compteurs de tests : `governance/CHIFFRES-CANONIQUES.md` § 3. La clôture de P11 attend le relevé B8
 et la validation graphique Linux.
 
 Les documents de [`prism/`](prism/README.md) décrivent les fonctions V2
 implémentées et les travaux restant à livrer. Pour l'état transversal courant,
 consulter [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md).
-Le relevé détaillé [`governance/LIVEX-STATUS.md`](governance/LIVEX-STATUS.md)
+Le relevé détaillé [`ARCHIVES.md`](ARCHIVES.md)
 reste la photographie de la release V1 au 31 octobre.
 
 ## Sources de vérité et limites du mock
@@ -118,7 +132,11 @@ reste la photographie de la release V1 au 31 octobre.
 
 ## Archives
 
-La monographie est en cours de réalignement sur PRISM V2. Les chapitres V1
-conservés doivent être identifiés explicitement comme historiques ; ils ne
-décrivent pas l'architecture actuelle. Les ADR d'origine restent consultables
-comme historique.
+La monographie courante est un **livre daté** : l'édition arrêtée au 4 novembre
+2026 ne fait pas foi pour les versions ni les chiffres. Consulter le
+[statut transversal](governance/LIVEX-CURRENT-STATUS.md). Les corrections
+passent par une nouvelle édition, jamais par une retouche chapitre par chapitre.
+
+Les documents conservés pour l'historique sont listés dans [`ARCHIVES.md`](ARCHIVES.md) : chemin, date et raison de conservation. Cet index est la seule porte d'entrée vers les dossiers `archive/` ; les documents archivés ne portent pas de bandeau.
+
+Les ADR d'origine restent consultables comme historique.

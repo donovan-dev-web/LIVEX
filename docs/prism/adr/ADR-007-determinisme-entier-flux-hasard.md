@@ -1,10 +1,12 @@
 # ADR-007 : Déterminisme du monde — arithmétique entière, hasard à compteur
 
 **Composant** : PRISM
-**Statut** : [Proposed]
+**Statut** : [Accepted]
 **Dernière mise à jour** : 1er novembre 2026
 **Dépend de** : ADR-004, `../../syne/adr/ADR-006-prng-reproductible.md`, `../../syne/DETERMINISM.md`
 **Source Monographie** : §2.3.4
+
+**Preuve d'application (12 décembre 2026)** : `prism/Prism.Core/Determinism/DeterministicRandom.cs:7` (`Mix64`) et `:34` (`CounterValue`) pour les flux à compteur ; `prism/Prism.Core/Determinism/RandomStreamNames.cs:5-13` pour les flux nommés ; `prism/Prism.Core/Determinism/Xoshiro256StarStar.cs` pour le flux séquentiel.
 
 ---
 

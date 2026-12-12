@@ -107,7 +107,7 @@ docs/ (référence) ──► site/src/data/*.ts ──► composants Astro ─�
 ```
 
 1. L'équipe met à jour `site/src/data/` (chiffres, statuts, liens) à partir des
-   sources de gouvernance (`../governance/LIVEX-STATUS.md`, `VERSIONING.md`).
+   sources de gouvernance (`../ARCHIVES.md`, `VERSIONING.md`).
 2. Les pages importent ces données et les rendent ; **aucune valeur factuelle
    n'est écrite en dur dans une page**.
 3. La collection `actualites` alimente l'index du journal, les articles
@@ -128,7 +128,7 @@ docs/ (référence) ──► site/src/data/*.ts ──► composants Astro ─�
   `src/assets/fonts/`, préchargées dans `BaseLayout.astro`.
 - **Emplacements de capture** : tant qu'une capture réelle n'existe pas, la
   classe `.ph` affiche un cadre pointillé — **jamais** une illustration ou un
-  logo à la place d'une capture (règle éditoriale, `../governance/LIVEX-STATUS.md`).
+  logo à la place d'une capture (règle éditoriale, `../ARCHIVES.md`).
 
 ## 7. Points sensibles
 

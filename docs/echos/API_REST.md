@@ -566,7 +566,7 @@ toute lecture, ce qui est archivé à quel niveau (`METRICS_SPEC.md` Annexe B).
   une base donnée. Aucune interprétation : `action` et `cause` sont transportés
   tels que SYNE les a émises ; jamais une cause racine déduite.
 - **Usage** : annotations de la courbe dans la fenêtre d'analyse du Launcher
-  (`USER_INTERFACE.md` §9.2) — le marqueur signale *qu'un* événement existe à
+  (`USER_INTERFACE.md` §10.2) — le marqueur signale *qu'un* événement existe à
   ce tick, pas ce qu'il signifie. Distinct de `extinctionChronology` (§3.16) :
   celle-ci est bornée à 50 et limitée à l'avant-extinction.
 - Erreurs §3.12 : run inconnu → `404` ; `limit` hors [1, 2000] → `422`.

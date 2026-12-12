@@ -9,6 +9,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Removed — **retraits du contrat d'observabilité 0.7.0 (11 décembre 2026)**
+
+- `readCount` dans `books[]` et `memberCount` dans `territories[]` : ils valaient `readers.Count` et `members.Count`, recalculables par le lecteur. Aucun autre champ n'est retiré. Doc : `docs/syne/API_CONTRACTS.md` §2.1.
+
 ### Added — **négociation bilatérale SYNE↔PRISM (5 décembre 2026)**
 
 - `Trade` émet une offre ciblée à partir d'un surplus observé (au moins 2 unités,

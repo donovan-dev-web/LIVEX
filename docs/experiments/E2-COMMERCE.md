@@ -1,6 +1,11 @@
 # E2 — Commerce
 
 **Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+
+**Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
+
+> **Mesure non réalisable en V2** — données absentes côté ECHOS — reportée en V3.
+
 **Références** : REV-15, R1, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse
@@ -73,7 +78,7 @@ le paquet. Les noms de champs exacts doivent être confirmés par un run techniq
 concentrés entre zones complémentaires, selon des seuils **figés avant le premier run**. Ces
 valeurs sont *à faire* : elles seront mesurées sur le bras de contrôle puis consignées dans le
 fichier de préenregistrement; elles ne peuvent plus changer après observation. L'expérience est
-positive si au moins une des cinq graines satisfait la règle. Aucun score composite ECHOS n'est
+positive si au moins une des cinq graines satisfait la règle. Aucun indice composite ECHOS n'est
 utilisé seul.
 
 ## 5. Contrôles et ablations

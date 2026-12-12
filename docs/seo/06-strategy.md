@@ -102,5 +102,5 @@ Ne pas fixer de seuil de trafic sans référence observée. Après activation de
 ## Références internes
 
 - [Brief](00-brief.md), [analyse marché et SERP](02-market-serp.md), [mots-clés](03-keywords.md), [audit technique](04-technical-audit.md), [synthèse](05-research-synthesis.md) et [carte de mots-clés](keyword-map.csv).
-- [Stratégie de communication du projet](../governance/LIVEX_Strategie_de_communication_v1.md), [stratégie éditoriale du site](../website/LIVEX_Strategie_de_communication.md), [référentiel SEO](../website/SEO.md).
+- [Stratégie de communication du projet](../governance/LIVEX_Strategie_de_communication_v1.md), [stratégie de communication](../governance/LIVEX_Strategie_de_communication_v1.md), [référentiel SEO](../website/SEO.md).
 - Constats de production et de marché datés du 22 novembre 2026 dans les rapports 02, 04 et 05. Le présent document ne les transforme pas en données de classement.

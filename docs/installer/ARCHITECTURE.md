@@ -1,7 +1,7 @@
 # Architecture de l'installateur LIVEX
 
 **Composant** : LIVEX (installateur)
-**Statut** : [DRAFT]
+**Statut** : [STABLE — INSTALLATEUR .NET LIVRÉ]
 **Version** : 1.0
 **Dernière mise à jour** : 29 octobre 2026 (alignement V1)
 **Dépend de** : [`SPECIFICATION.md`](SPECIFICATION.md), [`adr/`](adr/README.md)

@@ -60,7 +60,7 @@ du dépôt gardent leurs sources et périodes de mesure.
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | Exigences et choix d'accessibilité (WCAG 2.2 AA). |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Scripts npm, workflow GitHub Actions, publication `gh-pages`. |
 | [MAINTENANCE.md](MAINTENANCE.md) | Procédures pour ajouter une page, un article, modifier le design. |
-| [REVIEW-2026-10-21.md](REVIEW-2026-10-21.md) | Revue globale du site : mesures, corrections appliquées et reste à faire. |
+| Revue du site du 21 octobre 2026 | Archivée : voir [`../ARCHIVES.md`](../ARCHIVES.md). |
 
 ## 4. Démarrage rapide
 

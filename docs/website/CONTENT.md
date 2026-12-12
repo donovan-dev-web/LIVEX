@@ -3,7 +3,7 @@
 **Composant** : Site vitrine (LIVEX)
 **Statut** : [STABLE]
 **Dernière mise à jour** : 31 octobre 2026
-**Dépend de** : `../../site/src/data/`, `../../site/src/content.config.ts`, `../governance/LIVEX-STATUS.md`, `../../VERSIONING.md`
+**Dépend de** : `../../site/src/data/`, `../../site/src/content.config.ts`, `../ARCHIVES.md`, `../../VERSIONING.md`
 
 ---
 
@@ -17,7 +17,7 @@ Modifier un fait = modifier **un fichier de données**, pas N pages.
 | :-- | :-- | :-- |
 | `data/site.ts` | Métadonnées du site et navigation | `../presentation/VISION.md` |
 | `data/components.ts` | Les trois couches de runtime + statuts ; l'installateur est documenté comme composant opérationnel distinct | `../ARCHITECTURE.md`, `../presentation/GLOSSARY.md` |
-| `data/release.ts` | État de la release publique, versions dont l'installateur, inventaire consolidé des tests, Tokei et couverture | `../governance/LIVEX-STATUS.md`, `VERSIONING.md`, `CHANGELOG.md` |
+| `data/release.ts` | État de la release publique, versions dont l'installateur, inventaire consolidé des tests, Tokei et couverture | `../ARCHIVES.md`, `VERSIONING.md`, `CHANGELOG.md` |
 | `data/versions.ts` | Historique des versions publiées (fiches par version) | `VERSIONING.md`, `CHANGELOG.md`, assets GitHub Releases |
 | `data/monograph.ts` | Sommaire bilingue de la monographie (titres et liens) | `../monographie/00-SOMMAIRE-GENERAL.md` |
 | `data/claims.ts` | Registre des affirmations sensibles | §5 ci-dessous |

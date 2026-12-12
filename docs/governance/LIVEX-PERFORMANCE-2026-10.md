@@ -250,5 +250,5 @@ Recommandations opérationnelles :
 
 - Harnais : [`scripts/benchmark-windows.py`](../../scripts/benchmark-windows.py) — sortie JSON brute par `--out` (par défaut `echos/data/benchmarks/windows-bench.json`).
 - Référence moteur : [`docs/syne/PERFORMANCE.md`](../syne/PERFORMANCE.md) §9.2.
-- État général : [`LIVEX-STATUS.md`](LIVEX-STATUS.md).
+- État général : [`LIVEX-CURRENT-STATUS.md`](LIVEX-CURRENT-STATUS.md).
 - Acceptations de réalignement : [`realignment/ECHOS-ACCEPTANCE-2026-10.md`](realignment/ECHOS-ACCEPTANCE-2026-10.md), [`realignment/LAUNCHER-ACCEPTANCE-2026-10.md`](realignment/LAUNCHER-ACCEPTANCE-2026-10.md).

@@ -61,7 +61,7 @@ MessageId (ulong, hash déterministe SplitMix64) | SenderId (émetteur d'origine
 
 | Paramètre | Défaut | Note |
 | :-- | :-- | :-- |
-| `communication.transmissionRange` | 55 | Portée effective une pulsation (décision n°7 ; bornes [1, 70], recalibrée au jalon ph6) |
+| `communication.transmissionRange` | 50 | Portée effective une pulsation (décision n°7 ; bornes [1, 70]) — **50 depuis REV-39**, 10 décembre 2026 ; le code vaut 50 (`syne/Simulation.Core/Configuration/CommunicationSettings.cs:41`). La valeur 55 était celle du jalon ph6 |
 | `communication.relayEnabled` | false | Active le relais au-delà du rayon (désactivé par calibration) |
 | `communication.maxHops` | 2 | Nombre maximal de sauts d'un message |
 | `communication.maxSendsPerTick` | 1 | Max d'envois (y compris relais) par entité et par tick |

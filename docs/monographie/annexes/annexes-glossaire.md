@@ -1,5 +1,7 @@
 # Annexe E. Glossaire
 
+> **Annexe de l'édition datée.** Le glossaire de référence du dépôt est [`../../presentation/GLOSSARY.md`](../../presentation/GLOSSARY.md). En cas d'écart, le glossaire central fait foi pour la documentation courante ; cette annexe conserve la formulation de l'édition.
+
 Cette annexe définit les termes employés dans le livre. Lorsqu'un terme a un sens précis dans le projet, cette définition prime sur l'usage courant.
 
 ## A à C

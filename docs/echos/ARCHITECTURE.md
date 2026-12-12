@@ -106,6 +106,16 @@ echos/
 
 ---
 
+## 6. Décisions structurantes
+
+| Décision | Contenu | Référence |
+| :-- | :-- | :-- |
+| Stack de l'API | Python, FastAPI ; Django écarté | `API_REST.md` |
+| Port de l'API REST | 5000, en local | `API_REST.md:13` |
+| Entrées | Contrôle SYNE HTTP `:5181`, transport SYNE WS `:5180` | `API_REST.md:13` |
+| Sortie | L'API REST est le seul contrat de sortie ; ECHOS n'a plus d'interface | `../launcher/adr/ADR-007-consoles-et-fenetre-analyse-natives.md` |
+| Lecture seule | Aucune écriture dans le monde observé | `API_REST.md`, ECHOS-042 |
+
 ## Points restés ouverts dans ce document
 - La divergence FastAPI/Django est tranchée et documentée. L'interface web et le
   shell Electron, livrés en V0.1, ont été **retirés le 5 octobre 2026** (ADR-007) :

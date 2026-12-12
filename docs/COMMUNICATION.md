@@ -1,8 +1,10 @@
 # COMMUNICATION.md
 
+> **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./governance/CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](./prism/CONTRAT-VERSIONS.md) · [statut des portes](./governance/PORTES-G0-G8.md) · [empreintes et leur historique](./prism/DETERMINISM.md).
+
 **Composant** : LIVEX (général)
-**Statut** : [TRANSPORT V1 HISTORIQUE — CONTRAT PRISM V2 IMPLÉMENTÉ ; INTÉGRATION EN COURS]
-**Dernière mise à jour** : 4 novembre 2026
+**Statut** : [TRANSPORT V1 HISTORIQUE — CONTRAT PRISM V2 IMPLÉMENTÉ ; INTÉGRATION LIVRÉE]
+**Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : `ARCHITECTURE.md`
 **Source Monographie** : §2.4 (contrats de transport), Partie 5.4 (PRISM), Partie 4.7 (API ECHOS)
 
@@ -34,8 +36,8 @@ reçoit la requête correspondante.
 | Commandes | SYNE → PRISM | Primitives et macro-actions idempotentes ; traitées par le host |
 | Observations | PRISM → SYNE | Perception locale différentielle et état de soi ; mappés aux croyances SYNE |
 | Événements | PRISM → SYNE | Résultats et échecs motivés ; intégrés aux résultats de tick |
-| Flux de lecture | PRISM → ECHOS / viewer | Snapshots, deltas, entités, métriques et chantiers ; client ECHOS persistant, viewer live encore à raccorder |
-| Contrôle du run | Launcher → PRISM | API HTTP de cycle de vie du host, intégration en cours |
+| Flux de lecture | PRISM → ECHOS / viewer | Snapshots, deltas, entités, métriques et chantiers ; client ECHOS persistant, viewer live raccordé (`ViewerReadStreamClient`, option `--connect`) |
+| Contrôle du run | Launcher → PRISM | API HTTP de cycle de vie du host, intégration livrée (LAUNCHER-201/202) |
 
 Le cycle contractuel est `Prepare(config, seed, contentHash)` → `world_ready` →
 incarnation des agents → `Start` → échanges ordonnés `TickRequest` / `TickResult`.
@@ -110,7 +112,7 @@ Source : Monographie §3.5 (contrôle), Partie 5.4.2.
 | `status` | Lire l'état courant |
 
 - URL par défaut : `http://127.0.0.1:5181/api/control/`
-- PRISM commande directement SYNE depuis ses contrôles Unreal ; ECHOS peut aussi piloter le moteur depuis son interface.
+- Depuis la V2, SYNE émet les commandes et PRISM les exécute (contrat `docs/prism/API_CONTRACTS.md`). Le Launcher est le seul à présenter une interface ; ECHOS n'en a plus (ADR-007).
 - Un monde préparé explicitement doit être acquitté avant `start`. La cadence et la seed sont attachées à la préparation ; consulter le statut et le contrat SYNE pour les règles complètes.
 - Depuis **SYNE 0.13.0** : un `start` alors que le run est arrivé à son
   `maxTicks` (état `finished`) répond **`409 run_finished`** (« run terminé —

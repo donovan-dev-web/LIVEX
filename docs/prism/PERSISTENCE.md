@@ -12,7 +12,7 @@
 
 - La persistance est **séparée** de celle de SYNE et d'ECHOS (chacun possède sa base) mais **couplée par un jeu de points de reprise** : un point de reprise est valide si SYNE et PRISM ont enregistré le **même tick** et leurs empreintes sont consignées dans un manifeste commun.
 - La reprise est **bit-à-bit** : un run restauré puis poursuivi produit les mêmes empreintes qu'un run continu (`DETERMINISM.md` §6).
-- Stockage : un fichier SQLite par run (`<LIVEX_DATA>/prism/<runId>/world.sqlite`), comme le choix de SYNE (ADR-011), avec compression de chunks par `Deflate`/`Brotli` de la BCL (aucune dépendance de plus).
+- Stockage : un fichier SQLite par run (`<LIVEX_DATA>/prism/<runId>/world.sqlite`), comme le choix de SYNE (ADR-011), **sans compression** : `prism/Prism.Host/Persistence/WorldCheckpointStore.cs` écrit le point de reprise tel quel. La compression `Deflate`/`Brotli` n'existe que dans `prism/Prism.Benchmarks/Program.cs`, qui compare des tailles de charges utiles ; elle n'est pas branchée sur la persistance.
 
 ## 2. Contenu d'un point de reprise
 

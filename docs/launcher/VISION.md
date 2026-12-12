@@ -1,12 +1,14 @@
 # VISION.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 30 septembre 2026
 **Dépend de** : `../presentation/VISION.md`, `ARCHITECTURE.md`
 **Source Monographie** : —
 
 ---
+
+**Où en est le verrou PRISM (12 décembre 2026).** PRISM n'est plus verrouillé : la session V2 est opérationnelle depuis le 15 novembre 2026 (modes Hôte et Viewer), et la porte G2 est franchie le 29 novembre 2026. Le verrou décrit dans `adr/ADR-006-prism-verrouille-en-attente.md` appartient à une étape antérieure. Ce document garde son cap ; l'état courant est dans [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md).
 
 ## 1. Ce qu'est le LIVEX Launcher
 
@@ -58,7 +60,7 @@ et PRISM sont deux usages différents de ce moteur pour des objectifs différent
 | Mode | Composant | Objectif | Nature du flux | Sortie |
 | :-- | :-- | :-- | :-- | :-- |
 | **Analyse** | ECHOS | Comprendre, mesurer, comparer, calibrer | Durable, post-run, reproductible | Campagnes analysées, rapports, métriques |
-| **Immersion** | PRISM | Observer, explorer, vivre le monde | Immédiat, temps réel, non reproductible | Représentation interactive |
+| **Immersion** | PRISM | Observer, explorer, vivre le monde | Rendu d'une session ; hors du périmètre de reproductibilité des runs | Représentation interactive |
 
 Ces deux modes sont **de poids égal**, et s'inscrivent dans une **matrice à deux
 axes** : un mode d'usage — analyse pur, analyse et télémétrie, immersif, expérience,
@@ -205,5 +207,5 @@ Le format est spécifié dans `PACKAGE_FORMAT.md`.
   campagne automatique n'est possible. C'est la porte **P2** de `ROADMAP.md`.
 - La capacité d'ECHOS à être piloté sans son interface graphique n'est pas confirmée.
   C'est la porte **P3**.
-- Le statut de PRISM (verrouillé) doit être réévalué à chaque jalon de son
+- Le statut de PRISM doit être réévalué à chaque jalon de son
   implémentation. Voir `ROADMAP.md` et `adr/ADR-006-prism-verrouille-en-attente.md`.

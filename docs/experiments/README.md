@@ -1,6 +1,10 @@
 # Protocoles d'expérience LIVEX — phase 1 (préparation)
 
+> **État.** Aucun run exécuté. Les protocoles ne sont pas exécutables en l'état : voir [`EXECUTER-UN-PROTOCOLE.md`](EXECUTER-UN-PROTOCOLE.md).
+
 **Statut global** : préparation seule. **Aucun run scientifique, aucune mesure et aucun test de campagne n'a été exécuté.**
+
+**Mesure en V2.** E2 et E3 ne sont pas mesurables en V2 : ECHOS n'ingère pas les données nécessaires. Ce n'est pas un défaut à corriger, et aucun ticket ECHOS n'est ouvert. La refonte d'ECHOS avec ses mesures vient en V3 ; la V2 porte sur SYNE et PRISM. Les protocoles E2 et E3 restent en place, avec la mention de report.
 **Références** : [roadmap d'alignement](../reviews/ROADMAP-ALIGNEMENT-LIVEX.md) (R5, REV-08 et REV-14 à REV-20), [backlog de revue](../reviews/BACKLOG-REVUE-LIVEX.md).
 
 ## Configuration de référence
@@ -23,7 +27,7 @@ Chaque protocole fixe :
 - les profils exacts (surcouche SYNE, pack PRISM, version, `contentHash` mesuré) ;
 - les métriques, leur source et la règle de décision ;
 - les contrôles et ablations ;
-- le nombre de seeds (cinq), les horizons et le nombre d'agents ;
+- le nombre de graines (cinq), les horizons et le nombre d'agents ;
 - les commandes de lancement et le manifeste des données exportées ;
 - la procédure de rejeu ;
 - ce qui reste **à faire** avant l'exécution : seuils numériques à préenregistrer, tests et
@@ -35,7 +39,7 @@ Chaque protocole fixe :
   est une procédure : les seuils sont figés dans le protocole, puis recopiés tels quels dans le
   fichier de préenregistrement du paquet, **avant** le premier run. Tant qu'un seuil porte la
   mention *à faire*, l'expérience n'est pas exécutable comme preuve.
-- **Un score composite ECHOS n'est jamais une preuve à lui seul.** Les métriques citées sont
+- **Un indice composite ECHOS n'est jamais une preuve à lui seul.** Les métriques citées sont
   indépendantes du score, ou explicitement marquées exploratoires.
 - **Un résultat nul est publiable.** Le résultat positif visé (au moins une seed sur cinq) est un
   objectif de découverte, jamais une condition d'acceptation du code.
@@ -46,14 +50,16 @@ Chaque protocole fixe :
 
 ## Correspondance protocole ↔ fichiers
 
-| Expérience | Surcouche SYNE | Pack PRISM (`packId`, version) | Horizon | Graines de base |
-| :-- | :-- | :-- | --: | :-- |
-| E1 — Colonies | `configs/simulation/experiments/e1-colonies-no-group-system.json` (bras B : `e1-colonies-generic-group-system.json`) | `livex_e1_colonies` 0.1.0 (**à créer**) | 10 000 | 1201–1205 |
-| E2 — Commerce | `configs/simulation/experiments/e2-trade-specialized.json` (ablation : `e2-trade-no-communication.json`) | `livex_e2_trade` 0.1.0 | 50 000 | 4201–4205 |
-| E3 — Hiérarchies | `configs/simulation/experiments/e3-identical-initial-traits.json` | `livex_minimal` 0.1.0 | 10 000 | 3201–3205 |
-| E5 — Résilience | `configs/simulation/experiments/e5-resilience.json` | `livex_e5_resilience` 0.1.0 (contrôle : `livex_e5_resilience_control`) | 50 000 | 5201–5205 |
-| E6 — Économie | `configs/simulation/experiments/e6-economy-scarce.json` | `livex_e6_economy` 0.1.0 (contrôle : `livex_e6_economy_abundant`) | 50 000 | 6201–6205 |
-| E7 — Coopération/conflit | `configs/simulation/experiments/e7-cooperation-conflict.json` | `livex_e7_cooperation` 0.1.0 (contrôle : `livex_e7_cooperation_control`) | 10 000 | 7201–7205 |
+| Expérience | Surcouche SYNE | Pack PRISM (`packId`, version) | Horizon | Graines de base | Mesure réalisable en V2 |
+| :-- | :-- | :-- | --: | :-- | :-- |
+| E1 — Colonies | `configs/simulation/experiments/e1-colonies-no-group-system.json` (bras B : `e1-colonies-generic-group-system.json`) | `livex_e1_colonies` 0.1.0 (**à créer**) | 10 000 | 1201–1205 | bloqué — pack `livex_e1_colonies` absent |
+| E2 — Commerce | `configs/simulation/experiments/e2-trade-specialized.json` (ablation : `e2-trade-no-communication.json`) | `livex_e2_trade` 0.1.0 | 50 000 | 4201–4205 | non — données absentes côté ECHOS, reportée en V3 |
+| E3 — Hiérarchies | `configs/simulation/experiments/e3-identical-initial-traits.json` | `livex_minimal` 0.1.0 | 10 000 | 3201–3205 | non — données absentes côté ECHOS, reportée en V3 |
+| E5 — Résilience | `configs/simulation/experiments/e5-resilience.json` | `livex_e5_resilience` 0.1.0 (contrôle : `livex_e5_resilience_control`) | 50 000 | 5201–5205 | bloqué — pack présent, seuils, tests et fixtures non figés |
+| E6 — Économie | `configs/simulation/experiments/e6-economy-scarce.json` | `livex_e6_economy` 0.1.0 (contrôle : `livex_e6_economy_abundant`) | 50 000 | 6201–6205 | bloqué — pack présent, seuils, tests et fixtures non figés |
+| E7 — Coopération/conflit | `configs/simulation/experiments/e7-cooperation-conflict.json` | `livex_e7_cooperation` 0.1.0 (contrôle : `livex_e7_cooperation_control`) | 10 000 | 7201–7205 | bloqué — pack présent, seuils, tests et fixtures non figés |
+
+La colonne « Mesure réalisable en V2 » prend trois valeurs : **oui** (les données existent côté ECHOS), **non** (ECHOS n'ingère pas les données ; mesure reportée en V3) et **bloqué** (un prérequis manque : pack, seuils, tests ou fixtures). Aucun protocole n'est à **oui** à ce jour.
 
 Les packs PRISM vivent sous `prism/content/<dossier>/`. Le Launcher les sélectionne par
 `world.packId` et `world.packVersion` sous le répertoire `content/` de l'installation de

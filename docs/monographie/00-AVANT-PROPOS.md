@@ -1,5 +1,10 @@
 # Avant-propos. Pourquoi ce livre, comment le lire, ce qu'il ne promet pas
 
+> **Édition datée du 4 novembre 2026.** Ce livre est figé par édition : il décrit le projet
+> à cette date. La documentation du dépôt fait foi pour l'état courant. La prochaine édition
+> est prévue à la livraison de la V2. Les corrections de l'édition en cours passent par
+> [`REGISTRE-EDITION-2.md`](REGISTRE-EDITION-2.md).
+
 ## 1. Pourquoi ce livre existe
 
 Ce livre a été entrepris parce qu'une question l'exigeait. Il ne cherche pas à célébrer un système, mais à rendre testable une curiosité née entre le code et l'image : celle des mondes de science-fiction et de LitRPG où les habitants semblent vivre, parce qu'ils ont des besoins, des perceptions et des raisonnements plutôt que des répliques écrites à l'avance.
@@ -48,7 +53,7 @@ les contrats Unreal de V1 restent des faits historiques ; ils ne sont plus le
 modèle d'intégration actuel.
 
 Le relevé V1 détaillé, arrêté au 31 octobre, est conservé dans le [statut de la
-release](../governance/LIVEX-STATUS.md). L'état transversal V2 est synthétisé
+release](../ARCHIVES.md). L'état transversal V2 est synthétisé
 séparément dans le [statut courant](../governance/LIVEX-CURRENT-STATUS.md), afin
 que les compteurs mesurés à des dates différentes ne soient pas additionnés.
 

@@ -12,8 +12,10 @@
 
 ## 1. Objet et autorité de ce document
 
-Ce document est le contrat **normatif** du tick entre SYNE (cognition) et PRISM (monde
-physique). Il est **autonome** : un lecteur n'a pas besoin de la `1.0.0` pour l'appliquer.
+Ce document est une **proposition** de contrat du tick entre SYNE (cognition) et PRISM (monde
+physique). Il **n'est pas en vigueur** : le contrat gelé `1.0.0` reste la référence de
+compatibilité du fil, et les conditions de mise en vigueur sont au §15. Le texte est autonome
+pour la lecture : un lecteur n'a pas besoin de la `1.0.0` pour le comprendre.
 
 Il reprend les décisions du propriétaire du 10 décembre 2026 (D1 à D11) et décrit l'état
 **exigé** en `2.0.0`. Quand l'état exigé n'est pas encore celui du code, la mention

@@ -21,7 +21,7 @@ documents ne couvrent pas :
 | :-- | :-- |
 | `METRICS_SPEC.md` | *Quoi* mesurer — noms, unités, statuts, dénominateurs |
 | `METRICS_DICTIONARY.md` | *Comment* afficher — unités, échelles, conventions de lecture |
-| `EMERGENCE_INDICATORS.md` | *Comment* composer — score d'émergence, contributions, phénomènes |
+| `EMERGENCE_INDICATORS.md` | *Comment* composer — indice d'émergence, contributions, phénomènes |
 | **`DYNAMIC_VIABILITY_INDEX.md`** | *Comment juger le régime* — **[DRAFT]** DVI : composantes de viabilité, noyau géométrique, couverture κ, régimes, post-run (successeur conceptuel d'`EmergenceScore`, non implémenté) |
 | `CAUSAL_ANALYSIS.md` | *Comment* reconstruire — chaîne causale, limites de l'inférence |
 | **`ANALYSIS_FOUNDATIONS.md`** | ***Pourquoi* et *avec quelle formule*** — fondements, équations, interprétation |
@@ -126,7 +126,7 @@ par `safe_ratio` (§3.5).
 ### 2.5 Règle d'or
 
 > **ECHOS ne doit jamais transformer une métrique en vérité scientifique.**
-> Un score d'émergence, une entropie ou une densité reste une mesure
+> Un indice d'émergence, une entropie ou une densité reste une mesure
 > particulière d'un phénomène, jamais une preuve de l'existence d'une
 > intelligence, d'une société ou d'un phénomène émergent.
 > (`VISION.md`, `LIMITATIONS.md`, ECHOS-032.)
@@ -403,7 +403,7 @@ a / b & \text{si } b \neq 0 \\[3pt]
 
 - Une division par zéro dans un pipeline d'analyse propage `inf` ou `NaN` dans
   les moyennes, les seuils de détection et les indices composites — jusqu'à
-  corrompre le score d'émergence entier. L'alternative historique
+  corrompre l'indice d'émergence entier. L'alternative historique
   (`max(x, 1e-9)`) transformait un cas « rien à mesurer » en une valeur de
   l'ordre de `10¹¹`, qui se propageait silencieusement.
 - Le repli `0.0` est **neutre** au sens de §2.4 : il est toujours accompagné
@@ -2709,7 +2709,7 @@ Document détaillé : `EMERGENCE_INDICATORS.md`. Cette section expose les
 
 ### 11.1 EmergenceScore
 
-**Nom** : Score d'émergence composite — `EmergenceScore`
+**Nom** : Indice d'émergence composite — `EmergenceScore`
 
 **Explication globale** : Somme pondérée de six composantes déjà bornées
 `[0, 1]`. Les poids somment à 1.0, donc le score est déjà dans l'intervalle
@@ -3473,15 +3473,15 @@ nécessaires (`METRICS_SPEC.md` §13 impose cette revue).
 ### 15.3 Règle d'or et disclaimer
 
 > **ECHOS ne doit jamais transformer une métrique en vérité scientifique.**
-> Un score d'émergence, une entropie, une densité ou une pente reste une
+> Un indice d'émergence, une entropie, une densité ou une pente reste une
 > mesure particulière d'un phénomène, jamais une preuve de l'existence d'une
 > intelligence, d'une société ou d'un phénomène émergent.
 
 Le champ `Disclaimer` (invariant, ECHOS-032, `emergence.py:76-81`) est
-affiché tel quel par le Launcher à côté du score d'émergence :
+affiché tel quel par le Launcher à côté de l'indice d'émergence :
 
 > « ECHOS ne doit jamais transformer une métrique en vérité scientifique :
-> un score d'émergence ou une valeur de centralité reste une mesure
+> un indice d'émergence ou une valeur de centralité reste une mesure
 > particulière d'un phénomène, jamais une preuve de l'existence d'une
 > intelligence ou d'une société (Monographie §4.10.3, ECHOS-032). »
 

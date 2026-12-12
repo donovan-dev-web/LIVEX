@@ -86,7 +86,7 @@ Chaque plan candidat alimente Benefit/Cost/Risk/Confidence/Urgency (§3.14) avec
 
 **Positives :**
 - Corrige une incohérence déjà présente (`Attack` documenté avec effet mais absent de la liste V2 active).
-- Ouvre une source d'émergence sociale directement mesurable par ECHOS (fréquence de vol/coopération, corrélée aux traits de personnalité et à la rareté des ressources) — pertinent pour §4.3 (moteurs de métriques) et le score d'émergence composite (§4.4.1).
+- Ouvre une source d'émergence sociale directement mesurable par ECHOS (fréquence de vol/coopération, corrélée aux traits de personnalité et à la rareté des ressources) — pertinent pour §4.3 (moteurs de métriques) et le indice d'émergence composite (§4.4.1).
 - Réutilise intégralement les sous-systèmes existants (relations, confiance, conflit) sans réinvention.
 
 **Risques / coûts :**

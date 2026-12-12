@@ -8,6 +8,11 @@
 
 ---
 
+> **Portée.** Document éthique. Les limites techniques qu'il cite décrivent la V1 lorsqu'elles
+> sont datées ; l'état courant est tenu dans le
+> [statut transversal](../governance/LIVEX-CURRENT-STATUS.md). Pour les faits, le
+> [`README.md`](../../README.md) fait autorité.
+
 > Ce document condense la Partie 8 de la Monographie. Il devra être mis à jour si le projet est présenté publiquement.
 
 ## 1. Portée
@@ -25,7 +30,7 @@
 | :-- | :-- |
 | Jeu commercial | Non — projet de démonstration et d'expérimentation |
 | Simulation physique réaliste | Non — abstraction logique, pas de moteur physique |
-| Plateforme d'IA de front | Non — LLM uniquement via adapter optionnel |
+| Plateforme d'IA de front | Non — pas de LLM dans la boucle de décision ; un modèle apprenant serait une expérience séparée |
 | Remplaçant des humains | Non — ouvre une fenêtre sur l'émergence |
 | Modèle de la société humaine | Non — métaphore, pas reproduction |
 
@@ -38,10 +43,13 @@
 
 ### 2.1 Limites de la simulation
 
-- Monde **2D logique** (500×500 en défaut), pas un espace 3D physique.
-- Entités **abstraites** — pas des modèles cognitifs complets.
-- Physique simplifiée (mouvement, blocage).
-- Ressources = compteurs, pas des objets physiques.
+Les limites ci-dessous décrivent deux architectures distinctes.
+
+- **SYNE autonome (V1)** : monde 2D logique, ressources globales, déplacement sans collision entre entités.
+- **PRISM V2** : monde 2,5D par colonnes, objets, inventaires et chaînes de production ; pas de cavernes ni de surplombs, et des validations encore partielles.
+- Dans les deux cas, les entités sont **abstraites** — pas des modèles cognitifs complets — et le rendu ne fait jamais autorité sur l'état simulé.
+
+La première ligne ne décrit pas la limite du projet : la V2 est l'architecture en cours.
 
 ### 2.2 Limites méthodologiques
 
