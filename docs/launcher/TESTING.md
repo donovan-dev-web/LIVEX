@@ -1,7 +1,7 @@
 # TESTING.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `ARCHITECTURE.md`, `PACKAGE_FORMAT.md`, `COMPONENTS.md`
 **Source Monographie** : —

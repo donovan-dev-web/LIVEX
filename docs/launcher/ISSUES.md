@@ -1,7 +1,7 @@
 # ISSUES.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [REGISTRE ACTIF]
 **Dernière mise à jour** : 6 octobre 2026
 **Dépend de** : `ROADMAP.md`, `TESTING.md`, `adr`
 **Source Monographie** : —

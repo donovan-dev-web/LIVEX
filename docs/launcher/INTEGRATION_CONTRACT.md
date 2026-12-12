@@ -1,7 +1,7 @@
 # INTEGRATION_CONTRACT.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `COMPONENTS.md`, `ARCHITECTURE.md`, `OBSERVABILITY.md`, `NETWORK.md`
 **Source Monographie** : —

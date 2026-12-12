@@ -1,7 +1,7 @@
 # DATA_FLOW.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 30 septembre 2026
 **Dépend de** : `COMPONENTS.md`, `NETWORK.md`, `PACKAGE_FORMAT.md`, `EXPERIMENTS.md`, `INTEGRATION_CONTRACT.md`
 **Source Monographie** : —

@@ -2,6 +2,8 @@
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [DRAFT]
+**Non livré, d'où ce statut** : écrans Monitoring et Documentation sans spécification pixel dédiée (l. 486) ; les manifestes réels ne publient pas de variantes UI/headless sélectionnables.
+
 **Version cible** : 0.1.0
 **Dernière mise à jour** : 30 septembre 2026
 **Dépend de** : `USER_INTERFACE.md`, `VISION.md`, `COMPONENTS.md`, `ARCHITECTURE.md`

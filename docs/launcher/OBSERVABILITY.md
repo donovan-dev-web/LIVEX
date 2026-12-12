@@ -1,7 +1,7 @@
 # OBSERVABILITY.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 30 septembre 2026
 **Dépend de** : `COMPONENTS.md`, `NETWORK.md`, `INTEGRATION_CONTRACT.md`, `../COMMUNICATION.md`
 **Source Monographie** : —

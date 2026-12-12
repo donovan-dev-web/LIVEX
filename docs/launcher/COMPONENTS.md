@@ -1,7 +1,7 @@
 # COMPONENTS.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `ARCHITECTURE.md`, `INTEGRATION_CONTRACT.md`, `../COMMUNICATION.md`
 **Source Monographie** : —

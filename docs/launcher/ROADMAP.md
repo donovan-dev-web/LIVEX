@@ -1,7 +1,7 @@
 # ROADMAP.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [ROADMAP ACTIF — L0–L4 LIVRÉS, L5 LIVRÉ NON FRANCHI, L6/L7 OUVERTS]
 **Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `../governance/ROADMAP.md` (racine), `VISION.md`, `adr`
 **Source Monographie** : —

@@ -1,7 +1,7 @@
 # NETWORK.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 30 septembre 2026
 **Dépend de** : `ARCHITECTURE.md`, `COMPONENTS.md`, `OBSERVABILITY.md`, `INTEGRATION_CONTRACT.md`
 **Source Monographie** : —

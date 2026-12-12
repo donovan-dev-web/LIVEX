@@ -1,7 +1,7 @@
 # EXPERIMENTS.md
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
+**Statut** : [STABLE]
 **Dernière mise à jour** : 5 décembre 2026
 **Dépend de** : `PACKAGE_FORMAT.md`, `COMPONENTS.md`, `adr/ADR-003-analyse-propriete-de-echos.md`
 **Source Monographie** : —

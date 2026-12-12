@@ -2,6 +2,8 @@
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [DRAFT]
+**Non livré, d'où ce statut** : métriques détaillées des flux non exposées (l. 92), variantes UI/headless non publiées par les manifestes (l. 138), exécutables Windows non empaquetés (l. 141).
+
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `VISION.md`, `COMPONENTS.md`, `ARCHITECTURE.md`, `GUI.md`
 **Source Monographie** : —
