@@ -22,6 +22,21 @@ public class UninstallPlannerTests
     }
 
     [Fact]
+    public void La_Desinstallation_Supprime_Le_Manifeste_Conserve_Et_L_Ancien_Executable()
+    {
+        var plan = UninstallPlanner.Plan(new UninstallRequest(
+            Record(), UninstallScope.Software, DemoWorld.CreateInventory()));
+
+        var deleted = plan.Actions
+            .OfType<DeleteFileAction>()
+            .Select(action => action.TargetPath.Replace('\\', '/'))
+            .ToArray();
+
+        Assert.Contains(deleted, path => path.EndsWith("core/installer/distribution.json", StringComparison.Ordinal));
+        Assert.Contains(deleted, path => path.EndsWith("livex-setup.exe.old", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Portee_Logiciel_Conserve_Configuration_Et_Espace_De_Travail()
     {
         var record = Record();

@@ -37,6 +37,8 @@ Les identifiants et les versions ci-dessous **recopient** `installer/build/compo
 
 `installer/Setup.Core` vérifie ces dépendances avant de poser un composant. Le socle et les trois composants PRISM sont dans la charge utile des deux profils ; le profil `core` laisse la documentation hors ligne à la demande, le profil `full` l'embarque.
 
+**ECHOS est autonome.** Son archive porte `runtime/` : l'interpréteur Python embarquable officiel (3.12.10, win-x64) et les dépendances de `requirements.txt` installées dans `runtime/Lib/site-packages/`. `echos-launcher.cmd` lance cet interpréteur, jamais un `python` de la machine, et le `.venv` de développement n'est pas livré. Le préflight vérifie la présence de l'interpréteur et des six dépendances dans l'archive ; un paquet sans `runtime/` est refusé avant toute écriture. Sous Linux, aucun interpréteur n'est encore embarqué : `python3` reste requis et le préflight le signale.
+
 **Aucun composant n'est acquis hors du dépôt.** Les sept composants viennent de la distribution (profil `full`) ou sont construits depuis le dépôt ; aucun ne demande d'archive produite ailleurs. Un manifeste qui déclarerait une acquisition `external` fait échouer `scripts/release/build_distribution.py`.
 
 ## 4. Ce qui n'est pas un composant

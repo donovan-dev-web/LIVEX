@@ -56,8 +56,8 @@ contenu : aucun moteur 3D tiers n'est requis sur le poste.
 
 | Plateforme | Support | Prérequis système | Notes |
 | :-- | :-- | :-- | :-- |
-| **Windows 10/11 x64** | supporté | aucun runtime .NET ni Python | installation par utilisateur, sans UAC |
-| **Linux x64 (glibc)** | supporté | `libicu`, `libssl`, X11 ou Wayland, fontconfig | installation par utilisateur, sans `sudo` |
+| **Windows 10/11 x64** | supporté | aucun runtime .NET ni Python : ECHOS embarque son interpréteur dans `components/echos/runtime/` | installation par utilisateur, sans UAC |
+| **Linux x64 (glibc)** | supporté | `libicu`, `libssl`, X11 ou Wayland, fontconfig, **Python 3.12 pour ECHOS** (aucun interpréteur embarqué sous Linux à cette date) | installation par utilisateur, sans `sudo` |
 | macOS, Windows arm64, Linux arm64 | non supporté | — | hors périmètre |
 
 Les versions minimales exactes de Linux (distribution et glibc) sont fixées par

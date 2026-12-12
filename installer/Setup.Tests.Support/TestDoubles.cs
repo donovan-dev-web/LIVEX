@@ -81,7 +81,14 @@ public sealed class FakePrerequisiteProbe : IPrerequisiteProbe
 {
     public IReadOnlyList<string> Issues { get; set; } = Array.Empty<string>();
 
-    public IReadOnlyList<string> Check() => Issues;
+    /// <summary>Contexte reçu au dernier appel, pour vérifier ce que le moteur transmet.</summary>
+    public PrerequisiteContext? LastContext { get; private set; }
+
+    public IReadOnlyList<string> Check(PrerequisiteContext context)
+    {
+        LastContext = context;
+        return Issues;
+    }
 }
 
 public sealed class NoopFileSync : IFileSync

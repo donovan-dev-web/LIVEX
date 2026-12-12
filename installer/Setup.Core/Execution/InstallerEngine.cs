@@ -154,6 +154,9 @@ public sealed class InstallerEngine : IInstallerEngine
 
     private PreflightResult Preflight(InstallRequest request)
     {
+        // Nettoyage d'entrée : l'image parquée par une désinstallation passée.
+        CleanupParkedImage();
+
         var checks = new List<PreflightCheck>();
         var errors = new List<string>();
 
@@ -203,12 +206,13 @@ public sealed class InstallerEngine : IInstallerEngine
             Fail("overlap", "La racine de données ne peut pas contenir, ni être contenue dans, le répertoire logiciel.");
         else Pass("overlap");
 
+        var selected = new HashSet<string>(request.SelectedComponents, StringComparer.Ordinal);
+
         // Droits réels : jamais en simulation.
         if (request.DryRun)
         {
             Simulated("writable");
             Simulated("process");
-            Simulated("prerequisites");
         }
         else
         {
@@ -219,8 +223,24 @@ public sealed class InstallerEngine : IInstallerEngine
             if (_processProbe.IsProcessRunningFrom(request.InstallDir))
                 Fail("process", "Un processus LIVEX est en cours d'exécution dans le répertoire cible.");
             else Pass("process");
+        }
 
-            var prereqIssues = _prereq.Check();
+        // Prérequis : ils se lisent dans la charge utile, sans rien écrire. Le
+        // contrôle est donc réel même en --check ; seul le monde fictif le simule.
+        if (request.Simulated)
+        {
+            Simulated("prerequisites");
+        }
+        else
+        {
+            var prereqArchives = request.Manifest.Components
+                .Where(c => selected.Contains(c.Id)
+                            && c.Acquisition.Kind == "bundled-archive"
+                            && !string.IsNullOrWhiteSpace(c.Acquisition.Asset))
+                .Select(c => ResolveArchive(request, c.Acquisition.Asset!))
+                .ToArray();
+
+            var prereqIssues = _prereq.Check(new PrerequisiteContext(prereqArchives));
             if (prereqIssues.Count == 0) Pass("prerequisites");
             else Fail("prerequisites", string.Join("; ", prereqIssues));
         }
@@ -231,7 +251,6 @@ public sealed class InstallerEngine : IInstallerEngine
         else Fail("manifest", string.Join("; ", manifestIssues));
 
         // Dépendances déclarées
-        var selected = new HashSet<string>(request.SelectedComponents, StringComparer.Ordinal);
         var missingDependencies = request.Manifest.Components
             .Where(c => selected.Contains(c.Id))
             .SelectMany(c => c.Requires.Select(r => (Component: c.Id, Requires: r)))
@@ -826,15 +845,30 @@ public sealed class InstallerEngine : IInstallerEngine
     private static void DeleteDirectory(DeleteDirectoryAction action, ICollection<string> warnings)
     {
         if (!Directory.Exists(action.TargetPath)) return;
+        EnsureNotInDirectory(action.TargetPath);
         try
         {
             Directory.Delete(action.TargetPath, action.Recursive);
         }
         catch (IOException)
         {
-            // Un répertoire non récursif peut contenir des fichiers étrangers :
-            // on les conserve et on le signale, au lieu d'échouer.
             if (action.Recursive) throw;
+
+            // Un répertoire non récursif peut contenir des fichiers étrangers :
+            // on les conserve et on le signale, au lieu d'échouer. S'il ne
+            // contient que des sous-répertoires vides, ils viennent de la
+            // désinstallation : on les supprime au lieu de les garder.
+            if (IsEmptyTree(action.TargetPath))
+            {
+                try
+                {
+                    Directory.Delete(action.TargetPath, true);
+                    return;
+                }
+                catch (IOException) { }
+                catch (UnauthorizedAccessException) { }
+            }
+
             warnings.Add($"Répertoire conservé car il contient des fichiers étrangers : {action.TargetPath}");
         }
         catch (UnauthorizedAccessException)
@@ -846,9 +880,48 @@ public sealed class InstallerEngine : IInstallerEngine
 
     /// <summary>
     /// Supprime un fichier. L'exécutable de l'installateur peut être en cours
-    /// d'exécution depuis l'installation (désinstallation) : il est d'abord
-    /// renommé pour que le répertoire puisse ensuite être supprimé.
+    /// d'exécution depuis l'installation (désinstallation) : il ne peut pas être
+    /// supprimé, mais il peut être déplacé **hors** de l'installation, dans le
+    /// dossier temporaire. Le répertoire d'installation redevient ainsi vide, et
+    /// la prochaine exécution efface l'image parquée (<see cref="CleanupParkedImage"/>).
     /// </summary>
+    /// <summary>
+    /// Windows ne supprime pas le répertoire courant du processus. Quand
+    /// l'installateur est lancé depuis le répertoire qu'il supprime (cas
+    /// courant d'une désinstallation), le processus se replace dans le dossier
+    /// temporaire avant l'effacement. Les chemins des actions sont absolus.
+    /// </summary>
+    private static void EnsureNotInDirectory(string path)
+    {
+        try
+        {
+            var current = Path.GetFullPath(Directory.GetCurrentDirectory());
+            var target = Path.GetFullPath(path);
+            if (string.Equals(current, target, StringComparison.OrdinalIgnoreCase) ||
+                current.StartsWith(target + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
+            {
+                Directory.SetCurrentDirectory(Path.GetTempPath());
+            }
+        }
+        catch
+        {
+            // Un chemin illisible sera signalé par la suppression elle-même.
+        }
+    }
+
+    /// <summary>Vrai si le répertoire ne contient aucun fichier, même imbriqué.</summary>
+    private static bool IsEmptyTree(string path)
+    {
+        try
+        {
+            return !Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories).Any();
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     private static void DeleteFile(string path)
     {
         if (!File.Exists(path)) return;
@@ -860,7 +933,8 @@ public sealed class InstallerEngine : IInstallerEngine
         catch (UnauthorizedAccessException)
         {
             if (!IsCurrentProcess(path)) throw;
-            var parked = path + ".old";
+
+            var parked = ParkedImagePath;
             try
             {
                 if (File.Exists(parked)) File.Delete(parked);
@@ -870,6 +944,30 @@ public sealed class InstallerEngine : IInstallerEngine
             {
                 // Le fichier restera signalé par le répertoire non supprimé.
             }
+        }
+    }
+
+    /// <summary>Image parquée de l'installateur en cours d'exécution.</summary>
+    private static string ParkedImagePath =>
+        Path.Combine(Path.GetTempPath(), "livex-setup-parked.exe");
+
+    /// <summary>
+    /// Efface l'image parquée par une exécution précédente. Elle n'est pas dans
+    /// l'installation : sans ce nettoyage, chaque désinstallation laisserait un
+    /// exécutable de plusieurs dizaines de mégaoctets dans le dossier temporaire.
+    /// </summary>
+    private static void CleanupParkedImage()
+    {
+        try
+        {
+            var parked = ParkedImagePath;
+            if (!File.Exists(parked)) return;
+            if (IsCurrentProcess(parked)) return;
+            File.Delete(parked);
+        }
+        catch
+        {
+            // Un fichier encore verrouillé sera effacé au prochain démarrage.
         }
     }
 

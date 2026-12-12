@@ -1,8 +1,19 @@
 #!/bin/sh
 # SPDX-FileCopyrightText: 2026 Donovan Chartrain
 # SPDX-License-Identifier: GPL-3.0-or-later
+#
+# L'interpréteur livré fait foi : quand la distribution embarque Python dans
+# runtime/, il est utilisé sans dépendre d'un python3 installé sur la machine.
+# Les variables d'environnement d'un Python système sont retirées pour que
+# l'interpréteur embarqué ne charge rien d'ailleurs.
 
 component_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+unset PYTHONHOME
+unset PYTHONPATH
+
+if [ -x "$component_dir/runtime/bin/python3" ]; then
+  exec "$component_dir/runtime/bin/python3" "$component_dir/echos/launcher.py" "$@"
+fi
 if [ -x "$component_dir/.venv/bin/python" ]; then
   exec "$component_dir/.venv/bin/python" "$component_dir/echos/launcher.py" "$@"
 fi

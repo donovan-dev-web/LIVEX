@@ -74,13 +74,35 @@ public sealed class WindowsIntegration : IIntegration
 
     public void RemovePackageAssociation()
     {
-        // Ne supprime que ce que l'installateur a créé : l'extension n'est
-        // retirée que si elle pointe encore vers notre ProgID.
+        // Ne supprime que ce que l'installateur a créé : la valeur par défaut
+        // n'est retirée que si elle pointe encore vers notre ProgID, puis la
+        // valeur OpenWithProgids, puis la sous-clé vide, puis la clé elle-même.
         try
         {
             using var ext = Registry.CurrentUser.OpenSubKey($@"Software\Classes\{PackageExtension}", writable: true);
-            if (ext is not null && string.Equals(ext.GetValue(null) as string, PackageProgId, StringComparison.Ordinal))
-                ext.DeleteValue(string.Empty, throwOnMissingValue: false);
+            if (ext is not null)
+            {
+                if (string.Equals(ext.GetValue(null) as string, PackageProgId, StringComparison.Ordinal))
+                {
+                    ext.DeleteValue(string.Empty, throwOnMissingValue: false);
+                }
+
+                var openWith = ext.OpenSubKey("OpenWithProgids", writable: true);
+                if (openWith is not null)
+                {
+                    openWith.DeleteValue(PackageProgId, throwOnMissingValue: false);
+                    var empty = openWith.ValueCount == 0 && openWith.SubKeyCount == 0;
+                    openWith.Close();
+                    if (empty) ext.DeleteSubKey("OpenWithProgids", throwOnMissingSubKey: false);
+                }
+
+                var removable = ext.SubKeyCount == 0 && ext.ValueCount == 0;
+                ext.Close();
+                if (removable)
+                {
+                    Registry.CurrentUser.DeleteSubKeyTree($@"Software\Classes\{PackageExtension}", throwOnMissingSubKey: false);
+                }
+            }
         }
         catch { /* ignoré */ }
 

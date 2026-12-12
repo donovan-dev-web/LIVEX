@@ -89,14 +89,19 @@ livex-setup --check
 [Pass] path-policy
 [Pass] workspace
 [Pass] overlap
-[Pass] writable
-[Pass] process
+[Simulated] writable: Vérification simulée.
+[Simulated] process: Vérification simulée.
 [Pass] prerequisites
 [Pass] manifest: 7 composants
 [Pass] requirements
-[Pass] payload: 42 fichiers
+[Pass] payload: 4 composant(s)
 PREFLIGHT_OK
 ```
+
+`writable` et `process` sont simulés en `--check`, parce qu'un essai à blanc ne
+peut pas écrire ni arrêter un processus ; ils sont réels à l'installation.
+`prerequisites` est réel dans les deux cas : il lit l'archive d'ECHOS et vérifie
+l'interpréteur Python embarqué et ses six dépendances, sans rien écrire.
 
 Sans `distribution.json` à côté de l'exécutable, `--check` ne simule rien : il
 valide le manifeste livré du dépôt (`installer/build/components.json`, embarqué)

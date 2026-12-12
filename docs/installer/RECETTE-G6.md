@@ -45,8 +45,11 @@ composants : la recette n'a donc besoin d'aucun réseau.
 
 | Contrôle du paquet | Commande | Attendu |
 | :-- | :-- | :-- |
-| Taille | `(Get-Item .\LIVEX-1.0.0-win-x64-full.zip).Length` | 272 817 873 octets |
-| Empreinte | `Get-FileHash .\LIVEX-1.0.0-win-x64-full.zip -Algorithm SHA256` | `49AB7AF4E8278CD236D5F48EF3B7DCEA8E75F1967D568387C1196B5C1572DBBF` |
+| Taille | `(Get-Item .\LIVEX-1.0.0-win-x64-full.zip).Length` | 279 172 703 octets |
+| Empreinte | `Get-FileHash .\LIVEX-1.0.0-win-x64-full.zip -Algorithm SHA256` | `1B62BB2C302374BDEA011A1A6D8FCFC6C0C4499A9E764BEB9FD3F2F4E8169223` |
+
+Le paquet porte l'interpréteur Python d'ECHOS : il n'exige aucun Python installé,
+et la machine de recette peut rester vierge.
 
 **Critère** : les deux valeurs concordent. Sinon, le paquet n'est pas celui de cette recette.
 
@@ -89,7 +92,7 @@ cd C:\LIVEX-recette\dist
 [Pass] overlap
 [Simulated] writable: Vérification simulée.
 [Simulated] process: Vérification simulée.
-[Simulated] prerequisites: Vérification simulée.
+[Pass] prerequisites
 [Pass] manifest: 7 composants
 [Pass] requirements
 [Pass] payload: 4 composant(s)
@@ -102,10 +105,11 @@ PREFLIGHT_OK
 $LASTEXITCODE   # doit afficher 0
 ```
 
-> **À savoir, et c'est un défaut déclaré** : `--check` est un essai à blanc. Les trois
-> contrôles qui dépendent de la machine — `writable`, `process`, `prerequisites` — y sont
-> **simulés**, et `prerequisites` ne teste rien du tout (voir § 10). Les droits réels ne
-> sont donc vérifiés qu'à l'installation. C'est pourquoi l'étape 2 n'est pas facultative.
+> **À savoir** : `--check` est un essai à blanc. `writable` et `process` y sont **simulés**,
+> parce qu'un essai à blanc n'écrit rien et n'arrête aucun processus. `prerequisites` est
+> réel : il lit l'archive d'ECHOS et vérifie l'interpréteur embarqué et ses six
+> dépendances. Les droits réels ne sont donc vérifiés qu'à l'installation : c'est pourquoi
+> l'étape 2 n'est pas facultative.
 
 ## 6. Étape 2 — installation sans interaction
 
@@ -228,11 +232,15 @@ PRISM viewer screenshot written to …\livex-g6\viewer.png
 
 ## 10. Étape 6 — démarrer ECHOS
 
-ECHOS est un composant Python : il lui faut un interpréteur Python 3.12 sur la machine,
-**en plus** du `.venv` livré (voir § 11).
+ECHOS porte son propre interpréteur : aucun Python système n'est nécessaire. Pour le
+prouver, on retire Python du `PATH` et on neutralise les variables qu'un Python système
+pourrait imposer.
 
 ```powershell
 cd "$env:LOCALAPPDATA\Programs\LIVEX\components\echos"
+$env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+$env:PYTHONHOME = "C:\aucun-python"
+$env:PYTHONPATH = "C:\aucun-python"
 .\echos-launcher.cmd --prism-stream ws://127.0.0.1:5100/data/read
 ```
 
@@ -248,10 +256,16 @@ Invoke-RestMethod http://127.0.0.1:5000/health/ready
 {"status":"ok","component":"echos","analytics":"ready"}
 ```
 
-**Critère** : `status` vaut `ok` et `analytics` vaut `ready`.
+**Critère** : `status` vaut `ok`, `analytics` vaut `ready`, et le processus qui écoute
+appartient à l'installation :
 
-**Si Python manque** : la commande rend `No Python at '"…\python.exe'` avec le code `103`,
-et rien n'explique quoi installer. C'est le comportement actuel, il est déclaré au § 11.
+```powershell
+Get-Process python | Select-Object Id, Path
+# Path = …\LIVEX\components\echos\runtime\python.exe
+```
+
+Un `Path` qui pointerait vers `AppData\Local\Programs\Python` ou `WindowsApps` est un
+échec : c'est un Python de la machine, pas celui du paquet.
 
 ## 11. Étape 7 — arrêt propre, puis désinstallation
 
@@ -271,43 +285,38 @@ cd "$env:LOCALAPPDATA\Programs\LIVEX"
 **Attendu** :
 
 ```text
-[Warn] Répertoire conservé car il contient des fichiers étrangers : …
 Journal : …\logs\installer-<horodatage>.log
 Désinstallation terminée.
 ```
 
-**Critère** : code `0`.
+**Critère** : code `0`, **aucune ligne `[Warn]`**, et le dossier d'installation a disparu.
 
 Vérifier ensuite :
 
 ```powershell
+Test-Path "$env:LOCALAPPDATA\Programs\LIVEX"
 reg query HKCU\Software\Classes\.livexp
 ```
 
-**Attendu** : la clé a disparu. **Constaté le 12 décembre 2026** : elle survit, réduite à
-`OpenWithProgids` avec la valeur `LIVEX.Package`, alors que la classe `LIVEX.Package` est
-bien supprimée. C'est un résidu à noter, pas à corriger pendant la recette.
+**Attendu** : `False`, et la clé `.livexp` a disparu. Vérifié le 12 décembre 2026 :
+installation supprimée, espace de travail supprimé, clé `.livexp` retirée, zéro avertissement.
 
-> **Résidus constatés** : la désinstallation laisse `core\installer\distribution.json` et
-> `livex-setup.exe.old` derrière elle. Elle le dit (`Répertoire conservé…`), mais elle ne les
-> supprime pas. À noter dans le procès-verbal, pas à corriger pendant la recette.
+> **Seul reste, et il est hors de l'installation** : l'exécutable de désinstallation ne peut
+> pas s'effacer lui-même pendant qu'il tourne. Il est déplacé dans
+> `%TEMP%\livex-setup-parked.exe` et effacé au prochain lancement de l'installateur. Le
+> dossier d'installation, lui, est vide puis supprimé.
 
-## 12. Ce qui manque sur une machine vierge — constat du 12 décembre 2026
-
-Ces trois points ont été vérifiés sur ce poste, et ils décident de la réussite de la recette.
+## 12. Ce que la recette peut attendre — constat du 12 décembre 2026
 
 | Point | Constat | Conséquence sur une machine vierge |
 | :-- | :-- | :-- |
-| Python pour ECHOS | `echos/component.json` déclare `"runtime": "script"` ; `echos-launcher.cmd` appelle `.venv\Scripts\python.exe`, sinon `python` du `PATH` | sans Python 3.12, ECHOS ne démarre pas |
-| Portabilité du `.venv` | `pyvenv.cfg` porte `home = C:\Users\<constructeur>\AppData\Local\Microsoft\WindowsApps\PythonSoftwareFoundation.Python.3.12_…`, et le `.venv` ne contient **aucun** `python312.dll` | le `.venv` livré ne fonctionne que sur la machine qui l'a construit ; le `home` absolu manque ailleurs |
-| Contrôle des prérequis | `WindowsPrerequisiteProbe.Check()` et `LinuxPrerequisiteProbe.Check()` rendent une liste vide | `[Pass] prerequisites` passe toujours, même quand ECHOS ne peut pas démarrer |
+| Python pour ECHOS | `runtime/` porte l'interpréteur embarquable officiel 3.12.10 et les six dépendances ; `echos-launcher.cmd` lance cet interpréteur, jamais un `python` du `PATH` | **aucun Python à installer** |
+| Contrôle des prérequis | `prerequisites` lit l'archive d'ECHOS : interpréteur, `python312._pth`, `fastapi`, `uvicorn`, `pydantic`, `httpx`, `websockets`, `pyarrow` | un paquet sans `runtime/` est refusé avant toute écriture, code `2` |
+| `.NET` | l'installateur, le Launcher, SYNE, l'hôte et le viewer sont publiés en autonomes | **aucun .NET à installer** |
+| Droits | installation dans `%LOCALAPPDATA%`, compte standard | aucune élévation demandée |
 
-Le reste ne demande rien : l'installateur, le Launcher, SYNE, l'hôte et le viewer sont
-publiés en autonomes (`--self-contained true`), et le Launcher démarre sans .NET installé
-(vérifié avec un `PATH` vidé de `dotnet`).
-
-**Ce que la recette doit donc attendre** : soit un poste avec Python 3.12, soit un échec
-propre à l'étape 6, noté comme défaut. La porte G6 ne se ferme pas sur un ECHOS muet.
+**Ce que la recette prouve encore malgré tout** : elle vérifie que rien de tout cela n'est
+présent sur la machine. C'est sa valeur : elle ne suppose pas l'absence, elle la constate.
 
 ## 13. Ce que Donovan doit lancer, dans cet ordre
 

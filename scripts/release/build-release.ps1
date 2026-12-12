@@ -40,6 +40,48 @@ $Root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $Staging = Join-Path $Root "dist/staging/$Rid"
 $Python = if ($env:PYTHON) { $env:PYTHON } else { "python" }
 
+# Python embarquable officiel, même version majeure que le projet : la
+# distribution porte son propre interpréteur et ne demande rien à la machine.
+# L'empreinte fige l'archive ; une archive différente arrête la construction.
+$EmbeddedPythonVersion = "3.12.10"
+$EmbeddedPythonUrl = "https://www.python.org/ftp/python/$EmbeddedPythonVersion/python-$EmbeddedPythonVersion-embed-amd64.zip"
+$EmbeddedPythonSha256 = "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
+$Cache = Join-Path $Root "dist/cache"
+
+function Get-EmbeddedPythonArchive {
+    New-Item -ItemType Directory -Force -Path $Cache | Out-Null
+    $archive = Join-Path $Cache "python-$EmbeddedPythonVersion-embed-amd64.zip"
+    if ((-not (Test-Path $archive)) -or ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $EmbeddedPythonSha256)) {
+        Write-Host "Téléchargement de Python $EmbeddedPythonVersion (embarquable, win-x64)" -ForegroundColor Cyan
+        Invoke-WebRequest -Uri $EmbeddedPythonUrl -OutFile $archive
+    }
+
+    $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($hash -ne $EmbeddedPythonSha256) { throw "Empreinte de Python embarquable inattendue : $hash" }
+    return $archive
+}
+
+function Install-EmbeddedPython([string]$Runtime, [string]$Requirements) {
+    if (Test-Path $Runtime) { Remove-Item -LiteralPath $Runtime -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $Runtime | Out-Null
+    Expand-Archive -LiteralPath (Get-EmbeddedPythonArchive) -DestinationPath $Runtime -Force
+
+    # _pth : l'archive standard, le dossier de l'interpréteur, les dépendances
+    # livrées, et le composant parent (pour `import echos`). Aucun chemin absolu.
+    Set-Content -LiteralPath (Join-Path $Runtime "python312._pth") -Encoding ascii -Value @(
+        "python312.zip",
+        ".",
+        "Lib\site-packages",
+        "..",
+        "# import site"
+    )
+
+    $sitePackages = Join-Path $Runtime "Lib/site-packages"
+    New-Item -ItemType Directory -Force -Path $sitePackages | Out-Null
+    & $Python -m pip install --quiet --target $sitePackages -r $Requirements
+    if ($LASTEXITCODE -ne 0) { throw "Installation des dépendances ECHOS en échec" }
+}
+
 function Invoke-Step([string]$Name, [scriptblock]$Action) {
     Write-Host "==> $Name" -ForegroundColor Cyan
     & $Action
@@ -85,23 +127,23 @@ if (-not $SkipComponents) {
         }
     }
 
-    Invoke-Step "Staging d'ECHOS" {
+    Invoke-Step "Staging d'ECHOS (interpréteur embarqué)" {
         $target = Join-Path $Staging "echos"
         if (Test-Path $target) { Remove-Item -LiteralPath $target -Recurse -Force }
         New-Item -ItemType Directory -Force -Path $target | Out-Null
+        # Le .venv n'est jamais livré : il porte le chemin du Python du
+        # constructeur et ne démarre pas sur une autre machine.
         $exclude = @(".venv", ".pytest_cache", "__pycache__", ".coverage", "htmlcov")
         Get-ChildItem -LiteralPath (Join-Path $Root "echos") -Force |
             Where-Object { $exclude -notcontains $_.Name } |
             ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $target -Recurse -Force }
 
-        $python = Join-Path $target ".venv/Scripts/python.exe"
-        if (-not (Test-Path $python)) {
-            python -m venv (Join-Path $target ".venv")
-            $python = Join-Path $target ".venv/Scripts/python.exe"
+        if ($Rid -eq "win-x64") {
+            Install-EmbeddedPython (Join-Path $target "runtime") (Join-Path $target "requirements.txt")
         }
-        & $python -m pip install --upgrade pip
-        & $python -m pip install -r (Join-Path $target "requirements.txt")
-        if ($LASTEXITCODE -ne 0) { throw "Installation des dépendances ECHOS en échec" }
+        else {
+            Write-Warning "linux-x64 : aucun interpréteur embarqué ; ECHOS demandera python3 sur la machine."
+        }
     }
 
     

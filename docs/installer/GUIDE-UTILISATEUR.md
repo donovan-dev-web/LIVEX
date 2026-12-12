@@ -36,14 +36,16 @@ veut une pile propre. Aucune connaissance de .NET, de Python ni d'un moteur
 ### Ce que vous n'avez pas besoin d'installer
 
 - .NET ;
-- Python ;
+- Python : ECHOS embarque son propre interpréteur dans `components/echos/runtime/` ;
 - aucun moteur 3D : PRISM V2 est un hôte .NET headless, avec un viewer facultatif.
 
 ### Ce que l'installateur ne fera pas
 
 - il ne demande pas de mot de passe administrateur ;
-- il ne modifie pas le `PATH`, les associations de fichiers ni les variables
-  d'environnement ;
+- il ne modifie pas le `PATH` ni les variables d'environnement ;
+- il déclare **une** association de fichier, `.livexp`, dans `HKCU`, pour que
+  double-cliquer un paquet de campagne ouvre le Launcher ; la désinstallation
+  la retire ;
 - il ne télécharge jamais le socle, ne vérifie pas les mises à jour et ne
   télécharge rien en arrière-plan ;
 - il ne dépose que les composants de la distribution, jamais une archive

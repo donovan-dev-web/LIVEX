@@ -86,6 +86,19 @@ public static class UninstallPlanner
                 actions.Add(new DeleteFileAction(path, ++step));
         }
 
+        // Le manifeste conservé pour la maintenance et l'ancien exécutable parqué
+        // ne sont pas dans l'inventaire : sans ces deux lignes, ils survivent à
+        // la désinstallation et le répertoire n'est jamais vide.
+        foreach (var residual in new[]
+                 {
+                     Path.Combine(installDir, "core", "installer", "distribution.json"),
+                     Path.Combine(installDir, "livex-setup.exe.old"),
+                 })
+        {
+            if (!files.Contains(residual, StringComparer.OrdinalIgnoreCase))
+                actions.Add(new DeleteFileAction(residual, ++step));
+        }
+
         // 3. Répertoires connus, du plus profond au plus haut.
         var knownDirectories = new[]
         {
