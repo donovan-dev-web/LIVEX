@@ -1,7 +1,7 @@
 # LIVEX — état transversal actuel
 
 **Composant** : LIVEX (général)
-**Statut** : [V1 LIVRÉE ; PRISM V2 EN COURS D'INTÉGRATION — RELEVÉ DU 15 NOVEMBRE 2026, COMPLÉTÉ LE 29 NOVEMBRE 2026 POUR PRISM (G2 FRANCHIE), 4 CAS DYNAMIQUES LAUNCHER]
+**Statut** : [V1 LIVRÉE ; PRISM V2 P2–P11 LIVRÉES, G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 ET RECETTE D'INSTALLATION OUVERTES — RELEVÉ DU 15 NOVEMBRE 2026, COMPLÉTÉ LE 29 NOVEMBRE 2026 POUR PRISM]
 **Date du relevé** : 15 novembre 2026 (PRISM : 29 novembre 2026)
 **Sources** : exécution des suites sur l'arbre de travail (branche `Feat-Refonte-PRISM-V2`) et documentation des composants.
 

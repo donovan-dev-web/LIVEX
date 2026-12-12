@@ -1,7 +1,7 @@
 # ROADMAP.md
 
 **Composant** : LIVEX (général) 
-**Statut** : [ROADMAP TRANSVERSE — SOCLE V1 LIVRÉ ; INTÉGRATION PRISM V2 EN COURS ; PHASE DE NETTOYAGE PUIS MISE À JOUR DU SITE PLANIFIÉES]
+**Statut** : [ROADMAP TRANSVERSE — SOCLE V1 LIVRÉ ; PRISM V2 P2–P11 LIVRÉES, G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 OUVERTE]
 **Dernière mise à jour** : 9 décembre 2026
 **Dépend de** : `../presentation/VISION.md`, `../../VERSIONING.md` 
 **Source Monographie** : Annexe J (feuille de route V2 détaillée), Partie 9 (Conclusions) 

@@ -1,7 +1,7 @@
 # DYNAMIC_VIABILITY_INDEX.md
 
 **Composant** : ECHOS
-**Statut** : [DRAFT]
+**Statut** : [DRAFT — SPÉCIFICATION NON IMPLÉMENTÉE ; aucun moteur DVI dans le code]
 **Dernière mise à jour** : 6 octobre 2026
 **Dépend de** : `ANALYSIS_FOUNDATIONS.md`, `METRICS_SPEC.md`, `EMERGENCE_INDICATORS.md`, `METRICS_DICTIONARY.md`, `REFERENCE_SCENARIOS.md`, `LIMITATIONS.md`
 
