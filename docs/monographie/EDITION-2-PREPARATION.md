@@ -182,7 +182,11 @@ Ce qui attend la livraison de la V2 : l'édition elle-même. Une édition datée
 
 ---
 
-## 6. Contrôle de ce dossier
+## 6. Brouillons en cours
+
+Les quatre premiers chapitres réécrits vivent dans [`edition-2/`](edition-2/README.md). Ce sont des brouillons, pas des chapitres : le livre daté reste intact.
+
+## 7. Contrôle de ce dossier
 
 - Aucun chapitre du livre n'a été modifié.
 - Aucune valeur n'est recopiée : chaque ligne renvoie à une source.
