@@ -57,6 +57,21 @@ Chaque clé ci-dessous indique le fichier qui la lit. Une clé absente n'est lue
 | `food.<type>.nutrition` | Apport nutritionnel d'un aliment | `prism/Prism.Content/ConsumptionRuleRuntimeCompiler.cs` |
 | `food.<type>.shelfLifeTicks` | Durée de conservation d'un aliment | `prism/Prism.Content/ConsumptionRuleRuntimeCompiler.cs`, `prism/Prism.Core/Accounting/PerishableStack.cs` |
 
+## 4bis. Paramètres du monde calculés, non réglables
+
+Ces valeurs apparaissent dans [`WORLD_GENERATION.md`](WORLD_GENERATION.md). Aucune n'est une clé de `params.json` : le compilateur les dérive de `world.size` et des matériaux du pack.
+
+| Nom | Valeur | Fichier qui la calcule |
+| :-- | :-- | :-- |
+| `baseZ` | `verticalSize × 30 / 64` | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:58` |
+| Amplitude du relief | `verticalSize × 12 / 64` | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:59` |
+| `borderWidth` | `min(6, min(width, height) / 4)` | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:60` |
+| `seaLevelZ` | `verticalSize × 26 / 64` | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:46` |
+| Filons | profondeur 2 à `min(verticalSize / 2, 24)`, échelle 18, seuil 10 000 | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:40-43` |
+| Sites d'apparition | `new SpawnSiteConfig()`, activé si le pack fournit eau et ressources | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:48` |
+
+Changer l'une de ces valeurs demande de modifier ce fichier, pas un pack. `world.stoneOutcrops` reste la seule section de génération lue dans `params.json` (`prism/Prism.Content/WorldGenerationConfigCompiler.cs:86`).
+
 ## 5. Options du host (ligne de commande)
 
 | Option | Effet | Fichier |

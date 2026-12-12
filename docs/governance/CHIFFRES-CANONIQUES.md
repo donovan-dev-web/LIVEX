@@ -28,19 +28,24 @@ Lecture du 12 décembre 2026. Ces valeurs changent avec une version, pas avec un
 | Schéma SQLite ECHOS | `v6`, donnée de la release V1 | `VERSIONING.md` §8 | `grep -n 'schéma SQLite' VERSIONING.md` | 12 décembre 2026 |
 | Format `run_id` | `run-<seed>-<12hex>` | `VERSIONING.md` §8 | `grep -n 'run_id' VERSIONING.md` | 12 décembre 2026 |
 
-## 3. Comptes de tests du dernier relevé archivé
+## 3. Comptes de tests
 
-Ces comptes ne sont pas une photographie du jour : ce sont ceux du dernier relevé consigné dans [`LIVEX-CURRENT-STATUS.md`](LIVEX-CURRENT-STATUS.md) § 2. La revue technique de décembre les déplace encore ; la ligne se met à jour avec sa date, ou ne se publie pas.
+Source unique des comptes de tests. Aucune autre page n'écrit un nombre : elle renvoie ici.
 
-| Suite | Valeur du relevé | Source | Commande | Date du relevé |
-| :-- | :-- | :-- | :-- | :-- |
-| Total projet | 2 178 réussis, 16 ignorés | `LIVEX-CURRENT-STATUS.md` § 2 | `dotnet test` par solution, puis somme du tableau | 29 novembre 2026 |
-| PRISM V2 | 539 | `LIVEX-CURRENT-STATUS.md` § 2 | `dotnet test prism/Prism.sln -c Release` | 29 novembre 2026 |
-| SYNE | 813 | `LIVEX-CURRENT-STATUS.md` § 2 | `dotnet test syne/Simulation.sln -c Release` | 15 novembre 2026 |
-| ECHOS | 419 réussis, 14 ignorés | `docs/echos/README.md` | `pytest echos` | 15 novembre 2026 |
-| Launcher | 236 | `LIVEX-CURRENT-STATUS.md` § 2 | `dotnet test launcher/Launcher.sln -c Release` | 15 novembre 2026 |
+Les valeurs ne sont pas arrêtées tant que la revue technique de décembre 2026 tourne. Cette page donne donc la commande et la date du dernier relevé, jamais un total à recopier.
+
+| Suite | Commande | Date du dernier relevé | État |
+| :-- | :-- | :-- | :-- |
+| Total projet | les commandes ci-dessous, puis somme | 29 novembre 2026 | à rejouer |
+| PRISM V2 | `dotnet test prism/Prism.sln -c Release` | 29 novembre 2026 | à rejouer |
+| SYNE | `dotnet test syne/Syne.sln -c Release` | 15 novembre 2026 | à rejouer |
+| ECHOS | `pytest echos` | 15 novembre 2026 | à rejouer |
+| Launcher | `dotnet test launcher/Launcher.sln -c Release` | 15 novembre 2026 | à rejouer |
+| Installateur | `dotnet test installer/Setup.sln -c Release` | 15 novembre 2026 | à rejouer |
 
 **À faire avant publication** : rejouer la commande de la ligne, écrire la valeur et la date. Une valeur plus ancienne que la revue en cours ne se présente jamais comme l'état courant.
+
+Les documents datés qui portent déjà un compte — plans et relevés d'une journée précise — gardent leur chiffre comme fait daté, sans le présenter comme l'état courant.
 
 ## 4. Portes et relevés
 
@@ -52,4 +57,4 @@ Performance, empreintes et compteurs de monde : ils attendent la clôture de la 
 
 ## Sources
 
-`syne/component.json`, `syne/Simulation.Core/Observability/ObservabilityContract.cs`, `prism/component.json`, `echos/component.json`, `launcher/Directory.Build.props`, `syne-mock/package.json`, `VERSIONING.md`, `docs/governance/LIVEX-CURRENT-STATUS.md`, `docs/echos/README.md`.
+`syne/component.json`, `syne/Simulation.Core/Observability/ObservabilityContract.cs`, `prism/component.json`, `echos/component.json`, `launcher/Directory.Build.props`, `syne-mock/package.json`, `VERSIONING.md`, `docs/echos/README.md`, et les solutions `prism/Prism.sln`, `syne/Syne.sln`, `launcher/Launcher.sln`, `installer/Setup.sln`.

@@ -22,6 +22,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / PRISM — un seul profil de simulation (`reference`)** : le profil `prism` (256 × 256, cellule 16, 6 TPS, 5 s/tick, décor en disques) est retiré du moteur, du CLI (`--simulation`), du Launcher et de `syne-mock`. PRISM n'est plus un monde Unreal mais un module du projet : la géométrie de son monde est lue dans l'instantané PRISM (ADR-013), donc un profil dédié ne dupliquait plus qu'une calibration SYNE (et ralentissait les désirs). Le mode couplé résout le profil de référence ; l'échelle temporelle reste réglable par `simulation.simulatedSecondsPerTick`.
 
 ### Documentation
+- **Lot 8 de correction documentaire — défauts ponctuels** : renvois vers `LIVEX-STATUS.md` corrigés
+  (`launcher/ROADMAP-V1.md`, `docs/prism/ISSUES.md`) ; commande de test de `CHIFFRES-CANONIQUES.md` corrigée
+  (`syne/Syne.sln`) et comptes de tests ramenés à une source unique datée, sans nombre recopié dans
+  `LIVEX-CURRENT-STATUS.md` ; `docs/syne/CONFIGURATION.md` aligné sur le validateur (`transmissionRange` 50) et
+  sur les deux noms du trait d'agression ; paramètres de génération calculés documentés dans
+  `docs/prism/CONFIGURATION.md` et `WORLD_GENERATION.md` ; statuts de `WORLD_GENERATION.md` et
+  `installer/ARCHITECTURE.md` ramenés au livré ; les trois numéros du contrat SYNE↔PRISM expliqués en tête de
+  `API_CONTRACTS.md` avec PRISM-144.
 - **`docs/governance/LIVEX-STATUS.md` déplacé vers `docs/governance/archive/`** : le fichier est un relevé
   figé de la release 1.0.0 au 31 octobre 2026, pas un document vivant. Il rejoint l'archive, entre dans
   `docs/ARCHIVES.md` et perd ses deux bandeaux d'historique. Seize renvois corrigés : les contextes « état

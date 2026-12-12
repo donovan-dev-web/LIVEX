@@ -51,7 +51,7 @@ contre le contrat réel clôt les tâches d’intégration correspondantes.
 - [x] Les suites récentes exécutées sur cette révision comptent 86 tests
   unitaires, 7 d’intégration et 20 end-to-end Launcher, dont un parcours
   campagne contre SYNE publié ; le rapport complet figure dans
-  [`../docs/governance/LIVEX-STATUS.md`](../docs/governance/LIVEX-STATUS.md).
+  [`../docs/ARCHIVES.md`](../docs/ARCHIVES.md).
 
 ## 3. Ordre d’exécution et jalons
 
@@ -564,7 +564,7 @@ scénarios de développement et ne remplacent jamais l’acceptation SYNE réel.
 - Interface et modes : [`../docs/launcher/USER_INTERFACE.md`](../docs/launcher/USER_INTERFACE.md)
 - Livraison : [`../docs/launcher/PACKAGING.md`](../docs/launcher/PACKAGING.md)
 - Validation : [`../docs/launcher/TESTING.md`](../docs/launcher/TESTING.md)
-- État mesuré : [`../docs/governance/LIVEX-STATUS.md`](../docs/governance/LIVEX-STATUS.md)
+- État mesuré : [`../docs/ARCHIVES.md`](../docs/ARCHIVES.md)
 
 À chaque tâche terminée, mettre à jour son statut et relier la preuve (PR,
 workflow, test ou décision). Si une tâche devient hors V1, déplacer la décision

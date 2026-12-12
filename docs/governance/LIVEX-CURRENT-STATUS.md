@@ -29,23 +29,18 @@ aucune classe de monde dans `Simulation.Core`). **G5 est franchie le
 
 ## Comptabilité des tests — total projet
 
-Toutes les suites exécutées le **15 novembre 2026** sur l'arbre de travail, en
-Release (Windows x64) :
+Les comptes de tests ne sont pas recopiés ici. La source unique est [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3, avec la commande et la date de chaque relevé.
 
-| Composant | Commande | Réussis | Ignorés | Détail |
-| :-- | :-- | --: | --: | :-- |
-| **PRISM V2** | `dotnet test prism/Prism.sln -c Release` | **539** | 0 | Architecture 8, Contracts 23, Viewer 100, **Core 253**, Content 54, Bots 23, Host 78 — passe du 29/11 (soir) : lot L6, `DistanceFieldTests` (+4) et `DistanceFieldGuidanceTests` (+7) portent Core de 242 à 253 ; les 3 tests de `WorldV2FingerprintTests` (lot L5) portaient Content de 51 à 54 |
-| **SYNE** | `dotnet test syne/Syne.sln -c Release` | **813** | 0 | Core 600, Console 213 |
-| **ECHOS** | `.venv\Scripts\python -m pytest` | **419** | 14 | Couverture **91,14 %** |
-| **Launcher** | `dotnet test launcher/Launcher.sln -c Release` | **236** | 4 | Unit 181, Integration 20, E2E 35 (+ 4 cas dynamiques `$XunitDynamicSkip$` : `LIVEX_SYNE_PUBLISHED_ROOT` absent, pas des régressions) |
-| **Installateur** | `dotnet test installer/Setup.sln -c Release` | **120** | 0 | Unit 73, App 34, Integration 7, E2E 6 |
-| **Total produits** | — | **2 116** | **14** | PRISM + SYNE + ECHOS + Launcher + Installateur ; 4 échecs dynamiques Launcher, hors décompte |
-| `syne-mock` (outillage) | `npm test` | **51** | 2 | Contrats SYNE historiques, hors produit livré |
-| **Total projet** | — | **2 178** | **16** | 2 198 tests collectés (dont 4 cas Launcher dynamiquement ignorés) — PRISM 528 → 539 au lot L6 ; SYNE, ECHOS, Launcher, Installateur et `syne-mock` non réexécutés dans cette passe, comptés au relevé du 15/11 |
+| Suite | Commande |
+| :-- | :-- |
+| PRISM V2 | `dotnet test prism/Prism.sln -c Release` |
+| SYNE | `dotnet test syne/Syne.sln -c Release` |
+| ECHOS | `pytest echos` |
+| Launcher | `dotnet test launcher/Launcher.sln -c Release` |
+| Installateur | `dotnet test installer/Setup.sln -c Release` |
+| `syne-mock` (outillage) | `npm test` |
 
-> Les totaux ci-dessus remplacent tous les compteurs antérieurs des documents
-> (423, 444, 477 pour PRISM ; 768, 811 pour SYNE ; 383 pour ECHOS). Un compteur
-> de release V1 reste valable **pour la V1** et doit être daté comme tel.
+Un total écrit ici serait faux dès le lendemain d'un lot. Il se lit dans la sortie de la commande, à la date du relevé.
 
 ## État par composant
 
@@ -117,12 +112,6 @@ Release (Windows x64) :
 
 ## Règle de lecture des chiffres
 
-Le total projet du 29 novembre 2026 est **2 178 tests réussis, 16 ignorés,
-4 cas dynamiques et 2 198 collectés**, tous composants confondus (PRISM, SYNE, ECHOS, Launcher,
-Installateur, `syne-mock`). Le détail par composant reste celui du 15 novembre,
-sauf PRISM (**539** au 29 novembre au soir : `WorldV2FingerprintTests` pour L5, puis
-`DistanceFieldTests` et `DistanceFieldGuidanceTests` pour L6 ; les autres suites n'ont pas été
-réexécutées dans ces deux passes et leurs compteurs restent ceux du 15 novembre). Les chiffres détaillés de la release V1 restent ceux
-du 31 octobre dans [`LIVEX-STATUS.md`](LIVEX-STATUS.md) et ne doivent pas être
-additionnés à ce total : ils décrivent un autre périmètre. Toute mise à jour d'un
-compteur doit citer la date et la commande du run.
+Aucun compte de tests n'est écrit ici. La source unique est [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 : la commande, la date du dernier relevé, et rien d'autre.
+
+Un chiffre recopié dans deux pages finit par diverger. Quand un compte est nécessaire, il se lit dans la sortie de la commande, à sa date.

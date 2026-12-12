@@ -9,6 +9,8 @@
 
 ---
 
+Trois numéros coexistent : `1.1.0` pour ce document (ajouts du 12 décembre 2026), `1.0.0` pour `ProtocolVersion.Current` du fil (`prism/Prism.Contracts/ProtocolVersion.cs:7`), et `2.0.0` pour la proposition non en vigueur de [`API_CONTRACTS-2.0.0.md`](API_CONTRACTS-2.0.0.md). L'alignement du fil sur `1.1.0` est suivi par PRISM-144 ([`ISSUES.md`](ISSUES.md)).
+
 ## 1. Principes
 
 Le contrat est défini **indépendamment du transport** (ADR-008). Il repose sur **quatre familles de messages** et un **ordre de tick fixe**.

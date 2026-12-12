@@ -69,7 +69,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
     "mineral": { "initial": 0, "regenerationRate": 0 }
   },
   "communication": {
-    "transmissionRange": 55,
+    "transmissionRange": 50,
     "relayEnabled": false,
     "maxHops": 2,
     "maxSendsPerTick": 1,
@@ -117,6 +117,8 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
 à la création d'un agent. Le tirage suit `[min, max)`; une plage dégénérée
 (`min` égal à `max`) rend ce trait identique pour tous les agents initiaux sans
 modifier la consommation du PRNG.
+Deux clés nomment le même trait, à deux niveaux différents, et il ne faut pas les confondre : `agents.traits` porte la clé de configuration `aggressiveness` (`syne/Simulation.Core/Configuration/AgentSettings.cs:20`), que la fabrique d'entités mappe sur le trait `aggression` ; `agents.traitRanges` et `TraitSet` portent le nom de trait `aggression` (`syne/Simulation.Core/Entities/TraitSet.cs:21`). Le validateur contrôle la valeur, pas le nom : `syne/Simulation.Core/Configuration/SimulationOptionsValidator.cs:77`.
+
 Les traits non indiqués conservent la plage historique `[0.5, 1.5]`. Par exemple,
 pour partir avec le vecteur de traits neutre et identique :
 
@@ -300,7 +302,7 @@ alentours du tick 300, c'est mesuré et documenté (ADR-016).
 
 | Clé | Défaut | Décision | Rôle |
 | :-- | :-- | :-- | :-- |
-| `communication.transmissionRange` | 55 | n°7 | Portée effective d'une pulsation (recalibrée au jalon ph6 ; bornes [1, 70] indépendantes de la perception [20, 70]) |
+| `communication.transmissionRange` | 50 | n°7 | Portée effective d'une pulsation (recalibrée au jalon ph6 ; bornes [1, 70] indépendantes de la perception [20, 70]) |
 | `communication.relayEnabled` | false (B1) | n°10, ADR-016 | Relais des messages compris au-delà du rayon — coupé en B1 avec les coûts énergétiques |
 | `communication.maxHops` | 2 | n°10 | Nombre maximal de sauts avant abandon du relais |
 | `communication.maxSendsPerTick` | 1 | Annexe H, ADR-016 | Cap d'émission (envois + relais) par entité et par tick |
@@ -316,7 +318,7 @@ alentours du tick 300, c'est mesuré et documenté (ADR-016).
 > `transmissionRange` défaut **50** depuis REV-39 (10 décembre 2026) : le contrat écrit
 > (`AGENT_INTERFACE.md` §6, `API_CONTRACTS-2.0.0.md` §9) annonce 50 blocs, le code s'aligne sur le
 > texte. Historique : 20 u. au prototype (les pulsations du scénario défaut n'atteignaient aucune
-> entité, SYNE-060), puis 55 u. au jalon ph6. Validation en
+> entité, SYNE-060), puis 55 u. au jalon ph6 — valeur remplacée par 50. Validation en
 > **bornes indépendantes** : `transmissionRange` ∈ [1, 70] et `agents.perception.radius` ∈ [20, 70]
 > — la portée de pulsation peut donc dépasser le rayon de perception sans violation de config.
 

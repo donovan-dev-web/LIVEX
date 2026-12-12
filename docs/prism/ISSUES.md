@@ -347,7 +347,7 @@ Ces issues conditionnent les runs à 1 000 agents (R4, PRISM-122) ; R3 à 100 ag
 | LAUNCHER-201 | Launcher | `.livexp` : configuration PRISM et `contentHash` | P10 |
 | LAUNCHER-202 | Launcher | Ports et orchestration SYNE + PRISM + ECHOS ; arrêt propre | P10 |
 | INSTALLER-200 | Installateur | Paquets .NET autonomes ; options hôte/viewer/packs ; caducité de l'ADR-010 | P10 |
-| GOV-200 | Gouvernance | Phase 6 de `governance/ROADMAP.md`, `VERSIONING`, `LIVEX-STATUS` | P0 / P13 |
+| GOV-200 | Gouvernance | Phase 6 de `governance/ROADMAP.md`, `VERSIONING`, `LIVEX-CURRENT-STATUS` | P0 / P13 |
 
 > **Note de numérotation ECHOS.** La série `ECHOS-100…103` est déjà utilisée dans [`../echos/ISSUES.md`](../echos/ISSUES.md) pour le packaging bureau livré. Les tickets d'intégration V2 PRISM↔ECHOS sont donc renumérotés `ECHOS-120…123` (intégration) et `ECHOS-130` (ablations), et repris sous ces identifiants dans le backlog ECHOS.
 >

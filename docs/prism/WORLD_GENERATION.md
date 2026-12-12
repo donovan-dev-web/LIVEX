@@ -1,7 +1,7 @@
 # WORLD_GENERATION — Génération du monde par seed
 
 **Composant** : PRISM
-**Statut** : [IMPLÉMENTATION EN COURS — PRISM-030 À 037]
+**Statut** : [STABLE — GÉNÉRATION V2 LIVRÉE ; APPARITION, JOUABILITÉ ET MONDES DORÉS OUVERTS]
 **Dernière mise à jour** : 8 novembre 2026
 **Dépend de** : [`DATA_MODEL.md`](DATA_MODEL.md), [`DETERMINISM.md`](DETERMINISM.md), [`adr/ADR-007-determinisme-entier-flux-hasard.md`](adr/ADR-007-determinisme-entier-flux-hasard.md), [`adr/ADR-011-modele-25d.md`](adr/ADR-011-modele-25d.md)
 **Source Monographie** : —
@@ -29,6 +29,20 @@ PRISM-030 fournit les primitives 2D en 16.16 et retourne un échantillon signé 
 PRISM-032 classe chaque colonne par bruit de terrain indépendant et altitude, puis stocke la zone dans une carte parallèle à la grille. Les profils de strates déterminent la matière de surface, les couches de sol, la pierre et le bedrock sans matérialiser toutes les cellules uniformes.
 
 PRISM-033 échantillonne des filons via un bruit de valeurs 3D avec un flux propre par identifiant de minerai et des bornes de profondeur relatives à la surface. PRISM-034 remplit les colonnes dont le terrain est sous le niveau marin en blocs d'eau statiques, sans écraser les surcharges existantes. PRISM-035 utilise des candidats sur cellules avec gigue déterministe et les templates d'arbres fournis par le contenu ; les zones rocheuses et de rive ne reçoivent pas d'arbres.
+
+Les valeurs nommées dans ce document ne sont pas des clés de configuration : elles sont calculées par
+`prism/Prism.Content/WorldGenerationConfigCompiler.cs` à partir de `world.size`.
+
+| Nom | Valeur | Où elle est calculée |
+| :-- | :-- | :-- |
+| `baseZ` | `verticalSize × 30 / 64`, soit 30 pour 64 blocs de haut | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:58` |
+| Amplitude du relief | `verticalSize × 12 / 64` | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:59` |
+| `borderWidth` | `min(6, min(width, height) / 4)`, soit 6 par défaut | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:60` |
+| `seaLevelZ` | `verticalSize × 26 / 64`, soit 26 | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:46` |
+| Seuils de filons | profondeur 2 à `min(verticalSize / 2, 24)`, échelle 18, seuil 10 000 | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:40-43` |
+| `spawnCandidates`, `spawnMinSpacing`, `lakeMinDepth` | valeurs par défaut des structures `SpawnSiteConfig` et du remplissage d'eau | `prism/Prism.Content/WorldGenerationConfigCompiler.cs:48`, `prism/Prism.Core/World/WorldGenerator.cs` |
+
+Les clés réellement lisibles dans un `params.json` sont dans [`CONFIGURATION.md`](CONFIGURATION.md) § 2 et § 3. Seul `world.stoneOutcrops` y est facultatif pour la génération.
 
 ## 3. Couches (dans l'ordre)
 

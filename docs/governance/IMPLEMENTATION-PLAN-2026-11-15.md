@@ -3,6 +3,7 @@
 **Composants concernés** : PRISM, SYNE, ECHOS, Launcher, Installateur, Viewer
 **Statut** : [PLAN ACTIF — IMPLÉMENTATION PRIORITAIRE ; RAPPORTS, CALIBRAGE ET ABLATIONS REPORTÉS]
 **Date** : 15 novembre 2026
+**Comptes de tests** : aucune valeur ici, la source unique est [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. Les valeurs citées plus bas dans le corps sont datées et ne valent que pour leur date.
 **Portée** : ce plan ordonne **ce qui reste à implémenter** pour que la pile V2 soit complète. Il ne planifie ni le calibrage, ni les ablations, ni le rapport expérimental : sur décision du propriétaire, ces travaux viennent **après** l'implémentation de tous les composants.
 
 ---
@@ -20,13 +21,13 @@ Deux conséquences :
 
 | Composant | Suites | État fonctionnel |
 | :-- | :-- | :-- |
-| PRISM V2 | **539/539** (29 novembre 2026, soir) | P0–P11 livrées ; hôte, contrat `1.0.0`, persistance, bots, chaînes, viewer complet ; **G2 franchie le 29 novembre 2026** (lot L5) ; **L6 mesuré et PRISM-143 retiré comme levier de G1** (G1 reste ouverte) |
-| SYNE | **813/813** | `0.18.0`, contrat d'observabilité `0.6.0`, monde extrait, R3 reproductible |
+| PRISM V2 | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | P0–P11 livrées ; hôte, contrat `1.0.0`, persistance, bots, chaînes, viewer complet ; **G2 franchie le 29 novembre 2026** (lot L5) ; **L6 mesuré et PRISM-143 retiré comme levier de G1** (G1 reste ouverte) |
+| SYNE | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | `0.18.0`, contrat d'observabilité `0.6.0`, monde extrait, R3 reproductible |
 | ECHOS | **419 + 14 ignorés** | API et analyse V1 ; **ingestion PRISM de production** (`POST /ingest/prism`), analyse et comparaison de runs livrés |
-| Launcher | **236 + 4 cas dynamiques** | Orchestration V1 ; manifeste PRISM V2 accepté, modes **Hôte**/**Viewer** et plan de contrôle opérationnels, `--check` 5/5 |
+| Launcher | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | Orchestration V1 ; manifeste PRISM V2 accepté, modes **Hôte**/**Viewer** et plan de contrôle opérationnels, `--check` 5/5 |
 | Installateur | **120** | Release V1 ; artefacts V2 distribués (`prism-host`, `prism-viewer`, pack) |
 | `syne-mock` | **51 + 2 ignorés** | Outil de test historique, hors produit livré |
-| **Total projet** | **2 178 réussis / 16 ignorés / 2 198 collectés** | 4 cas Launcher dynamiques (`LIVEX_SYNE_PUBLISHED_ROOT` absent) ; total actualisé le 29 novembre 2026 par les 3 tests du lot L5 puis les 11 tests du lot L6 (autres suites non réexécutées, comptées au 15/11) |
+| **Total projet** | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | 4 cas Launcher dynamiques (`LIVEX_SYNE_PUBLISHED_ROOT` absent) ; total actualisé le 29 novembre 2026 par les 3 tests du lot L5 puis les 11 tests du lot L6 (autres suites non réexécutées, comptées au 15/11) |
 
 Portes : G0, **G2 (franchie le 29 novembre 2026)**, G3, G4, G5 franchies ; G1 ouverte et **non bloquante** ; G6 ouverte ; G7/G8 reportées.
 
