@@ -22,6 +22,28 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / PRISM — un seul profil de simulation (`reference`)** : le profil `prism` (256 × 256, cellule 16, 6 TPS, 5 s/tick, décor en disques) est retiré du moteur, du CLI (`--simulation`), du Launcher et de `syne-mock`. PRISM n'est plus un monde Unreal mais un module du projet : la géométrie de son monde est lue dans l'instantané PRISM (ADR-013), donc un profil dédié ne dupliquait plus qu'une calibration SYNE (et ralentissait les désirs). Le mode couplé résout le profil de référence ; l'échelle temporelle reste réglable par `simulation.simulatedSecondsPerTick`.
 
 ### Documentation
+- **`docs/launcher/GUI.md` absorbé par `docs/launcher/USER_INTERFACE.md`** : le document unique
+  garde la grille, les jetons, la typographie et les bornes mesurées (nouveau §6) et ajoute un tableau
+  écran par écran qui dit ce qui existe et ce qui manque (§1). Statut `[DRAFT]` conservé, avec la liste
+  des manques en tête. Supprimés faute d'usage : le tableau de hiérarchie des documents (§1, remplacé par
+  l'en-tête), les cinq lignes d'exemple du tableau des expériences et les cinq entrées de journal de la
+  maquette (§8.1, §9.3), et le rappel « GUI.md ne contredit pas USER_INTERFACE.md » (§1).
+- **`docs/syne/SYNTHESIS_SPECS.md` absorbé par `docs/syne/ARCHITECTURE.md`** : la responsabilité du
+  moteur, ses frontières et ses décisions (découpage, interface de contrôle, configuration hors code)
+  deviennent le §9 de l'architecture. Supprimés : les frontières T01 à T12, qui décrivaient l'installateur
+  (Qt Installer Framework, signature Windows, langues) et non SYNE ; la table des jalons `SYNE-001` à
+  `SYNE-006`, déjà suivie par `ROADMAP.md` ; la mention d'ADR `ADRG-*` qui n'existent pas dans le dépôt.
+- **`docs/echos/ECHOS_SYNTHESIS.md` absorbé par `docs/echos/ARCHITECTURE.md`** : les décisions de stack,
+  de ports et de lecture seule deviennent le §6. Supprimés : la couverture « 98,2 % », l'indice
+  d'émergence « 0.7585336 » et les formules de reproductibilité, qui ne sont mesurés par aucun rapport du
+  dépôt ; les frontières T05 à T11, qui redisaient l'état des moteurs déjà décrit au §4.
+- **`docs/launcher/LAUNCHER_SYNTHESIS.md` absorbé par `docs/launcher/ARCHITECTURE.md`** : les décisions
+  d'installateur, de maintenance, de désinstallation et de verrou PRISM deviennent le §11, avec les
+  références réelles (`adr/ADR-001-stack-dotnet-avalonia.md`, `../installer/SPECIFICATION.md`).
+  Supprimés : la technologie « Qt Installer Framework + NSIS », fausse depuis le passage à
+  `installer/Setup.App` ; les références d'ADR `ADR-002 installation-utilisateur-sans-elevation`,
+  `ADR-004 racine-de-donnees-et-espace-de-travail` et `ADR-005 enregistrement-et-cycle-de-vie`, qui ne
+  correspondent à aucun fichier de `docs/launcher/adr/` ; la table des frontières T01 à T10.
 - **Lot 4 de correction documentaire — réécritures** : `docs/prism/CONFIGURATION.md` ne décrit plus que les clés réellement lues, avec le fichier qui les lit, et liste les noms sans lecteur ; `docs/prism/PERFORMANCE.md` et `docs/syne/PERFORMANCE.md` donnent la date, le périmètre et la source de chaque mesure, et disent ce qui n'est pas mesuré ; `docs/prism/ASSETS.md` devient l'inventaire du livré, les fiches de production et l'ordre de production sont supprimés ; `docs/installer/COMPONENTS.md` s'aligne sur `installer/build/components.json` et retire « Contrats » ; `docs/installer/TESTING.md` dit qu'aucun job de CI ne teste l'installateur ; `docs/launcher/NETWORK.md` nomme ce qui est livré et ce qui ne l'est pas.
 - **Lot 3 de correction documentaire — statuts** : onze documents Launcher passent de `[DRAFT]` à `[STABLE]` (L0–L3 livrés dans `launcher/Launcher.*`, paquet `.livexp` dans `Launcher.Package`, `PortAllocator` dans `Launcher.Domain`). `GUI` et `USER_INTERFACE` restent `[DRAFT]` avec la liste de ce qui manque. `ROADMAP` et `ISSUES` prennent un statut factuel. `DYNAMIC_VIABILITY_INDEX` se déclare « spécification non implémentée ». Le statut de `LIVEX-CURRENT-STATUS.md` et celui de `governance/ROADMAP.md` disent désormais la même chose : P2–P11 livrées, G2 franchie le 29 novembre 2026, G6 ouverte.
 - **Lot 2 de correction documentaire — les deux contrats** : le contrat SYNE↔PRISM passe en `1.1.0` (additions seules) et documente `macro_step_completed` et `macro_stalled` ; l'état de soi de l'observation est réduit aux cinq clés réellement émises, les quatre autres étant renvoyées à PRISM-145 ; `--connect` est documenté comme livré ; les tailles renvoient aux mesures. Le contrat d'observabilité SYNE déclare `0.9.0` et documente `world.events` ; `conflict`, jamais émis, sort ; les retraits `readCount` et `memberCount` sont consignés. Le contrat `2.0.0` ne se dit plus « normatif » sans dire qu'il n'est pas en vigueur.
