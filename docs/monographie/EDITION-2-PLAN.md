@@ -2,8 +2,8 @@
 
 **Objet** : la table des matières proposée pour l'édition 2, avec l'objectif, la longueur cible, les sources et l'état de préparation de chaque chapitre.
 **Base** : `EDITION-2-CARTOGRAPHIE.md` et `EDITION-2-ANALYSE.md`.
-**Règle** : ce plan organise le travail. Il n'écrit aucun chapitre. La charte (`EDITION-2-CHARTE-D-ECRITURE.md`) doit être validée avant la première ligne.
-**Cible** : 28 chapitres, environ 109 000 mots, 4 liminaires, 9 annexes. L'édition 1 comptait 49 unités de chapitre pour 116 000 mots.
+**Règle** : ce plan organise le travail. Il n'écrit aucun chapitre. La charte (`EDITION-2-CHARTE-D-ECRITURE.md`) est validée depuis le 12 décembre 2026, et ses trois décisions du § 16 sont appliquées ici.
+**Cible** : 28 chapitres, environ 108 000 mots, 4 liminaires, 9 annexes. L'édition 1 comptait 49 unités de chapitre pour 116 000 mots.
 
 ---
 
@@ -13,7 +13,7 @@
 | :-- | :-- | :-- | :-- |
 | Unités de chapitre | 49, dont 4 ouvertures de partie | 28, sans ouverture de partie | une ouverture de partie redisait le plan ; le chapitre 1 de partie suffit |
 | Chapitres à suffixe `b` | 4 (2b, 3b, 4b, 9b) | 0 | numérotation continue (R42) |
-| Annexes | 12, 15 000 mots | 9, 11 800 mots | paramètres, schémas détaillés et feuille de route retournent au dépôt |
+| Annexes | 12, 15 000 mots | 9, 10 600 mots | paramètres, schémas détaillés, benchmarks et feuille de route retournent au dépôt |
 | Poids de SYNE et ECHOS | 47 % du livre | 35 % | le monde appartient à PRISM depuis la V2 |
 | Chapitres à créer | 0 | 2 | le monde en production, l'état réel des expériences |
 | Ouvertures de partie | 4 fichiers de 50 à 100 lignes | 4 paragraphes dans le premier chapitre de la partie | supprime un doublon de plan |
@@ -94,27 +94,38 @@ Légende des états :
 | 27 | Limites réelles | Rassembler les limites de simulation, de méthode, de couverture et de provenance, et les choix éthiques. | 3 000 | `14-limites-reelles.md`, `docs/ETAT-DES-MODULES.md`, `docs/echos/LIMITATIONS.md`, `docs/presentation/ETHICS_AND_SCOPE.md` | à réécrire (liste des chantiers périmée) |
 | 28 | La question, à nouveau | Conclure sur la question et sur la méthode, sans conclure sur un résultat qui n'existe pas. | 2 000 | `15-conclusion.md`, `docs/presentation/PROMESSES-ET-LIMITES.md` | à réécrire |
 
-**Total des chapitres : 92 000 mots.** Avec les liminaires (4 300), les annexes (11 800) et la bibliographie (800), l'édition 2 vise **environ 109 000 mots**.
+**Total des chapitres : 92 000 mots.** Avec les liminaires (4 300), les neuf annexes (10 600) et la bibliographie (800), l'édition 2 vise **environ 108 000 mots**.
 
 ---
 
-## 3. Annexes proposées
+## 3. Annexes retenues
 
-Neuf annexes. Les trois qui disparaissent ne sont pas perdues : elles retournent au dépôt, et l'annexe I donne leur adresse et leur date de consultation.
+Neuf annexes, et rien d'autre. Décision du propriétaire du 12 décembre 2026 (charte § 16, Q3) : une annexe ne reste que si elle sert le récit. Ce qui ne le sert pas reste au dépôt, et l'annexe I en donne l'adresse et la date de consultation (R69).
 
 | Lettre | Annexe | Contenu | Longueur | Sources | État |
 | :-- | :-- | :-- | --: | :-- | :-- |
-| A | Contrats de transport | Contrat SYNE↔PRISM, flux d'observabilité, règles de compatibilité, avec leurs versions datées | 1 800 | `annexes-contrats.md`, `05-syne/05`, `docs/syne/API_CONTRACTS.md`, `docs/prism/API_CONTRACTS-2.0.0.md` | à réécrire |
-| B | Architecture détaillée et schémas | Les schémas de structure, redessinés sur le code, avec leur légende et leur date | 1 800 | `annexes-architecture-detaillee.md`, `annexes-schemas-reels.md` | à réécrire |
-| C | Dictionnaire des métriques et des formules | Une fiche par métrique : nom, formule, grandeur mesurée, ce qu'elle ne mesure pas | 2 200 | `annexes-metrics.md`, `03b-concepts-references.md`, `06-echos/06` | à réécrire (fusion, renommage) |
-| D | Glossaire | Les mots du livre, définis une fois, avec leur statut quand il compte | 1 200 | `annexes-glossaire.md`, `docs/presentation/GLOSSARY.md` | prêt |
-| E | Décisions d'architecture retenues | Les décisions qui tiennent encore, avec leur effet visible dans le livre | 1 000 | `annexes-decisions-darchitecture.md`, `docs/adr/`, `docs/prism/adr/` | à réécrire |
-| F | Chronologie et généalogie | La ligne du temps, du prototype à la V2, et ce qui a été conservé, changé, abandonné | 1 200 | `annexes-chronologie.md`, `annexes-du-prototype-a-la-version-decrite.md` | à réécrire (fusion) |
-| G | Benchmarks et performances | La machine, le protocole, les chiffres par population, les planchers de non-régression | 1 200 | `annexes-benchmarks-et-performances.md`, `docs/prism/L6-REPORT.md`, `PERFORMANCE.md`, `docs/echos/BENCHMARKS.md` | en attente (revue technique) |
-| H | Questions de recherche | Les questions détaillées, leur protocole, leur état d'exécution | 800 | `annexes-questions-de-recherche.md`, `docs/experiments/` | prêt |
-| I | Provenance des sources | Par chapitre, le document du dépôt consulté et sa date, avec son adresse | 600 | à constituer pendant la rédaction | à créer |
+| A | Contrats de transport | Contrat SYNE↔PRISM, flux d'observabilité, règles de compatibilité, avec leurs versions datées | 1 800 | `annexes-contrats.md`, `05-syne/05`, `docs/syne/API_CONTRACTS.md`, `docs/prism/API_CONTRACTS.md` | à réécrire (contrat 1.2.0) |
+| B | Dictionnaire des métriques et des formules | Une fiche par métrique : nom, formule, grandeur mesurée, ce qu'elle ne mesure pas | 2 200 | `annexes-metrics.md`, `03b-concepts-references.md`, `06-echos/06`, `docs/echos/METRICS_DICTIONARY.md` | à réécrire (fusion, renommage) |
+| C | Glossaire | Les mots du livre, définis une fois, avec leur statut quand il compte | 1 200 | `annexes-glossaire.md`, `docs/presentation/GLOSSARY.md` | prêt |
+| D | Décisions d'architecture retenues | Les décisions qui tiennent encore, avec leur effet visible dans le livre | 1 000 | `annexes-decisions-darchitecture.md`, `docs/adr/`, `docs/prism/adr/` | à réécrire |
+| E | Chronologie et généalogie | La ligne du temps, du prototype à la V2, et ce qui a été conservé, changé, abandonné | 1 200 | `annexes-chronologie.md`, `annexes-du-prototype-a-la-version-decrite.md` | à réécrire (fusion) |
+| F | Questions de recherche | Les questions détaillées, leur protocole, leur état d'exécution | 800 | `annexes-questions-de-recherche.md`, `docs/experiments/` | prêt |
+| G | Protocoles d'exécution | Ce qu'il faut pour rejouer une campagne, étape par étape, et ce qui manque à chaque étape | 1 000 | `docs/experiments/EXECUTER-UN-PROTOCOLE.md`, `E1` à `E7` | à créer |
+| H | Vocabulaire abandonné et renommages | Les mots de l'édition 1 que l'édition 2 n'emploie plus, avec leur remplaçant | 600 | `REGISTRE-EDITION-2.md`, `docs/presentation/GLOSSARY.md` | à créer |
+| I | Provenance des sources | Par chapitre, le document du dépôt consulté et sa date, avec son adresse | 800 | à constituer pendant la rédaction | à créer |
 
-Ce qui sort du livre : `annexes-parametres-et-bases-de-donnees.md` (valeurs et schémas, qui vivent dans `docs/syne/CONFIGURATION.md` et `docs/syne/DATA_MODEL.md`), la feuille de route (qui vit dans `docs/governance/ROADMAP.md` et `PORTES-G0-G8.md`), et les schémas d'architecture détaillés du transport (qui vivent dans `docs/COMMUNICATION.md`). Chacune de ces sorties est compensée par une ligne de l'annexe I.
+**Total des annexes : 10 600 mots.**
+
+Ce qui sort du livre, et où le lecteur le trouve :
+
+| Sortie | Où elle vit | Pourquoi elle sort |
+| :-- | :-- | :-- |
+| Paramètres et bases de données (`annexes-parametres-et-bases-de-donnees.md`) | `docs/syne/CONFIGURATION.md`, `docs/syne/DATA_MODEL.md` | des valeurs qui changent avec une version, pas avec une édition |
+| Architecture détaillée et schémas (`annexes-architecture-detaillee.md`, `annexes-schemas-reels.md`) | `docs/prism/ARCHITECTURE.md`, `docs/COMMUNICATION.md` | un schéma redessiné sur le code périme au lot suivant |
+| Benchmarks et performances (`annexes-benchmarks-et-performances.md`) | `prism/PERFORMANCE.md`, `docs/echos/BENCHMARKS.md` | ils attendent la clôture de la revue technique, et une édition n'attend pas |
+| Feuille de route (`annexes-feuille-de-route.md`) | `docs/governance/ROADMAP.md`, `docs/governance/PORTES-G0-G8.md` | une édition ne promet pas de calendrier (R28) |
+
+Chaque sortie est compensée par une ligne de l'annexe I, avec son chemin et sa date de consultation.
 
 ---
 
@@ -190,7 +201,7 @@ Ce qui attend un fait extérieur :
 ## 6. Ce que ce plan ne fait pas
 
 - Il ne fixe pas le contenu des chapitres à créer. Le chapitre 15 (monde en production) et le chapitre 25 (état des expériences) ont un objectif et des sources, pas un plan détaillé : ce plan s'écrit au moment de la rédaction, avec le code sous les yeux.
-- Il ne tranche pas les trois questions de la charte. Si Donovan choisit un corpus d'annexes différent, les chapitres 12 et 17 changent de longueur, pas de place.
+- Il ne rouvre pas les trois décisions du 12 décembre 2026 (charte § 16) : le « je », le constat au chapitre 25, neuf annexes. Les chapitres 12, 17 et 26 sont écrits sous ces contraintes, et non l'inverse.
 - Il ne promet pas que le volume final sera celui annoncé. Les cibles sont des garde-fous : un chapitre qui dépasse 5 000 mots est deux chapitres.
 
 ---

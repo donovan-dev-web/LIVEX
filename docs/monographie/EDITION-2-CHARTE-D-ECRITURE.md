@@ -2,8 +2,8 @@
 
 **Objet** : les règles d'écriture de la prochaine édition du livre. Cette charte est faite pour être suivie par quelqu'un d'autre que son auteur.
 **Portée** : tous les fichiers du livre (liminaires, chapitres, annexes). Elle ne s'applique pas à la documentation du dépôt, qui a ses propres conventions.
-**Version** : 1.0, 12 décembre 2026.
-**Statut** : à valider par Donovan avant toute rédaction. Tant qu'elle n'est pas validée, elle sert de référence de discussion, pas de loi.
+**Version** : 1.1, 12 décembre 2026.
+**Statut** : validée par Donovan le 12 décembre 2026. Les trois questions du § 16 y sont devenues des décisions, et la rédaction est ouverte.
 **Ce qu'elle ne fait pas** : elle ne décide pas du contenu du livre. Elle décide de la voix, du cadre et de la forme.
 
 ---
@@ -27,7 +27,7 @@ Une édition ne se corrige pas au fil de l'eau. Toute correction utile va au reg
 
 | Juste | Faux |
 | :-- | :-- |
-| Édition 2, arrêtée au 1er mars 2027. Les corrections des mois suivants figurent au registre de l'édition 3. | Édition 2, mise à jour au 15 novembre, puis au 4 décembre, puis au 12 décembre. |
+| Édition 2, arrêtée au 12 décembre 2026. Les corrections des mois suivants figurent au registre de l'édition 3. | Édition 2, mise à jour au 15 novembre, puis au 4 décembre, puis au 12 décembre. |
 
 **Pourquoi.** Le livre en cours porte aujourd'hui trois dates et deux versions de SYNE, parce que son corps a été corrigé sans être réédité. C'est le défaut le plus coûteux de l'édition 1.
 
@@ -155,12 +155,12 @@ C'est au lecteur de le juger. On dit ce qui a été mesuré.
 
 ## 4. « je », « nous », « on », « vous »
 
-### R18. Un seul porteur pour tout le livre
-Le choix se fait une fois, dans l'avant-propos, et ne change plus. Le mélange actuel (le « je » des liminaires, le « on » des chapitres de composants) est un défaut de rédaction, pas une nuance.
+### R18. Un seul porteur, et c'est le « je »
+Le porteur est le « je », tranché par Donovan le 12 décembre 2026 (§ 16, Q1). Le choix se fait une fois, dans l'avant-propos, et ne change plus. Aucune exception : ni « nous », ni « on », ni « le livre » comme sujet, ni mélange avec le « je » des liminaires et le « on » des chapitres de composants de l'édition 1.
 
 | Juste | Faux |
 | :-- | :-- |
-| J'ai supprimé la dégradation périodique. Le chapitre suivant montre ce que cela a changé. | J'ai supprimé la dégradation périodique. On verra au chapitre suivant ce que cela a changé, car le livre insiste sur ce point. |
+| J'ai supprimé la dégradation périodique. Le chapitre suivant montre ce que cela a changé. | Nous avons supprimé la dégradation périodique. On verra au chapitre suivant ce que cela a changé, car le livre insiste sur ce point. |
 
 ### R19. « je » désigne l'auteur et ses décisions
 Il porte le récit d'atelier : un choix, un doute, une erreur corrigée. Il ne porte jamais un fait technique.
@@ -169,12 +169,12 @@ Il porte le récit d'atelier : un choix, un doute, une erreur corrigée. Il ne p
 | :-- | :-- |
 | J'ai choisi le cercle pour les obstacles, parce que le test de ligne de vue y est exact. | Je mesure 813 tests réussis. |
 
-### R20. « nous » n'est autorisé que pour inclure le lecteur
-Il ne désigne jamais une équipe. Il ne sert pas de pluriel de majesté.
+### R20. « nous » est interdit
+Le porteur est unique (R18). « Nous » ne désigne ni une équipe, ni un atelier, ni le lecteur associé à l'auteur. Pour l'auteur, j'écris « je » ; pour un fait, le sujet de la phrase est la chose.
 
 | Juste | Faux |
 | :-- | :-- |
-| Nous verrons au chapitre 12 pourquoi cette mesure ne suffit pas. | Nous avons construit une plateforme expérimentale. |
+| Le chapitre 12 montre pourquoi cette mesure ne suffit pas. | Nous verrons au chapitre 12 pourquoi cette mesure ne suffit pas. |
 
 ### R21. « on » est interdit quand il désigne l'auteur
 Il ne reste toléré que dans un sens strictement impersonnel, et il vaut mieux l'éviter.
@@ -184,7 +184,7 @@ Il ne reste toléré que dans un sens strictement impersonnel, et il vaut mieux 
 | La calibration a supprimé la dégradation. | On a supprimé la dégradation, puis on a mesuré. |
 
 ### R22. « le livre » ne parle pas de lui-même
-Le livre ne se met pas en scène comme un personnage.
+Le livre ne se met pas en scène comme un personnage. Depuis le 12 décembre 2026, la règle est étendue : « le livre » n'est jamais le sujet d'une phrase (§ 16, Q1). Un renvoi interne se fait par le numéro du chapitre, de la section ou de l'annexe.
 
 | Juste | Faux |
 | :-- | :-- |
@@ -555,7 +555,7 @@ Une annexe unique liste, par chapitre, les documents du dépôt consultés et le
 
 | Juste | Faux |
 | :-- | :-- |
-| Annexe J. Provenance : chapitre 20, `docs/echos/METRICS_SPEC.md`, consulté le 20 février 2027. | Un lien de dépôt au milieu de chaque phrase. |
+| Annexe I. Provenance : chapitre 17, `docs/echos/METRICS_DICTIONARY.md`, consulté le 12 décembre 2026. | Un lien de dépôt au milieu de chaque phrase. |
 
 ### R70. Une référence à un document interne se date
 Un document interne change. La date le rend citable.
@@ -647,7 +647,7 @@ Date, version du système décrite, ce qui a changé de cadre. Une ligne par éd
 
 | Juste | Faux |
 | :-- | :-- |
-| `Édition 2 | 1er mars 2027 | V2 livrée | la V1 devient une histoire, la V2 devient le présent` | Trois paragraphes d'historique dispersés dans les liminaires. |
+| `Édition 2 | 12 décembre 2026 | host 2.0.0-preview.1 | la V1 devient une histoire, la V2 devient le présent` | Trois paragraphes d'historique dispersés dans les liminaires. |
 
 ### R82. Une édition close est archivée, jamais supprimée
 L'édition 1 reste lisible en l'état, dans `archive/`. Un lecteur doit pouvoir lire ce que le projet affirmait au 4 novembre 2026.
@@ -661,7 +661,7 @@ Un lecteur qui imprime le livre doit lire la date.
 
 | Juste | Faux |
 | :-- | :-- |
-| Avant-propos : « Cette édition est arrêtée au 1er mars 2027. » | La date figure dans l'en-tête du fichier et dans l'historique Git. |
+| Avant-propos : « Cette édition est arrêtée au 12 décembre 2026. » | La date figure dans l'en-tête du fichier et dans l'historique Git. |
 
 ---
 
@@ -676,7 +676,7 @@ Douze vérifications, dans cet ordre. Une seule réponse « non » bloque la liv
 | 3 | Aucun chiffre postérieur à la date | contrôle par recherche de dates |
 | 4 | Chaque chiffre porteur de conséquence a sa source | audit par chapitre |
 | 5 | Aucun compteur de tests dans le corps | zéro, sauf comme fait daté de campagne |
-| 6 | Un seul porteur de voix | « je », « nous », « on » conformes à R18 à R23 |
+| 6 | Un seul porteur de voix, le « je » | zéro « nous », zéro « on » d'auteur, zéro « le livre » sujet (R18 à R22) |
 | 7 | Titres conformes à R42 à R47 | numérotation continue, pas de suffixe, une interrogation |
 | 8 | Longueurs conformes à R49 à R54 | chapitres entre 2 500 et 5 000 mots |
 | 9 | Chaque encadré est typé et daté | R57 |
@@ -686,28 +686,33 @@ Douze vérifications, dans cet ordre. Une seule réponse « non » bloque la liv
 
 ---
 
-## 16. Trois questions que la charte ne peut pas trancher seule
+## 16. Trois décisions prises par le propriétaire
 
-Ces trois décisions changent le livre, pas seulement son style. La charte propose, Donovan arbitre. Tant qu'elles ne sont pas tranchées, la rédaction ne commence pas.
+Le 12 décembre 2026, Donovan a tranché les trois questions que la charte laissait ouvertes. Elles changent le livre, pas seulement son style. La rédaction suit ces décisions sans exception, et une règle qui les contredirait serait corrigée, pas contournée.
 
-### Q1. Un seul porteur : « je », ou « nous » ?
+### Q1. Un seul porteur : le « je »
 
-- **Option A, le « je » d'un bout à l'autre.** Le livre assume un auteur unique, ses doutes et ses choix. Force : la cohérence, et la franchise du récit d'atelier. Risque : la personnalisation d'un travail qui emprunte beaucoup, et une voix qui pèse sur les chapitres techniques.
-- **Option B, le « nous » de l'atelier.** Le livre parle comme un atelier, y compris quand l'atelier tient dans une personne. Force : le lecteur est inclus, les chapitres techniques passent mieux. Risque : un pluriel qui sonne faux, et la tentation de diluer une décision en « nous avons choisi ».
-- **Ce que la charte impose dans les deux cas** : un seul porteur, et jamais le mélange actuel. La règle R18 reste, quelle que soit l'option.
+**Décision.** Le porteur est le « je », d'un bout à l'autre. L'auteur assume le livre à la première personne.
 
-### Q2. Quand le livre annonce-t-il qu'il n'a pas de résultat ?
+**Raison du propriétaire.** C'est sa voix, et il assume ce qu'elle dit. Un livre écrit à plusieurs voix ne dit plus qui a décidé quoi.
 
-- **Option A, dès l'avant-propos.** Le lecteur sait à la page dix qu'il lit un dispositif, pas une découverte. Force : aucune attente trompée, et le livre devient une méthode. Risque : le lecteur curieux referme, croyant qu'il n'y a rien à voir.
-- **Option B, au chapitre des résultats.** Le livre installe d'abord la question et les instruments, puis constate l'absence. Force : le lecteur comprend pourquoi l'absence est une information. Risque : cent pages de tension qui se résolvent par un constat négatif, et l'impression d'un livre qui recule.
-- **Ce que la charte impose dans les deux cas** : la phrase exacte « À la date de cette édition, l'expérience n'a pas été conduite » figure dans le livre, telle quelle (R32), et aucune promesse de calendrier ne l'accompagne (R28).
+**Conséquence dans le texte.** R18 s'applique au « je », sans exception : plus de « nous » (R20), plus de « on » (R21), plus de « le livre » comme sujet (R22). Les 44 chapitres repris de l'édition 1 passent par une reprise de voix, chapitre par chapitre, avant d'entrer dans l'édition 2.
 
-### Q3. Que devient le corpus des annexes : douze, neuf, ou zéro ?
+### Q2. L'absence de résultat s'annonce à la fin, au chapitre des résultats
 
-- **Option A, garder douze annexes exhaustives.** Le livre reste autoportant : contrats, paramètres, schémas, glossaire. Coût : 15 000 mots de matériaux qui périment, et un livre qui pèse le double de son récit.
-- **Option B, garder neuf annexes et renvoyer le reste au dépôt.** On garde ce qui sert le récit (contrats commentés, dictionnaire des métriques, glossaire, décisions, chronologie, provenance) et on renvoie paramètres, schémas détaillés et benchmarks au dépôt, avec une annexe de provenance datée (R69). Coût : le livre n'est plus lisible hors ligne pour un vérificateur.
-- **Option C, une seule annexe de provenance.** Radical : le livre renvoie au dépôt pour tout, et ne garde que le glossaire. Coût : la promesse de traçabilité devient une promesse de renvoi, et le lecteur qui imprime n'a plus rien.
-- **Ce que la charte impose dans les trois cas** : chaque annexe a un état daté, aucune ne recopie une valeur sans date (R38), et l'annexe de provenance existe (R69).
+**Décision.** Le constat d'absence figure au chapitre des résultats (chapitre 25), jamais dans l'avant-propos.
+
+**Raison du propriétaire.** Le résultat évolue au fil du projet : ce n'est qu'un constat au moment de l'édition. L'annoncer au début ferait perdre l'intérêt au lecteur. Placé à la fin, il garde le lecteur intéressé, donne envie de suivre l'évolution, et crée du suspense sur des résultats qui pourraient finir par être validés.
+
+**Conséquence dans le texte.** Si l'absence n'est pas dite tôt, rien ne doit être promis tôt. Aucune phrase de l'avant-propos ni des premiers chapitres ne laisse entendre qu'une découverte arrive : R28 reste entier, et le suspense porte sur le dispositif et la méthode, jamais sur une annonce implicite de résultat. La phrase exacte de R32, « À la date de cette édition, l'expérience n'a pas été conduite », figure telle quelle au chapitre 25, et à sa place.
+
+### Q3. Neuf annexes, uniquement ce qui sert le livre
+
+**Décision.** L'option B. Le livre garde neuf annexes et renvoie le reste au dépôt : les paramètres, les schémas détaillés et les benchmarks passent par l'annexe de provenance (R69).
+
+**Raison du propriétaire.** Une annexe qui ne sert pas le récit alourdit le livre et périme avec le dépôt.
+
+**Conséquence dans le texte.** Chaque annexe a un état daté, aucune ne recopie une valeur sans date (R38), et l'annexe de provenance existe et donne, par chapitre, le document consulté et sa date (R69). La liste des neuf annexes et leurs cibles de longueur vivent dans `EDITION-2-PLAN.md` § 3.
 
 ---
 
