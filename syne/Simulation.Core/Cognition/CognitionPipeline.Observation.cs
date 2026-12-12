@@ -90,6 +90,25 @@ public sealed partial class CognitionPipeline
         && !found.IsExpired(currentTick);
 
     /// <summary>
+    /// Activité canonique d'une entité perçue (REV-60) : <c>action|x,y,z|agentVisé</c>, la case
+    /// cible remplacée par <c>-</c> quand l'action n'en nomme pas, et <c>0</c> quand elle ne vise
+    /// aucun agent. Deux observations identiques se confirment donc sans pénalité de conflit.
+    /// </summary>
+    private static string CanonicalActivity(Observation observation, string action)
+    {
+        string target = observation.Attributes.TryGetValue("targetX", out string? x) &&
+                        observation.Attributes.TryGetValue("targetY", out string? y) &&
+                        observation.Attributes.TryGetValue("targetZ", out string? z)
+            ? string.Concat(x, ",", y, ",", z)
+            : "-";
+        string targetAgent = observation.Attributes.TryGetValue("targetAgentId", out string? agent) &&
+                             agent.Length > 0
+            ? agent
+            : "0";
+        return string.Concat(action, "|", target, "|", targetAgent);
+    }
+
+    /// <summary>
     /// Fait de gisement canonique d'une observation : l'écriture de croyance et le
     /// test d'originalité lisent ainsi <b>exactement</b> le même sujet et la même valeur.
     /// </summary>
@@ -205,6 +224,20 @@ public sealed partial class CognitionPipeline
             // âge) : c'est le fait qui fait foi.
             storeInMemory = !(mind.Beliefs.TryGet(position, out Belief? known) && !known.IsExpired(currentTick));
             mind.Beliefs.ApplyObservation(position, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
+
+            // REV-60 : ce que fait cet agent, sur le <b>même sujet</b> et dans le <b>même magasin</b>
+            // que sa position (prédicat `activity`). L'âge du savoir est `Belief.UpdatedTick`,
+            // l'expiration est celle des croyances, et une réobservation confirmée réarme l'échéance.
+            // Aucune règle ne lit ce fait : l'agent apprend, il ne reçoit aucune consigne.
+            if (observation.Attributes.TryGetValue("action", out string? observedAction) &&
+                observedAction.Length > 0)
+            {
+                Fact activity = new(
+                    EntitySubject(observation.EntityId),
+                    KnowledgeBuilder.AgentActivityPredicate,
+                    CanonicalActivity(observation, observedAction));
+                mind.Beliefs.ApplyObservation(activity, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
+            }
         }
         else if (observation.EntityType == "node")
         {

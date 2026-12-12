@@ -265,6 +265,45 @@ public sealed class CoupledStepTests
     }
 
     [Fact]
+    public void EntityObservationRecordsWhatTheOtherAgentDoesWithItsAge()
+    {
+        (_, SimulationLoop loop, Entity[] entities) = BuildLoop();
+        var activity = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["x"] = "220",
+            ["y"] = "240",
+            ["action"] = "Miner",
+            ["targetX"] = "221",
+            ["targetY"] = "241",
+            ["targetZ"] = "31",
+        };
+
+        loop.Cognition.ApplyExternalObservations(
+            entities[0],
+            [new Observation(95, "entity", new Position(220, 240), 1.0, 1, activity)],
+            currentTick: 1);
+
+        // REV-60 : le savoir sur autrui vit dans le magasin de croyances, sur le même sujet que sa
+        // position, avec la même formule de révision et le même cycle de vie.
+        Belief belief = Assert.Single(
+            loop.Cognition.MindOf(1).Beliefs.All,
+            candidate => candidate.Fact.Subject == "entity-95" &&
+                         candidate.Fact.Predicate == KnowledgeBuilder.AgentActivityPredicate);
+        Assert.Equal("Miner|221,241,31|0", belief.Fact.Value);
+        Assert.Equal(1UL, belief.UpdatedTick);
+
+        loop.Cognition.ApplyExternalObservations(
+            entities[0],
+            [new Observation(95, "entity", new Position(220, 240), 1.0, 7, activity)],
+            currentTick: 7);
+
+        // Une réobservation du même fait confirme le savoir et remet son âge à zéro.
+        Assert.Equal(7UL, belief.UpdatedTick);
+        Assert.False(belief.IsExpired(7));
+        Assert.True(belief.IsExpired(100_000));
+    }
+
+    [Fact]
     public void StepCoupled_EmitsInformationPulsesFromAppliedObservations()
     {
         (_, SimulationLoop loop, Entity[] entities) = BuildLoop(options => options.Communication.ShareObservedFacts = true);

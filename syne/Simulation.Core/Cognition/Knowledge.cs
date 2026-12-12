@@ -171,4 +171,13 @@ public static partial class KnowledgeBuilder
     /// une expérience, pas une observation à distance.
     /// </summary>
     public const string StructureShelterPredicate = "shelter";
+
+    /// <summary>
+    /// Prédicat de <b>l'activité d'un agent perçu</b> (REV-60), sujet <c>entity-&lt;id&gt;</c>,
+    /// valeur <c>&lt;action&gt;|&lt;x,y,z | -&gt;|&lt;agent visé | 0&gt;</c>. Même sujet, même magasin et
+    /// même cycle de vie que sa position : l'âge du savoir est <c>Belief.UpdatedTick</c>, et une
+    /// réobservation confirmée réarme l'échéance. Aucune règle ne lit ce prédicat : c'est un savoir
+    /// disponible, pas une consigne — l'agent en fait ce qu'il décide.
+    /// </summary>
+    public const string AgentActivityPredicate = "activity";
 }
