@@ -1,6 +1,6 @@
 # Note de l'auteur
 
-**Un environnement virtuel régi par des lois fondamentales peut-il abriter des entités autonomes qui produisent des comportements et des structures non programmés ?**
+**Peut-on construire un environnement virtuel régi par des lois fondamentales, au sein duquel des entités autonomes peuvent produire des comportements et des structures qui n'ont pas été explicitement programmés ?**
 
 Cette question a donné naissance à LIVEX.
 

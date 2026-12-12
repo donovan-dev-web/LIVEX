@@ -92,7 +92,7 @@ Un message non compris, envoyé de soi à soi, ou dont le contenu n'est pas inte
 
 Ce chemin change l'interprétation des mesures. Dans une version antérieure, une entité pouvait recevoir une information sans que ses croyances changent : la communication n'était qu'une trace d'activité. Aujourd'hui, recevoir un message frais peut rafraîchir une croyance ancienne ou en créer une nouvelle, à confiance dégradée. La communication est une cause de révision, et non plus seulement un symptôme.
 
-Cela déplace aussi la formation des groupes. La cohésion exige un point commun, et la convergence par communication directe est un chemin réel : une entité qui partage l'observation d'un gisement peut faire naître chez une autre une croyance commune, qui entre alors dans l'arbitrage de la cohésion. Les croyances partagées ne viennent plus seulement d'observations indépendantes qui se ressemblent, mais aussi d'un échange explicite.
+Cela déplace aussi la formation des groupes. La cohésion exige un point commun, et la convergence par communication directe est un chemin réel : une entité qui partage l'observation d'un gisement peut faire naître chez une autre une croyance commune, qui entre alors dans le calcul de la cohésion. Les croyances partagées ne viennent plus seulement d'observations indépendantes qui se ressemblent, mais aussi d'un échange explicite.
 
 ## 10.7 Coûts, et une calibration instructive
 

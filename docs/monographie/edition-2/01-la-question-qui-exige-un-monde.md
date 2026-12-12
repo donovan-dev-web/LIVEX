@@ -2,7 +2,7 @@
 
 Il y a des questions qu'une conversation ne tranche pas. Une telle question se discute longtemps, avec des exemples et des arguments, puis chacun repart avec la même incertitude qu'en arrivant. Celle qui porte ce projet est de cette famille : pour avancer, il faut construire quelque chose, le laisser tourner, puis regarder honnêtement ce qui se passe.
 
-**Un environnement virtuel régi par des lois fondamentales peut-il abriter des entités autonomes qui produisent des comportements et des structures non programmés ?**
+**Peut-on construire un environnement virtuel régi par des lois fondamentales, au sein duquel des entités autonomes peuvent produire des comportements et des structures qui n'ont pas été explicitement programmés ?**
 
 Je l'appelle la question directrice, parce qu'elle commande tout le reste. Chaque rayon de perception, chaque taux de décroissance de la mémoire, chaque table de la base d'analyse existe pour la rendre testable au lieu de la laisser à l'état de slogan. Et chaque limite rappelée dans ce texte existe pour ne pas tricher avec elle : un comportement spectaculaire à l'écran ne répond pas à la question si je ne peux pas dire quelles règles locales l'ont produit, ni le reproduire.
 

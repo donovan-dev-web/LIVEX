@@ -1,6 +1,6 @@
 # Chapitre 3. Décomposer la question, terme à terme
 
-**Question : un environnement virtuel régi par des lois fondamentales peut-il abriter des entités autonomes qui produisent des comportements et des structures non programmés ?**
+**Question : peut-on construire un environnement virtuel régi par des lois fondamentales, au sein duquel des entités autonomes peuvent produire des comportements et des structures qui n'ont pas été explicitement programmés ?**
 
 Ce chapitre prend la question au mot, littéralement. Chaque terme est défini, situé dans son histoire, traduit en exigences testables, puis confronté à ce qui est réellement mis en place. C'est le contrat de lecture de tout le texte : quand il dira « émergence », « autonome » ou « lois », le lecteur saura quelle promesse exacte est tenue, et laquelle ne l'est pas.
 
@@ -34,7 +34,7 @@ utilité = (bénéfice − coût − risque) × confiance × personnalité + urg
 
 avec un bonus d'alignement quand l'action sert l'objectif courant, et une urgence qui croît avec le niveau du besoin, majorée lorsque l'objectif vieillit ou devient critique. Le tout sans tirage : la décision est donc rejouable.
 
-Un mot sur ce que « sans commande externe » veut dire exactement, parce que la triche est facile ici. Piloter les entités par une règle qui décide à leur place serait un script déguisé : « quand la faim dépasse un seuil, va manger » produit un monde où la faim déclenche l'action, et où la personnalité, le risque et les autres besoins ne pèsent rien. LIVEX évite cette triche par une exigence précise : le seuil ne déclenche pas une action, il génère un objectif. L'objectif entre en concurrence avec les autres par sa priorité, et c'est l'utilité qui tranche entre les actions candidates. Une entité affamée peut donc, selon ses autres objectifs, son risque et sa personnalité, choisir de ne pas manger tout de suite. La commande est remplacée par une préférence, la préférence par un score, et le score par une décision.
+Un mot sur ce que « sans commande externe » veut dire exactement, parce que la triche est facile ici. Commander les entités par une règle qui décide à leur place serait un script déguisé : « quand la faim dépasse un seuil, va manger » produit un monde où la faim déclenche l'action, et où la personnalité, le risque et les autres besoins ne pèsent rien. LIVEX évite cette triche par une exigence précise : le seuil ne déclenche pas une action, il génère un objectif. L'objectif entre en concurrence avec les autres par sa priorité, et c'est l'utilité qui tranche entre les actions candidates. Une entité affamée peut donc, selon ses autres objectifs, son risque et sa personnalité, choisir de ne pas manger tout de suite. La commande est remplacée par une préférence, la préférence par un score, et le score par une décision.
 
 Ce qui est construit : des trajectoires singulières produites par des règles communes, tracées dans des enregistrements de décision. Ce qui ne l'est pas : l'apprentissage, le langage naturel et la conscience. Ces trois éléments ne sont jamais affirmés, et une phrase qui les suggérerait serait une faute.
 

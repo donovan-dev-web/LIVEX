@@ -2,7 +2,7 @@
 
 **Objet** : les règles d'écriture de la prochaine édition du livre. Cette charte est faite pour être suivie par quelqu'un d'autre que son auteur.
 **Portée** : tous les fichiers du livre (liminaires, chapitres, annexes). Elle ne s'applique pas à la documentation du dépôt, qui a ses propres conventions.
-**Version** : 1.1, 12 décembre 2026.
+**Version** : 1.2, 12 décembre 2026. La version 1.2 rétablit la forme citée de la question directrice et interdit deux mots de méthode (R21 bis et R22 bis).
 **Statut** : validée par Donovan le 12 décembre 2026. Les trois questions du § 16 y sont devenues des décisions, et la rédaction est ouverte.
 **Ce qu'elle ne fait pas** : elle ne décide pas du contenu du livre. Elle décide de la voix, du cadre et de la forme.
 
@@ -183,12 +183,32 @@ Il ne reste toléré que dans un sens strictement impersonnel, et il vaut mieux 
 | :-- | :-- |
 | La calibration a supprimé la dégradation. | On a supprimé la dégradation, puis on a mesuré. |
 
+**Exception unique, décidée par le propriétaire le 12 décembre 2026.** La question directrice garde sa forme citée, mot pour mot : « Peut-on construire un environnement virtuel régi par des lois fondamentales, au sein duquel des entités autonomes peuvent produire des comportements et des structures qui n'ont pas été explicitement programmés ? » Son « peut-on » et son « au sein duquel » font partie de la citation. Ils ne se réécrivent jamais, pas même pour retirer un « on ». Toute autre occurrence reste soumise à R20 et à R21.
+
 ### R22. « le livre » ne parle pas de lui-même
 Le livre ne se met pas en scène comme un personnage. Depuis le 12 décembre 2026, la règle est étendue : « le livre » n'est jamais le sujet d'une phrase (§ 16, Q1). Un renvoi interne se fait par le numéro du chapitre, de la section ou de l'annexe.
 
 | Juste | Faux |
 | :-- | :-- |
 | Cette mesure appelle une réserve : elle porte sur un profil. | Le livre insiste ici, et ne cache pas ce point. |
+
+### R21 bis. « arbitrage » ne décrit pas ce que fait une entité
+
+Le mot est interdit pour décrire une décision d'entité. Un arbitrage suppose un arbitre, donc un contrôleur qui tranche à la place du monde. Ce projet n'a pas de contrôleur : l'entité évalue des actions candidates, pèse leurs scores et choisit selon l'état du monde et ses croyances. J'écris ce qui se passe.
+
+| Juste | Faux |
+| :-- | :-- |
+| L'entité pèse les actions candidates et choisit la mieux notée. | L'entité arbitre entre deux objectifs. |
+| La cohésion entre dans le calcul du lien. | La cohésion entre dans l'arbitrage du lien. |
+
+### R22 bis. « pilotage » ne décrit pas ce que fait une entité
+
+Même raison, même interdit. Le pilotage suppose un pilote qui commande. Une entité n'est pas pilotée : elle décide. Le mot reste permis pour la conduite d'une session, d'un run ou d'un paquet, jamais pour une entité.
+
+| Juste | Faux |
+| :-- | :-- |
+| Le Launcher contrôle la session : démarrer, suspendre, arrêter. | Le Launcher pilote les agents. |
+| L'entité choisit son action. | L'entité est pilotée par sa faim. |
 
 ### R23. « vous » sert au contrat de lecture, deux fois au plus
 Une adresse directe au moment de poser une attente ou de la clore. Pas ailleurs.
@@ -696,7 +716,7 @@ Le 12 décembre 2026, Donovan a tranché les trois questions que la charte laiss
 
 **Raison du propriétaire.** C'est sa voix, et il assume ce qu'elle dit. Un livre écrit à plusieurs voix ne dit plus qui a décidé quoi.
 
-**Conséquence dans le texte.** R18 s'applique au « je », sans exception : plus de « nous » (R20), plus de « on » (R21), plus de « le livre » comme sujet (R22). Les 44 chapitres repris de l'édition 1 passent par une reprise de voix, chapitre par chapitre, avant d'entrer dans l'édition 2.
+**Conséquence dans le texte.** La question directrice garde sa forme d'origine, citée mot pour mot, « peut-on » compris (R21, exception). R18 s'applique au « je », sans exception : plus de « nous » (R20), plus de « on » (R21), plus de « le livre » comme sujet (R22). Les 44 chapitres repris de l'édition 1 passent par une reprise de voix, chapitre par chapitre, avant d'entrer dans l'édition 2.
 
 ### Q2. L'absence de résultat s'annonce à la fin, au chapitre des résultats
 

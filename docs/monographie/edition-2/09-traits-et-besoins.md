@@ -14,7 +14,7 @@ Une entité porte huit traits, chacun étant un nombre réel, fixe pour sa vie s
 | Curiosité | favorise l'exploration |
 | Sociabilité | favorise les actions sociales |
 | Avidité | favorise la collecte et le stock |
-| Pessimisme | déclaré et hérité, pas encore lu par la décision |
+| Pessimisme | déclaré et hérité, lu par aucune formule |
 | Agressivité | détermine les dégâts d'une attaque |
 | Force | déclaré et hérité, pas encore lu par la décision |
 | Vitesse | longueur du pas de déplacement |
@@ -33,7 +33,7 @@ Ce tirage porte plus loin qu'il n'en a l'air. Deux agents placés dans une situa
 
 ## 9.2 Deux traits qui ne décident rien
 
-Deux traits, le pessimisme et la force, sont déclarés, transmis à la naissance et jamais lus par une formule de décision. Leur seul effet est indirect : ils pèsent dans la moyenne des traits, donc dans la mesure de diversité.
+Deux traits, le pessimisme et la force, sont déclarés, transmis à la naissance et lus par aucune formule de décision. Le pessimisme n'est lu nulle part dans le moteur : il n'existe qu'à titre de valeur par défaut dans la configuration des agents (`syne/Simulation.Core/Configuration/AgentSettings.cs`, ligne 19). La force est lue dans le jeu de traits et recopiée dans les facteurs d'utilité (`syne/Simulation.Core/Cognition/UtilityEvaluator.cs`, lignes 26 et 41), mais aucune formule ne lit cette propriété : le modulateur de personnalité ne consulte que l'avidité, la curiosité, la sociabilité et la bravoure (`UtilityEvaluator.cs`, lignes 224 à 241). Leur seul effet est donc indirect : ils pèsent dans la moyenne des traits, donc dans la mesure de diversité.
 
 Il serait tentant de les présenter comme des mécanismes, par exemple « la force résiste aux coups » ou « le pessimisme majore le risque perçu ». Ce serait faux. Un trait sans formule n'influence rien, et le décrire comme actif serait exactement le genre d'affirmation que la charte de ce texte interdit. Ces deux emplacements existent pour que l'héritage et les fichiers de configuration soient complets, et pour qu'une version ultérieure puisse les brancher sans changer le format. En attendant, je les nomme comme réservés.
 
@@ -111,6 +111,6 @@ Ce chapitre a montré comment le projet fabrique de l'irréductibilité individu
 ## 9.9 Ce que ce chapitre ne permet pas encore de conclure
 
 - Rien n'établit que huit traits suffisent, ni que cette liste soit la bonne. C'est un choix de modélisation minimal, révisable.
-- Deux traits sont déclarés et transmis mais non lus par la décision : leur influence actuelle est indirecte, et je ne leur prête aucune autre vertu.
+- Deux traits sont déclarés et transmis mais lus par aucune formule : le pessimisme n'est lu nulle part, la force est recopiée dans les facteurs sans qu'aucune formule ne consulte la propriété (`UtilityEvaluator.cs`, lignes 26, 41 et 224 à 241). Leur influence actuelle est indirecte, et je ne leur prête aucune autre vertu.
 - Les valeurs par défaut des traits sont neutres et ne sont pas calibrées : aucune campagne n'a établi qu'une population neutre vaut mieux qu'une population dispersée.
 - L'héritage n'a pas été observé sur des générations longues. La dérive de la variance des traits dans le temps reste à mesurer.
