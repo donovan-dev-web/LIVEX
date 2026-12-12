@@ -82,6 +82,49 @@ public sealed class DeferredActionDispatchTests
         Assert.Equal(0, craft.Resolved);
     }
 
+    [Fact]
+    public void AConcurrentMoveDoesNotReplaceAPendingMacroAction()
+    {
+        // REV-56, voie A : pendant qu'une étape de macro-actions est en attente (80 ticks pour
+        // la pierre), le write-back de SYNE émet un `Aller` vers une autre cible. Ce `Aller`
+        // démarre son ordre de déplacement dans son handler, donc il est refusé avant, sinon
+        // l'agent quitte le bloc et la résolution du `Miner` échoue hors portée.
+        var mine = new DeferredHandler("Miner");
+        var move = new DeferredHandler("Aller");
+        var host = CreateHost(mine, move);
+        using var payload = JsonDocument.Parse("""{"target":{"x":1,"y":2,"z":3}}""");
+        host.Step(new TickRequest(
+            Protocol,
+            0,
+            [new CommandEnvelope(Protocol, 0, "macro:42:0:Miner", 42, "Miner", payload.RootElement.Clone())]));
+
+        var refused = host.Step(new TickRequest(
+            Protocol,
+            1,
+            [new CommandEnvelope(Protocol, 1, "syne:1:42:Aller", 42, "Aller", payload.RootElement.Clone())]));
+        var failure = Assert.Single(refused.Events);
+        Assert.Equal("action_failed", failure.Kind);
+        Assert.Equal("syne:1:42:Aller", CommandId(failure));
+        Assert.Equal("macro_in_flight", Reason(failure));
+        Assert.Equal(0, move.Scheduled);
+        Assert.Equal(1, mine.Scheduled);
+
+        // La macro reste en vol et se résout à son échéance prévue.
+        var completed = host.Step(new TickRequest(Protocol, 2, []));
+        Assert.Contains(completed.Events, entry =>
+            entry.Kind == "action_completed" && CommandId(entry) == "macro:42:0:Miner");
+        Assert.Equal(1, mine.Resolved);
+
+        // Une fois la macro résolue, le `Aller` suivant passe : la garde ne dure pas.
+        var accepted = host.Step(new TickRequest(
+            Protocol,
+            3,
+            [new CommandEnvelope(Protocol, 3, "syne:3:42:Aller", 42, "Aller", payload.RootElement.Clone())]));
+        Assert.Contains(accepted.Events, entry =>
+            entry.Kind == "action_started" && CommandId(entry) == "syne:3:42:Aller");
+        Assert.Equal(1, move.Scheduled);
+    }
+
     private static OrderedWorldHost CreateHost(params IWorldCommandHandler[] handlers) =>
         new(Enum.GetValues<WorldTickPhase>()
             .Select(phase => (IWorldTickPhaseHandler)(phase == WorldTickPhase.StartOrCancelActions
@@ -91,6 +134,11 @@ public sealed class DeferredActionDispatchTests
     private static string? CommandId(EventEnvelope entry) =>
         entry.Payload.TryGetProperty("commandId", out var commandId)
             ? commandId.GetString()
+            : null;
+
+    private static string? Reason(EventEnvelope entry) =>
+        entry.Payload.TryGetProperty("reason", out var reason)
+            ? reason.GetString()
             : null;
 
     private sealed class NoOpPhase(WorldTickPhase phase) : IWorldTickPhaseHandler

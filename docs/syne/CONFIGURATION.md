@@ -393,6 +393,8 @@ Exemple (extrait) :
 
 Validation §6 : `world.obstacleLayout` rejeté si `world.obstacles` est `false` ; par entrée `id` non vide, `radius` > 0, `x`/`y` dans le monde. Le layout est **déclaré, pas généré** : la pose ne consomme aucun tirage de PRNG (SYNE-071), donc `random.seed` ne change pas le relief — deux seeds partagent la même carte d'obstacles. Faire varier les obstacles par seed demanderait une clé de configuration dédiée et un générateur, qui n'existent pas en V0.1. Mutations dynamiques (`AddObstacle`, `PlaceConstruction`/`RemoveConstruction`) validées à l'exécution (bornes + id unique) — la **mécanique agentique** d'une construction (qui, coût en bois/minéraux, durée) reste **ouverte** (décision n°20, §2.20).
 
+**Inertie en monde externe (décision du propriétaire du 12 décembre 2026, REV-45).** Depuis SYNE-220 étape 3c, la géométrie du monde appartient à PRISM. En mode couplé, `world.obstacles` et `world.obstacleLayout` sont **lus et validés mais ne posent aucun obstacle dans SYNE** : `PrismWorldAdapter.Obstacles` rend une liste vide, `snapshot.obstacles[]` reste `[]`, et le launcher lit les obstacles de la description de monde de PRISM. PRISM reste la seule autorité en V2 : **aucun flux PRISM → SYNE n'existe**, et il n'en existera pas sans expérience qui le justifie. Un avertissement au chargement quand `world.obstacles` est vrai en monde externe est **reporté à la phase de nettoyage** (`SimulationOptionsValidator` ne rend que des erreurs, un canal d'avertissement serait un ajout d'API). Détail : [`../reviews/REV-45-OBSTACLES-2026-12-11.md`](../reviews/REV-45-OBSTACLES-2026-12-11.md) §6.
+
 ### 6.9 Clés d'environnement — cycle de saisons (SYNE-072)
 
 | Clé | Défaut | Décision | Rôle |

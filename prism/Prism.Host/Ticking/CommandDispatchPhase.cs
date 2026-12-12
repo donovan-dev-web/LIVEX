@@ -157,14 +157,22 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
                 }
             }
 
-            var result = _idempotencyWindow.ExecuteOnce(
-                command,
-                () => _handlers.TryGetValue(command.Kind, out var handler)
-                    ? handler.ValidatePayload(command.Payload, out _)
-                        ? handler.Execute(command, context)
-                        : CommandExecutionResult.Failure("invalid_payload")
-                    : CommandExecutionResult.Failure("unknown_command"),
-                CreateFingerprint);
+            // REV-56, voie A (12 décembre 2026) : une macro-actions en vol n'est pas délogée
+            // par un `Aller` concurrent du write-back de SYNE. Le refus se fait ici, avant le
+            // handler, parce que `Aller` démarre son ordre de déplacement dans `Execute` :
+            // refuser seulement l'écrasement dans `Schedule` laissait l'agent partir, et la
+            // résolution du `Miner` tombait alors hors portée. La commande est refusée
+            // (`macro_in_flight`), pas mise en attente : aucune file ni état de plus.
+            var result = command.Kind == "Aller" && HasPendingMacroAction(command.AgentId)
+                ? CommandExecutionResult.Failure("macro_in_flight")
+                : _idempotencyWindow.ExecuteOnce(
+                    command,
+                    () => _handlers.TryGetValue(command.Kind, out var handler)
+                        ? handler.ValidatePayload(command.Payload, out _)
+                            ? handler.Execute(command, context)
+                            : CommandExecutionResult.Failure("invalid_payload")
+                        : CommandExecutionResult.Failure("unknown_command"),
+                    CreateFingerprint);
             if (cancelled && !result.Succeeded && result.ErrorCode == "nothing_to_cancel")
             {
                 result = CommandExecutionResult.Success(JsonSerializer.SerializeToElement(
@@ -251,6 +259,14 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
 
         return true;
     }
+
+    /// <summary>
+    /// Vrai quand l'action différée en attente de cet agent est une étape de macro-actions
+    /// (`macro:&lt;agent&gt;:&lt;tick&gt;:&lt;kind&gt;`, planifiée par <see cref="MacroActionTickPhase"/>).
+    /// </summary>
+    private bool HasPendingMacroAction(ulong agentId) =>
+        _pending.TryGetValue(agentId, out var pending) &&
+        pending.CommandId.StartsWith("macro:", StringComparison.Ordinal);
 
     private void ResolveDueActions(WorldTickContext context)
     {
