@@ -756,6 +756,26 @@ public sealed class StubFacade : IOrchestrationFacade
     public Task<string?> ToggleComponentAsync(string componentId, bool start) => Task.FromResult<string?>(null);
 
     /// <inheritdoc />
+    public Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond) =>
+        Task.FromResult(new PrismEngineStart("hôte PRISM arrêté dans la maquette", null, null, null));
+
+    /// <inheritdoc />
+    public Task<PrismEngineStart> StartPrismViewerSessionAsync(string? restoreCheckpointId, double ticksPerSecond) =>
+        Task.FromResult(new PrismEngineStart("session viewer non démarrée dans la maquette", null, null, null));
+
+    /// <inheritdoc />
+    public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
+
+    /// <inheritdoc />
+    public Task<string?> SetPrismSpeedAsync(double ticksPerSecond) => Task.FromResult<string?>(null);
+
+    /// <inheritdoc />
+    public Task<string?> SavePrismCheckpointAsync(string checkpointId) => Task.FromResult<string?>(null);
+
+    /// <inheritdoc />
+    public Task StopPrismSessionAsync() => Task.CompletedTask;
+
+    /// <inheritdoc />
     public ResourceSnapshot SampleResources() => new(42, 28, 31);
 
     /// <inheritdoc />

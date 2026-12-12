@@ -1013,6 +1013,11 @@ public sealed class PrismHostRuntime : IWorldHost
                 snapshotTick,
                 _construction,
                 _agentLifecycle);
+        // Un viewer qui se branche au milieu d'un run doit voir les agents déjà
+        // incarnés : sans eux dans cet instantané, il affiche « AGENTS: 0 » jusqu'à
+        // la prochaine révision du cycle de vie, qui peut n'arriver jamais.
+        var agents = _agentLifecycle?.SnapshotAgents() ?? [];
+        var groundItems = _agentLifecycle?.SnapshotGroundItems() ?? [];
         return JsonSerializer.SerializeToElement(
             new
             {
@@ -1022,6 +1027,8 @@ public sealed class PrismHostRuntime : IWorldHost
                 status.ContentHash,
                 status.Error,
                 world,
+                agents,
+                groundItems,
             },
             ProtocolJson.Options);
     }

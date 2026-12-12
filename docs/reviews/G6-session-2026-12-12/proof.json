@@ -1,0 +1,89 @@
+{
+  "kind": "g6-viewer-session",
+  "startedAt": "2026-12-12T12:03:58+00:00",
+  "gitCommit": "3bb9c8ebbfaa4528c033cf51e54114458a26a216",
+  "contentDir": "prism/content/minimal",
+  "contentHash": "603EBB241CDED4271F72507563708A5036EC1343E29CC61B0F3C8510B16EE9E1",
+  "seed": 7,
+  "agents": 100,
+  "plannedTicks": 6000,
+  "ticksPerSecond": 20.0,
+  "durationTargetSeconds": 300.0,
+  "controls": {
+    "controlPort": 50812,
+    "readPort": 50813
+  },
+  "commands": {
+    "host": "dotnet D:\\LIVEX\\prism\\Prism.Host\\bin\\Release\\net10.0\\prism-host.dll --control-port 50812 --read-port 50813 --work-dir D:\\LIVEX\\docs\\reviews\\G6-session-2026-12-12\\work\\host --log-dir D:\\LIVEX\\docs\\reviews\\G6-session-2026-12-12\\logs --instance-id g6-session --correlation-id g6-viewer-session",
+    "driver": "dotnet D:\\LIVEX\\syne\\Simulation.Console\\bin\\Release\\net10.0\\Simulation.Console.dll --prism-url http://127.0.0.1:50812 --prism-agents 100 --prism-ticks 6000 --prism-seed 7 --prism-content-hash 603EBB241CDED4271F72507563708A5036EC1343E29CC61B0F3C8510B16EE9E1 --prism-content-dir D:\\LIVEX\\prism\\content\\minimal --prism-ticks-per-second 20.0 --production stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace",
+    "viewer": "dotnet D:\\LIVEX\\prism\\Prism.Viewer\\bin\\Release\\net10.0\\Prism.Viewer.dll --connect ws://127.0.0.1:50813/data/read"
+  },
+  "captures": [
+    {
+      "file": "capture-01-tick-00215.png",
+      "command": "dotnet D:\\LIVEX\\prism\\Prism.Viewer\\bin\\Release\\net10.0\\Prism.Viewer.dll --connect ws://127.0.0.1:50813/data/read --screenshot D:\\LIVEX\\docs\\reviews\\G6-session-2026-12-12\\.capture-1.png --screenshot-frames 300 --screenshot-when-tick 170",
+      "takenAt": "2026-12-12T12:05:07+00:00",
+      "seconds": 9.81,
+      "width": 1280,
+      "height": 800,
+      "bytes": 1322563,
+      "sha256": "d2d55ac75adea1a866344b5e2eda9259024bae87b64b9742e7565f5fd3d09154",
+      "stdout": "PRISM viewer screenshot written to D:\\LIVEX\\docs\\reviews\\G6-session-2026-12-12\\.capture-1.png",
+      "tickRequestedAt": 170,
+      "tick": 215
+    },
+    {
+      "file": "capture-02-tick-03209.png",
+      "command": "dotnet D:\\LIVEX\\prism\\Prism.Viewer\\bin\\Release\\net10.0\\Prism.Viewer.dll --connect ws://127.0.0.1:50813/data/read --screenshot D:\\LIVEX\\docs\\reviews\\G6-session-2026-12-12\\.capture-2.png --screenshot-frames 300 --screenshot-when-tick 3102",
+      "takenAt": "2026-12-12T12:08:58+00:00",
+      "seconds": 8.77,
+      "width": 1280,
+      "height": 800,
+      "bytes": 1321714,
+      "sha256": "e530a30e13d76444726bbaec035d43850efb2bdf5e52876be6465a86303f9ea2",
+      "stdout": "PRISM viewer screenshot written to D:\\LIVEX\\docs\\reviews\\G6-session-2026-12-12\\.capture-2.png",
+      "tickRequestedAt": 3102,
+      "tick": 3209
+    },
+    {
+      "file": "capture-03-tick-05969.png",
+      "command": "dotnet D:\\LIVEX\\prism\\Prism.Viewer\\bin\\Release\\net10.0\\Prism.Viewer.dll --connect ws://127.0.0.1:50813/data/read --screenshot D:\\LIVEX\\docs\\reviews\\G6-session-2026-12-12\\.capture-3.png --screenshot-frames 300 --screenshot-when-tick 5930",
+      "takenAt": "2026-12-12T12:15:01+00:00",
+      "seconds": 8.84,
+      "width": 1280,
+      "height": 800,
+      "bytes": 1321427,
+      "sha256": "4151142378fc4e5b1296919e8722b55880ce54358ab4f65f8f38dc2e48e6c9e1",
+      "stdout": "PRISM viewer screenshot written to D:\\LIVEX\\docs\\reviews\\G6-session-2026-12-12\\.capture-3.png",
+      "tickRequestedAt": 5930,
+      "tick": 5969
+    }
+  ],
+  "errors": [],
+  "driver": {
+    "exitCode": 0,
+    "ticksOk": "6000/6000 ticks OK",
+    "fingerprint": "c81aa20f772b156c",
+    "coupling": "couplage effectif : 600000 observation(s) positionn�e(s), 67988 d�placement(s), 100/100 esprit(s).",
+    "stderrTail": ""
+  },
+  "finalTick": 5999,
+  "hostStatus": {
+    "state": "stopped",
+    "lastCompletedTick": 5999,
+    "seed": 7,
+    "contentHash": "603EBB241CDED4271F72507563708A5036EC1343E29CC61B0F3C8510B16EE9E1",
+    "error": null
+  },
+  "driverExitCode": 0,
+  "viewer": {
+    "pid": 8888,
+    "startedAt": "2026-12-12T12:04:23+00:00",
+    "stoppedAt": "2026-12-12T12:15:12+00:00",
+    "exitCode": 1,
+    "stderrTail": "",
+    "wallSeconds": 649.5
+  },
+  "finishedAt": "2026-12-12T12:15:12+00:00",
+  "leftoverProcesses": []
+}

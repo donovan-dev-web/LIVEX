@@ -35,6 +35,7 @@ if (options.ShowHelp)
     Console.WriteLine("  --benchmark-output <file>  Benchmark JSON output (default: B8-viewer.json)");
     Console.WriteLine("  --screenshot <file>  Capture one frame to a PNG file, then exit");
     Console.WriteLine("  --screenshot-frames <n>  Frames rendered before the capture (default: 3)");
+    Console.WriteLine("  --screenshot-when-tick <n>  Capture once the live stream reached this tick (instead of a frame count)");
     Console.WriteLine("  --assets <dir>  Assets directory (default: assets/ next to the viewer)");
     Console.WriteLine("  --help           Show this help");
     Console.WriteLine("Mouse: left drag orbits, right/middle drag pans, wheel zooms, F12 captures");
@@ -233,6 +234,7 @@ internal sealed record ViewerOptions(
     string? BenchmarkOutput,
     string? ScreenshotPath,
     int ScreenshotFrames,
+    long? ScreenshotTick,
     string? AssetsDirectory,
     int? ControlPort,
     string? InstanceId)
@@ -260,6 +262,7 @@ internal sealed record ViewerOptions(
         string? benchmarkOutput = null;
         string? screenshotPath = null;
         var screenshotFrames = 3;
+        long? screenshotTick = null;
         string? assetsDirectory = null;
         int? controlPort = null;
         string? instanceId = null;
@@ -367,6 +370,12 @@ internal sealed record ViewerOptions(
                     screenshotFrames = parsedShotFrames;
                     index++;
                     break;
+                case "--screenshot-when-tick" when index + 1 < args.Length &&
+                                                   long.TryParse(args[index + 1], out var parsedShotTick) &&
+                                                   parsedShotTick >= 0:
+                    screenshotTick = parsedShotTick;
+                    index++;
+                    break;
                 case "--assets" when index + 1 < args.Length:
                     assetsDirectory = args[index + 1];
                     index++;
@@ -431,6 +440,12 @@ internal sealed record ViewerOptions(
                 "Screenshot frames must be positive.");
         }
 
+        if (screenshotTick is not null && screenshotPath is null)
+        {
+            throw new ArgumentException(
+                "--screenshot-when-tick requires --screenshot <file>.");
+        }
+
         var sources = (connectUrl is null ? 0 : 1) + (embedded ? 1 : 0) + (replayPath is null ? 0 : 1);
         if (sources > 1)
         {
@@ -460,6 +475,7 @@ internal sealed record ViewerOptions(
             benchmarkOutput,
             screenshotPath,
             screenshotFrames,
+            screenshotTick,
             assetsDirectory,
             controlPort,
             instanceId);
@@ -523,6 +539,7 @@ internal sealed class ViewerWindow
     private float _pendingZoom;
     private string? _screenshotPath;
     private int _screenshotAfterFrames;
+    private long? _screenshotTick;
     private int _frameIndex;
     private bool _screenshotKeyDown;
     private long _tick;
@@ -573,10 +590,14 @@ internal sealed class ViewerWindow
         _heatmap = new ViewerMovementHeatmap(world.Width, world.Height);
         _cutZ = options.CutZ ?? MaximumCutZ;
         _cutEnabled = options.CutZ is not null;
+        // La cible se pose sur la surface du centre du monde, pas a une altitude fixe :
+        // sur un monde de 256 x 256, un point vise a z = 30 tombe sous le relief et la
+        // camera s'ouvre dans la roche, face a une paroi.
+        var centreSurface = world.GetSurfaceColumn(world.Width / 2, world.Height / 2);
         _camera = ViewerCamera.LookAt(
-            new Vector3(world.Width / 2f, world.Height / 2f, 30f),
+            new Vector3(world.Width / 2f, world.Height / 2f, centreSurface.SurfaceZ + 6f),
             MathF.PI / 4,
-            -0.55f,
+            -1f,
             Math.Max(world.Width, world.Height) * 1.15f);
         _session.Store.ReplaceAgents(previewAgents, options.StartTick);
         _selectedAgentIndex = previewAgents.Length == 0 ? -1 : 0;
@@ -607,6 +628,7 @@ internal sealed class ViewerWindow
 
         _screenshotPath = _options.ScreenshotPath;
         _screenshotAfterFrames = _options.ScreenshotFrames;
+        _screenshotTick = _options.ScreenshotTick;
         _program = CreateProgram(_gl);
         _viewProjectionLocation = _gl.GetUniformLocation(_program, "uViewProjection");
         _lightTintLocation = _gl.GetUniformLocation(_program, "uLightTint");
@@ -1287,8 +1309,13 @@ internal sealed class ViewerWindow
             _gl.Enable(EnableCap.DepthTest);
         }
 
+        // Deux conditions, pas une alternative : le nombre d'images rendues laisse le
+        // temps de mailler le terrain (le maillage est incrémental, quatre régions par
+        // image), et le tick visé garantit que le flux live a réellement avancé. Trois
+        // images ne laissent ni l'un ni l'autre se produire.
         if (_screenshotPath is { } screenshotPath &&
-            _frameIndex >= _screenshotAfterFrames)
+            _frameIndex >= _screenshotAfterFrames &&
+            (_screenshotTick is not { } screenshotTick || _tick >= screenshotTick))
         {
             _screenshotPath = null;
             CaptureScreenshot(screenshotPath);
