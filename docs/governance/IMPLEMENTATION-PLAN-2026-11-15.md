@@ -4,6 +4,7 @@
 **Statut** : [PLAN ACTIF — IMPLÉMENTATION PRIORITAIRE ; RAPPORTS, CALIBRAGE ET ABLATIONS REPORTÉS]
 **Date** : 15 novembre 2026
 **Comptes de tests** : aucune valeur ici, la source unique est [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. Les valeurs citées plus bas dans le corps sont datées et ne valent que pour leur date.
+**Statut des portes** : il vit dans [`PORTES-G0-G8.md`](PORTES-G0-G8.md), seule autorité. Ce plan ne prononce pas de statut de porte ; il date des travaux.
 **Portée** : ce plan ordonne **ce qui reste à implémenter** pour que la pile V2 soit complète. Il ne planifie ni le calibrage, ni les ablations, ni le rapport expérimental : sur décision du propriétaire, ces travaux viennent **après** l'implémentation de tous les composants.
 
 ---
@@ -21,7 +22,7 @@ Deux conséquences :
 
 | Composant | Suites | État fonctionnel |
 | :-- | :-- | :-- |
-| PRISM V2 | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | P0–P11 livrées ; hôte, contrat `1.0.0`, persistance, bots, chaînes, viewer complet ; **G2 franchie le 29 novembre 2026** (lot L5) ; **L6 mesuré et PRISM-143 retiré comme levier de G1** (G1 reste ouverte) |
+| PRISM V2 | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | P0–P11 livrées ; hôte, contrat `1.0.0`, persistance, bots, chaînes, viewer complet. Statut des portes : registre [`PORTES-G0-G8.md`](PORTES-G0-G8.md) |
 | SYNE | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | `0.18.0`, contrat d'observabilité `0.6.0`, monde extrait, R3 reproductible |
 | ECHOS | **419 + 14 ignorés** | API et analyse V1 ; **ingestion PRISM de production** (`POST /ingest/prism`), analyse et comparaison de runs livrés |
 | Launcher | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | Orchestration V1 ; manifeste PRISM V2 accepté, modes **Hôte**/**Viewer** et plan de contrôle opérationnels, `--check` 5/5 |
@@ -29,7 +30,7 @@ Deux conséquences :
 | `syne-mock` | **51 + 2 ignorés** | Outil de test historique, hors produit livré |
 | **Total projet** | voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | 4 cas Launcher dynamiques (`LIVEX_SYNE_PUBLISHED_ROOT` absent) ; total actualisé le 29 novembre 2026 par les 3 tests du lot L5 puis les 11 tests du lot L6 (autres suites non réexécutées, comptées au 15/11) |
 
-Portes : G0, **G2 (franchie le 29 novembre 2026)**, G3, G4, G5 franchies ; G1 ouverte et **non bloquante** ; G6 ouverte ; G7/G8 reportées.
+Portes : voir le registre [`PORTES-G0-G8.md`](PORTES-G0-G8.md). Le plan ne donne aucun statut de porte.
 
 ## 3. Lots d'implémentation, dans l'ordre
 
@@ -68,13 +69,13 @@ L'ordre suit les dépendances réelles : l'observabilité avant la présentation
 - La matrice CI Windows/Linux existe déjà : la comparaison interplateforme est structurelle, il manque le hash v2 et sa trace.
 - **Composants** : PRISM, CI. **Taille** : S.
 - **Sortie** : G2 franchie, hash v2 cité dans le rapport et dans les tests.
-- *(Réalisé le 29/11 : `WorldV2FingerprintTests` épingle les empreintes `WorldGenVersion 2` du pack minimal livré sur les graines 12345, 424242 et 999, avec reproductibilité intra-build et jouabilité (`Attempt = 0`, site d'apparition dès la première tentative). Rapport daté [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md). PRISM **528/528** (Content 51 → 54). La comparaison Windows/Linux reste portée par la matrice CI `prism-dotnet` ; la mesure locale n'a été produite que sous Windows, ce qui est déclaré dans le rapport.)*
+- *(Réalisé le 29/11 : `WorldV2FingerprintTests` épingle les empreintes `WorldGenVersion 2` du pack minimal livré sur les graines 12345, 424242 et 999, avec reproductibilité intra-build et jouabilité (`Attempt = 0`, site d'apparition dès la première tentative). Rapport daté [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md). Tests PRISM : voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. La comparaison Windows/Linux reste portée par la matrice CI `prism-dotnet` ; la mesure locale n'a été produite que sous Windows, ce qui est déclaré dans le rapport.)*
 
 ### L6 — Performance de l'hôte et G1 (PRISM-143, puis PRISM-140/141)
 
 - Activer et mesurer les champs de distance BFS par classe (`PRISM_DISTANCE_FIELDS=1`) : ils suppriment les recherches rejouées qui échouent, coût indépendant du nombre d'agents.
 - Critère fixé d'avance : `ApplyWrites` ≤ 90 ms à 1 000 agents, sans changer les empreintes de trajectoire.
-- *(Mesuré le 29/11, décision rendue : le critère n'est pas atteint — le champ complet coûte ≈ 36 ms par classe et cinq classes épuiseraient le budget ; à 100 agents le guidage coûte +17,6 % (erreur-type 27,7 %, non concluant) et à 1 000 agents l'écart (−3,4 %) est dans le bruit. Le profil du jour déplace le goulot hors du pathfinding (perception 278 ms, macros 225 ms, pathfinding 202 ms sur 1 116 ms). Le code du champ de guidage reste livré derrière `PRISM_DISTANCE_FIELDS=movement`, désactivé par défaut ; ADR-015 passe en `[Superseded]`. PRISM 528 → **539** (11 tests). Rapport : [`../prism/L6-REPORT.md`](../prism/L6-REPORT.md). Le lot se poursuit par **un nouveau profil G1** visant perception, macros et les phases restantes, et non par la navigation.)*
+- *(Mesuré le 29/11, décision rendue : le critère n'est pas atteint — le champ complet coûte ≈ 36 ms par classe et cinq classes épuiseraient le budget ; à 100 agents le guidage coûte +17,6 % (erreur-type 27,7 %, non concluant) et à 1 000 agents l'écart (−3,4 %) est dans le bruit. Le profil du jour déplace le goulot hors du pathfinding (perception 278 ms, macros 225 ms, pathfinding 202 ms sur 1 116 ms). Le code du champ de guidage reste livré derrière `PRISM_DISTANCE_FIELDS=movement`, désactivé par défaut ; ADR-015 passe en `[Superseded]`. Tests PRISM : voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. Rapport : [`../prism/L6-REPORT.md`](../prism/L6-REPORT.md). Le lot se poursuit par **un nouveau profil G1** visant perception, macros et les phases restantes, et non par la navigation.)*
 - PRISM-140 (parallélisme par agent) et le reste de PRISM-141 (pools) restent **après** cette mesure, et seulement si elle ne suffit pas.
 - **Composants** : PRISM. **Taille** : M.
 - **Sortie** : décision documentée (ADR-015) et mesure avant/après ; G1 franchie ou écart documenté et accepté.
@@ -139,6 +140,6 @@ Un lot n'est clos que si :
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
-| 29 novembre 2026 | **L6 mesuré, PRISM-143 retiré comme levier de G1** : champ de guidage sur le graphe de mouvement livré et testé (11 tests), mesure avant/après aux deux tailles (100 agents : 552,2 → 649,3 ms ; 1 000 : 1 116,0 → 1 077,6 ms), critère `ApplyWrites` ≤ 90 ms non atteint (baseline 202,4 ms, champ ≈ 36 ms/classe), ADR-015 `[Superseded]`, mécanisme derrière un drapeau éteint, PRISM 528 → 539 ; G1 reste ouverte | Le propriétaire avait retenu « mouvement par classe encadré » sous condition de mesure : la mesure contredit l'hypothèse de coût de l'ADR et montre que le pathfinding ne pèse plus que 18 % du tick à 1 000 agents |
-| 29 novembre 2026 | **L5 clos, G2 franchie** : empreintes de monde `WorldGenVersion 2` épinglées sur trois graines (pack minimal livré) et rapport `G2-REPORT.md` daté ; PRISM 525 → 528 tests | La porte ne manquait pas de code mais de preuve versionnée : le monde du pack livré n'avait aucune empreinte, seules les configurations synthétiques en avaient |
+| 29 novembre 2026 | **L6 mesuré, PRISM-143 retiré comme levier de G1** : champ de guidage sur le graphe de mouvement livré et testé (11 tests), mesure avant/après aux deux tailles (100 agents : 552,2 → 649,3 ms ; 1 000 : 1 116,0 → 1 077,6 ms), critère `ApplyWrites` ≤ 90 ms non atteint (baseline 202,4 ms, champ ≈ 36 ms/classe), ADR-015 `[Superseded]`, mécanisme derrière un drapeau éteint, Tests PRISM : voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 ; G1 reste ouverte | Le propriétaire avait retenu « mouvement par classe encadré » sous condition de mesure : la mesure contredit l'hypothèse de coût de l'ADR et montre que le pathfinding ne pèse plus que 18 % du tick à 1 000 agents |
+| 29 novembre 2026 | **L5 clos, G2 franchie** : empreintes de monde `WorldGenVersion 2` épinglées sur trois graines (pack minimal livré) et rapport `G2-REPORT.md` daté ; Tests PRISM : voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 | La porte ne manquait pas de code mais de preuve versionnée : le monde du pack livré n'avait aucune empreinte, seules les configurations synthétiques en avaient |
 | 15 novembre 2026 | Création du plan d'implémentation | Résorber les liens morts des documents PRISM et ordonner le reste à faire sans mêler calibrage et rapports |

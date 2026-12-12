@@ -1,11 +1,23 @@
 # MODIFIER-LE-CODE — Recettes de modification
 
 **Composant** : LIVEX (général)
-**Statut** : [STABLE — RECETTES VÉRIFIÉES SUR LE DÉPÔT]
+**Statut** : [VÉRIFIÉ PARTIELLEMENT — CHEMINS VÉRIFIÉS, COMMANDES NON EXÉCUTÉES]
 **Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : [`ARCHITECTURE.md`](ARCHITECTURE.md), [`NAMING_CONVENTIONS.md`](NAMING_CONVENTIONS.md), [`syne/CONFIGURATION.md`](syne/CONFIGURATION.md), [`prism/CONFIGURATION.md`](prism/CONFIGURATION.md), [`prism/API_CONTRACTS.md`](prism/API_CONTRACTS.md)
 
 ---
+
+## Ce qui a été vérifié, et ce qui ne l'a pas été
+
+| Élément | État |
+| :-- | :-- |
+| Chemins de fichiers cités | **Vérifiés** sur le disque le 12 décembre 2026 |
+| Numéros de ligne cités | **Lus** dans le fichier, à cette date |
+| Projets de test cités | **Existants** sur le disque |
+| Commandes `dotnet test` et `pytest` | **Non exécutées** : aucune n'a été lancée pour écrire cette page |
+| Résultat d'un test après modification | **Inconnu** : c'est à toi de le constater |
+
+Une recette dit où regarder et dans quel ordre. Elle ne remplace pas l'exécution.
 
 ## Comment lire cette page
 
@@ -28,6 +40,7 @@ Deux conventions :
 | [R4](#r4--ajouter-un-paramètre-au-monde) | Ajouter un paramètre au monde | Ré-épinglage des empreintes de monde |
 | [R5](#r5--ajouter-une-capacité-à-un-agent) | Ajouter une capacité à un agent | Aucun tant qu'aucun agent ne l'utilise |
 | [R6](#r6--corriger-un-défaut-dans-une-mesure-ou-une-porte) | Corriger un défaut dans une mesure ou une porte | Aucun ; un rapport daté ne se réécrit pas |
+| [R7](#r7--produire-et-distribuer-une-version) | Produire et distribuer une version | Aucun sur les runs ; le `contentHash` change si le pack change |
 
 ---
 
@@ -44,7 +57,7 @@ Régler un nouveau paramètre du moteur SYNE dans un fichier JSON, avec une born
 | 1 | `syne/Simulation.Core/Configuration/SimulationOptions.cs` | Si la section n'existe pas : ajouter la propriété de section. Les sections existantes sont `Simulation`, `Agents`, `Resources`, `Communication`, `World`, `Random`, `Performance`, `Groups`, `Reproduction` (lignes 16 à 24) |
 | 2 | `syne/Simulation.Core/Configuration/<Section>Settings.cs` | Ajouter la propriété et **sa valeur par défaut**. Exemple de référence : `CommunicationSettings.cs:41` (`TransmissionRange = 50`) |
 | 3 | `syne/Simulation.Core/Configuration/SimulationOptionsValidator.cs` | Ajouter la règle dans `Validate` (`:18`) ou dans une méthode `Validate…` dédiée (`:604`, `:624`, `:678`) ; écrire le message en français avec la valeur reçue, comme `:146` |
-| 4 | `configs/simulation/full.json` | Ajouter la clé dans l'exemple complet, à sa place dans la section |
+| 4 | `configs/simulation/full.json` | Ajouter la clé dans l'**exemple complet**. Ce fichier n'est pas la référence du run par défaut : il montre toutes les clés. La référence est `configs/simulation/reference.json`, lue par `SimulationProfiles.Reference()` (`syne/Simulation.Core/Configuration/SimulationProfiles.cs:71`) et verrouillée par `syne/Simulation.Core.Tests/Configuration/ReferenceProfileParityTests.cs` |
 | 5 | `docs/syne/CONFIGURATION.md` | Ajouter la ligne au tableau de la section, avec le fichier qui la lit et l'effet |
 | 6 | `syne/Simulation.Core.Tests/Configuration/` | Ajouter le cas de validation : valeur acceptée, valeur refusée, valeur par défaut. Les tests voisins sont `syne/Simulation.Core.Tests/Configuration/ConfigLoaderTests.cs` et `syne/Simulation.Core.Tests/Configuration/ConfigLoaderMergeJsonTests.cs` |
 | 7 | `syne/Simulation.Core/Configuration/CliArgs.cs` | Seulement si la clé doit aussi se régler en ligne de commande |
@@ -111,7 +124,7 @@ Une valeur de simulation n'a rien à faire dans une option de ligne de commande 
 | 1 | `prism/content/minimal/params.json` | Ajouter la clé sous sa section |
 | 2 | `prism/Prism.Content/ContentPackCompiler.cs` | Si la section est nouvelle : la brancher. C'est le point d'entrée du pack |
 | 3 | `prism/Prism.Content/<Domaine>RuntimeCompiler.cs` | Lire la clé et produire la table typée. Exemples : `prism/Prism.Content/PerceptionSettingsRuntimeCompiler.cs`, `prism/Prism.Content/MovementRuleRuntimeCompiler.cs`, `prism/Prism.Content/GrowthRuleRuntimeCompiler.cs` |
-| 4 | Le consommateur du runtime | Souvent `prism/Prism.Host/Hosting/PrismHostRuntime.cs`, ou le système de `prism/Prism.Core/` concerné |
+| 4 | Le consommateur du runtime | `prism/Prism.Host/Hosting/PrismHostRuntime.cs` pour l'hôte, ou le système concerné de `prism/Prism.Core/` |
 | 5 | `docs/prism/CONFIGURATION.md` | Ligne du tableau : clé, effet, fichier qui la lit |
 | 6 | `prism/Prism.Content.Tests/` | Cas de compilation : clé lue, clé absente, valeur hors bornes |
 
@@ -163,9 +176,9 @@ Publier une information de plus dans le flux d'observation, pour qu'un consommat
 | Ordre | Fichier | Ce qu'on y fait |
 | :-- | :-- | :-- |
 | 1 | `prism/Prism.Contracts/ContractMessages.cs` | Déclarer l'événement ou le champ |
-| 2 | `prism/Prism.Contracts/CommandKinds.cs` | Si c'est une commande : l'ajouter à `All`. La liste est partagée par le dispatch, le schéma JSON et la matrice de tests |
+| 2 | `prism/Prism.Contracts/CommandKinds.cs`, puis `docs/prism/schemas/command-envelope.schema.json` | Si c'est une commande : l'ajouter à `All` et au schéma. La liste est partagée par le dispatch, le schéma JSON et la matrice de tests |
 | 3 | `prism/Prism.Contracts/ObservationEnvelopeConverter.cs` | Écrire et relire le champ dans l'enveloppe |
-| 4 | L'émetteur, dans `prism/Prism.Host/Ticking/` | Le motif existant est `MacroActionTickPhase.cs:363` pour `macro_step_completed`, `:129` pour `macro_stalled` |
+| 4 | L'émetteur, dans `prism/Prism.Host/Ticking/` (dossier de `prism/Prism.Host/Ticking/MacroActionTickPhase.cs`) | Le motif existant est `MacroActionTickPhase.cs:363` pour `macro_step_completed`, `:129` pour `macro_stalled` |
 | 5 | `prism/Prism.Host/Hosting/PrismHostRuntime.cs:722` | Le dispatch refuse une commande absente de `CommandKinds.All` : la liste et le dispatch doivent rester d'accord |
 | 6 | `prism/Prism.Core/Perception/PerceptionSystem.cs` | Si le champ entre dans l'observation de soi : c'est le système qui produit l'état perçu par l'agent (position, inventaire, abri, site d'abri, bonus de récupération). Un champ ajouté ici change ce que l'agent croit de lui-même |
 | 7 | Le consommateur côté SYNE | `syne/Simulation.Core/Cognition/CognitionPipeline.Observation.cs` mappe l'observation vers les croyances. C'est ici que le champ entre dans la cognition |
@@ -385,6 +398,61 @@ dotnet test syne/Syne.sln -c Release
 ### 6. Effet attendu sur les empreintes
 
 Aucun. Corriger une mesure ne change pas le code de simulation. Si le code change pour corriger une mesure, l'empreinte se ré-épingle dans le même changement, avec sa raison.
+
+---
+
+## R7 — Produire et distribuer une version
+
+### 1. Ce que tu veux faire
+
+Livrer une version installable : un pack de contenu identifié, des binaires publiés, une distribution qui les installe.
+
+### 2. La chaîne réelle, dans l'ordre
+
+| Ordre | Étape | Fichier ou commande | Ce qui en sort |
+| :-- | :-- | :-- | :-- |
+| 1 | Compiler le pack et lire son hash | `dotnet run --project prism/Prism.Host -- --content-hash prism/content/minimal` | `contentHash` du pack |
+| 2 | Figer les versions des composants | `installer/build/components.json` | dix identifiants, leurs versions et leurs dossiers |
+| 3 | Publier les binaires V2 | `python scripts/release/publish_prism_v2.py --rid <rid>` | `dist/staging/<rid>/prism-host`, `prism-viewer`, `prism-content`, `prism-artifacts.json` |
+| 4 | Empaqueter une campagne | `launcher/Launcher.Package/LivexPackageWriter.cs` (écrit), `launcher/Launcher.Package/LivexPackageReader.cs` (relit) | paquet `.livexp` avec son fichier `world.json` |
+| 5 | Assembler la distribution | `python scripts/release/build_distribution.py` | le fichier `distribution.json`, `livex-setup`, `packages/<composant>-<version>-<rid>.zip` |
+| 6 | Vérifier que l'installateur la lit | `installer/Setup.App/Services/DistributionLoader.cs`, `installer/Setup.Core/Execution/InstallerEngine.cs` | plan d'installation, contrôle des sommes |
+| 7 | Recette sur machine propre | Voir `docs/installer/TESTING.md` § 5 | preuve datée pour G6 |
+
+Le `contentHash` produit à l'étape 1 est l'identité du contenu. Il voyage dans le paquet `.livexp` et dans la distribution : deux runs ne sont comparables que si ce hash est identique (`docs/presentation/GLOSSARY.md`, entrée « Pack »).
+
+### 3. Points de vigilance
+
+- **Le hash d'abord, la version ensuite.** Changer le pack après avoir figé `installer/build/components.json` produit une distribution qui ne correspond plus au contenu mesuré.
+- **Un composant absent de `installer/build/components.json` n'est pas installé.** C'est le cas des contrats et des schémas : ils ne sont pas un composant.
+- **Les archives sont mesurées.** le fichier `distribution.json` produit par le script porte la taille et le SHA-256 de chaque paquet : une archive reconstruite sans mise à jour du manifeste est refusée.
+- **Le paquet `.livexp` scellé ne se réécrit pas.** Un paquet scellé est une preuve ; une nouvelle campagne produit un nouveau paquet.
+- **PRISM, le LDK et leurs archives externes** ne sont pas dans le ZIP public : ils restent des `release-asset`.
+
+`distribution.json`, `prism-artifacts.json` et `world.json` sont des fichiers **produits** par les scripts ou par un paquet. Ils n'existent pas dans le dépôt : leurs chemins dépendent du dossier de sortie.
+
+### 4. Les commandes
+
+```bash
+dotnet run --project prism/Prism.Host -- --content-hash prism/content/minimal
+python scripts/release/publish_prism_v2.py --rid win-x64
+python scripts/release/build_distribution.py
+dotnet test installer/Setup.sln -c Release
+```
+
+**Non exécutées** dans ce lot. Les scripts et le projet existent.
+
+### 5. Ce qui suit ailleurs
+
+- `installer/build/components.json` : versions et dossiers.
+- `docs/installer/COMPONENTS.md` : les dix composants.
+- `docs/installer/RELEASE_AND_UPDATE.md` : procédure de release.
+- `CHANGELOG.md`, `VERSIONING.md`.
+- `docs/governance/PORTES-G0-G8.md` : la preuve de session et la recette d'installation servent G6.
+
+### 6. Effet attendu sur les empreintes
+
+Aucun sur les empreintes de run : distribuer ne change pas la simulation. Un changement de pack change le `contentHash`, donc l'identité du contenu, et oblige à revoir les empreintes de monde (R4).
 
 ---
 

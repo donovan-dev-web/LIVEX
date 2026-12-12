@@ -10,6 +10,8 @@ Ce registre ne recopie aucune valeur de mesure. Il dit **où** lire la preuve et
 
 ## 1. Trois échelles de portes, à ne pas confondre
 
+**Ce registre est la seule autorité sur le statut d'une porte.** Un plan, un rapport de composant ou une page d'état date une preuve ; il ne prononce pas le statut. Quand deux pages se contredisent, c'est celle-ci qui tranche.
+
 Le mot « porte » ne désigne pas la même chose partout. Toujours écrire l'échelle :
 
 | Échelle | Lettres | Où elle vit | Ce qu'elle décide |

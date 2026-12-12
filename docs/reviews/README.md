@@ -8,6 +8,16 @@ Ce dossier est un **journal de travail**, pas une documentation de référence. 
 
 Les identifiants `REV-*` sont des alias locaux. Aucun ticket GitHub n'a été créé à partir de ce dossier.
 
+## Points ouverts
+
+| Sujet | Document | État |
+| :-- | :-- | :-- |
+| Mesures attendues avant de conclure | [`REV-MESURES-EN-ATTENTE-2026-12-12.md`](REV-MESURES-EN-ATTENTE-2026-12-12.md) | ouvert |
+| Audit documentation / code | [`AUDIT-DOC-CODE-2026-12-12.md`](AUDIT-DOC-CODE-2026-12-12.md) | 66 écarts consignés, correction par lots en cours |
+| Backlog de revue | [`BACKLOG-REVUE-LIVEX.md`](BACKLOG-REVUE-LIVEX.md) | propositions, aucun ticket GitHub créé |
+
+**Cette page ne fait pas foi.** Une revue date une observation ; elle ne fixe ni l'état d'un composant, ni le statut d'une porte. Pour cela : [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md) et [`../governance/PORTES-G0-G8.md`](../governance/PORTES-G0-G8.md). Une revue n'est jamais recopiée dans une page de référence : la page de référence cite le fait, la revue garde la trace.
+
 ## Ordre de lecture
 
 1. [Revue des fondations](REVUE-FONDATIONS-SYNE-PRISM.md) — ce que le projet peut démontrer.

@@ -8,6 +8,8 @@
 
 ---
 
+**Où en est ECHOS (12 décembre 2026).** ECHOS est un moteur sans interface (`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`) : l'API REST locale est son seul contrat de sortie, et les fenêtres natives du Launcher l'affichent. Le socle d'ingestion et de comparaison est livré ; la mesure de certains protocoles reste bloquée faute de données ingérées (E2 et E3, reportées en V3). L'état courant est dans [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md).
+
 ## Rôle fondamental
 
 **ECHOS** — *Emergent Cognition & Holistic Observation System* — est **l'observatoire de LIVEX**. Il transforme l'exécution de SYNE en données compréhensibles : états, événements, métriques, graphes, historiques, comparaisons et outils de contrôle.

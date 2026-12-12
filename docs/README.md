@@ -20,6 +20,7 @@ historiques conservées pour leur valeur d'archive.
 | Contribuer | [`../CONTRIBUTING.md`](../CONTRIBUTING.md), [`NAMING_CONVENTIONS.md`](NAMING_CONVENTIONS.md) |
 | **Modifier le code** | **[`MODIFIER-LE-CODE.md`](MODIFIER-LE-CODE.md)** — six recettes : clé SYNE, clé PRISM, observation, monde, capacité, mesure |
 | Connaître les versions d'un contrat | [`prism/CONTRAT-VERSIONS.md`](prism/CONTRAT-VERSIONS.md) — les trois numéros, ce qu'ils couvrent, lequel est en vigueur |
+| Voir les capacités livrées mais éteintes | [`ETAT-DES-MODULES.md`](ETAT-DES-MODULES.md) — **`[DRAFT]`**, liste incomplète par construction, avec la méthode de vérification |
 
 ## Structure
 

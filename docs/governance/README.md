@@ -1,6 +1,6 @@
 # Dossier de gouvernance — LIVEX
 
-**État courant** : [PRISM V2 en intégration au 15 novembre 2026](LIVEX-CURRENT-STATUS.md). Le relevé `LIVEX-STATUS.md` reste la photographie détaillée de la release V1 au 31 octobre.
+**État courant** : [statut transversal](LIVEX-CURRENT-STATUS.md) — PRISM V2 avec P2–P11 livrées, porte G2 franchie le 29 novembre 2026, porte G6 ouverte. Le relevé de la release V1 au 31 octobre est archivé : voir [`../ARCHIVES.md`](../ARCHIVES.md).
 
 Ce dossier regroupe les décisions, l’état du projet et les rapports de validation pérennes. Les documents de référence par composant restent dans leurs dossiers respectifs.
 

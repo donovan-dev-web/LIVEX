@@ -111,6 +111,13 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
 }
 ```
 
+## 2bis. Deux fichiers, deux rôles
+
+- **`configs/simulation/reference.json` est la référence.** Le profil par défaut du moteur lui correspond : `SimulationProfiles.Reference()` (`syne/Simulation.Core/Configuration/SimulationProfiles.cs:71`) et `ReferenceJson()` (`:109`). Le test `syne/Simulation.Core.Tests/Configuration/ReferenceProfileParityTests.cs` verrouille l'égalité entre les défauts, le profil et ce fichier.
+- **`configs/simulation/full.json` est un exemple complet.** Aucun code ne le lit par défaut : il montre toutes les clés et leurs valeurs. Une clé qui n'y figure pas reste active par son défaut.
+
+Les deux ne portent pas le même contrat : modifier `reference.json` change le run par défaut ; modifier `full.json` change un exemple.
+
 ## 3. Plages des traits initiaux
 
 `agents.traitRanges` permet de définir les bornes de chaque trait tiré

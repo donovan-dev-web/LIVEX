@@ -21,7 +21,7 @@ LIVEX — **Living Intelligent Virtual Ecosystem eXperience** — est une platef
 | :-- | :-- | :-- |
 | **SYNE** | Systems & Emergent Network Engine | Moteur autonome V1 ; en couplage V2, cognition et décisions des agents |
 | **ECHOS** | Emergent Cognition & Holistic Observation System | Système d'observation, d'analyse et de pilotage |
-| **PRISM** | Perceptual Rendering & Interactive Simulation Module | En V1, rendu Unreal ; en V2, monde physique .NET headless, intégration en cours |
+| **PRISM** | Perceptual Rendering & Interactive Simulation Module | En V1, rendu Unreal ; en V2, monde physique .NET headless livré (P2–P11), viewer livré le 15 novembre 2026 |
 
 LIVEX propose une **troisième voie** entre deux extrêmes :
 - scripter des comportements prédéfinis, ou

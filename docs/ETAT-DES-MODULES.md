@@ -1,7 +1,7 @@
 # État des modules
 
 **Composant** : LIVEX (général)
-**Statut** : [DRAFT — À REVÉRIFIER À CHAQUE RELEASE]
+**Statut** : [DRAFT — PAGE INCOMPLÈTE PAR CONSTRUCTION, À REVÉRIFIER À CHAQUE RELEASE]
 **Dépend de** : `../README.md`, `prism/L6-REPORT.md`, `governance/realignment/ACCESS-DECISIONS-0.17.0.md`
 
 ---
@@ -15,11 +15,29 @@ monde ou la lecture qu'on en fait ; les laisser éteints est une décision, pas 
 Elle n'est pas exhaustive par construction : un réglage éteint sans documentation échappe à ce
 relevé. Quand un paramètre est dans ce cas, il est signalé.
 
+## Méthode de vérification
+
+Une capacité est « livrée mais désactivée » si les trois conditions sont vraies. Les trois se prouvent par le code, pas par la lecture d'un rapport.
+
+1. **La capacité existe dans le code.** Chercher son identifiant dans `prism/`, `syne/` ou `launcher/` : une classe, une constante ou une branche conditionnelle. Un nom qui n'apparaît que dans `docs/` n'est pas une capacité.
+2. **Son état par défaut est éteint.** Lire la valeur par défaut à sa source : constante, propriété de settings, ou branche d'un drapeau d'environnement. Exemple : `CommunicationSettings.RelayEnabled` (`syne/Simulation.Core/Configuration/CommunicationSettings.cs`) et la variable `PRISM_DISTANCE_FIELDS` lue par `prism/Prism.Host/Hosting/PrismHostRuntime.cs`.
+3. **Un test ou une mesure montre ce qui change quand on l'allume.** Sans cette preuve, la ligne reste une hypothèse et porte la mention « effet non mesuré ».
+
+Vérification d'un cas connu, le 12 décembre 2026 :
+
+| Capacité | Étape 1 (code) | Étape 2 (défaut) | Étape 3 (preuve) |
+| :-- | :-- | :-- | :-- |
+| Champ de distance par classe | `prism/Prism.Core/World/` et `PRISM_DISTANCE_FIELDS` dans `prism/Prism.Host/Hosting/PrismHostRuntime.cs` | vide : mécanisme éteint | `docs/prism/L6-REPORT.md`, ADR-015 `[Superseded]` |
+| Interventions du viewer | option `--interventions` dans `prism/Prism.Host/Program.cs` | absent : lecture seule | `docs/prism/RENDERING_SPEC.md` |
+| Relais de messages | `CommunicationSystem` et `communication.relayEnabled` | `false` dans `SimulationProfiles.Reference()` | `docs/syne/COMMUNICATION_PROTOCOL.md` |
+
+Ce qui n'est pas vérifié ainsi n'a pas sa place dans le tableau.
+
 ## Tableau
 
 | Capacité | Où | Pourquoi éteinte | Effet si on l'active | Preuve |
 | :-- | :-- | :-- | :-- | :-- |
-| Champ de distance par classe (PRISM-143) | variable `PRISM_DISTANCE_FIELDS` (vide, `1`, `movement`) | Mesuré et retiré comme levier de performance : le gain de guidage n'est pas démontré, le coût par case reste élevé | Rejet de classe, puis guidage du déplacement par champ de distance | [`prism/L6-REPORT.md`](prism/L6-REPORT.md), [`prism/adr/ADR-015-champs-distance-bfs-par-classe.md`](prism/adr/ADR-015-champs-distance-bfs-par-classe.md) |
+| Champ de distance par classe (PRISM-143) | variable `PRISM_DISTANCE_FIELDS` (vide, `1`, `movement`) | Mesuré et retiré comme levier de performance : le gain de guidage n'est pas démontré, le coût par classe reste élevé (≈ 36 ms) | Rejet de classe, puis guidage du déplacement par champ de distance | [`prism/L6-REPORT.md`](prism/L6-REPORT.md), [`prism/adr/ADR-015-champs-distance-bfs-par-classe.md`](prism/adr/ADR-015-champs-distance-bfs-par-classe.md) — ADR-015 est `[Superseded]` |
 | Interventions du viewer | option `--interventions <journal.jsonl>` | Le viewer reste un client de lecture ; une intervention doit être journalisée pour être rejouable | Poser ou retirer un bloc, déposer un objet, depuis le viewer, avec journal | [`prism/RENDERING_SPEC.md`](prism/RENDERING_SPEC.md) |
 | Primitives optionnelles SYNE | profils de configuration : `plans`, `inventory`, `commitments`, `salience`, `territories`, `seasons`, `books` | Valeurs par défaut et profil `reference` les laissent éteintes ; l'audit vérifie qu'aucune n'injecte une politique prescrite ou une information globale | Planification par plans, inventaire porté, engagements, saillance, territoires, saisons, livres | [`governance/realignment/ACCESS-DECISIONS-0.17.0.md`](governance/realignment/ACCESS-DECISIONS-0.17.0.md), [`governance/realignment/SYNE-REALIGNMENT-0.17.0.md`](governance/realignment/SYNE-REALIGNMENT-0.17.0.md) |
 | Relais de messages | `communication.relayEnabled` | Désactivé par calibration : la portée de diffusion suffit dans les profils courants | Un message compris est relayé une fois par agent, dans la limite des sauts, avec perte de confiance par saut | [`syne/COMMUNICATION_PROTOCOL.md`](syne/COMMUNICATION_PROTOCOL.md) |

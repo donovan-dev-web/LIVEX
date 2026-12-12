@@ -8,6 +8,8 @@
 
 ---
 
+**Où en est le verrou PRISM (12 décembre 2026).** PRISM n'est plus verrouillé : la session V2 est opérationnelle depuis le 15 novembre 2026 (modes Hôte et Viewer), et la porte G2 est franchie le 29 novembre 2026. Le verrou décrit dans `adr/ADR-006-prism-verrouille-en-attente.md` appartient à une étape antérieure. Ce document garde son cap ; l'état courant est dans [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md).
+
 ## 1. Ce qu'est le LIVEX Launcher
 
 Le LIVEX Launcher est la **couche d'orchestration** du projet LIVEX. Il permet de
@@ -205,5 +207,5 @@ Le format est spécifié dans `PACKAGE_FORMAT.md`.
   campagne automatique n'est possible. C'est la porte **P2** de `ROADMAP.md`.
 - La capacité d'ECHOS à être piloté sans son interface graphique n'est pas confirmée.
   C'est la porte **P3**.
-- Le statut de PRISM (verrouillé) doit être réévalué à chaque jalon de son
+- Le statut de PRISM doit être réévalué à chaque jalon de son
   implémentation. Voir `ROADMAP.md` et `adr/ADR-006-prism-verrouille-en-attente.md`.

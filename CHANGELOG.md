@@ -22,6 +22,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 - **SYNE / PRISM — un seul profil de simulation (`reference`)** : le profil `prism` (256 × 256, cellule 16, 6 TPS, 5 s/tick, décor en disques) est retiré du moteur, du CLI (`--simulation`), du Launcher et de `syne-mock`. PRISM n'est plus un monde Unreal mais un module du projet : la géométrie de son monde est lue dans l'instantané PRISM (ADR-013), donc un profil dédié ne dupliquait plus qu'une calibration SYNE (et ralentissait les désirs). Le mode couplé résout le profil de référence ; l'échelle temporelle reste réglable par `simulation.simulatedSecondsPerTick`.
 
 ### Documentation
+- **Lot 11 d'arbitrage documentaire** : `PORTES-G0-G8.md` déclaré seule autorité sur le statut des portes, et
+  `IMPLEMENTATION-PLAN-2026-11-15.md` n'en donne plus ; trois visions (Launcher, ECHOS, présentation) mises à
+  jour sur l'état sans bandeau ; `governance/README.md` aligné sur le statut canonique ; arbitrage du fichier de
+  configuration SYNE de référence (`configs/simulation/reference.json`, prouvé par `SimulationProfiles.Reference()`
+  et `ReferenceProfileParityTests`), `full.json` requalifié en exemple ; nouvelle recette R7 (produire et
+  distribuer) ; en-tête de `MODIFIER-LE-CODE.md` corrigé (chemins vérifiés, commandes non exécutées) avec
+  `Ticking/`, schémas JSON et consommateur runtime localisés ; comptes de tests PRISM retirés du plan et du
+  statut ; index de `docs/reviews/` complété (audit, points ouverts, règle de non-foi) ; `LIRE-UNE-MESURE.md`
+  gagne les unités et le format d'empreinte ; `ETAT-DES-MODULES.md` gagne sa méthode de vérification et son
+  statut `[DRAFT]` visible depuis les deux points d'entrée.
 - **Lot 10 de correction documentaire** : README ramené à un état daté et court (G2 franchie le 29 novembre,
   levier PRISM-143 retiré, renvoi au statut canonique) ; comptes de tests retirés du tableau et des badges,
   renvoi vers `CHIFFRES-CANONIQUES.md` ; nouvelle page `docs/prism/CONTRAT-VERSIONS.md` (trois numéros, PRISM-144
