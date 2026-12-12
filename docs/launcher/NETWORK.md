@@ -3,6 +3,8 @@
 **Composant** : LIVEX (Launcher)
 **Statut** : [STABLE]
 **Dernière mise à jour** : 30 septembre 2026
+
+**Livré et non livré** : la topologie T0 (trois canaux, réservation de ports) existe dans `launcher/Launcher.Infrastructure` et `launcher/Launcher.Domain/Model/PortAllocator.cs`. La Gateway (§4.3) n'a jamais été construite.
 **Dépend de** : `ARCHITECTURE.md`, `COMPONENTS.md`, `OBSERVABILITY.md`, `INTEGRATION_CONTRACT.md`
 **Source Monographie** : —
 
