@@ -25,6 +25,7 @@
 
 | Chapitre | Documents | Date | État |
 | :-- | :-- | :-- | :-- |
+
 | 1 | `docs/governance/LIVEX-CURRENT-STATUS.md` | 12 décembre 2026 | relu |
 | 2 | `docs/governance/LIVEX-CURRENT-STATUS.md` | 12 décembre 2026 | relu |
 | 3 | `docs/governance/realignment/EXPERIMENTAL-VALIDATION-2026-10.md` | 12 décembre 2026 | relu |
@@ -34,45 +35,45 @@
 | 5 | `docs/prism/CONTRAT-VERSIONS.md` | 12 décembre 2026 | relu |
 | 6 | `docs/prism/RESPONSIBILITIES.md`, `docs/ARCHITECTURE.md` | 12 décembre 2026 | relu |
 | 6 | `docs/governance/PORTES-G0-G8.md` | 12 décembre 2026 | relu |
-| 4b, 6 | `installer/build/components.json` | 12 décembre 2026 | relu |
-| 7 | `docs/prism/CONTENT_SPEC.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
-| 7 | `docs/monographie/05-syne/01-monde-et-moteur.md` | 12 décembre 2026 | cité |
-
+| 6 | `installer/build/components.json` | 12 décembre 2026 | relu |
+| 8 | `docs/prism/CONTENT_SPEC.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
+| 8 | `docs/monographie/05-syne/01-monde-et-moteur.md` | 12 décembre 2026 | cité |
 ## I.3 Chapitres 8 à 14
 
 | Chapitre | Documents | Date | État |
 | :-- | :-- | :-- | :-- |
-| 8 | `docs/syne/COGNITIVE_ARCHITECTURE.md`, `docs/syne/DATA_MODEL.md`, `docs/prism/CONTENT_SPEC.md` | 12 décembre 2026 | relu |
-| 9 | `docs/syne/COGNITIVE_ARCHITECTURE.md`, `docs/syne/DATA_MODEL.md` | 12 décembre 2026 | relu |
-| 9 | `syne/Simulation.Core/Configuration/AgentSettings.cs`, `syne/Simulation.Core/Cognition/UtilityEvaluator.cs` | 12 décembre 2026 | relu |
-| 10 | `docs/syne/COGNITIVE_ARCHITECTURE.md` | 12 décembre 2026 | relu |
-| 11 | `docs/syne/SIMULATION_LOOP.md`, `docs/syne/PERSISTENCE.md`, `docs/prism/CONTENT_SPEC.md` | 12 décembre 2026 | relu |
-| 11 | `syne/Simulation.Core/Actions/TickCommitBuffer.cs` | 12 décembre 2026 | relu |
-| 12 | `docs/prism/CONTRAT-VERSIONS.md`, `docs/syne/API_CONTRACTS.md`, `docs/prism/API_CONTRACTS.md` | 12 décembre 2026 | relu |
+
+| 9 | `docs/syne/COGNITIVE_ARCHITECTURE.md`, `docs/syne/DATA_MODEL.md`, `docs/prism/CONTENT_SPEC.md` | 12 décembre 2026 | relu |
+| 10 | `docs/syne/COGNITIVE_ARCHITECTURE.md`, `docs/syne/DATA_MODEL.md` | 12 décembre 2026 | relu |
+| 10 | `syne/Simulation.Core/Configuration/AgentSettings.cs`, `syne/Simulation.Core/Cognition/UtilityEvaluator.cs` | 12 décembre 2026 | relu |
+| 11 | `docs/syne/COGNITIVE_ARCHITECTURE.md` | 12 décembre 2026 | relu |
+| 12 | `docs/syne/SIMULATION_LOOP.md`, `docs/syne/PERSISTENCE.md`, `docs/prism/CONTENT_SPEC.md` | 12 décembre 2026 | relu |
+| 12 | `syne/Simulation.Core/Actions/TickCommitBuffer.cs` | 12 décembre 2026 | relu |
 | 13 | `docs/prism/CONTENT_SPEC.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
 | 13 | `docs/prism/G2-REPORT.md`, `docs/governance/PORTES-G0-G8.md` | 12 décembre 2026 | relu |
-| 14 | `docs/prism/RENDERING_SPEC.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
-
+| 14 | `docs/prism/CONTRAT-VERSIONS.md`, `docs/syne/API_CONTRACTS.md`, `docs/prism/API_CONTRACTS.md` | 12 décembre 2026 | relu |
+| 15 | `docs/prism/RENDERING_SPEC.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
 ## I.4 Chapitres 15 à 21
 
 | Chapitre | Documents | Date | État |
 | :-- | :-- | :-- | :-- |
-| 15 | `docs/prism/CONTENT_SPEC.md`, `docs/prism/DETERMINISM.md`, `docs/prism/TESTING.md` | 12 décembre 2026 | relu |
-| 16 | `docs/echos/LIMITATIONS.md` | 12 décembre 2026 | relu |
-| 16 | `docs/monographie/07-prism/05-prism-v2.md` (note de mise à jour du 4 novembre 2026) | 4 novembre 2026 | cité |
-| 17 | `docs/echos/METRICS_SPEC.md`, `docs/echos/EMERGENCE_INDICATORS.md`, `docs/echos/DYNAMIC_VIABILITY_INDEX.md` | 12 décembre 2026 | relu |
-| 17 | `docs/echos/METRICS_DICTIONARY.md` | 12 décembre 2026 | relu |
-| 18 | `docs/launcher/INTEGRATION_CONTRACT.md` | 12 décembre 2026 | cité |
-| 19 | `docs/launcher/PACKAGE_FORMAT.md` | 12 décembre 2026 | relu |
-| 20 | `docs/installer/SPECIFICATION.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
-| 21 | `docs/reviews/REV-64-RETRAIT-UNREAL-LDK-2026-12-12.md` | 12 décembre 2026 | relu |
-| 21 | `docs/prism/RESPONSIBILITIES.md` § 5 | 12 décembre 2026 | relu |
-| 21 | `docs/governance/ROADMAP.md` § 8, `CHANGELOG.md` | 12 décembre 2026 | relu |
 
+| 7 | `docs/reviews/REV-64-RETRAIT-UNREAL-LDK-2026-12-12.md` | 12 décembre 2026 | relu |
+| 7 | `docs/prism/RESPONSIBILITIES.md` § 5 | 12 décembre 2026 | relu |
+| 7 | `docs/governance/ROADMAP.md` § 8, `CHANGELOG.md` | 12 décembre 2026 | relu |
+| 16 | `docs/prism/CONTENT_SPEC.md`, `docs/prism/DETERMINISM.md`, `docs/prism/TESTING.md` | 12 décembre 2026 | relu |
+| 17 | `docs/echos/LIMITATIONS.md` | 12 décembre 2026 | relu |
+| 17 | `docs/monographie/07-prism/05-prism-v2.md` (note de mise à jour du 4 novembre 2026) | 4 novembre 2026 | cité |
+| 18 | `docs/echos/METRICS_SPEC.md`, `docs/echos/EMERGENCE_INDICATORS.md`, `docs/echos/DYNAMIC_VIABILITY_INDEX.md` | 12 décembre 2026 | relu |
+| 18 | `docs/echos/METRICS_DICTIONARY.md` | 12 décembre 2026 | relu |
+| 19 | `docs/launcher/INTEGRATION_CONTRACT.md` | 12 décembre 2026 | cité |
+| 20 | `docs/launcher/PACKAGE_FORMAT.md` | 12 décembre 2026 | relu |
+| 21 | `docs/installer/SPECIFICATION.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
 ## I.5 Chapitres 22 à 28
 
 | Chapitre | Documents | Date | État |
 | :-- | :-- | :-- | :-- |
+
 | 22 | `docs/prism/API_CONTRACTS.md`, `docs/prism/ISSUES.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
 | 23 | `docs/prism/DETERMINISM.md`, `docs/syne/DETERMINISM.md` | 12 décembre 2026 | relu |
 | 24 | `docs/governance/realignment/EXPERIMENTAL-VALIDATION-2026-10.md` | 12 décembre 2026 | relu |
@@ -81,7 +82,6 @@
 | 26 | `docs/echos/METRICS_DICTIONARY.md`, `docs/LIRE-UNE-MESURE.md` | 12 décembre 2026 | relu |
 | 27 | `docs/echos/LIMITATIONS.md`, `docs/prism/TESTING.md`, `docs/governance/PORTES-G0-G8.md` | 12 décembre 2026 | relu |
 | 28 | `docs/governance/ROADMAP.md`, `docs/echos/METRICS_DICTIONARY.md` | 12 décembre 2026 | relu |
-
 ## I.6 Annexes A à H
 
 | Annexe | Documents | Date | État |

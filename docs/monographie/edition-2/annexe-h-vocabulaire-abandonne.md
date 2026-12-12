@@ -18,7 +18,7 @@
 
 Trois noms ne désignent plus rien d'actif, et le livre les emploie seulement dans un récit daté.
 
-**Unreal.** Nom du moteur de la première génération de représentation, retirée le 12 décembre 2026. Le mot reste au chapitre 21 et dans les chapitres historiques, jamais dans une description du présent.
+**Unreal.** Nom du moteur de la première génération de représentation, retirée le 12 décembre 2026. Le mot reste au chapitre 7 et dans les chapitres historiques, jamais dans une description du présent.
 
 **PRISM-LDK.** Nom du plugin de cette première génération, retiré le même jour. Le sigle ne désigne aucun composant actuel.
 
@@ -26,7 +26,7 @@ Trois noms ne désignent plus rien d'actif, et le livre les emploie seulement da
 
 ## H.3 Un écart corrigé
 
-Le glossaire du dépôt recommande « indice d'émergence » et non « score ». L'édition 1 employait « score composite » : cette édition ne l'emploie plus. Les chapitres 17 et 26, l'annexe B et le chapitre 3 disent « indice d'émergence », et le mot « score » ne reste que pour les scores d'utilité d'une décision.
+Le glossaire du dépôt recommande « indice d'émergence » et non « score ». L'édition 1 employait « score composite » : cette édition ne l'emploie plus. Les chapitres 18 et 26, l'annexe B et le chapitre 3 disent « indice d'émergence », et le mot « score » ne reste que pour les scores d'utilité d'une décision.
 
 L'écart est consigné ici parce que l'annexe doit dire l'état réel du livre, pas l'état souhaité. La correction a été une substitution de mot, sans changement de sens : un indice se lit et s'interprète, un score suggère un classement.
 

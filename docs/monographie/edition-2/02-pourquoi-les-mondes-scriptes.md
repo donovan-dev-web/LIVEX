@@ -1,6 +1,6 @@
 # Chapitre 2. Pourquoi les mondes scriptés ne peuvent pas répondre
 
-Entrez dans n'importe quel village d'un grand jeu de rôle. Les habitants se lèvent, vont au puits, balaient, se couchent. Laissez tourner la machine pendant des heures : le village sera identique. Non parce que ses habitants sont sages, mais parce qu'ils sont des horloges. Chacun suit un arbre de comportement ou une machine à états, par exemple « si le joueur approche, saluer ; si la nuit tombe, dormir », aussi sophistiqué soit-il. Aucun ne décidera de fonder un groupe imprévu, d'ouvrir une route, ou d'oublier puis réinventer un savoir. Leurs vies sont des réponses à des cas prévus, pas des choix.
+J'entre dans n'importe quel village d'un grand jeu de rôle, et j'y vois la même chose. Les habitants se lèvent, vont au puits, balaient, se couchent. Je laisse tourner la machine pendant des heures : le village reste identique. Non parce que ses habitants sont sages, mais parce qu'ils sont des horloges. Chacun suit un arbre de comportement ou une machine à états, par exemple « si le joueur approche, saluer ; si la nuit tombe, dormir », aussi sophistiqué soit-il. Aucun ne décidera de fonder un groupe imprévu, d'ouvrir une route, ou d'oublier puis réinventer un savoir. Leurs vies sont des réponses à des cas prévus, pas des choix.
 
 C'est la première limite qu'il faut établir, parce qu'elle justifie tout le reste : le script ne peut pas produire d'histoire propre. Il produit de l'illusion orchestrée, précieuse pour le spectacle, inutile pour la question directrice. Ce chapitre détaille quatre limites (le script, le décor, l'omniscience, l'opacité), puis l'intuition naturaliste dont LIVEX procède, avant de définir précisément l'émergence visée.
 
@@ -23,7 +23,7 @@ stateDiagram-v2
 
 *Légende : une machine à états ordinaire, dont chaque transition est écrite. Ce que ce schéma ne montre pas : le nombre de transitions qu'il faudrait ajouter pour approcher une conduite imprévue, ni le fait qu'aucune addition de ce genre ne change la nature du mécanisme.*
 
-Des arbres très profonds produisent des comportements apparemment surprenants. C'est vrai, et c'est trompeur. Un arbre riche surprend parce qu'il combine beaucoup de cas, non parce qu'il en invente. Le jour où une situation non prévue survient, il retombe sur sa branche par défaut, ou il échoue. La surprise qu'il procure est celle d'une combinatoire étendue, pas celle d'une genèse.
+Des arbres très profonds produisent des comportements apparemment surprenants. C'est vrai, et c'est trompeur. Un arbre riche surprend parce qu'il combine beaucoup de cas, non parce qu'il en invente. Le jour où une situation non prévue survient, il retombe sur sa branche par défaut, ou il échoue. La surprise qu'il procure est celle d'une combinatoire étendue, pas celle d'une genèse. Et cette combinatoire a un coût : chaque cas ajouté doit être écrit, testé et maintenu, si bien que la richesse d'un village scripté se paie en lignes de code plutôt qu'en règles générales.
 
 Pour la question directrice, la conséquence est nette. Si les comportements collectifs sont écrits à l'avance, je n'observe que ce que j'ai programmé. Un groupe qui se forme à l'endroit prévu par le script ne prouve rien. Il faut donc un mécanisme dans lequel les régularités collectives ne figurent nulle part dans le code, seulement dans les interactions.
 
@@ -31,9 +31,9 @@ Pour la question directrice, la conséquence est nette. Si les comportements col
 
 Un village de jeu peut sembler vivant. Ses habitants ont des routines, les marchés s'animent, les gardes patrouillent. Mais cette vie est une illusion à l'échelle macroscopique. Les habitants n'ont pas de mémoire partagée, pas de conflits non écrits, pas d'économie qui évolue. Le monde ne produit pas d'histoire : il la rejoue. L'immersion visuelle est réelle, la dynamique collective est figée.
 
-La distinction est difficile à tenir, parce que le décor produit des signes de vie. Une foule qui se déplace ressemble à une foule qui se forme. Un marché qui s'anime ressemble à une économie. La différence ne se voit pas à l'image ; elle se voit dans la dépendance à l'observateur. Fermez l'écran, le village cesse d'exister ; rouvrez-le, il reprend sa boucle. Un monde qui n'existe que sous le regard n'est pas un monde, c'est une scène.
+La distinction est difficile à tenir, parce que le décor produit des signes de vie. Une foule qui se déplace ressemble à une foule qui se forme. Un marché qui s'anime ressemble à une économie. La différence ne se voit pas à l'image ; elle se voit dans la dépendance à l'observateur. Je ferme l'écran, le village cesse d'exister ; je le rouvre, il reprend sa boucle. Un monde qui n'existe que sous le regard n'est pas un monde, c'est une scène.
 
-LIVEX répond à cette limite par un principe simple : le monde doit pouvoir vivre sans observateur. Il se sauvegarde, s'arrête et reprend sans discontinuité, et la scène ne fait que refléter son état. Cette exigence a un coût d'ingénierie réel, celui de la persistance, que le chapitre 11 décrit.
+LIVEX répond à cette limite par un principe simple : le monde doit pouvoir vivre sans observateur. Il se sauvegarde, s'arrête et reprend sans discontinuité, et la scène ne fait que refléter son état. Cette exigence a un coût d'ingénierie réel, celui de la persistance, que le chapitre 12 décrit.
 
 ## 2.3 L'agent omniscient
 
@@ -43,7 +43,7 @@ Si tous savent tout, personne n'a besoin de chercher, de croire, de se tromper, 
 
 LIVEX impose donc une observabilité partielle. Un agent ne perçoit qu'une partie de son voisinage, selon sa portée, ses obstacles et son attention. Il mémorise avec une décroissance, donc il oublie. Il croit, donc il peut se tromper. Il reçoit des messages qui se dégradent, donc il peut être mal informé par un voisin honnête. Ces imperfections ne sont pas des défauts à corriger : elles sont le moteur de la diversité comportementale.
 
-Une conséquence suit, et elle est inconfortable pour l'écriture d'un livre comme celui-ci : une croyance fausse n'est pas une erreur du système, c'est un état normal du système. Un agent qui va vers une source tarie parce qu'il se souvient d'une eau qu'il a vue hier se comporte correctement, au regard de ce qu'il sait. Juger ce comportement à l'aune de ce que je sais, moi, serait une faute de lecture, et une faute fréquente dans les commentaires de simulation.
+Une conséquence suit, et elle surprend : une croyance fausse n'est pas une erreur du système, c'est un état normal du système. Un agent qui va vers une source tarie parce qu'il se souvient d'une eau qu'il a vue hier se comporte correctement, au regard de ce qu'il sait. Juger ce comportement à l'aune de ce que je sais, moi, serait une faute de lecture, et une faute fréquente dans les commentaires de simulation.
 
 ## 2.4 L'IA opaque et ses quatre limites
 
@@ -106,15 +106,6 @@ Le critère tient en une question, qui sert de test dans tout le texte : **la c
 
 Cette position a un effet sur la manière de raconter les mondes. Une scène isolée ne prouve rien : elle illustre. Un groupe qui se forme sur une capture d'écran est une image ; le même groupe, avec le tick, les membres, la chaîne des décisions et la reproduction de la graine, devient un fait. Le chapitre 3 traduit cette exigence en grille de lecture, et la partie IV l'applique aux campagnes.
 
-## 2.8 Ce que ce chapitre apporte à la question directrice
+Quatre limites et sept principes, et un test qui vaut pour tout le livre : la chaîne des causes peut-elle être remontée, puis rejouée ? Un monde scripté échoue au premier terme, un décor au second, un modèle opaque aux deux. Ce chapitre n'a donc pas décrit des adversaires : il a décrit ce qu'il fallait refuser pour que la question garde un sens.
 
-Ce chapitre a établi quatre limites (le script pré-écrit, le décor figé, l'omniscience, l'opacité) et sept principes de conception (pas de narration, autonomie, partialité, déterminisme, persistance, indépendance du rendu, observabilité). Il a aussi défini l'émergence visée comme faible et analysable.
-
-Il ne prouve encore rien sur la faisabilité : il énonce ce que le projet refuse de faire, et pourquoi. Le chapitre 3 prend la question au mot, terme après terme, pour traduire chaque promesse en exigences testables et confronter ces exigences à ce qui est réellement construit.
-
-## 2.9 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il ne démontre pas que les mondes scriptés soient incapables de toute surprise. Sa critique porte sur la narration pré-écrite, pas sur la technique qui la produit.
-- Il n'établit pas que LIVEX échappe lui-même à ces limites. Il énonce des refus ; il ne prouve pas qu'ils suffisent.
-- Il ne prouve pas que l'émergence faible soit la seule émergence concevable, seulement qu'elle est la seule qui puisse être analysée avec les moyens prévus.
-- Il ne garantit pas que les sept principes tiennent à l'échelle : plusieurs supposent une population et des durées encore modestes, et la performance du tick de l'hôte n'est pas tenue à cent agents à la date de cette édition (annexe I).
+Ces refus ne prouvent pas que LIVEX y échappe. Une limite décrite n'est pas une limite évitée, et les sept principes supposent une population et des durées encore modestes : la performance du tick de l'hôte n'est pas tenue à cent agents à la date de cette édition. L'émergence visée, elle, est faible par construction, et ce livre ne prétend rien d'autre. Elle n'est pas non plus la seule émergence concevable : c'est la seule que ces moyens peuvent analyser, et ce n'est pas la même chose.

@@ -1,18 +1,34 @@
-# Édition 2 de la monographie — brouillons
+# Monographie LIVEX, édition 2 — dossier du livre
 
-Ce dossier contient les chapitres réécrits pour la prochaine édition. Ce ne sont pas des chapitres du livre : ce sont leurs remplaçants en préparation.
+Ce dossier contient le livre, dans l'ordre du volume. Rien d'autre : les brouillons de l'édition 1 ont été retirés le 12 décembre 2026.
 
-**Règle.** Le livre daté reste intact. Un brouillon ne prend la place d'un chapitre qu'au moment de l'édition, pas avant.
+## Liminaires
 
-**Périmètre de cette passe.** Quatre chapitres dont le cadre était faux, pas seulement un chiffre. Ils suivent l'ordre du plan de rédaction du dossier [`../EDITION-2-PREPARATION.md`](../EDITION-2-PREPARATION.md) : la V2 d'abord, parce que tout le reste en dépend.
+| Fichier | Rôle |
+| :-- | :-- |
+| `00-note-de-l-auteur.md` | la page de l'auteur, qui dit d'où vient la question |
+| `00-sommaire.md` | la table des matières, parties et chapitres |
+| `00-avant-propos.md` | le contrat de lecture, la date et ce que le livre ne promet pas |
+| `00-conventions-de-lecture.md` | statuts, vocabulaire, typographie, charpente d'un chapitre |
+| `00-journal-des-editions.md` | le tableau des éditions |
 
-| Chapitre de l'édition 2 | Remplace | Ce qui change de cadre |
-| :-- | :-- | :-- |
-| [`04b-projet-vision-architecture.md`](04b-projet-vision-architecture.md) | Chapitre 4b | L'architecture décrite est celle de la V2 livrée : autorité du monde à PRISM, ingestion PRISM branchée, session pilotée. |
-| [`05-syne/01-monde-et-moteur.md`](05-syne/01-monde-et-moteur.md) | SYNE I | Le monde n'appartient plus à SYNE : le chapitre raconte le monde historique comme histoire, puis le monde réel. |
-| [`07-prism/05-prism-v2.md`](07-prism/05-prism-v2.md) | PRISM V2 | PRISM n'est plus « en migration » : c'est le monde autoritaire, le viewer est un client, et les portes non prouvées sont dites. |
-| [`08-launcher/01-orchestration.md`](08-launcher/01-orchestration.md) | Launcher I | Le Launcher orchestre deux générations de session, et l'installateur existe. |
+## Les quatre parties
 
-**Ce qui n'est pas dans ce dossier.** Les six autres chapitres à réécrire, les annexes périmées, les valeurs de performance et d'empreinte. Voir la section 5 du dossier de préparation.
+| Page de partie | Chapitres |
+| :-- | :-- |
+| `00a-partie-1-la-question-et-ses-fondements.md` | 1 à 5 |
+| `05a-partie-2-le-monde-et-la-decision.md` | 6 à 12 |
+| `12a-partie-3-simuler-observer-archiver.md` | 13 à 21 |
+| `21a-partie-4-preuves-pratiques-et-limites.md` | 22 à 28 |
 
-**Contrôle.** Aucun chiffre nouveau. Chaque valeur renvoie à un fichier du dépôt, ou attend la clôture de la revue.
+Les chapitres sont numérotés de 1 à 28, sans suffixe alphabétique. Le fichier `NN-…md` porte le chapitre `NN`, et son titre le redit.
+
+## Annexes et bibliographie
+
+Neuf annexes, de `annexe-a-contrats-de-transport.md` à `annexe-i-provenance-des-sources.md`, puis `bibliographie.md`.
+
+## Ce que ce dossier ne contient pas
+
+Les paramètres de configuration, les schémas détaillés, les essais de charge et les documents de gouvernance restent dans le dépôt : ils changent avec une version, pas avec une édition. L'annexe I donne leur adresse et leur date de consultation.
+
+Les règles de rédaction et de mise en page sont dans `../EDITION-2-CHARTE-D-ECRITURE.md`, le plan de l'édition dans `../EDITION-2-PLAN.md`. Ils ne font pas partie du livre.

@@ -1,8 +1,8 @@
 # Chapitre 27. Limites réelles
 
-Un texte qui ne dirait que des réussites serait une brochure. Ce chapitre rassemble les limites du projet, classées par nature : ce que le dispositif n'est pas, les limites de simulation, de méthode, de technique, de couverture de preuve, de provenance, et les questions éthiques.
+Un texte qui ne dirait que des réussites serait une brochure. Ce chapitre rassemble les limites du projet. Trois coûtent plus que les autres : ce que le dispositif n'est pas, la validation par une seule personne, et les preuves qui manquent. Les autres viennent ensuite, par nature.
 
-Ce chapitre pourrait sembler contredire l'ambition d'un texte complet : pourquoi consacrer des pages à ce qui manque ? Parce qu'un projet se définit autant par ses frontières que par son contenu. Un lecteur qui connaît les limites d'un système peut l'utiliser correctement ; un lecteur qui les ignore finira par lui prêter des pouvoirs qu'il n'a pas.
+Ce chapitre pourrait sembler contredire l'ambition d'un texte qui décrit un dispositif : pourquoi consacrer des pages à ce qui manque ? Parce qu'un projet se définit autant par ses frontières que par son contenu. Un lecteur qui connaît les limites d'un système peut l'utiliser correctement ; un lecteur qui les ignore finira par lui prêter des pouvoirs qu'il n'a pas.
 
 **Pourquoi ce chapitre compte pour la question directrice.** Une réponse honnête inclut ses angles morts. Sans ce chapitre, chaque observation des chapitres précédents pourrait être lue comme une conclusion plus large qu'elle n'est. Écrire les limites protège la question contre les surinterprétations qu'elle ne mérite pas.
 
@@ -18,7 +18,7 @@ Avant les limites fines, un cadrage net. Ce n'est pas un jeu commercial : il n'
 | un agent conversationnel | pas de langage naturel |
 | une société humaine en miniature | analogies sans identité |
 
-Ce cadrage n'est pas de la modestie de façade. Il retire au dispositif des capacités que le lecteur pourrait lui prêter, et il rend ses observations comparables à ce qu'elles sont : des mesures sur un système abstrait.
+Il retire au dispositif des capacités que le lecteur pourrait lui prêter, et il rend ses observations comparables à ce qu'elles sont : des mesures sur un système abstrait.
 
 Une limite de temps mérite d'être ajoutée à ce tableau, parce qu'elle est souvent oubliée. Le monde avance par ticks et par saisons, mais une entité ne perçoit pas le temps comme une durée : elle voit un besoin monter et une culture pousser. Aucune entité ne sait qu'une saison dure quatre jours, et aucune ne peut donc planifier une récolte sur un calendrier. Ce que le monde gagne en réalisme, il le perd en prévoyance possible.
 
@@ -34,11 +34,11 @@ Ces limites ne sont pas des défauts cachés : elles définissent le domaine de
 
 Une simulation ne prouve rien sur le monde réel. La correspondance entre ses concepts et les sciences humaines est approximative.
 
-C'est la limite la plus profonde, et elle mérite d'être développée. Les mots besoin, croyance, confiance sont employés dans tout ce texte pour décrire des mécanismes, non des états mentaux. Un besoin est un compteur qui monte. Une croyance est un triplet avec une confiance. Ces mots sont commodes, mais ils ne doivent pas faire glisser vers une lecture psychologique. Je m'en sers comme d'un vocabulaire technique, et je rappelle régulièrement qu'une analogie n'est pas une identité.
+C'est la limite la plus profonde, et elle mérite d'être développée. Les mots besoin, croyance, confiance sont employés dans tout ce livre pour décrire des mécanismes, non des états mentaux. Un besoin est un compteur qui monte. Une croyance est un triplet avec une confiance. Ces mots sont commodes, mais ils ne doivent pas faire glisser vers une lecture psychologique. Je m'en sers comme d'un vocabulaire technique, et je rappelle régulièrement qu'une analogie n'est pas une identité.
 
 S'y ajoutent trois limites assumées. Une absence d'émergence n'est pas un échec du projet en soi. Le déterminisme bit-à-bit dépend d'un contexte d'exécution : il vaut pour une version, une graine et une configuration, sur une exécution séquentielle. Et une différence observée sur un seul run peut être un artefact : le nombre de runs nécessaires pour conclure de façon robuste reste une question ouverte.
 
-Une limite de méthode s'ajoute aux précédentes, et elle est inconfortable : la validation par un seul auteur. Les calculs sont testés par des jeux de test, les protocoles sont écrits, mais la relecture indépendante manque. Un test écrit par la même personne qui a écrit le code vérifie la cohérence, pas la justesse de l'intention.
+Une limite de méthode s'ajoute aux précédentes, et elle est inconfortable : la validation par une seule personne, moi. Les calculs sont testés par des jeux de test, les protocoles sont écrits, mais la relecture indépendante manque. Un test écrit par la même personne qui a écrit le code vérifie la cohérence, pas la justesse de l'intention.
 
 Cette limite ne se corrige pas par un paragraphe. Elle se corrige par la publication : protocoles, seuils, archives et rapports, pour qu'un tiers puisse refaire. C'est l'une des raisons pour lesquelles ce livre décrit les mécanismes avec précision, au risque d'être aride.
 
@@ -68,7 +68,7 @@ Toutes les capacités prévues ne sont pas livrées, et certaines sont livrées 
 | spécifié, non implémenté | indice de viabilité dynamique |
 | livré en V1, distribution V2 ouverte | installateur de la première version publiée ; acquisition et paquetage des composants du monde |
 
-Deux cas ne doivent pas être confondus avec une capacité livrée. L'indice de viabilité dynamique est spécifié, et aucun moteur ne l'atteste : le chapitre 17 l'a dit, et cette ligne le répète pour la même raison. L'installateur de la première version publiée a été livré ; le paquetage des composants du monde reste à faire, et le chapitre 20 l'a écrit.
+Deux cas ne doivent pas être confondus avec une capacité livrée. L'indice de viabilité dynamique est spécifié, et aucun moteur ne l'atteste : le chapitre 18 l'a dit, et cette ligne le répète pour la même raison. L'installateur de la première version publiée a été livré ; le paquetage des composants du monde reste à faire, et le chapitre 21 l'a écrit.
 
 Une capacité livrée mais désactivée pose une question de rédaction que je tranche ainsi : elle se décrit comme disponible et inactive, jamais comme active. Une phrase qui dirait « les saisons modulent les réserves » au présent serait fausse si les saisons sont désactivées par défaut.
 
@@ -108,22 +108,12 @@ C'est le critère que j'applique dans ce chapitre. Chaque limite nomme ce qui ma
 
 Ces limites ne sont pas des aveux de faiblesse. Elles protègent la question. Présenter un comportement spectaculaire comme une preuve d'intelligence, ou un indice comme une validation, aurait détruit la valeur du travail. En écrivant ses limites, je rends le dispositif difficile à mal interpréter, et donc digne de confiance.
 
-Une comparaison aide à comprendre. Un instrument de mesure scientifique publie sa précision et son domaine ; un instrument qui ne le ferait pas serait inutilisable, même s'il tombait juste. Ce texte applique la même règle : chaque observation porte son domaine de validité, et le domaine est étroit.
+Une comparaison aide à comprendre. Un instrument de mesure scientifique publie sa précision et son domaine ; un instrument qui ne le ferait pas serait inutilisable, même s'il tombait juste. J'applique la même règle : chaque observation porte son domaine de validité, et le domaine est étroit.
 
-Une dernière catégorie de limites manque souvent dans les bilans, et je l'ajoute : les limites de l'auteur. Un projet mené par une personne seule hérite de ses angles morts. Certains sujets n'ont pas été examinés, non par choix méthodologique, mais parce qu'ils n'ont pas été vus. Cette limite ne se corrige pas par une phrase ; elle se corrige par la lecture d'autrui, et c'est l'une des raisons pour lesquelles ce texte publie ses protocoles et ses résidus.
+Une dernière catégorie de limites manque souvent dans les bilans, et je l'ajoute : les miennes. Un projet mené par une personne seule hérite de ses angles morts. Certains sujets n'ont pas été examinés, non par choix méthodologique, mais parce qu'ils n'ont pas été vus. Cette limite ne se corrige pas par une phrase ; elle se corrige par la lecture d'autrui, et c'est l'une des raisons pour lesquelles ce texte publie ses protocoles et ses résidus.
 
 Je préfère écrire cette limite que la taire. Un lecteur qui trouve une faiblesse que je n'ai pas nommée ne doit pas conclure que je l'ai cachée ; il doit conclure que je ne l'ai pas vue, ce qui est plus probable et plus utile.
 
-## 27.9 Ce que ce chapitre apporte à la question directrice
+Ce chapitre a rassemblé les limites sans complaisance : domaines non couverts, méthode bornée, plafonds techniques, preuves partielles, chiffres à provenance, questions éthiques. C'est le pendant nécessaire de tout ce qui précède : la question n'est pas assez solide pour supporter une réponse gonflée, et elle est assez précise pour exiger une réponse bornée. Chaque limite nomme ce qui manque, où cela manque et à quelle date, et c'est ce qui la distingue d'un avertissement général.
 
-Ce chapitre a rassemblé les limites, sans complaisance : domaines non couverts, méthode bornée, plafonds techniques, preuves partielles, chiffres à provenance, questions éthiques.
-
-C'est le pendant nécessaire de tout ce qui précède. La question directrice n'est pas assez solide pour supporter une réponse gonflée ; elle est assez précise pour exiger une réponse bornée, et ce chapitre fixe la borne.
-
-## 27.10 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il n'établit pas que la liste soit complète. Une limite inconnue ne s'écrit pas, et son absence ne prouve rien.
-- Il ne donne aucune mesure de performance, aucune couverture chiffrée, aucun compte de tests.
-- Il ne tranche pas les questions éthiques : il les nomme et indique la position retenue.
-- Il ne dit pas quand une capacité désactivée sera calibrée.
-- Il ne transforme aucune limite en promesse de correction.
+La réserve est celle de la liste elle-même. Elle n'est pas complète : une limite inconnue ne s'écrit pas, et son absence ne prouve rien. Aucune mesure de performance, aucune couverture chiffrée, aucun compte de tests n'est donné ici. Les questions éthiques sont nommées et non tranchées, aucune capacité désactivée n'a de date de calibrage, et aucune de ces limites ne vaut promesse de correction.

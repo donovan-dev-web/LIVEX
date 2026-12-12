@@ -26,13 +26,19 @@ flowchart TB
 
 Documenter un logiciel qui évolue expose à un piège constant : décrire une intention ancienne comme si c'était l'état présent. Pour l'éviter, je pars du code. Je lis les options réellement analysées, les valeurs réellement employées, les contrats réellement émis. D'un document plus ancien, je ne garde que ce qui reste vrai et vérifiable.
 
-Cette discipline a un coût : elle ralentit la rédaction et oblige à recouper. Elle a un bénéfice : elle rend chaque affirmation défendable. C'est le prix de la crédibilité, et c'est aussi ce qui distingue ce texte d'une brochure.
+Cette discipline a un coût : elle ralentit la rédaction et oblige à recouper. Elle a un bénéfice : elle rend chaque affirmation défendable. C'est le prix de la crédibilité : chaque affirmation doit pouvoir être défendue.
 
 Le primat du code produit une conséquence parfois inconfortable : il oblige à écrire des phrases déplaisantes. « Cette capacité est livrée mais désactivée par défaut. » « Cette valeur a changé lors d'une calibration, et la trajectoire de référence aussi. » « Cette métrique a été renommée parce que son ancien nom mentait. » Un texte écrit pour séduire éviterait ces phrases. Un texte écrit pour être cru les cherche.
 
 Un mot sur les documents secondaires. Les décisions d'architecture, les notes de conception et les rapports de revue existent, mais ils n'ont pas autorité sur l'état courant. Ils servent de contexte et de trace, jamais de preuve. Quand un document et le code divergent, le code tranche, et la divergence est signalée. Cette hiérarchie simple évite le travers le plus courant de la documentation logicielle : la description d'un système idéal qui n'existe plus.
 
 Le corollaire est une règle d'écriture que j'applique sans exception dans ce texte. Une valeur entre dans une phrase avec sa source et sa date. Si la source manque, la phrase reste sans valeur. Un nombre sans provenance n'est pas une mesure, c'est un fragment de relevé, et deux personnes peuvent citer le même fragment en parlant de deux choses différentes.
+
+Les décisions d'architecture subissent un filtre strict. Je ne conserve que les décisions acceptées, réellement implémentées et toujours en vigueur dans l'état décrit. Les pistes abandonnées, les propositions jamais traduites en code et les documents sans effet sur l'état courant sont écartés. C'est la même discipline que le primat du code, appliquée aux documents de décision.
+
+Ce filtre évite de présenter une intention ancienne comme une réalité présente, et il a un effet secondaire utile : il rend les décisions lisibles par leur conséquence. Une décision qui ne change rien de visible dans le système n'a pas à figurer dans le texte ; une décision qui change quelque chose se raconte par ce qu'elle change. L'annexe D garde la liste des décisions retenues, avec leur effet.
+
+Le retrait des conteneurs, le 8 octobre 2026, illustre le filtre (annexe I). Une solution à la mode avait été essayée, puis abandonnée au profit d'artefacts natifs, plus proches du terrain. Le texte ne cache pas ce revirement : il montre que la méthode n'est pas de suivre les outils du moment, mais de choisir ceux qui tiennent la promesse de reproductibilité. Un conteneur n'est ni meilleur ni pire en soi ; il ne convenait pas ici, et le projet l'assume.
 
 ## 5.2 Le déterminisme comme engagement
 
@@ -110,15 +116,7 @@ Ce qui me paraît instructif n'est pas le numéro, c'est la règle de comptabili
 
 Le versionnage indépendant a une vertu souvent sous-estimée : il permet de dire précisément quelle version parle à quelle autre, et sous quelle condition. Une version globale unique aurait caché ces distinctions derrière un numéro, et obligé à des affirmations vagues.
 
-## 5.7 Le filtre des décisions
-
-Les décisions d'architecture subissent un filtre strict. Je ne conserve que les décisions acceptées, réellement implémentées et toujours en vigueur dans l'état décrit. Les pistes abandonnées, les propositions jamais traduites en code et les documents sans effet sur l'état courant sont écartés. C'est la même discipline que le primat du code, appliquée aux documents de décision.
-
-Ce filtre évite de présenter une intention ancienne comme une réalité présente, et il a un effet secondaire utile : il rend les décisions lisibles par leur conséquence. Une décision qui ne change rien de visible dans le système n'a pas à figurer dans le texte ; une décision qui change quelque chose se raconte par ce qu'elle change. L'annexe D garde la liste des décisions retenues, avec leur effet.
-
-Le retrait des conteneurs, le 8 octobre 2026, illustre le filtre (annexe I). Une solution à la mode avait été essayée, puis abandonnée au profit d'artefacts natifs, plus proches du terrain. Le texte ne cache pas ce revirement : il montre que la méthode n'est pas de suivre les outils du moment, mais de choisir ceux qui tiennent la promesse de reproductibilité. Un conteneur n'est ni meilleur ni pire en soi ; il ne convenait pas ici, et le projet l'assume.
-
-## 5.8 L'intégration continue et la distribution
+## 5.7 L'intégration continue et la distribution
 
 L'intégration continue s'exécute avec GitHub Actions, sur chaque proposition de fusion et sur chaque poussée vers les branches principales (annexe I). Les tâches sont séparées par composant : une modification de SYNE ne rejoue pas les suites de PRISM, et réciproquement.
 
@@ -128,14 +126,6 @@ Cette organisation dit quelque chose de la méthode. Une protection de branche q
 
 La distribution suit la même philosophie. Elle repose sur des artefacts natifs pour Windows et Linux, publiés et mesurés, avec leur taille et leur empreinte, et sur le Launcher comme orchestrateur. Les conteneurs ont été retirés pour la raison déjà dite. Ne promettre que ce qui tourne, archiver ce qui a tourné, pouvoir le rejouer : c'est la même règle, appliquée au paquet livré.
 
-## 5.9 Ce que ce chapitre apporte à la question directrice
+La méthode tient en une phrase, et ce chapitre l'a dépliée : ne croire que ce qui se rejoue. Le code prime sur le document, le déterminisme est un engagement tenu par un générateur sérialisable, un test prouve son objet et rien de plus, une mesure se lit avec son périmètre et sa dispersion, une campagne établit une propriété d'ensemble, et les décisions retenues sont celles qui changent encore quelque chose.
 
-Ce chapitre a exposé la méthode qui rend le reste vérifiable : le code prime, le déterminisme est un engagement tenu par un générateur sérialisable et des empreintes, un test prouve son objet et rien de plus, une mesure se lit avec son périmètre et sa dispersion, une campagne prouve une propriété d'ensemble, un contrat se versionne par la règle et non par l'usage, et chaque changement repasse les mêmes vérifications. Grâce à elle, la question directrice peut être instruite sans complaisance.
-
-Le chapitre suivant complète cette méthode par une vue d'ensemble du projet : sa vision, le pourquoi de sa découpe en quatre responsabilités, et l'architecture de référence.
-
-## 5.10 Ce qu'il ne permet pas encore de conclure
-
-La méthode garantit qu'une affirmation est vérifiable ; elle ne garantit pas que l'affirmation soit intéressante. Un monde déterministe, testé et mesuré peut ne rien produire de notable, et la méthode ne dira pas le contraire. C'est précisément ce que j'attends d'elle.
-
-Trois limites restent ouvertes à cette date. Les performances du tick de l'hôte ne sont pas tenues sous le budget visé à cent agents, et la mesure de ce poste est encore instable selon la machine. La vérification interplateforme des empreintes de monde n'a été produite que sous Windows, même si la chaîne d'intégration rejoue les empreintes sous les deux systèmes. Enfin, une partie des valeurs citées dans les chapitres suivants porte une date de relevé antérieure au 12 décembre 2026 : chaque chapitre dit laquelle, et aucune n'est présentée comme l'état du jour.
+Elle garantit qu'une affirmation est vérifiable ; elle ne garantit pas que l'affirmation soit intéressante. Un monde déterministe, testé et mesuré peut ne rien produire de notable, et la méthode ne dira pas le contraire. Trois choses restent ouvertes : le budget de tick à cent agents, la vérification interplateforme des empreintes de monde, et le fait qu'une partie des valeurs citées porte une date de relevé antérieure au 12 décembre 2026.

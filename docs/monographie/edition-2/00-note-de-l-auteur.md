@@ -22,6 +22,6 @@ Le reste du texte suit la question. Une première partie explique pourquoi les m
 
 Je n'écris pas ces pages pour convaincre que le projet est important. J'écris pour rendre le projet lisible et contestable : qu'un lecteur puisse refaire un calcul, retrouver une valeur dans le code, contester une interprétation avec un argument précis. Un projet qui ne supporte pas cette lecture n'a pas besoin d'un livre.
 
-**Bienvenue dans LIVEX.**
+*Ce livre raconte comment une question est devenue un dispositif.*
 
 *Donovan Chartrain*

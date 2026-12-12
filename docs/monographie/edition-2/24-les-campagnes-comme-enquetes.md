@@ -29,13 +29,13 @@ Le rapport publie ensuite la provenance de chaque métrique, mesurée, absente o
 
 Cette dernière règle est la plus difficile à tenir, et la plus importante. Il est toujours tentant, devant un résultat presque conforme, d'ajuster un seuil de quelques points. Un seuil déplacé après le run transforme une prédiction en description, et la description en récit.
 
-Une campagne commence par une question, et la première question de ce projet n'était pas scientifique. Elle était mécanique : le monde tient-il ? Cette question précède toutes les autres, parce qu'un monde qui meurt ne peut rien produire, et parce qu'un monde maintenu en vie artificiellement ne produirait que l'artefact de son maintien.
+## 24.3 La stabilisation : rendre le monde viable
+
+La première campagne visait la survie, et la première question du projet n'était pas scientifique : elle était mécanique, le monde tient-il ? Cette question précède toutes les autres, parce qu'un monde qui meurt ne peut rien produire, et parce qu'un monde maintenu en vie artificiellement ne produirait que l'artefact de son maintien.
 
 Il faut donc distinguer deux manières de faire tenir un monde. La première ajoute des règles qui forcent la survie, par exemple une énergie minimale garantie. La seconde ajuste les coûts pour que la survie soit possible sans être assurée. La première est plus simple et elle tue la question ; la seconde est plus difficile et elle la laisse ouverte. Les campagnes racontées ici appartiennent toutes à la seconde famille.
 
-## 24.3 La stabilisation : rendre le monde viable
-
-La première campagne visait la survie. Le constat de départ était simple : le monde mourait.
+Le constat de départ était simple : le monde mourait.
 
 Le diagnostic a isolé plusieurs causes. Une dégradation périodique annulait la régénération des réserves. Le déplacement, action majoritaire, coûtait plus que le revenu amorti des repas, ce qui faisait décroître l'énergie sans borne. Et deux besoins sans mécanisme de satisfaction franchissaient leur seuil en déclenchant des actions coûteuses en permanence.
 
@@ -49,7 +49,7 @@ Une campagne a aussi besoin d'un bras de contrôle, et ce point est souvent réd
 
 ## 24.4 L'enchaînement : comparer sans rouvrir le monde
 
-La deuxième campagne visait la comparaison. Comment comparer plusieurs populations sans interrompre le moteur ?
+Deux chemins d'enchaînement donnent les mêmes séries, et c'est le résultat de la deuxième campagne : comparer plusieurs populations ne demande pas de rouvrir le monde.
 
 La réponse est l'enchaînement par réinitialisation : dans une session unique, plusieurs populations différentes sont exécutées par réinitialisation partielle, en conservant le serveur. Les séries obtenues sont identiques à celles du chemin classique, ce qui montre que la comparaison ne dépend pas de la manière d'enchaîner.
 
@@ -69,13 +69,13 @@ La quatrième campagne visait le débit. Le résultat est documenté et publié 
 
 Un essai de charge qui ne montre que ses réussites n'est pas un essai de charge. Publier qu'un système plafonne est désagréable ; c'est pourtant ce qui donne du crédit aux autres chiffres. Si je n'avais publié que les cas favorables, tous mes chiffres seraient suspects. En publiant le plafond, je prouve que je mesure au lieu de sélectionner.
 
-Une deuxième leçon accompagne celle-là. Un plafond de débit n'est pas une propriété du moteur en général : il dépend de la structure de la perception, du nombre d'entités et de la machine. Le relevé d'essai de charge qui l'a mesuré indique ces trois éléments, et c'est ce qui le rend utilisable. Un plafond annoncé sans machine serait une rumeur.
+Une deuxième leçon accompagne celle-là. Un plafond de débit n'est pas une propriété du moteur en général : il dépend de la structure de la perception, du nombre d'entités et de la machine. Le relevé d'essai de charge qui l'a mesuré indique ces trois éléments, et c'est ce qui le rend utilisable. Un plafond annoncé sans machine serait une rumeur. Je ne recopie ici ni la population ni la cadence mesurées, et cette absence est assumée : une valeur de débit recopiée sans sa machine et sans sa version promet plus qu'elle ne prouve. Le lecteur qui veut contester ce plafond doit ouvrir le relevé ; ce chapitre lui dit seulement qu'il existe et ce qu'il contient.
 
 Une réserve de lecture s'impose : ces mesures ne concernent pas le monde de la V2. Elles portent sur le moteur historique, à une version et sur un poste. Le chapitre 27 les classe parmi les limites de provenance.
 
 ## 24.7 La validation sur une seconde plateforme
 
-La cinquième campagne visait la portabilité. Sur une machine réelle, la construction s'est faite sans avertissement, le parcours de bout en bout a fonctionné contre un moteur publié et une analyse réelle, et plusieurs travaux d'intégration sont passés au vert après correction de quatre défauts révélés par les premiers lancements.
+Porter la pile sur une seconde plateforme a révélé quatre défauts que les tests de la première ne voyaient pas : c'est le résultat de la cinquième campagne. Sur une machine réelle, la construction s'est faite sans avertissement, le parcours de bout en bout a fonctionné contre un moteur publié et une analyse réelle, et plusieurs travaux d'intégration sont passés au vert après correction de quatre défauts révélés par les premiers lancements.
 
 Ce sont les premiers tests sur une nouvelle plateforme qui révèlent les défauts d'environnement, et non ceux qui passaient déjà sur l'ancienne. Les quatre défauts n'étaient pas de conception : c'étaient des hypothèses implicites sur la plateforme, un comportement d'interpréteur de commandes, un test qui supposait un autre système, un verrou qui ne se libérait pas, un seuil de débit trop optimiste. La portabilité se prouve en portant.
 
@@ -109,7 +109,7 @@ La limite est celle du paquet : un paquet interrompu est récupérable, pas val
 
 ## 24.10 Ce que ces campagnes ne prouvent pas
 
-Il faut être précis sur ce que ces enquêtes n'établissent pas. Elles prouvent que le monde tient, que les comparaisons sont reproductibles, que l'instrument signale ses trous, que la plateforme est portable et qu'un mécanisme individuel réagit à son ablation.
+Il faut être précis sur ce que ces enquêtes n'établissent pas. Elles établissent que le monde tient, que les comparaisons sont reproductibles, que l'instrument signale ses trous, que la plateforme est portable et qu'un mécanisme individuel réagit à son ablation.
 
 Elles ne prouvent pas qu'un phénomène émergent intéressant apparaîtra, ni qu'un résultat observé soit autre chose qu'une conséquence des paramètres choisis. Ce sont des campagnes de mécanique : elles vérifient que la machine fonctionne. Elles ne sont pas des campagnes de phénomène.
 
@@ -123,16 +123,6 @@ Mesurer avant d'affirmer. Isoler une cause avant de corriger. Assumer une correc
 
 Une sixième s'y ajoute, propre aux campagnes de verdict : figer les seuils avant le premier run, et ne jamais les déplacer après. Un projet qui respecte cette règle peut publier un résultat négatif sans se déshonorer ; un projet qui la viole ne peut plus publier de résultat positif crédible.
 
-## 24.12 Ce que ce chapitre apporte à la question directrice
+Ce chapitre a montré la méthode à l'œuvre, et il a montré autre chose : chacune de ces cinq campagnes aurait pu être racontée comme une réussite, et aucune ne l'est. Une campagne de viabilité établit qu'une population survit ; une campagne de comparaison, que deux chemins donnent les mêmes séries ; une campagne de portabilité, qu'une pile fonctionne ailleurs ; une campagne d'ablation, qu'un mécanisme est la cause d'un comportement. Aucune ne dit qu'un phénomène intéressant est apparu.
 
-Ce chapitre a montré la méthode à l'œuvre : mesurer, isoler une cause, corriger, assumer, rejouer. Il a montré aussi qu'un échec mesuré vaut un succès mesuré, et qu'une campagne de mécanique n'est pas une campagne de phénomène.
-
-La question n'avance pas par proclamation, mais par enquêtes rejouables. Ce chapitre en fournit la preuve de méthode : chacune de ces campagnes aurait pu être racontée comme une réussite ; aucune ne l'est.
-
-## 24.13 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il n'établit pas que les sept protocoles d'expérience aient été exécutés. Aucun ne l'a été, et le chapitre suivant le dit en détail.
-- Il ne donne aucun chiffre de débit, de latence ou de couverture. Ces valeurs dépendent d'une machine et d'une version, et plusieurs datent d'octobre 2026.
-- Il ne compare pas les campagnes entre elles : chaque preuve répond à son propre critère.
-- Il ne tranche pas le nombre de runs nécessaires pour conclure statistiquement.
-- Il ne prétend pas que la campagne d'octobre instruise la question directrice : elle confirme un mécanisme individuel et laisse le collectif non confirmé.
+La réserve tient en trois phrases. Aucun des sept protocoles d'expérience n'a été exécuté, et le chapitre suivant le détaille. Aucun chiffre de débit, de latence ou de couverture n'est donné ici : ces valeurs dépendent d'une machine et d'une version, et plusieurs datent d'octobre 2026. Enfin, ces campagnes ne se comparent pas entre elles, parce que chaque preuve répond à son propre critère, et le nombre de runs nécessaires pour conclure statistiquement reste une question ouverte.

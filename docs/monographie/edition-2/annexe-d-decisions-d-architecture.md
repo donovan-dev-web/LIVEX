@@ -16,7 +16,7 @@
 
 **Décision.** Le monde est borné, découpé en régions, et décrit par colonnes en deux dimensions et demie : une altitude par colonne, avec des blocs et des surcharges.
 
-**Effet dans le livre.** Les chapitres 7 et 13 décrivent un espace où les positions ont des conséquences, sans cavernes ni surplombs. La navigation se fait en surface.
+**Effet dans le livre.** Les chapitres 8 et 13 décrivent un espace où les positions ont des conséquences, sans cavernes ni surplombs. La navigation se fait en surface.
 
 **Ce qu'elle interdit.** Un espace tridimensionnel libre, et par conséquent toute affirmation sur un monde souterrain.
 
@@ -24,7 +24,7 @@
 
 **Décision.** Le noyau du monde et la cognition sont écrits en .NET. Le rendu est un client facultatif, qui lit un flux publié.
 
-**Effet dans le livre.** Cette décision rend possible l'observation sans contact du chapitre 14 et l'installation sans moteur graphique du chapitre 20. Elle explique aussi pourquoi le livre parle de protocole et non d'interface.
+**Effet dans le livre.** Cette décision rend possible l'observation sans contact du chapitre 15 et l'installation sans moteur graphique du chapitre 20. Elle explique aussi pourquoi le livre parle de protocole et non d'interface.
 
 **Ce qu'elle interdit.** Un monde qui ne pourrait tourner que dans une fenêtre.
 
@@ -40,7 +40,7 @@
 
 **Décision.** Une action réussit entièrement ou échoue entièrement. Un déplacement qui tombe sur un obstacle laisse l'agent sur place.
 
-**Effet dans le livre.** Le chapitre 8 décrit une décision qui aboutit à une action vérifiable, et le chapitre 11 une boucle sans effet partiel. Une trajectoire se lit alors comme une suite d'états, non comme une suite d'intentions.
+**Effet dans le livre.** Le chapitre 9 décrit une décision qui aboutit à une action vérifiable, et le chapitre 12 une boucle sans effet partiel. Une trajectoire se lit alors comme une suite d'états, non comme une suite d'intentions.
 
 **Ce qu'elle interdit.** Un état intermédiaire invisible, qui rendrait toute reprise ambiguë.
 
@@ -56,7 +56,7 @@
 
 **Décision.** Un agent peut construire un plan candidat par objectif, avec des alternatives, sans modifier le système de décision.
 
-**Effet dans le livre.** Le chapitre 8 décrit des plans alternatifs, et le chapitre 9 montre que deux agents aux mêmes règles peuvent suivre des plans différents.
+**Effet dans le livre.** Le chapitre 9 décrit des plans alternatifs, et le chapitre 10 montre que deux agents aux mêmes règles peuvent suivre des plans différents.
 
 **Ce qu'elle interdit.** Une planification collective implicite : aucun plan n'est partagé entre agents par le moteur.
 
@@ -64,7 +64,7 @@
 
 **Décision.** Une promesse est une structure, et son respect ou son abandon modifie la confiance.
 
-**Effet dans le livre.** Le chapitre 10 décrit une confiance qui se gagne lentement et se perd vite, avec un mécanisme, non par métaphore.
+**Effet dans le livre.** Le chapitre 11 décrit une confiance qui se gagne lentement et se perd vite, avec un mécanisme, non par métaphore.
 
 **Ce qu'elle interdit.** Une confiance qui monterait sans interaction.
 

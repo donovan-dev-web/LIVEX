@@ -1,12 +1,10 @@
-# Chapitre 17. Les métriques et l'indice d'émergence
+# Chapitre 18. Les métriques et l'indice d'émergence
 
 Mesurer l'émergence, c'est mesurer un phénomène que je ne veux pas avoir provoqué. Ce chapitre décrit les sept familles de métriques, le catalogue qui les nomme, l'indice d'émergence qui les rassemble, et la règle qui évite le plus d'erreurs : distinguer un zéro observé d'un zéro non mesuré.
 
-Il faut tenir d'emblée une distinction qui structure tout le chapitre. Une métrique n'est pas un verdict. C'est une transformation, appliquée à un instantané du monde, qui produit un nombre ou une structure. Ce nombre peut être exact et néanmoins trompeur, s'il est lu comme une conclusion. J'impose donc deux disciplines : nommer chaque métrique pour qu'elle dise exactement ce qu'elle mesure, et publier, à côté de chaque valeur, la preuve que l'instrument a bien mesuré.
+Il faut tenir d'emblée une distinction qui structure tout le chapitre. Une métrique n'est pas un verdict. C'est une transformation, appliquée à un instantané du monde, qui produit un nombre ou une structure. Ce nombre peut être exact et néanmoins trompeur, s'il est lu comme une conclusion. J'impose donc deux disciplines : nommer chaque métrique pour qu'elle dise exactement ce qu'elle mesure, et publier, à côté de chaque valeur, la preuve que l'instrument a bien mesuré. Il faut donc des instruments qui comptent sans influencer : chacune des métriques qui suivent pose une question précise au monde, et chaque réponse est assortie de sa provenance. C'est ce qui permet de dire non seulement ce que je vois, mais ce que je n'ai pas vu.
 
-**Pourquoi ce chapitre compte pour la question directrice.** Un thermomètre qui modifierait la température en la mesurant ne servirait à rien. La question demande d'observer une émergence que je n'ai pas provoquée ; il faut donc des instruments qui comptent sans influencer. Ce chapitre est celui où cette exigence devient concrète : chaque métrique pose une question précise au monde, et chaque réponse est assortie de sa provenance. C'est ce qui permet de dire non seulement ce que je vois, mais ce que je n'ai pas vu.
-
-## 17.1 Sept familles, un registre
+## 18.1 Sept familles, un registre
 
 L'observatoire calcule sept familles de métriques, plus un moteur composite.
 
@@ -23,7 +21,7 @@ L'observatoire calcule sept familles de métriques, plus un moteur composite.
 
 Le registre est ce qui rend l'ensemble extensible sans le rendre opaque. Chaque moteur expose un contrat simple : un nom, une liste de métriques, une fonction de calcul sur un instantané. Le registre les compose sans connaître leurs détails internes. Ajouter une famille ne demande donc pas de modifier les autres, ce qui préserve la lisibilité.
 
-## 17.2 Le catalogue fait foi
+## 18.2 Le catalogue fait foi
 
 Les métriques ne sont pas décrites seulement dans ce livre. Elles sont décrites dans un catalogue versionné, qui porte la version 2.0.0 et compte soixante et une fiches (annexe I, relevé du 22 septembre 2026). En cas d'écart entre ce chapitre et le catalogue, le catalogue fait foi.
 
@@ -31,7 +29,7 @@ Chaque fiche précise l'identifiant, le moteur, le libellé français, l'unité,
 
 Le nombre de fiches est un chiffre vérifié, et je le cite avec sa date, sans l'étendre. Soixante et une fiches décrites ne signifient pas soixante et une métriques calculées sur chaque run : un catalogue décrit ce qui peut être demandé, et la disponibilité réelle dépend de la fenêtre et de la provenance.
 
-## 17.3 Renommer pour dire la vérité
+## 18.3 Renommer pour dire la vérité
 
 Une révision sémantique mérite d'être racontée, parce qu'elle est la meilleure illustration de la méthode du chapitre. Plusieurs métriques portaient des noms qui affirmaient plus que ce qu'elles mesuraient.
 
@@ -39,27 +37,29 @@ Une « centralité de réseau » mesurait en réalité la concentration des é
 
 Renommer une métrique pour qu'elle dise la vérité est un acte de méthode, pas de cosmétique. Les anciens noms restent consignés pour migrer les séries historiques, et ne doivent plus être employés.
 
-Ce passage est l'un des plus importants du texte, et il mérite d'être lu lentement. Il raconte une tentation universelle : appeler émergence ce qui n'est qu'une mesure. Un nom ambitieux rend un résultat plus impressionnant et ment sur sa portée. Un « détecteur de boucles » qui compterait des répétitions ferait croire à une causalité circulaire démontrée. J'ai préféré me priver de ces noms flatteurs, et le lecteur doit y voir une garantie : quand une métrique porte un nom, elle le mérite.
+Appeler émergence ce qui n'est qu'une mesure est la tentation la plus fréquente. Un nom ambitieux rend un résultat plus impressionnant et ment sur sa portée. Un « détecteur de boucles » qui compterait des répétitions ferait croire à une causalité circulaire démontrée. J'ai préféré me priver de ces noms flatteurs : quand une métrique porte un nom, elle le mérite.
 
-## 17.4 Les sept familles
+## 18.4 Les sept familles
 
-**Diversité cognitive.** Elle mesure la dispersion des croyances et des objectifs : entropie des triplets de croyances observés, entropie normalisée, part des croyances hors de la valeur majoritaire, variance des confiances, entropie des catégories d'objectifs, convergence, couverture, diversité d'action, nombre de décisions, âge moyen des objectifs et diversité d'expression des traits.
+L'annexe B donne la liste et la formule de chaque métrique ; je ne retiens ici que ce que chaque famille permet de lire.
 
-**Propagation de l'information.** Volume de messages par entité et par tick, délai de couverture des émetteurs, décroissance théorique par saut, nombre maximal de sauts observés, concentration de l'émetteur dominant et couverture des émetteurs. Le délai mesuré porte sur l'émission, pas sur la réception, et le libellé le dit.
+**Diversité cognitive.** La dispersion des croyances et des objectifs : entropies des croyances et des objectifs, part des croyances hors de la valeur majoritaire, variance des confiances, diversité d'action, âge moyen des objectifs, diversité d'expression des traits. Sa question est simple : les entités croient-elles la même chose ?
 
-**Complexité sociale.** Confiance moyenne, variance de confiance, densité du réseau, coefficient de clustering moyen sur voisinage symétrisé, degré sortant moyen, nombre de communautés inférées par propagation d'étiquettes déterministe, et correspondance de taille des communautés.
+**Propagation de l'information.** Volume de messages par entité et par tick, délai de couverture des émetteurs, nombre de sauts observés, concentration de l'émetteur dominant, couverture des émetteurs. Le délai mesuré porte sur l'émission, pas sur la réception, et le libellé le dit : c'est le moment où une majorité d'entités ont émis, non celui où elles ont reçu.
 
-**Convergence des objectifs.** Alignement global, entropie des objectifs, concordance de catégories et comptages par catégorie.
+**Complexité sociale.** Confiance moyenne et sa variance, densité du réseau, coefficient de clustering sur voisinage symétrisé, degré sortant moyen, nombre de communautés inférées par propagation d'étiquettes déterministe, correspondance de taille des communautés.
 
-**Répétitions d'action.** Nombre de paires entité-action répétées dans la fenêtre, fréquence moyenne des répétitions, équilibre de la distribution des actions et répétitions amplifiées. L'avertissement est explicite : cette famille ne détecte pas de boucle causale, elle compte des répétitions.
+**Convergence des objectifs.** Alignement global, entropie des objectifs, concordance de catégories, comptages par catégorie.
 
-**Durabilité des ressources.** Taux de remplissage, nombre de réserves critiques, couverture des réserves publiées, consommation par tick, temps de récupération moyen, nombre d'épisodes de récupération et nombre de crises non résolues. Une crise encore ouverte au dernier tick observé est une observation censurée, jamais un zéro rassurant.
+**Répétitions d'action.** Paires entité-action répétées dans la fenêtre, fréquence moyenne des répétitions, équilibre de la distribution des actions, répétitions amplifiées. L'avertissement est explicite : cette famille ne détecte pas de boucle causale, elle compte des répétitions.
 
-**Dynamique des groupes.** Nombre de communautés inférées, taille moyenne, couverture de population, durée de vie moyenne déclarée, taux de formation et de dissolution normalisés, comptages bruts, part de succès déclarés sur les dissolutions qui le publient, et sorties de membres par dissolution.
+**Durabilité des ressources.** Taux de remplissage, réserves critiques, couverture des réserves publiées, consommation par tick, temps de récupération moyen, crises non résolues. Une crise encore ouverte au dernier tick observé est une observation censurée, jamais un zéro rassurant.
 
-Une remarque sur la distinction entre communautés inférées et groupes déclarés. Le moteur publie des groupes qu'il a constitués par cohésion ; l'observatoire peut inférer des communautés à partir du graphe de relations. Ces deux ensembles ne coïncident pas, et il serait faux de les additionner. Un groupe déclaré est une structure constatée par le moteur, une communauté inférée est une structure déduite par l'analyse. Le catalogue les sépare, et les métriques de l'un ne se mélangent jamais avec celles de l'autre.
+**Dynamique des groupes.** Nombre de communautés inférées, taille moyenne, couverture de population, durée de vie moyenne déclarée, taux de formation et de dissolution normalisés, part de succès déclarés, sorties de membres par dissolution.
 
-## 17.5 L'entropie et sa normalisation
+Une remarque sur la distinction entre communautés inférées et groupes déclarés. Le moteur publie des groupes qu'il a constitués par cohésion ; l'observatoire peut inférer des communautés à partir du graphe de relations. Ces deux ensembles ne coïncident pas, et il serait faux de les additionner. Un groupe déclaré est une structure constatée par le moteur, une communauté inférée est une structure déduite par l'analyse. Le catalogue les sépare, et les métriques de l'un ne se mélangent jamais avec celles de l'autre.
+
+## 18.5 L'entropie et sa normalisation
 
 Deux familles reposent sur l'entropie de Shannon.
 
@@ -76,7 +76,7 @@ Deux conventions coexistent et ne se mélangent jamais : les entropies brutes, 
 
 La normalisation répond à un piège précis. Une entropie brute dépend du nombre de catégories : une même dispersion sur dix valeurs donne une entropie plus grande que sur deux. Additionner des entropies brutes favoriserait donc mécaniquement les situations à nombreuses catégories, ce qui n'est pas ce que je veux mesurer. La normalisation ramène chaque entropie à la fraction de son maximum, ce qui la rend comparable d'une famille à l'autre.
 
-## 17.6 L'indice d'émergence
+## 18.6 L'indice d'émergence
 
 L'indice combine six composantes normalisées, avec des poids qui somment à un.
 
@@ -93,7 +93,7 @@ EmergenceScore = Σ w_i × c_i     (c_i dans [0, 1], somme des w_i = 1)
 | Part moyenne des répétitions d'action | 0,20 |
 | Couverture de communauté | 0,25 |
 
-Ces poids sont vérifiés à la source (annexe I), et deux qualités les rendent lisibles. Ils somment à un, donc l'indice est borné. Ils sont déclarés comme hérités et non calibrés : aucune campagne d'analyse de sensibilité ne les a validés. Et ils sont publiés comme un jeu de paramètres, non codés en dur dans la formule, afin qu'une étude puisse les discuter sans modifier le calcul en cachette.
+Ces poids sont vérifiés à la source (annexe I), et trois propriétés les rendent lisibles. Ils somment à un, donc l'indice est borné. Ils sont déclarés comme hérités et non calibrés : aucune campagne d'analyse de sensibilité ne les a validés. Et ils sont publiés comme un jeu de paramètres, non codés en dur dans la formule, afin qu'une étude puisse les discuter sans modifier le calcul en cachette.
 
 Chaque terme est publié comme contribution distincte, et la somme des contributions égale exactement l'indice. C'est un invariant testé : n'importe quelle interface peut décomposer l'indice sans le recalculer.
 
@@ -101,13 +101,15 @@ Un avertissement accompagne toujours cet indice : c'est une heuristique d'obser
 
 Le choix de publier les poids mérite une justification, car il touche à l'honnêteté de l'indice. Un indice à poids cachés serait un oracle : je l'accepterais sans savoir ce qu'il privilégie. Ici, je peux constater que la couverture de communauté pèse le plus, suivie des répétitions d'action, puis de trois composantes à poids égal et du délai en dernier. Ce n'est pas une vérité, c'est un choix, et il est affiché comme un choix.
 
-## 17.7 La complexité du système
+Charlie, dont j'ai décrit la décision au chapitre 9, reparaît ici sous une autre forme. Sa décision est une ligne dans la trace : une entité, un tick, une action choisie, les scores qui l'ont précédée. Cette ligne entre dans l'une des composantes de l'indice, avec beaucoup d'autres, et elle y perd son nom. L'indice dira qu'une population se disperse ou se répète ; il ne dira pas que Charlie a renoncé à une carrière parce qu'un autre y était déjà, ni qu'il a suivi un message plutôt qu'un besoin. Ce n'est pas une insuffisance de l'instrument, c'est sa définition : un indice agrège, et ce qu'il agrège cesse d'être un cas. La trace garde le cas, et je la lis avant l'indice quand je veux comprendre une décision.
+
+## 18.7 La complexité du système
 
 Un second indicateur composite, la complexité du système, est la moyenne de trois grandeurs normalisées : la diversité normalisée des croyances, celle des objectifs, et une fonction normalisée du délai de couverture. C'est une formule bornée dans l'intervalle unité. L'avertissement est net : ce n'est pas une approximation de la complexité de Kolmogorov. C'est une moyenne de dispersions normalisées, à statut exploratoire.
 
 Cet avertissement vaut d'être souligné, car il prévient une confusion classique. Le mot complexité évoque, pour un informaticien, la complexité algorithmique ou celle de Kolmogorov, des notions précises et profondes. L'indicateur n'a rien à voir : c'est une moyenne de trois dispersions, sans lien avec la longueur minimale d'un programme qui engendrerait le monde.
 
-## 17.8 L'indice de viabilité dynamique : une spécification, pas une capacité
+## 18.8 L'indice de viabilité dynamique : une spécification, pas une capacité
 
 Le plan de cette édition prévoyait de fusionner dans ce chapitre un indice de viabilité dynamique. La vérification du dépôt oblige à une précision, et je préfère la précision au plan.
 
@@ -117,7 +119,7 @@ Sa définition est différente de celle de l'indice : une moyenne géométrique
 
 Écrire cela dans un chapitre intitulé « les métriques et l'indice d'émergence » a un coût : le lecteur qui attendait un second indice reçoit un document de spécification et une phrase de statut. Je préfère ce coût à une description d'une capacité qui n'existe pas. Un indice décrit et un indice calculé ne sont pas la même chose, et le livre doit dire lequel il présente.
 
-## 17.9 Les phénomènes signalés
+## 18.9 Les phénomènes signalés
 
 L'observatoire signale quelques phénomènes dont la condition est satisfaite, avec la trace des signaux déclencheurs, valeur observée et seuil.
 
@@ -131,7 +133,7 @@ L'observatoire signale quelques phénomènes dont la condition est satisfaite, a
 
 Deux précautions les encadrent. Les libellés décrivent ce qui est réellement observé : un comptage, pas une formation ; des répétitions, pas une boucle causale. Et les seuils sont hérités, non calibrés : une absence de détection n'est pas l'absence du phénomène, et l'interface doit l'écrire à côté d'une liste vide.
 
-## 17.10 La provenance, règle la plus importante
+## 18.10 La provenance, règle la plus importante
 
 Plusieurs métriques dépendent d'une fenêtre que le tick courant ne porte pas, et renvoient alors une valeur de repli neutre. Cette valeur est la bonne réponse du moteur, mais elle n'est pas une observation. La confondre avec une mesure réelle est exactement ce qui a laissé passer plusieurs métriques à zéro sur des runs réels.
 
@@ -147,16 +149,6 @@ La règle de consommation est sans ambiguïté : un faux ne s'affiche jamais co
 
 L'importance de cette règle ne peut pas être surestimée. La faute la plus grave qu'un observatoire puisse commettre n'est pas de se tromper, mais de présenter une absence de mesure comme une mesure nulle. Une courbe plate à zéro suggère un monde où rien ne se passe ; si elle est due à un instrument qui n'a pas mesuré, elle fabrique une conclusion fausse. J'ai payé cette leçon : plusieurs métriques restaient à zéro non parce que le monde était vide, mais parce que l'instrument n'avait rien vu. Depuis, la provenance est publiée point par point.
 
-## 17.11 Ce que ce chapitre apporte à la question directrice
+L'observatoire pose la question famille par famille : les croyances se dispersent-elles, l'information circule-t-elle, le social se complexifie-t-il, les objectifs convergent-ils, les actions se répètent-elles, les ressources tiennent-elles, les groupes vivent-ils et meurent-ils. Il a montré aussi la limite qui protège l'instrument : un chiffre n'est jamais une preuve, et un zéro n'est jamais un fait tant que sa provenance n'est pas établie. C'est ce qui distingue une mesure d'un argument. Un indice calculé, décomposé et publié avec ses poids et son avertissement reste une mesure ; le même nombre présenté seul deviendrait un argument, et l'argument serait faux, puisque les poids ne sont pas calibrés.
 
-Ce chapitre a montré comment l'observatoire pose la question, famille par famille : les croyances se dispersent-elles, l'information circule-t-elle, le social se complexifie-t-il, les objectifs convergent-ils, les actions se répètent-elles, les ressources tiennent-elles, les groupes vivent-ils et meurent-ils. Il a montré aussi la limite qui protège l'instrument : un chiffre n'est jamais une preuve, et un zéro n'est jamais un fait tant que sa provenance n'est pas établie.
-
-C'est ce qui distingue une mesure d'un argument. Un indice d'émergence calculé, décomposé et publié avec ses poids et son avertissement reste une mesure ; le même nombre présenté seul deviendrait un argument, et l'argument serait faux, puisque les poids ne sont pas calibrés.
-
-## 17.12 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il n'établit pas que soixante et une fiches soient calculables sur un run donné. Un catalogue décrit ce qui peut être demandé.
-- Il ne valide pas les poids de l'indice : ils sont hérités, non calibrés, et aucune analyse de sensibilité n'est citée.
-- Il ne présente pas l'indice de viabilité dynamique comme une capacité : c'est une spécification non implémentée.
-- Il ne donne aucune valeur d'indice sur un run réel. Une valeur de référence existe dans un test, et je ne la cite pas comme un résultat de monde.
-- Il ne dit rien des métriques qui n'existent pas : un phénomène rare sans métrique reste invisible, et c'est une limite déclarée.
+La réserve se lit en quatre points. Rien n'établit que les soixante et une fiches du catalogue soient calculables sur un run donné : un catalogue décrit ce qui peut être demandé. Les poids de l'indice sont hérités et non calibrés, et aucune analyse de sensibilité n'est citée. L'indice de viabilité dynamique n'est pas une capacité, c'est une spécification non implémentée. Enfin, ce chapitre ne donne aucune valeur d'indice sur un run réel, et un phénomène rare sans métrique reste invisible.

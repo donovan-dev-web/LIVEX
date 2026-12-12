@@ -1,12 +1,12 @@
-# Chapitre 10. Groupes, confiance et communication
+# Chapitre 11. Groupes, confiance et communication
 
 Voici le cœur de la question directrice : les structures collectives. Ce chapitre décrit comment des groupes apparaissent sans être écrits, comment la confiance se construit et s'érode, et par quel canal l'information circule. Aucune de ces structures n'est scriptée : toutes naissent de règles locales.
 
 L'enjeu mérite d'être posé avant les mécanismes, parce qu'une société peut être programmée de deux manières, et les deux sont des échecs au regard de la question. Je peux écrire les groupes : « au tick mille, ces entités forment une tribu ». Je peux aussi écrire des conditions si précises que le résultat est garanti à la main : « toute entité proche d'une autre pendant cent ticks devient son alliée ». Dans les deux cas, la structure est un script déguisé. Je cherche un troisième chemin : des règles locales assez générales pour ne mentionner aucune structure, et assez riches pour qu'une structure en résulte.
 
-**Pourquoi ce chapitre compte pour la question directrice.** Des villages qui se forment sans urbaniste, des alliances qui naissent sans traité, des rumeurs qui se répandent sans crieur : personne n'a écrit « fondez un groupe ». Chaque mécanisme décrit ici, confiance, cohésion, leader, territoire, naissance, mort, est local et aveugle, et pourtant il engendre des objets collectifs qu'aucune règle n'a nommés.
+Des villages qui se forment sans urbaniste, des alliances qui naissent sans traité, des rumeurs qui se répandent sans crieur : personne n'a écrit « fondez un groupe ». Chaque mécanisme décrit ici, confiance, cohésion, leader, territoire, naissance, mort, est local et aveugle, et pourtant il engendre des objets collectifs qu'aucune règle n'a nommés.
 
-## 10.1 La confiance, une relation dirigée
+## 11.1 La confiance, une relation dirigée
 
 Toutes les structures sociales reposent sur une confiance, et cette confiance est **dirigée** : la confiance de A envers B n'est pas celle de B envers A.
 
@@ -20,7 +20,7 @@ La décroissance sans interaction a une conséquence structurante : il faut ent
 
 Une précision de version, qui compte pour la lecture des traces. Les engagements existent dans le modèle, avec leur bonus et leur pénalité, mais leur déclenchement est désactivé par défaut : la production de requêtes et de réponses liée aux besoins sociaux attend une configuration dédiée. Les valeurs de seuil, de facteur et de bonus vivent dans la configuration du composant ; je ne les recopie pas ici, parce qu'elles ont bougé avec la calibration et qu'elles bougeront encore.
 
-## 10.2 Un groupe est une cohésion constatée
+## 11.2 Un groupe est une cohésion constatée
 
 Les groupes ne sont jamais scriptés. Aucune entité ne décide de créer un groupe. Le système observe les relations existantes et en déduit les structures, à chaque révision.
 
@@ -32,7 +32,9 @@ lien(A, B) ⇔ confiance réciproque ≥ seuil ET affinité > 1
 
 Un lien exige donc deux conditions : une confiance réciproque suffisante, et au moins un point commun, une croyance partagée ou un but partagé. La confiance seule ne suffit pas. Deux entités peuvent se faire entièrement confiance et ne jamais former de groupe si elles s'ignorent mutuellement, parce que la cohésion demande un contenu commun. Réciproquement, deux entités qui partagent une croyance sans se connaître ne forment pas de groupe.
 
-Cette double condition est le cœur du chapitre. Un groupe n'est pas seulement un amas de gens qui s'apprécient : c'est un amas de gens qui s'apprécient et qui partagent quelque chose. Un groupe est une communauté de sens, et cette exigence relie les groupes aux croyances et à la communication. Pour qu'un groupe se forme, il faut qu'une information partagée ait circulé.
+Cette double condition est le cœur du chapitre. Un groupe n'est pas seulement un amas de gens qui s'apprécient : c'est un amas de gens qui s'apprécient et qui partagent quelque chose. Un groupe est un ensemble qui partage un sens, et cette exigence relie les groupes aux croyances et à la communication. Pour qu'un groupe se forme, il faut qu'une information partagée ait circulé.
+
+Charlie en donne le cas. Il perçoit un voisin à portée, et il entend ce que ce voisin dit d'un gisement qu'il vient de voir. Le message est compris : la croyance s'installe chez Charlie, avec une confiance plus basse que s'il avait vu le gisement lui-même, et une provenance qui nomme l'émetteur. Les deux entités partagent désormais un fait, et chacune fait assez confiance à l'autre pour que la réciproque tienne. Le lien existe. Un troisième arrive avec la même croyance, et le groupe se forme, sans que personne l'ait décidé. Charlie n'en est pas le leader ; il est l'un de ceux en qui la confiance se gagne, ce qui n'est pas la même position. Rien de tout cela ne serait arrivé si le message était resté un signal observable : c'est la croyance partagée qui fait la cohésion, et c'est l'échange qui a fabriqué la croyance.
 
 La révision suit un ordre strict. Les liens sont construits entre toutes les paires, dans l'ordre croissant des identifiants ; les composantes connexes sont calculées par union-find à racine minimale ; les composantes d'au moins trois membres sont retenues ; le cycle de vie s'applique ensuite.
 
@@ -42,7 +44,7 @@ Le seuil de trois membres n'est pas arbitraire : il évite qu'une simple paire 
 
 Une remarque de conformité, que je reprends de la note du 17 octobre 2026. La règle de lien n'a aucune clause de proximité spatiale : deux membres distants restent liés tant que la confiance réciproque et l'affinité le permettent. Ce n'est pas un oubli, c'est la confiance qui fait le travail : elle s'éteint faute d'être entretenue. La portée spatiale d'un lien est donc une **grandeur mesurée**, avec sa distance maximale et moyenne par groupe, et une valeur absente se déclare absente, jamais zéro.
 
-## 10.3 Le leader est constaté, pas élu
+## 11.3 Le leader est constaté, pas élu
 
 Le leader n'est ni élu ni nommé. C'est le membre dont la somme des confiances internes entrantes est maximale, c'est-à-dire celui à qui les autres font le plus confiance, avec un départage déterministe par identifiant minimal.
 
@@ -54,19 +56,21 @@ La pondération du vote introduit une hiérarchie douce, et cette hiérarchie se
 
 Un point d'honnêteté borne ce mécanisme. La décision collective est un constat publié, jamais une cause de l'utilité individuelle. Un mécanisme qui aurait propagé l'objectif collectif dans le score des membres a existé et a été retiré le 17 octobre 2026 : si un membre tient compte de la décision de son groupe, il en fait un candidat individuel tracé, soumis à la même formule que les autres. L'observateur qui agrège les paires demeure, mais il mesure et publie ; il ne code aucune structure et n'influence aucune délibération.
 
-## 10.4 Le cycle de vie et le renouvellement des groupes
+## 11.4 Le cycle de vie et le renouvellement des groupes
 
 Le cycle de vie tient en trois temps. La **formation** donne un identifiant séquentiel à un noyau de membres liés qui n'a pas de groupe actif. La **continuité** maintient le groupe tant que l'ensemble de ses membres est identique, en recalculant cohésion, leader et décision à chaque révision. La **dissolution** survient à tout changement de composition : les membres restants au-delà de la taille minimale reforment un nouveau groupe.
 
 Chaque dissolution émet un bilan : durée de vie, indicateur de succès, c'est-à-dire le fait d'avoir produit au moins une décision collective, et renouvellement des membres. Ce renouvellement est émergent, mesuré plutôt que provoqué.
 
-La règle de dissolution est plus radicale qu'elle n'en a l'air. Un simple départ ou une simple arrivée dissout le groupe entier et en reforme un autre. Cette brutalité étonne au premier regard : pourquoi ne pas ajouter ou retirer un membre ? Parce que ce choix rend la notion de groupe durable honnête. Un groupe n'est pas un objet conservé à travers ses transformations ; c'est une configuration stable de relations. Dès que la configuration change, l'objet d'avant n'existe plus.
+La règle de dissolution est plus radicale qu'elle n'en a l'air. Un simple départ ou une simple arrivée dissout le groupe entier et en reforme un autre. Pourquoi ne pas ajouter ou retirer un membre, alors ? Parce que ce choix rend la notion de groupe durable honnête. Un groupe n'est pas un objet conservé à travers ses transformations ; c'est une configuration stable de relations. Dès que la configuration change, l'objet d'avant n'existe plus.
+
+Le cas de Charlie montre ce que la règle coûte. Le groupe qu'il a rejoint tient tant que sa composition ne bouge pas. Un membre s'éloigne, la confiance s'éteint faute d'être entretenue, et il s'en va : le groupe est dissous, avec son bilan et sa durée. Charlie et les autres reforment un groupe au tick suivant, avec un nouvel identifiant, une cohésion recalculée et peut-être un autre leader. Du point de vue de Charlie, rien n'a changé : les mêmes voisins, la même confiance, le même fait partagé. Du point de vue de la mesure, tout a changé : un groupe est mort et un autre est né. C'est exactement ce que la règle veut rendre visible, et c'est pourquoi je ne la corrige pas.
 
 C'est cette règle qui donne au renouvellement sa valeur de mesure. Une règle indulgente donnerait des chiffres artificiellement bas. Ici, chaque recomposition est comptée, et un monde où les groupes se dissolvent sans arrêt est un monde où les relations sont instables. Ce fait se mesure, sans que personne ne l'ait écrit. C'est un exemple pur de la méthode : ne pas définir la stabilité, la laisser apparaître et la compter.
 
-## 10.5 La parole est publique et dégradable
+## 11.5 La parole est publique et dégradable
 
-Le mot « communication » désigne deux choses très différentes dans ce projet, et la confusion est constante. D'un côté, la communication entre composants : SYNE parle à PRISM et à ECHOS par des messages réseau, sur des ports, avec des contrats, et le chapitre 12 en traite. De l'autre, la communication entre entités : des agents simulés échangent des signaux dans le monde. Ce chapitre ne parle que de la seconde. Quand un agent émet, il ne fait pas une requête réseau : il fait un geste dans le monde, qui se propage comme une onde et que d'autres peuvent percevoir.
+Le mot « communication » désigne deux choses très différentes dans ce projet, et la confusion est constante. D'un côté, la communication entre composants : SYNE parle à PRISM et à ECHOS par des messages réseau, sur des ports, avec des contrats, et le chapitre 14 en traite. De l'autre, la communication entre entités : des agents simulés échangent des signaux dans le monde. Ce chapitre ne parle que de la seconde. Quand un agent émet, il ne fait pas une requête réseau : il fait un geste dans le monde, qui se propage comme une onde et que d'autres peuvent percevoir.
 
 Le principe est simple, et chaque adjectif est un choix.
 
@@ -82,7 +86,7 @@ La diffusion touche toutes les entités à portée, ligne de vue comprise, quell
 
 L'identifiant d'un message est calculé par hachage stable de l'émetteur, du tick et d'un compteur de séquence. Aucune émission ne consomme le générateur pseudo-aléatoire global : une entité qui émet mille messages ne décale pas la suite de nombres des autres usages. Cette économie du hasard est ce qui garde un run rejouable quand des milliers de messages circulent.
 
-## 10.6 Un message réécrit une croyance
+## 11.6 Un message réécrit une croyance
 
 Le point le plus important de ce chapitre, et le plus récent dans l'histoire du projet, est celui-ci : un message compris ne reste pas un phénomène observable, il devient une croyance.
 
@@ -94,7 +98,7 @@ Ce chemin change l'interprétation des mesures. Dans une version antérieure, un
 
 Cela déplace aussi la formation des groupes. La cohésion exige un point commun, et la convergence par communication directe est un chemin réel : une entité qui partage l'observation d'un gisement peut faire naître chez une autre une croyance commune, qui entre alors dans le calcul de la cohésion. Les croyances partagées ne viennent plus seulement d'observations indépendantes qui se ressemblent, mais aussi d'un échange explicite.
 
-## 10.7 Coûts, et une calibration instructive
+## 11.7 Coûts, et une calibration instructive
 
 Les coûts énergétiques d'émission et de réception sont neutres dans l'état décrit. Cette neutralité est le fruit d'une calibration, et son histoire vaut d'être racontée.
 
@@ -104,7 +108,7 @@ La cascade évitée mérite d'être nommée : moins de messages, donc moins de 
 
 La règle tirée de cet épisode vaut partout : aucune dimension du monde ne doit être plus contraignante qu'elle ne devrait. Le levier est toujours un réglage de paramètre, jamais une ligne de code qui forcerait un comportement.
 
-## 10.8 Naissance, mort, conflit
+## 11.8 Naissance, mort, conflit
 
 La naissance repose sur une fusion consentie : deux entités fusionnent si elles se consentent mutuellement une confiance suffisante, à proximité physique, avec une ligne de vue dégagée, assez d'énergie et sans besoin critique. L'enfant hérite de la moyenne des traits de ses parents, dans l'état décrit.
 
@@ -116,16 +120,6 @@ Le retrait complet est une exigence de cohérence. Une entité morte ne doit pas
 
 Le conflit, enfin, est livré mais inerte : les primitives d'attaque et de défense existent, elles infligent des dégâts d'énergie proportionnels à l'agressivité, et elles ne sont jamais produites par la délibération par défaut. Ce choix est délibéré. Un monde où des entités autonomes peuvent se nuire pose des questions éthiques que je ne veux pas traiter par inadvertance. La conflictualité est donc envisagée, non active, et le chapitre 27 expose la doctrine qui encadrerait sa réintroduction.
 
-## 10.9 Ce que ce chapitre apporte à la question directrice
+Deux choses ont été établies ici, et elles se tiennent. Un groupe n'est pas décidé : il est constaté, à partir d'une confiance réciproque et d'un contenu commun, et il se dissout dès que sa composition change. Et un message n'est pas seulement un signal : compris, il devient une croyance, avec une provenance qui permet de distinguer ce qu'une entité a vu de ce qu'elle a appris.
 
-Ce chapitre a montré comment des structures collectives apparaissent sans être écrites : groupes par cohésion constatée, leader par confiance, décision par vote pondéré, territoire par présence, naissance par consentement, mort par dissolution. Chaque mécanisme est local, aveugle et tracé.
-
-Il a aussi montré ce qui circule. Un signal public, local et dégradable transporte de l'information ; un message compris réécrit les croyances du récepteur, avec une provenance remontable jusqu'à la perception d'origine. La communication est donc un moteur cognitif autant qu'un phénomène observable, et c'est par elle que deux entités peuvent partager un fait, puis former un groupe.
-
-## 10.10 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il ne démontre pas qu'une structure collective dure. Un groupe mesuré à un tick peut se dissoudre au suivant, et la dissolution est ici la règle dès qu'une composition change.
-- Il n'établit pas qu'un groupe soit une société. Une cohésion constatée et une décision majoritaire ne sont pas une organisation, et je ne leur prête pas ce sens.
-- Il ne prouve pas que les seuils retenus soient les bons. Ce sont des valeurs de calibration ou d'héritage, et je ne les recopie pas sans leur version.
-- Il ne garantit pas la portée des mécanismes livrés mais désactivés : relais, engagements, requêtes et réponses ne changent la trajectoire qu'une fois activés et calibrés.
-- Il ne dit rien des conflits collectifs. La conflictualité organisée est hors périmètre de cette version.
+La réserve porte sur la durée. Rien ici n'établit qu'une structure collective tienne : un groupe mesuré à un tick peut disparaître au suivant, et c'est la règle, non l'exception. Rien n'établit non plus qu'un groupe soit une société, ni que les seuils retenus soient les bons. Ce que ce chapitre montre est un mécanisme de formation et de dissolution, pas une vie sociale durable.

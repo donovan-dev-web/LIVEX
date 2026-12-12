@@ -72,7 +72,7 @@
 
 **Paquet.** Conteneur qui porte une campagne, vivant pendant l'exécution puis scellé, déterministe au scellement.
 
-**Porte.** Étape de décision du projet, numérotée et suivie dans un registre. Le registre nomme, pour chaque porte, ce qu'elle décide, si son critère est écrit, quelle preuve existe, où son statut se lit et qui en est propriétaire.
+**Porte.** Étape de décision du projet, numérotée et suivie dans un registre. Le registre nomme, pour chaque porte, ce qu'elle décide, si son critère est écrit, quelle preuve existe, où son statut se lit et qui en répond.
 
 **Provenance.** État d'une valeur : mesurée, absente, ou zéro observé. Une provenance inattendue est un échec de critère, pas un silence.
 

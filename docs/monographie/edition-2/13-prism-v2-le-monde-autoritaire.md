@@ -4,7 +4,7 @@ Une simulation peut être représentée par une scène, mais elle n'a pas besoin
 
 L'édition précédente décrivait une migration en cours. Ce n'est plus le cadre. L'extraction du monde hors de SYNE est achevée, l'hôte détient le monde, la session se contrôle, et le visualiseur fonctionne comme client. Ce chapitre décrit cet état, et dit aussi ce qui n'est pas encore prouvé.
 
-**Pourquoi ce chapitre compte pour la question directrice.** La question demande un environnement régi par des lois fondamentales. Une loi qui vivrait dans le même processus que celui qui décide ne serait pas une loi : ce serait une convention interne, modifiable par le décideur. En séparant le monde de la cognition, la V2 fait du monde une autorité extérieure : il accepte ou refuse, il ne négocie pas. C'est la condition pour que les entités rencontrent une contrainte qui ne vient pas d'elles.
+La question demande un environnement régi par des lois fondamentales. Une loi qui vivrait dans le même processus que celui qui décide ne serait pas une loi : ce serait une convention interne, modifiable par le décideur. En séparant le monde de la cognition, la V2 fait du monde une autorité extérieure : il accepte ou refuse, il ne négocie pas. C'est la condition pour que les entités rencontrent une contrainte qui ne vient pas d'elles.
 
 ## 13.1 Un monde sans scène
 
@@ -12,7 +12,7 @@ La solution se divise en contrats, noyau, contenu, hôte, bots et visualiseur. L
 
 Cette organisation répond à une question simple : où vit le monde ? La réponse est l'hôte, et nulle part ailleurs. Un visualiseur qui détiendrait une copie autoritaire du monde créerait deux vérités, et deux vérités divergent toujours. Un client de rendu qui calculerait une position créerait une troisième vérité. Le projet supprime la question en n'ayant qu'une autorité.
 
-Le monde est une grille horizontale bornée de colonnes en deux dimensions et demie. Chaque colonne possède une altitude et des couches déterminées par le contenu. Les régions organisent le stockage et le calcul ; les positions restent des coordonnées entières. Il n'y a ni cavernes, ni surplombs, ni volume dense.
+Le monde est une grille bornée, sur deux dimensions et demie : chaque colonne porte une altitude et des couches déterminées par le contenu. Les régions organisent le stockage et le calcul ; les positions restent des coordonnées entières. Il n'y a ni cavernes, ni surplombs, ni volume dense.
 
 Ce choix de modèle est un compromis assumé, et il vaut d'être défendu. Un monde volumique coûte cher en mémoire et en calcul, et il n'apporte rien à la question posée : chercher de l'eau, cultiver du blé, porter une pierre et se rencontrer ne demandent pas de troisièmes étages. La grille garde des pentes, des constructions et des ressources accessibles en surface, ce qui suffit à produire des contraintes de trajet, donc des décisions. Un monde plus riche n'aurait pas rendu la question plus profonde ; il aurait rendu la mesure plus chère.
 
@@ -34,7 +34,7 @@ Cette séparation introduit une forme de friction absente de la V1. Dans la V1, 
 
 La génération du monde s'appuie sur une graine et des opérations entières. Une même graine doit produire le même terrain, et cette égalité n'est pas une intention : elle est vérifiée par des empreintes épinglées par des tests et par un rapport de porte (annexe I).
 
-Cette discipline mérite un mot, parce qu'elle est le pendant de tout ce que le chapitre 11 a décrit côté cognition. Un monde généré avec des flottants dépendants de la plateforme produirait des terrains presque identiques, et « presque » suffit à rendre deux runs incomparables. Les opérations entières suppriment cette classe de divergence. L'empreinte du monde devient alors une identité : deux runs qui partagent l'empreinte partagent le terrain, et toute différence observée ensuite vient des décisions, pas du décor.
+Cette discipline mérite un mot, parce qu'elle est le pendant de tout ce que le chapitre 12 a décrit côté cognition. Un monde généré avec des flottants dépendants de la plateforme produirait des terrains presque identiques, et « presque » suffit à rendre deux runs incomparables. Les opérations entières suppriment cette classe de divergence. L'empreinte du monde devient alors une identité : deux runs qui partagent l'empreinte partagent le terrain, et toute différence observée ensuite vient des décisions, pas du décor.
 
 ## 13.4 Le tick du monde
 
@@ -44,7 +44,7 @@ C'est ici que la V2 se distingue le plus nettement de la V1. Dans la V1, une ent
 
 Le monde porte aussi un temps physique. Une journée dure quatre cent quatre-vingts ticks, une saison quatre jours, et les cultures poussent par stades dont la durée et la sensibilité saisonnière sont déclarées dans le pack de contenu (annexe I). Ce temps n'est pas décoratif : il crée des fenêtres. Semer trop tard ne donne rien, récolter trop tôt ne donne presque rien, et une entité qui ne sait pas lire une saison le découvre par ses pertes. Aucune entité ne reçoit l'information « c'est l'hiver » : elle observe que le monde produit moins, ou elle ne l'observe pas.
 
-Un budget de déplacement par tick et un avantage de vitesse sur chemin bornent le mouvement. Ces deux paramètres disent une chose simple et importante : la distance coûte, et le coût dépend du terrain et du trajet. Un monde où le déplacement serait gratuit ne serait pas un espace, ce serait un graphe. Le chapitre 7 a décrit ce que ce coût fait au métabolisme ; ici, je retiens seulement que le monde l'impose, et que la cognition le subit.
+Un budget de déplacement par tick et un avantage de vitesse sur chemin bornent le mouvement. Ces deux paramètres disent une chose simple et importante : la distance coûte, et le coût dépend du terrain et du trajet. Un monde où le déplacement serait gratuit ne serait pas un espace, ce serait un graphe. Le chapitre 8 a décrit ce que ce coût fait au métabolisme ; ici, je retiens seulement que le monde l'impose, et que la cognition le subit.
 
 ## 13.5 Deux contrats, un troisième flux
 
@@ -57,13 +57,13 @@ Un troisième flux sert l'observation externe : le flux de lecture, destiné à
 
 La distinction entre les trois flux est la clé de lecture de toute la partie. Le contrat de commande est étroit, versionné, et son refus est une donnée. Le contrat d'observation est la seule source de vérité pour une entité qui veut savoir où elle est. Le flux de lecture est une commodité d'analyse, sans autorité. Confondre le troisième avec le second est l'erreur la plus fréquente d'un nouveau venu : il branche un outil d'analyse sur le flux de lecture et croit ensuite mesurer ce que le monde a montré, alors qu'il mesure ce que le flux a bien voulu transmettre.
 
-Le contrat entre SYNE et PRISM porte une version en vigueur, et une proposition de version majeure existe sans être active. Je renvoie au chapitre 12 pour la règle de compatibilité ; ici, je retiens seulement qu'un contrat de commande se juge sur ce qu'il refuse, pas sur ce qu'il accepte.
+Le contrat entre SYNE et PRISM porte une version en vigueur, et une proposition de version majeure existe sans être active. Je renvoie au chapitre 14 pour la règle de compatibilité ; ici, je retiens seulement qu'un contrat de commande se juge sur ce qu'il refuse, pas sur ce qu'il accepte.
 
 ## 13.6 Le journal du monde
 
 Le monde tient un journal. Les événements du monde sont publiés, horodatés par le tick, et permettent de reconstituer ce qui s'est passé sans relire tout l'état. Un événement dit ce qu'un instantané ne dit pas : qui a fait quoi, et quand.
 
-Cette complémentarité vaut d'être précisée, parce qu'elle est souvent mal comprise. L'instantané dit l'état : où sont les entités, ce qu'elles portent, ce que contiennent les stocks. Le journal dit la transition : ce qui a été posé, retiré, récolté, refusé. Un lecteur qui ne lit que l'instantané voit un monde ; un lecteur qui ne lit que le journal voit une histoire. La mesure sérieuse a besoin des deux, et c'est pourquoi le chapitre 12 insiste sur la hiérarchie entre les deux.
+Cette complémentarité vaut d'être précisée, parce qu'elle est souvent mal comprise. L'instantané dit l'état : où sont les entités, ce qu'elles portent, ce que contiennent les stocks. Le journal dit la transition : ce qui a été posé, retiré, récolté, refusé. Un lecteur qui ne lit que l'instantané voit un monde ; un lecteur qui ne lit que le journal voit une histoire. La mesure sérieuse a besoin des deux, et c'est pourquoi le chapitre 14 insiste sur la hiérarchie entre les deux.
 
 Un journal a aussi une vertu de diagnostic qui n'apparaît pas dans les instantanés : il montre les refus. Une entité qui demande dix fois la même chose et reçoit dix refus ne se distingue pas, dans un instantané, d'une entité immobile. Dans le journal, elle est visible, et cette visibilité est souvent le point de départ d'une enquête.
 
@@ -75,7 +75,7 @@ Cette hiérarchie a une conséquence méthodologique que je pose ici et que le c
 
 ## 13.8 Les portes et ce qu'elles disent
 
-Le registre des portes porte l'état du projet, et je renvoie à lui plutôt que de le recopier, parce qu'un état change et qu'un livre daté ne doit pas prétendre au présent. Le registre nomme pour chaque porte ce qu'elle décide, si son critère est écrit, quelle preuve existe, où son statut se lit et qui en est propriétaire (annexe I, critères relus le 12 décembre 2026).
+Le registre des portes porte l'état du projet, et je renvoie à lui plutôt que de le recopier, parce qu'un état change et qu'un livre daté ne doit pas prétendre au présent. Le registre nomme pour chaque porte ce qu'elle décide, si son critère est écrit, quelle preuve existe, où son statut se lit et qui en répond (annexe I, critères relus le 12 décembre 2026).
 
 Trois situations y coexistent, et les distinguer est plus instructif que de compter les portes vertes.
 
@@ -95,16 +95,6 @@ Un fait daté doit être dit ici, parce qu'une édition précédente aurait lais
 
 La frontière est simple à énoncer et difficile à tenir : la V1 représentait un monde décidé ailleurs ; la V2 est ce monde. Un texte qui mélange les deux fait perdre au lecteur la seule distinction qui compte.
 
-## 13.10 Ce que ce chapitre permet d'affirmer
+Le monde de la V2 est une autorité extérieure au décideur : il détient l'état physique, il accepte ou refuse les commandes, il publie des observations et un journal, et rien de ce qu'il fait ne dépend d'une scène. C'est cette extériorité qui donne à la question directrice une contrainte qui ne vient pas des entités elles-mêmes.
 
-PRISM V2 est un monde physique simulé, déterministe et rejouable, qui ne dépend pas d'un rendu pour exister. Il publie des observations et un journal, il refuse des commandes, il se contrôle depuis l'outil de session. Ses empreintes et ses performances se lisent à la source, avec leur date.
-
-Ce que ce chapitre ne permet pas d'affirmer : qu'un monde ainsi réglé produise de la coopération. Cette question n'appartient pas à PRISM ; elle appartient aux expériences, et les expériences n'ont pas encore eu lieu.
-
-## 13.11 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il n'établit pas que le modèle de monde soit suffisant. Une grille sans volume produit des contraintes, pas nécessairement des contraintes intéressantes.
-- Il ne donne aucune mesure de performance, et la porte correspondante n'est pas tenue.
-- Il ne prouve pas que la séparation des processus améliore quoi que ce soit. Elle rend la contrainte extérieure ; elle ne garantit pas que cette contrainte produise de la vie sociale.
-- Il ne décrit pas la version majeure proposée du protocole PRISM, qui n'est pas en vigueur.
-- Il ne dit rien des mondes futurs : le contenu est un pack, et un autre pack changerait les nombres de ce chapitre sans changer son architecture.
+Ce que ce chapitre ne peut pas affirmer tient en une phrase, et je la garde telle quelle : qu'un monde ainsi réglé produise de la coopération. Cela n'appartient pas au monde, mais aux expériences, et les expériences n'ont pas eu lieu. Le modèle de grille est un compromis ; la performance n'est pas tenue ; et la version majeure proposée du protocole n'est pas en vigueur.

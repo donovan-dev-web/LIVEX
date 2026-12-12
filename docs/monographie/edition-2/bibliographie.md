@@ -8,7 +8,7 @@ Chaque entrée porte trois choses : l'auteur et l'année, le titre, et **ce que
 
 ## 1. Vie artificielle
 
-- Langton, C. (1987), l'Artificial Life comme programme de recherche.
+- Langton, C. (1987), *Artificial Life*, le programme de recherche qu'il a nommé.
   **Dette** : la formule d'un horizon, « la vie telle qu'elle pourrait être », et l'idée qu'un monde se définit par ses règles, non par son apparence.
 - Conway, J. (1970), le *Game of Life*.
   **Dette** : la démonstration qu'un très petit jeu de règles locales produit des dynamiques non écrites.
@@ -57,7 +57,7 @@ La première édition de cette monographie citait des travaux sur les moteurs de
 
 Quatre conventions techniques sont employées dans le livre sans y être citées comme références : le versionnement sémantique et le journal des changements, le générateur pseudo-aléatoire xoshiro256 avec son initialisation, le hachage SHA-256 pour les empreintes, et le format CSV pour les exports.
 
-Elles sont nommées aux chapitres 19 et 23, avec leur usage. Aucune n'est un argument d'autorité : elles garantissent une reproductibilité, elles ne la démontrent pas.
+Elles sont nommées aux chapitres 20 et 23, avec leur usage. Aucune n'est un argument d'autorité : elles garantissent une reproductibilité, elles ne la démontrent pas.
 
 ## 9. Ce que le lecteur ne trouvera pas ici
 

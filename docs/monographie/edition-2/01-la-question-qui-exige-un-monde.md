@@ -16,17 +16,17 @@ Une réponse instrumentée dira : « dans ce monde précis, avec ces règles, 
 
 Tout le projet est le passage de la première à la seconde. Ce passage a un prix : il faut un monde qui tourne, des lois lisibles, des instruments qui ne mentent pas, et la capacité de rejouer une trajectoire à l'identique. Il a aussi une conséquence désagréable : une fois le dispositif construit, il peut donner une réponse décevante, et le dispositif ne permet pas de la maquiller.
 
+Une réponse négative serait un résultat, et non un silence. Si rien n'apparaissait dans un monde dont je connais toutes les règles, la conclusion ne serait pas que le dispositif a échoué : elle serait que ces lois-là, à cette échelle-là, ne font pas apparaître ce que je cherche. C'est une information sur le monde construit, et elle se publie comme les autres. Un dispositif qui ne saurait rendre que des réponses favorables ne serait pas un instrument, mais une mise en scène. C'est ce qui donne son prix à la seconde réponse : elle peut décevoir, et c'est pour cela qu'elle vaut.
+
 Cette exigence explique le vocabulaire employé dans tout le texte. Le mot « émergence » ne désigne pas un phénomène magique. Il désigne une propriété du niveau système qui n'a pas été écrite comme objectif, mais qui reste retraçable à des interactions locales. Le mot « autonome » ne désigne pas une volonté libre, mais une sélection d'action sans commande externe. Sans ces définitions, la question devient une invite à l'admiration, et une invite à l'admiration ne se vérifie pas.
 
 Une objection revient souvent, et elle mérite une réponse franche. Pourquoi ne pas se contenter d'observer des sociétés humaines, ou des essaims réels, qui existent déjà ? Parce que l'objet d'étude ne serait plus le même. Une fourmilière réelle ne me dit pas ce que produiraient ces lois-ci dans ce monde-ci, pas plus qu'une société réelle ne me dit ce que produirait un ensemble de règles que j'ai choisies. Le dispositif ne remplace pas l'observation du réel ; il ajoute un cas, construit, dont je connais toutes les règles et dont je peux refaire la trajectoire. Ce n'est pas une vérité sur le monde. C'est un objet de plus, offert à la comparaison.
 
-## 1.2 Ce que les mondes scriptés ne peuvent pas donner
+## 1.2 Ce que les mondes scriptés savent faire, et ce qu'ils ne peuvent pas donner
 
-J'ai aimé les mondes ouverts comme beaucoup de gens, puis je les ai regardés de près. Le garde patrouille toujours au même endroit. Le villageois marche entre deux points. Le village reste identique si la machine tourne des heures. Ce n'est pas de la vie, c'est une illusion orchestrée : des arbres de comportement et des machines à états, aussi sophistiqués soient-ils, restent écrits à l'avance. Leurs habitants ne peuvent pas décider de former un groupe imprévu, d'inventer une route, de transmettre un savoir à un voisin. Leurs réponses sont des cas prévus, pas des choix.
+J'ai aimé les mondes ouverts comme beaucoup de gens. Le chapitre 2 dit, limite par limite, pourquoi ils ne peuvent pas répondre : le script ne produit pas d'histoire propre, seulement des cas prévus, et je ne refais pas ici la démonstration.
 
-Pour la question directrice, la conséquence est nette. Si les comportements collectifs sont écrits, je n'observe que ce que j'ai programmé. Un groupe qui se forme là où le script l'a prévu ne prouve rien. Il faut donc un mécanisme dans lequel les régularités collectives ne figurent nulle part dans le code, seulement dans les interactions.
-
-Il faut dire aussi ce que ces mondes réussissent, parce que la critique serait injuste sans cela. Un jeu scripté produit du spectacle lisible et contrôlable, dans un budget de calcul maîtrisé, avec une qualité d'image et une densité d'événements qu'aucune simulation expérimentale n'atteint. Le problème n'est pas la technique, il est l'usage. Une illusion orchestrée est excellente pour raconter une histoire écrite ; elle est inutile pour observer une histoire qui n'a pas été écrite. Le chapitre 2 démonte ce raisonnement limite par limite.
+Ce que je retiens de cette pratique, c'est son excellence propre, et la critique serait injuste sans cela. Un jeu scripté produit du spectacle lisible et contrôlable, dans un budget de calcul maîtrisé, avec une qualité d'image et une densité d'événements qu'aucune simulation expérimentale n'atteint. Le problème n'est pas la technique, il est l'usage : une illusion orchestrée raconte une histoire écrite ; elle n'observe pas une histoire qui n'a pas été écrite.
 
 ## 1.3 Le modèle opaque, écarté au cœur du monde
 
@@ -44,11 +44,11 @@ Cette posture est mécaniste : chaque phénomène doit pouvoir être retracé �
 
 Le mot « lois » mérite lui aussi une précision, parce qu'il promet beaucoup. Il ne désigne pas des lois au sens juridique, ni des lois physiques au sens fort. Il désigne un petit nombre de règles locales, les mêmes pour toutes les entités, qui ne mentionnent ni le collectif, ni un moment de l'histoire, ni une structure à produire. Une règle du type « au tick mille, fonder un village » serait une consigne ; une règle du type « boire réduit la soif de tant, et coûte tant » est une loi du jeu. Toute la difficulté est de tenir cette distinction pendant des milliers de lignes de code, parce que la consigne est toujours plus facile à écrire que la loi, et qu'elle donne plus vite un résultat visible.
 
-Cette voie a un coût que je préfère annoncer. Elle produit des mondes lents à convaincre : il faut du temps simulé, des populations, des graines, avant qu'une régularité se dessine. Elle produit aussi des mondes qui peuvent rester ternes, sans que cela prouve un défaut du dispositif. Un monde où rien de notable n'apparaît n'est pas un échec de méthode ; c'est une observation, à condition qu'elle soit instrumentée. La méthode ne garantit pas le spectacle, elle garantit de savoir ce que je regarde.
+Cette voie a un coût que je préfère annoncer. Elle produit des mondes lents à convaincre : il faut du temps simulé, des populations, des graines, avant qu'une régularité se dessine. Elle produit aussi des mondes qui peuvent rester ternes, sans que cela prouve un défaut du dispositif. Un monde où rien de notable n'apparaît n'est pas un échec de méthode ; c'est une observation, à condition qu'elle soit instrumentée. La méthode ne garantit pas le spectacle, elle garantit de savoir ce que je regarde. Et c'est là que la réponse négative prend sa valeur. Un monde qui tourne longtemps sans rien produire de remarquable dit quelque chose de précis : ces lois, à cette échelle, laissent les entités se croiser sans que rien ne se noue. Ce n'est pas un néant d'observation, c'est une observation de néant, et elle se documente comme les autres, avec sa durée, sa population et ses instruments.
 
 ```mermaid
 flowchart TB
-    Q["La question directrice"] --> M["Un monde, des lois, aucun scénario"]
+    Q["La question directrice"] --> M["Un monde, des lois, aucun scenario"]
     M --> C["Décider : SYNE"]
     M --> O["Mesurer : ECHOS"]
     M --> R["Montrer : PRISM"]
@@ -59,7 +59,7 @@ flowchart TB
     A --> X
 ```
 
-*Légende : les quatre responsabilités qui entourent le monde, et le fait qu'elles concourent toutes à rendre observables des comportements non écrits. Ce que ce schéma ne montre pas : ni les contrats qui relient ces blocs, ni les responsabilités qui changent de titulaire entre la V1 et la V2 ; les chapitres 6 et 12 s'en chargent.*
+*Légende : un monde réglé par des lois et par aucun scénario écrit, les quatre responsabilités qui l'entourent, et le fait qu'elles concourent toutes à rendre observables des comportements non écrits. Ce que ce schéma ne montre pas : ni les contrats qui relient ces blocs, ni les responsabilités qui changent de titulaire entre la V1 et la V2 ; les chapitres 6 et 14 s'en chargent.*
 
 ## 1.5 Quatre responsabilités, et une bascule de version
 
@@ -69,11 +69,11 @@ En V1, SYNE détenait le monde simulé, ECHOS l'observait, PRISM le représentai
 
 Pourquoi quatre responsabilités, et pas trois ? Parce que chacune ferme une tricherie possible, et que trois blocs n'en fermeraient que deux. Si le rendu pouvait modifier le monde, une mesure ne dirait plus ce que le moteur a fait. Si l'observatoire écrivait dans le monde, la mesure changerait le phénomène qu'elle décrit. Si la cognition disposait du monde entier au lieu d'une perception partielle, l'exploration, l'erreur et la rumeur disparaîtraient, et avec elles une partie de ce que je cherche à observer. L'archivage, enfin, n'est pas un rangement : c'est ce qui permet de rouvrir une campagne des mois plus tard et de la rejouer.
 
-Cette séparation a un prix, et il faut le dire avant d'en montrer le bénéfice. Quatre responsabilités veulent dire trois frontières au moins, donc des contrats, des versions de contrats, et des tests de compatibilité. Chaque fois qu'un composant veut une information de plus, la demande passe par une addition de contrat, avec sa règle, sa date et ses schémas. C'est lent, et c'est parfois irritant, parce que la même information serait disponible en une ligne si les responsabilités étaient confondues. Ce prix est accepté pour une raison précise : une frontière franchie sans contrat est une mesure qui ne vaut plus rien. Le chapitre 12 décrit ces contrats et la manière dont ils changent, et l'annexe A en garde la forme datée.
+Cette séparation a un prix, et il faut le dire avant d'en montrer le bénéfice. Quatre responsabilités veulent dire trois frontières au moins, donc des contrats, des versions de contrats, et des tests de compatibilité. Chaque fois qu'un composant veut une information de plus, la demande passe par une addition de contrat, avec sa règle, sa date et ses schémas. C'est lent, et c'est parfois irritant, parce que la même information serait disponible en une ligne si les responsabilités étaient confondues. Ce prix est accepté pour une raison précise : une frontière franchie sans contrat est une mesure qui ne vaut plus rien. Le chapitre 14 décrit ces contrats et la manière dont ils changent, et l'annexe A en garde la forme datée.
 
 Il y a une conséquence plus discrète, et plus utile. Une séparation nette permet de remplacer un composant sans réécrire les autres. C'est exactement ce qui s'est produit avec le monde : le moteur qui détenait la simulation a cédé cette responsabilité à PRISM en V2, et la cognition a continué de décider à partir d'observations reçues par contrat. Sans frontière, cette bascule aurait été une réécriture complète. Avec elle, c'est un changement de titulaire, documenté, daté, et vérifié par des empreintes.
 
-Deux périodes cohabitent donc dans ce texte, et je les nomme chaque fois que c'est utile. La V1 est une histoire : un monde sous Unreal, des contrats de transport, un rendu qui représentait les décisions d'un moteur séparé. Les documents de cette période restent des références historiques. La V2 est le présent : le monde physique dans le moteur, la cognition par contrat, un rendu qui n'écrit rien.
+Les deux périodes du livre sont posées dans l'avant-propos ; ici, je ne retiens que ce que la bascule change pour la question. Ce qui était tenu par un seul moteur est désormais tenu par deux, le titulaire du monde a changé, et une frontière contractuelle s'est ajoutée là où il n'y avait qu'un appel de fonction.
 
 ## 1.6 Ce que j'attends d'une observation
 
@@ -97,15 +97,6 @@ Ces trois conditions sont exigeantes, et elles coûtent du temps de développeme
 
 Le bénéfice apparaît au moment de comparer deux campagnes. Sans reproductibilité, une différence entre deux populations peut venir d'une règle, du hasard, ou de la machine. Avec elle, la différence a une cause assignable, et une campagne devient une expérience au sens ordinaire du terme : une question, deux conditions, un résultat, et la possibilité de refaire le tout. C'est ce qui permet d'écrire, plus loin, des phrases comme « cette valeur a changé, et la trajectoire de référence aussi ». Une telle phrase n'est possible que si la trajectoire était épinglée avant le changement.
 
-## 1.7 Ce que ce chapitre apporte à la question directrice
+La question exige un objet construit, et ce chapitre a montré pourquoi : un débat ne tranche rien, un monde scripté ne peut pas répondre, un modèle opaque ne se rejoue pas. Il a aussi fixé le vocabulaire. Quand le texte dit « observable », « autonome » ou « émergent », il s'agit de propriétés précises et vérifiables, et non d'impressions.
 
-Ce chapitre a établi pourquoi la question exige un objet construit plutôt qu'un débat, pourquoi les mondes scriptés ne peuvent pas y répondre, pourquoi un modèle opaque a été écarté du cœur du système, et pourquoi LIVEX choisit une voie mécaniste : des lois locales, explicites, instrumentées, rejouables.
-
-Il a aussi posé le vocabulaire. Désormais, quand le texte dit « observable », « autonome » ou « émergent », il s'agit de propriétés précises et vérifiables, pas d'impressions. Le chapitre 2 démonte ce que les mondes scriptés et les agents génératifs produisent réellement, afin d'établir avec rigueur la première limite qui justifie tout le reste : le script ne peut pas produire d'histoire propre.
-
-## 1.8 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il ne démontre pas que la question soit tranchable en l'état. Il montre seulement qu'elle exige un objet, et que l'objet est constructible.
-- Il n'établit pas que LIVEX réussisse. Poser une exigence n'est pas la satisfaire.
-- Il ne prouve pas que la voie mécaniste soit la seule possible, ni la meilleure. C'est un choix argumenté, et révisable. Une autre équipe, avec les mêmes exigences de traçabilité, pourrait retenir un modèle opaque et un protocole de comparaison différent ; le texte n'aurait alors pas la même forme, et peut-être pas les mêmes conclusions.
-- Il ne garantit pas qu'une observation future soit interprétable. Sans les instruments décrits plus loin, une surprise resterait une anecdote.
+Rien de tout cela ne démontre que la question soit tranchable, ni que LIVEX réussisse : poser une exigence n'est pas la satisfaire. La voie mécaniste est un choix argumenté, et révisable. Une autre équipe, avec les mêmes exigences de traçabilité, pourrait retenir un modèle opaque et un protocole de comparaison différent ; ce livre n'aurait alors ni la même forme, ni peut-être les mêmes conclusions.

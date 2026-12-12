@@ -25,7 +25,7 @@ Quelques distinctions reviennent sans cesse, et sont employées avec un sens pr�
 - **Émergence faible** : l'apparition, au niveau du système, de propriétés qui ne sont pas spécifiées comme objectifs par les règles locales, mais qui restent analysables et retraçables à ces règles.
 - **Observabilité partielle** : le fait, pour un agent, de ne percevoir et de ne connaître qu'une partie de l'état du monde.
 - **Déterminisme** : la propriété, pour un run donné (même graine, même configuration, même version), de produire exactement la même trajectoire.
-- **Tick** : l'unité de temps discrète de la simulation. Un tick vaut une minute simulée (annexe I).
+- **Tick** : l'unité de temps discrète de la simulation. Sa durée simulée dépend du calendrier employé, et le chapitre 12 distingue les deux calendriers du projet.
 - **Run** : une exécution complète et reproductible, définie par une graine, une configuration, une version de moteur et un état initial.
 
 Deux mots sont réservés, et cette réserve vaut pour tout le texte. **Société** ne désigne jamais un résultat du moteur, seulement une interprétation humaine de faits mesurables : des groupes, des confiances, des messages. **Culture** ne sert qu'à marquer une frontière : la transmission culturelle n'est pas encore cognitive dans l'état décrit. Employer ces mots autrement ferait croire que le moteur produit ce qu'il permet seulement de lire.
@@ -37,7 +37,7 @@ Le glossaire (annexe C) reprend ces définitions et les complète. Les acronymes
 Quelques règles rendent le texte homogène et imprimable.
 
 - Le tiret cadratin et le tiret demi-cadratin ne servent pas de ponctuation. Les incises emploient la virgule, la parenthèse ou les deux-points. Le trait d'union reste réservé à la formation des mots (« c'est-à-dire », « peut-être »).
-- Les acronymes désignent les composants : **LIVEX** (*Living Intelligent Virtual Ecosystem eXperience*), **SYNE** (*Systems & Emergent Network Engine*), **ECHOS** (*Emergent Cognition & Holistic Observation System*), **PRISM** (*Perceptual Rendering & Interactive Simulation Module*, V2), **PRISM-LDK** (*LIVEX Development Kit*, plugin Unreal historique de PRISM V1).
+- Les acronymes désignent les composants. **LIVEX** est le nom du projet, développé en *Living Intelligent Virtual Ecosystem eXperience* ; **SYNE** (*Systems & Emergent Network Engine*), **ECHOS** (*Emergent Cognition & Holistic Observation System*), **PRISM** (*Perceptual Rendering & Interactive Simulation Module*, V2), **PRISM-LDK** (*LIVEX Development Kit*, plugin Unreal historique de PRISM V1).
 - Une valeur numérique vient d'un fichier de configuration, d'un contrat ou du code, et sa source est citée. Une valeur sans source ne s'écrit pas.
 - Une empreinte s'écrit en hexadécimal sur seize caractères, sans préfixe : `855fdc2e1387e8d3` (annexe I).
 - Un schéma porte un titre, une légende et, quand c'est utile, une version. Aucun schéma n'est décoratif.

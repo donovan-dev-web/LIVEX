@@ -31,9 +31,18 @@ Les frontières du projet sont stables ; leur emplacement a changé avec la V2.
 - **ECHOS** mesure et conserve, sans écrire dans le monde. Il ingère le flux de la V1 et le flux de lecture de la V2 ; l'ingestion PRISM est branchée dans le cycle de production (annexe I).
 - **Le Launcher** orchestre : il lance, supervise, archive. Il ne simule rien, n'analyse rien, ne décide rien.
 
-L'orchestration mérite un exemple, parce qu'elle touche à l'autorité. Depuis la P11, le viewer porte le plan de contrôle de la session : les ordres de lecture, de pause, d'arrêt et de sortie sont relayés à l'hôte, qui reste l'autorité. La pile reste immobile avant l'ordre de départ (annexe I, relevé du 15 novembre 2026). Une session qui aurait avancé pendant que le regard arrive aurait déjà commencé sans personne, et l'observation serait décalée d'un nombre inconnu de ticks.
+L'orchestration mérite un exemple, parce qu'elle touche à l'autorité. Depuis le 15 novembre 2026, le viewer porte le plan de contrôle de la session : les ordres de lecture, de pause, d'arrêt et de sortie sont relayés à l'hôte, qui reste l'autorité. La pile reste immobile avant l'ordre de départ (annexe I, relevé du 15 novembre 2026). Une session qui aurait avancé pendant que le regard arrive aurait déjà commencé sans personne, et l'observation serait décalée d'un nombre inconnu de ticks.
 
-Le Launcher organise aussi le travail en niveaux, et cette hiérarchie sépare deux unités souvent confondues. L'unité d'échec est le run : il échoue, il se reprend. L'unité de partage est la campagne : elle se scelle, elle se rejoue. Entre les deux, la session tient la continuité d'une pile démarrée, avec ses journaux. Confondre ces niveaux coûte cher : une campagne perdue pour un run raté, ou rien à partager tant que tout n'est pas fini.
+Le Launcher n'est pas un bouton de démarrage. Il organise aussi le travail en niveaux, et cette hiérarchie sépare deux unités souvent confondues. L'unité d'échec est le run : il échoue, il se reprend. L'unité de partage est la campagne : elle se scelle, elle se rejoue. Entre les deux, la session tient la continuité d'une pile démarrée, avec ses journaux, et une campagne peut vivre sur plusieurs sessions : c'est le Launcher qui tient cette continuité, pas le moteur.
+
+| Niveau | Ce qu'il contient |
+| :-- | :-- |
+| Composant | un binaire et son manifeste |
+| Service | un composant lancé et supervisé |
+| Session | une pile démarrée, avec ses journaux |
+| Run | une exécution reproductible |
+| Campagne | une suite de runs, avec ses graines et ses paramètres |
+| Paquet | l'archive vivante, puis scellée | Confondre ces niveaux coûte cher : une campagne perdue pour un run raté, ou rien à partager tant que tout n'est pas fini.
 
 | Composant | V1 | V2 à la date de cette édition | Frontière à préserver |
 | :-- | :-- | :-- | :-- |
@@ -66,7 +75,7 @@ Il reste une tentation que les interdits ne couvrent pas, et il faut la nommer 
 
 Le fait central de cette édition est une extraction. En V1, SYNE détenait le monde et la cognition ; PRISM le représentait. En V2, les systèmes physiques vivent dans PRISM, et `Simulation.Core` ne contient plus aucune classe de monde : `PrismWorldAdapter` est la seule implémentation de `IWorld` et se borne à refléter l'état observé (annexe I).
 
-Cette extraction est ce qui rend la cognition lisible. Tant que le moteur tenait le monde et décidait, la trace d'une décision se perdait dans la géométrie. Depuis, une commande sort, une observation revient, et la chaîne est courte.
+Cette extraction est le pivot de l'édition, et ce qui rend la cognition lisible : la V1 décrivait un moteur qui tenait le monde et la cognition, la V2 sépare les deux. Tant que le moteur tenait le monde et décidait, la trace d'une décision se perdait dans la géométrie. Depuis, une commande sort, une observation revient, et la chaîne est courte.
 
 La bascule a un coût de vocabulaire, et il faut le dire. Un texte qui attribue le monde à SYNE décrit la V1 ; un texte qui l'attribue à PRISM décrit la V2. Les deux se lisent encore, mais pas dans la même phrase. C'est pourquoi chaque chapitre de composant commence par nommer sa version.
 
@@ -96,21 +105,10 @@ Le deuxième est la confusion entre un manifeste et une intégration. Un composa
 
 Le cas est instructif, parce qu'il a été corrigé en deux temps. Le manifeste de PRISM déclarait un type et des capacités qui ne satisfaisaient pas les exigences du Launcher, et le composant restait donc verrouillé : une déclaration incomplète suffisait à bloquer une pile. Depuis, le manifeste déclare son type, son rattachement et ses capacités de flux et de cadence, et le Launcher ne refuse plus PRISM. Puis le paquet a appris à porter la référence du monde, avec l'empreinte du contenu, la graine et le pack, et le Launcher a appris à ordonner les démarrages selon les besoins déclarés, à transmettre l'adresse du producteur au consommateur, et à refuser un consommateur sans producteur (annexe I).
 
-Ce qui reste ouvert est nommé, et ce n'est pas un détail : la recette d'installation sur machine propre n'est pas faite. Une pile qui démarre sur la machine de son auteur n'a pas encore prouvé qu'elle démarre ailleurs, et aucun chapitre ne peut présenter cette preuve comme acquise.
+Ce qui reste ouvert est nommé, et ce n'est pas un détail : la recette d'installation sur machine propre n'est pas faite. Une pile qui démarre sur ma machine n'a pas encore prouvé qu'elle démarre ailleurs, et aucun chapitre ne peut présenter cette preuve comme acquise.
 
 Le troisième est la tentation de lire une absence comme un résultat. Un droit d'accès stocké mais inerte, une ingestion branchée mais pas encore analysée, un viewer livré mais pas encore piloté depuis le Launcher à une date antérieure : chacun de ces états se décrit, et aucun ne se résume par « ça marche ».
 
-## 6.8 Ce que ce chapitre apporte à la question directrice
+La découpe n'est pas une commodité d'ingénierie : c'est la forme qui rend la question testable au lieu de la proclamer. Quatre titulaires, quatre interdits, et une règle qui tient le tout : le monde pose des lois, le moteur offre des capacités, et aucune consigne ne décide à la place des entités. Chaque composant protège les autres de sa tentation propre.
 
-Ce chapitre a montré que la découpe du projet n'est pas arbitraire : elle répond, composant par composant, au risque de tricher avec la question. Il a posé la distinction entre lois et consignes, attribué les quatre responsabilités à leurs titulaires de la V2, nommé les quatre interdits, et signalé trois endroits où la séparation ne protège pas.
-
-Une dernière remarque, qui vaut pour tous les chapitres de composant. La découpe ne rend pas le texte plus simple à écrire, elle le rend plus honnête. Chaque affirmation doit nommer son composant, sa version et sa source, et cette contrainte ralentit la phrase. En échange, une erreur reste localisée : elle a un propriétaire, une date et une preuve à consulter. C'est ce que je cherche dans un texte technique, et c'est ce que je demande au lecteur d'exiger de moi.
-
-La partie II ouvre le monde. Le chapitre 7 commence par la terre et son métabolisme : l'espace, les ressources, les obstacles et les rythmes, avant les habitants et leur cognition.
-
-## 6.9 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il ne prouve pas que la découpe suffise à rendre la question décidable. Elle rend les causes attribuables, ce qui est une condition, pas une réponse.
-- Il n'établit pas que chaque frontière soit tenue dans le code à cette date. Deux exemples du dépôt montrent le contraire, et la vérification est un travail continu.
-- Il ne garantit pas que quatre responsabilités restent le bon nombre. Une cinquième pourrait apparaître, par exemple pour la provenance des sources, et le texte devrait alors changer de forme.
-- Il ne dit rien des performances de l'ensemble, qui restent le point faible de la version décrite.
+Elle ne suffit pas pour autant. Une frontière propre ne garantit pas qu'un mécanisme soit actif, déclarer n'est pas raccorder, et une absence se lit parfois comme un résultat. Une cinquième responsabilité pourrait apparaître, par exemple pour la provenance des sources, et ce livre devrait alors changer de forme. Les performances de l'ensemble, elles, restent son point faible.

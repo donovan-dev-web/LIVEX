@@ -641,7 +641,7 @@ Format : « Édition 2, arrêtée au 1er mars 2027 ». Jamais « v2.1 », jamais
 | :-- | :-- |
 | Édition 2, arrêtée au 1er mars 2027. | Édition 2 révisée, mise à jour au 15 novembre 2026. |
 
-### R78. L'en-tête d'édition est le même dans les 65 fichiers
+### R78. L'en-tête d'édition est le même dans les 42 fichiers
 Trois lignes, en tête de fichier, avant le titre : édition, date, règle de priorité du dépôt.
 
 | Juste | Faux |
@@ -748,7 +748,9 @@ La charte ne dit pas quel chapitre raconte quoi. C'est le rôle du plan (`EDITIO
 
 La règle qui les résume : **le livre doit se tenir seul entre deux couvertures**. Ce qui vit à l'écran reste dans la documentation du dépôt.
 
-### R78. Format, marges et miroir de page
+**Numérotation corrigée le 12 décembre 2026.** Les onze règles qui suivent portaient les numéros R78 à R88, déjà employés par la section 14 : un numéro ne pouvait plus trancher un désaccord, contrairement à la règle 0. Elles prennent donc les numéros R89 à R99, et la section 14 garde les siens.
+
+### R89. Format, marges et miroir de page
 
 Format livre de 15,6 × 23,4 cm, marges de 2,2 cm côté reliure, 1,8 cm côté extérieur, 2,0 cm en tête et 2,2 cm en pied. La marge de reliure est plus large parce que la couture mange la page. Aucun texte ne descend dans la marge.
 
@@ -756,7 +758,7 @@ Format livre de 15,6 × 23,4 cm, marges de 2,2 cm côté reliure, 1,8 cm côté 
 | :-- | :-- |
 | Un bloc de texte de 11,6 cm de large, marge intérieure réservée à la reliure. | Un texte pleine page qui disparaît dans la couture. |
 
-### R79. Longueur de ligne tenable
+### R90. Longueur de ligne tenable
 
 Entre 60 et 75 signes par ligne. Une ligne plus longue fatigue l'œil ; une ligne plus courte hache les phrases. Un tableau qui dépasse la largeur du miroir se coupe en deux tableaux ou passe en annexe.
 
@@ -764,7 +766,7 @@ Entre 60 et 75 signes par ligne. Une ligne plus longue fatigue l'œil ; une lign
 | :-- | :-- |
 | Des paragraphes de 65 signes, sur une seule colonne. | Un tableau de neuf colonnes réduit à 6 points pour tenir en page. |
 
-### R80. Aucun renvoi qui n'existe qu'à l'écran
+### R91. Aucun renvoi qui n'existe qu'à l'écran
 
 Interdits dans le livre : « cliquez », « voir le lien ci-dessus », « ci-dessous en ligne », une adresse web présentée comme un bouton, et une référence qui suppose une infobulle. Un renvoi se fait par chapitre, section ou annexe.
 
@@ -772,7 +774,7 @@ Interdits dans le livre : « cliquez », « voir le lien ci-dessus », « ci-des
 | :-- | :-- |
 | Le détail du contrat figure à l'annexe A, section A.4. | Cliquez sur le lien du contrat pour voir les règles de compatibilité. |
 
-### R81. Les adresses de dépôt vivent dans l'annexe de provenance
+### R92. Les adresses de dépôt vivent dans l'annexe de provenance
 
 Un chemin de fichier n'apparaît que dans l'annexe I, en texte, jamais comme lien. Un livre imprimé ne peut pas suivre un lien ; il peut citer une adresse stable et sa date.
 
@@ -780,7 +782,7 @@ Un chemin de fichier n'apparaît que dans l'annexe I, en texte, jamais comme lie
 | :-- | :-- |
 | Annexe I. `docs/echos/METRICS_DICTIONARY.md`, consulté le 12 décembre 2026. | Voir https://… pour la liste des métriques. |
 
-### R82. Schémas lisibles en noir et blanc
+### R93. Schémas lisibles en noir et blanc
 
 Un schéma doit rester lisible sans couleur : la couleur ne porte jamais un sens à elle seule. Traits différenciés par leur forme, libellés à 8 points au moins, épaisseur de trait à 0,5 point au moins, contraste suffisant pour une impression en niveaux de gris.
 
@@ -788,7 +790,7 @@ Un schéma doit rester lisible sans couleur : la couleur ne porte jamais un sens
 | :-- | :-- |
 | Trait plein pour une capacité livrée, trait pointillé pour une capacité incomplète, rappelés en légende. | Une différence de rouge et de vert pour distinguer deux flux. |
 
-### R83. Table des matières et pagination pensées pour le volume
+### R94. Table des matières et pagination pensées pour le volume
 
 Table des matières à deux niveaux : parties et chapitres. Liminaires paginés en chiffres romains, corps en chiffres arabes à partir du chapitre 1. Chaque chapitre commence en page impaire. Aucune section ne s'ouvre en bas de page sans au moins trois lignes de texte derrière elle.
 
@@ -796,7 +798,7 @@ Table des matières à deux niveaux : parties et chapitres. Liminaires paginés 
 | :-- | :-- |
 | Chapitre 12 en page 187, section 12.1 en page 188. | Un titre de chapitre en dernière ligne d'une page, texte à la suivante. |
 
-### R84. Les notes ne dépendent d'aucune infobulle
+### R95. Les notes ne dépendent d'aucune infobulle
 
 Pas de note conditionnée à un survol, pas d'infobulle, pas de note de bas de page (R67). Une précision qui ne tient pas dans la phrase devient un encadré typé et daté (R57), ou une entrée d'annexe. Une note qui exigerait un écran n'est pas une note.
 
@@ -804,7 +806,7 @@ Pas de note conditionnée à un survol, pas d'infobulle, pas de note de bas de p
 | :-- | :-- |
 | **Avertissement de méthode.** Ce chiffre vient d'un profil localisé, non du profil global. | (i) Survolez l'icône pour lire la réserve. |
 
-### R85. Tableaux et unités sur papier
+### R96. Tableaux et unités sur papier
 
 Chaque colonne porte son unité et sa date (R65). Un tableau du corps ne dépasse pas sept lignes et trois colonnes utiles (R64) ; au-delà, il va en annexe. Une ligne de tableau ne se coupe pas entre deux pages : l'en-tête se répète.
 
@@ -812,7 +814,7 @@ Chaque colonne porte son unité et sa date (R65). Un tableau du corps ne dépass
 | :-- | :-- |
 | Quatre lignes de comparaison, en-tête répété sur la page suivante. | Un tableau de dix-huit paramètres au milieu d'un chapitre, coupé par la reliure. |
 
-### R86. Le livre se comprend sans le dépôt
+### R97. Le livre se comprend sans le dépôt
 
 Aucune phrase ne fait dépendre la compréhension d'un document non imprimé. Le dépôt sert à vérifier, pas à compléter. Un renvoi au dépôt est une provenance, jamais une condition de lecture.
 
@@ -820,7 +822,7 @@ Aucune phrase ne fait dépendre la compréhension d'un document non imprimé. Le
 | :-- | :-- |
 | Les règles de compatibilité sont données à l'annexe A ; le contrat du composant les détaille. | Les règles de compatibilité sont dans le fichier des contrats. |
 
-### R87. Épreuve sur page imprimée
+### R98. Épreuve sur page imprimée
 
 Avant livraison, le texte est relu sur une page imprimée, pas seulement à l'écran : coupures de mots, lignes veuves et orphelines, titres isolés, tableaux coupés, schémas illisibles en niveaux de gris. Une épreuve qui n'a pas été faite n'est pas une épreuve.
 
@@ -828,7 +830,7 @@ Avant livraison, le texte est relu sur une page imprimée, pas seulement à l'é
 | :-- | :-- |
 | Épreuve du chapitre 17 sur papier, annotations sur les coupures fautives. | Relecture à l'écran, validation au format PDF. |
 
-### R88. Ce qui vit à l'écran reste au dépôt
+### R99. Ce qui vit à l'écran reste au dépôt
 
 Tout ce qui dépend d'un écran — captures d'interface, liens, outils interactifs, valeurs de configuration — vit dans la documentation du dépôt et n'entre pas dans le livre. Une capture peut illustrer un état, avec sa version (R63) ; elle ne remplace jamais une phrase.
 

@@ -4,7 +4,7 @@ Chaque observation de ce chapitre dépend des règles et des paramètres cités.
 
 Ce chapitre occupe une place délicate. C'est celui où le lecteur attend le plus, et celui où le risque de surinterprétation est le plus grand. J'applique donc une discipline constante : décrire ce que l'instrument permet de voir, sans transformer une observation en conclusion.
 
-**Pourquoi ce chapitre compte pour la question directrice.** La question ne se satisfait pas d'une réponse vague : elle demande des faits situés, rapportés à une version, une graine et un profil. Ce chapitre montre ce que le dispositif rend visible, et rien de plus. L'absence d'expérience scientifique, constatée au chapitre 25, ne retire rien à ce que je décris ici : elle retire seulement le droit d'appeler ces observations une réponse.
+La question ne se satisfait pas d'une réponse vague : elle demande des faits situés, rapportés à une version, une graine et un profil. Ce chapitre montre ce que le dispositif rend visible, et rien de plus. L'absence d'expérience scientifique, constatée au chapitre 25, ne retire rien à ce que je décris ici : elle retire seulement le droit d'appeler ces observations une réponse.
 
 ## 26.1 La charge de la preuve
 
@@ -32,13 +32,17 @@ Le premier observable est la trajectoire d'une entité. Je peux suivre son état
 | groupes actifs | ses appartenances |
 | mémoire bornée | ses souvenirs et leur saillance |
 
+Je prends Charlie, l'agent dont j'ai suivi la décision au chapitre 8. Je peux ouvrir sa trajectoire et lire, dans l'ordre, ce qu'il a perçu, ce qu'il a cru, ce qu'il a décidé, ce qu'il a fait, et ce que le monde lui a répondu. La chaîne tient pour une entité nommée : un besoin qui monte, une croyance qui se révise, une action choisie pour une raison que je peux nommer, une conséquence dans le monde.
+
+Cette lecture a une limite qui ne se voit pas dans la table. Elle ne me dit pas si Charlie est représentatif, ni si ce qui lui arrive arrive aux autres. Elle ne me dit pas si sa décision est fréquente, ni si elle change quelque chose à l'ensemble. Suivre une entité, c'est comprendre un cas ; mesurer une population, c'est compter des cas sans en comprendre aucun. Les deux lectures ne se remplacent pas, et je les tiens séparées dans tout ce chapitre.
+
 Ces observables sont rejouables à graine identique et remontables jusqu'à la perception. L'avertissement reste entier : un comportement observé dépend des règles et des paramètres, et ne constitue pas une loi.
 
 ## 26.3 Les populations viables
 
 Le deuxième observable est la viabilité d'une population. Le profil de viabilité expose le résultat de population, survivant, éteint ou inconnu, le tick d'extinction éventuel, une pente d'énergie, les parts d'actions affamées et le régime des réserves.
 
-La question « le monde a-t-il tenu ? » reçoit donc une réponse simple et vérifiable. Sa limite est nette : la viabilité est un observable de survie, non un jugement sur l'intérêt du monde. Un monde qui survit en ne faisant rien satisferait ce profil. C'est pourquoi le profil publie aussi le tick d'extinction, la pente d'énergie et les parts d'actions affamées : ces valeurs décrivent la manière de survivre, et non seulement le fait de survivre.
+La question « le monde a-t-il tenu ? » reçoit donc une réponse simple et vérifiable. Aucune de ces grandeurs ne dit ce que devient Charlie : une population déclarée viable peut avoir perdu des entités en route, et le profil de viabilité ne les nomme pas. Sa limite est nette : la viabilité est un observable de survie, non un jugement sur l'intérêt du monde. Un monde qui survit en ne faisant rien satisferait ce profil. C'est pourquoi le profil publie aussi le tick d'extinction, la pente d'énergie et les parts d'actions affamées : ces valeurs décrivent la manière de survivre, et non seulement le fait de survivre.
 
 La lecture d'un état interne mérite une phrase, parce qu'elle est tentante et dangereuse. Une barre d'énergie, une teinte de besoin, un panneau d'objectif sont des lectures : ils affichent une valeur publiée, sans l'interpréter. Une barre pleine ne dit pas qu'une entité est en bonne santé, elle dit qu'un compteur est haut. La nuance paraît byzantine ; elle sépare une interface qui informe d'une interface qui raconte une histoire.
 
@@ -50,7 +54,7 @@ Le troisième observable concerne l'espace : densités autour des sources, dév
 
 Ces observables sont visuels, et c'est leur faiblesse. Une carte de densité à un instant donné peut suggérer un rassemblement qui n'est qu'une coïncidence ; une animation peut donner l'impression d'une organisation absente des chiffres. Une visualisation est un instrument d'exploration, non une preuve. Ce qui compte, ce sont les séries, les comptages et la comparaison reproductible.
 
-Le chapitre 15 a montré un cas concret de cette faiblesse, dans l'autre sens : un dispositif territorial existe, il est calculé, et il est vide sur le profil de référence. Une carte qui afficherait des zones colorées laisserait croire à une vie territoriale ; le comptage dit zéro membre.
+Le chapitre 16 a montré un cas concret de cette faiblesse, dans l'autre sens : un dispositif territorial existe, il est calculé, et il est vide sur le profil de référence. Une carte qui afficherait des zones colorées laisserait croire à une vie territoriale ; le comptage dit zéro membre.
 
 ## 26.5 Les groupes en formation et en dissolution
 
@@ -58,11 +62,11 @@ Le quatrième observable concerne le social : la confiance comme relation dirig
 
 Ces observables posent la question de la durabilité. Une structure qui apparaît et disparaît n'est pas encore une société ; ce que je peux observer, à cette date, ce sont des formations et des dissolutions, mesurées plutôt que provoquées.
 
-Le mot société demande une précision que le chapitre 10 a posée et que je répète ici. L'observatoire compte des groupes par cohésion, des communautés inférées par le graphe de confiance, des dissolutions et des naissances. Ce sont des faits mesurables. Le mot société est une interprétation de ces faits, et le moteur ne la porte pas. Un lecteur qui veut parler de société doit donc ajouter sa définition, et cette définition ne sera pas vérifiée par le dispositif.
+Le mot société demande une précision que le chapitre 11 a posée et que je répète ici. L'observatoire compte des groupes par cohésion, des communautés inférées par le graphe de confiance, des dissolutions et des naissances. Ce sont des faits mesurables. Le mot société est une interprétation de ces faits, et le moteur ne la porte pas. Un lecteur qui veut parler de société doit donc ajouter sa définition, et cette définition ne sera pas vérifiée par le dispositif.
 
 Le vocabulaire de cette famille demande la même prudence que celui des besoins. Parler de diffusion suggère une propagation d'information vérifiée ; ce qui est mesuré est un volume d'émissions et un délai de couverture. Parler de rumeur suggère une déformation ; ce qui est modélisé est une décroissance de confiance et un taux d'incompréhension. Ces mécanismes produisent des effets analogues à une rumeur, et ils ne sont pas une rumeur.
 
-Le mot territoire demande la même prudence que le mot société. Un territoire est une zone de présence, calculée sur des positions ; il n'est ni défendu, ni revendiqué, ni négocié. Une carte qui colore des zones ne montre pas une souveraineté, elle montre des comptages. Le chapitre 15 a montré le cas limite : une zone déclarée, calculée, et vide.
+Le mot territoire demande la même prudence que le mot société. Un territoire est une zone de présence, calculée sur des positions ; il n'est ni défendu, ni revendiqué, ni négocié. Une carte qui colore des zones ne montre pas une souveraineté, elle montre des comptages. Le chapitre 16 a montré le cas limite : une zone déclarée, calculée, et vide.
 
 ## 26.6 L'information
 
@@ -74,9 +78,9 @@ Un troisième fait, plus récent, change la lecture de cette famille. Un message
 
 ## 26.7 Les métriques et l'indice d'émergence
 
-Le sixième observable est l'ensemble des métriques : sept familles, un indice d'émergence normalisé avec ses contributions publiées, une complexité bornée, des phénomènes signalés avec un avertissement, une provenance qui distingue l'absence de mesure du zéro observé, un catalogue de soixante et une fiches, une comparaison légère ou complète, une synthèse multi-runs, des rapports déterministes.
+Le sixième observable est l'ensemble des métriques : sept familles, un indice d'émergence normalisé qui publie ses contributions, et un catalogue de 61 fiches. À quoi s'ajoutent une provenance qui distingue l'absence de mesure du zéro observé, des phénomènes signalés avec un avertissement, une complexité bornée, deux modes de comparaison, légère ou complète, une synthèse multi-runs, et des rapports déterministes.
 
-La règle qui gouverne tout est celle du chapitre 17 : un indice d'émergence est un indicateur exploratoire, jamais une preuve, et un zéro non mesuré n'est pas un zéro observé.
+La règle qui gouverne tout est celle du chapitre 18 : un indice d'émergence est un indicateur exploratoire, jamais une preuve, et un zéro non mesuré n'est pas un zéro observé.
 
 Le statut de l'indice mérite d'être répété avec sa date. L'indice d'émergence demeure exploratoire ; ses poids sont hérités et non calibrés ; le protocole de verdict impose une provenance en trois états et traite une provenance inattendue comme un échec de critère, non comme un silence.
 
@@ -92,7 +96,7 @@ Ces trois voies ne se remplacent pas. La trace explique un choix, le journal rac
 
 Lire ces observables sans surinterpréter exige de préciser, à chaque fois, la version, la graine, les réglages, l'effectif, la durée et le régime. Toute capture doit être rapportée à sa version.
 
-Cette exigence peut sembler tatillonne. Elle est ce qui protège le texte. Un lecteur qui accepte un chiffre sans son contexte acceptera aussi une conclusion sans preuve, et le projet aura formé un lecteur crédule au lieu d'un lecteur exigeant.
+Cette exigence peut sembler tatillonne. Elle est ce qui protège ce livre. Un lecteur qui accepte un chiffre sans son contexte acceptera aussi une conclusion sans preuve, et le projet aura formé un lecteur crédule au lieu d'un lecteur exigeant.
 
 ## 26.9 L'expérience négative
 
@@ -102,22 +106,16 @@ La campagne d'octobre 2026 en donne l'exemple. Un mécanisme individuel est conf
 
 Il faut aussi dire ce que ces observables ne sont pas : ils ne sont pas des indicateurs de progrès. Une cohésion qui monte n'est pas une bonne nouvelle, une dissolution n'est pas un échec, une population stable n'est pas une réussite. Ces mots appartiennent au jugement, et le dispositif ne juge pas. Il publie des états, et l'interprétation reste au lecteur, avec ses critères à lui.
 
-Cette neutralité est exigeante, parce qu'un lecteur attend un récit. Un monde qui produit des groupes qui se forment et se défont est un récit possible ; le texte ne le raconte pas, il le mesure. La différence entre les deux est celle entre une observation et une fable.
+Cette neutralité est exigeante, parce qu'un lecteur attend un récit. Un monde qui produit des groupes qui se forment et se défont est un récit possible ; je ne le raconte pas, je le mesure. La différence entre les deux est celle entre une observation et une fable.
 
 Un dernier point concerne la temporalité des observables. Certains se lisent à un instant, comme une densité ou un état ; d'autres se lisent sur une fenêtre, comme une cohésion, un taux ou une pente. Comparer un observable instantané à un observable de fenêtre produit des conclusions fausses, même quand les deux chiffres sont justes. La règle est simple : chaque observable porte sa fenêtre, et deux observables de fenêtres différentes ne se mettent pas dans la même phrase.
 
-Cette règle a une conséquence sur les rapports. Un rapport qui affiche côte à côte une densité instantanée et une cohésion agrégée sur une journée ne ment pas, mais il invite à une comparaison qui n'a pas de sens. C'est pourquoi la provenance de chaque métrique indique sa fenêtre, et pourquoi le lecteur doit la lire avant le chiffre. Une mesure sans fenêtre est une mesure sans date, et une mesure sans date ne se compare à rien. Cette exigence paraît lourde ; elle évite pourtant la faute la plus fréquente des rapports automatiques, qui alignent des chiffres justes et en tirent une comparaison fausse. Une fenêtre déclarée ne rend pas le chiffre vrai, elle rend la comparaison honnête. C'est la différence entre un tableau qui informe et un tableau qui persuade : le premier laisse le lecteur juger, le second décide à sa place.
+Cette règle a une conséquence sur les rapports. Un rapport qui affiche côte à côte une densité instantanée et une cohésion agrégée sur une journée ne ment pas, mais il invite à une comparaison qui n'a pas de sens. 
 
-## 26.10 Ce que ce chapitre apporte à la question directrice
+C'est pourquoi la provenance de chaque métrique indique sa fenêtre, et pourquoi le lecteur doit la lire avant le chiffre. Une mesure sans fenêtre est une mesure sans date, et une mesure sans date ne se compare à rien. 
 
-Ce chapitre a montré ce que la version permet d'observer : des trajectoires traçables, des populations viables, des espaces, des groupes en formation et en dissolution, une information qui circule et se dégrade, et un ensemble de métriques assorti de ses réserves.
+Cette exigence paraît lourde ; elle évite pourtant la faute la plus fréquente des rapports automatiques, qui alignent des chiffres justes et en tirent une comparaison fausse. Une fenêtre déclarée ne rend pas le chiffre vrai, elle rend la comparaison honnête. C'est la différence entre un tableau qui informe et un tableau qui persuade : le premier laisse le lecteur juger, le second décide à sa place.
 
-C'est la matière à partir de laquelle la question pourra être instruite. Ce n'est pas la réponse. La différence entre les deux est exactement la différence entre ce chapitre et le chapitre 25.
+Ce chapitre a montré ce que la version permet d'observer, et il a tenu une distinction que je ne veux pas laisser se perdre : suivre une entité n'est pas mesurer une population. Des trajectoires traçables et rejouables, des populations viables sur un horizon, des espaces, des groupes en formation et en dissolution, une information qui circule et se dégrade, un indice assorti de ses contributions et de ses réserves : c'est la matière à partir de laquelle la question pourra être instruite, et ce n'est pas la réponse. La différence entre les deux est exactement la différence entre ce chapitre et le chapitre 25.
 
-## 26.11 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il ne répond pas à la question directrice : il décrit ce qui est visible.
-- Il ne donne aucune série chiffrée de monde, faute de run scientifique exécuté.
-- Il ne transforme pas une visualisation en preuve, et ne présente aucune image comme un résultat.
-- Il ne garantit pas la stabilité des observables d'un profil à l'autre.
-- Il ne dit rien des métriques qui n'existent pas : un phénomène rare sans métrique reste invisible.
+La réserve est double. Aucune série chiffrée de monde n'est donnée ici, faute de run scientifique exécuté, et aucune visualisation n'est présentée comme une preuve. Les observables ne sont pas garantis stables d'un profil à l'autre, et les phénomènes rares restent invisibles tant qu'aucune métrique ne les nomme. Un lecteur qui prendrait ces lectures pour un résultat aurait sauté le chapitre précédent ; un lecteur qui les prendrait pour rien aurait sauté celui-ci.

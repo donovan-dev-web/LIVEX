@@ -1,12 +1,12 @@
-# Chapitre 12. Les contrats : ce que le monde dit aux autres
+# Chapitre 14. Les contrats : ce que le monde dit aux autres
 
 Un monde qui décide sans rien publier n'est pas observable. Un monde qui publie n'importe quoi n'est pas comparable. Ce chapitre décrit ce qu'un monde dit aux autres, sous quel contrat, et à quelles conditions ce contrat peut changer.
 
 Un contrat, dans ce projet, n'est pas un document. C'est une interface qui fonctionne et que des tests vérifient. Je décris les contrats parce qu'ils sont la frontière entre ce que le moteur garantit et ce dont il ne répond pas. Tout ce qui est écrit ici est un engagement tenu ; tout ce qui n'y figure pas n'est pas garanti, même si le code le fait aujourd'hui.
 
-**Pourquoi ce chapitre compte pour la question directrice.** Pour observer un phénomène sans le fausser, il faut une langue commune entre celui qui agit et celui qui regarde. Les contrats sont cette langue. Sans eux, chaque client devrait deviner les détails internes du moteur, et toute évolution casserait les observateurs. L'enjeu est précis : la séparation entre décider et mesurer n'est possible que si l'état du monde est transmis de façon stable et lisible. Les contrats rendent l'observation scientifique plutôt qu'artisanale.
+Pour observer un phénomène sans le fausser, il faut une langue commune entre celui qui agit et celui qui regarde. Les contrats sont cette langue. Sans eux, chaque client devrait deviner les détails internes du moteur, et toute évolution casserait les observateurs. L'enjeu est précis : la séparation entre décider et mesurer n'est possible que si l'état du monde est transmis de façon stable et lisible. Les contrats rendent l'observation scientifique plutôt qu'artisanale.
 
-## 12.1 Deux frontières, pas une
+## 14.1 Deux frontières, pas une
 
 La version 1 du texte présentait un seul contrat, celui d'un moteur autonome qui publiait son monde vers un observatoire et un moteur de rendu. Cette description n'est plus exacte, et la nuance vaut d'être posée avant tout le reste.
 
@@ -18,18 +18,15 @@ Cette séparation est une décision, pas un accident d'organisation. Tant que le
 
 Une conséquence pratique : les ports et les transports décrits dans la suite appartiennent à la frontière d'observation, et le contrat de couplage a son propre transport. Un lecteur qui chercherait un port unique pour tout le système ne le trouvera pas, et c'est voulu.
 
-## 12.2 Deux transports pour une même frontière
+## 14.2 Deux transports pour une même frontière
 
-Le moteur expose deux transports.
+Deux canaux séparent l'observation du contrôle. Le premier pousse l'état : un flux temps réel, dont chaque trame décrit un tick et dont les messages sont du texte, jamais des trames binaires. Le second reçoit les ordres : une interface de requêtes qui prépare le monde et commande son cycle de vie.
 
-- Un **flux temps réel** par WebSocket, sur le port 5180 par défaut, en JSON textuel encodé en UTF-8, en notation camelCase. Les trames sont des messages texte, jamais des trames binaires.
-- Un **contrôle** par HTTP REST, sur le port 5181 par défaut, pour préparer le monde et commander son cycle de vie.
-
-Les ports ne sont pas figés : ils sont configurables, et l'écoute par défaut est locale. Un client ne doit jamais supposer un port en dur.
+Les deux écoutent en local par défaut, le flux sur le port 5180 et le contrôle sur le 5181, et ces ports sont configurables : un client ne doit jamais supposer une adresse en dur. Le format des messages et la forme des clés appartiennent au contrat du composant, non à ce chapitre, qui ne décrit que ce que la séparation des canaux exige.
 
 Cette séparation répond à deux besoins distincts. Le flux d'observation est unidirectionnel et volumineux : il pousse un état par tick. Le contrôle est bidirectionnel, ponctuel et critique : chaque commande a un résultat, et son ordre importe. Mélanger les deux sur un même canal rendrait le contrôle dépendant du débit d'observation, ce qui est exactement ce qu'il faut éviter. Un monde qui produit beaucoup d'état ne doit pas ralentir les ordres de cycle de vie.
 
-## 12.3 Le message d'initialisation
+## 14.3 Le message d'initialisation
 
 Avant tout instantané, le moteur émet un message d'initialisation qui décrit la topologie statique : dimensions, taille de cellule, cadence, durée simulée par tick, correspondance d'unités, nombre de cellules, entités de départ, cellules, obstacles, emplacements de ressources et régions.
 
@@ -50,7 +47,7 @@ Chaque entité de départ expose son identifiant, son espèce et sa position. Ch
 
 La topologie n'est envoyée qu'une fois. Envoyer la description complète à chaque tick serait coûteux et inutile. Les cellules ne changent que par les mutations d'obstacles, qui sont transmises dans les instantanés. Un client qui reconstruit l'état complet doit donc appliquer les mutations successives à la description initiale. Cette règle impose une discipline au consommateur, mais elle économise une quantité considérable de bande passante sur des runs longs.
 
-## 12.4 L'instantané par tick
+## 14.4 L'instantané par tick
 
 Le moteur émet exactement un instantané global par tick. Cet instantané est l'état dynamique autoritaire complet du tick : toutes les entités, les stocks de ressources, les obstacles, les groupes, les territoires et les livres actifs, plus les mutations du monde et les actions exécutées pendant le tick.
 
@@ -72,28 +69,23 @@ L'identifiant de run est l'identité de contenu consommée en aval. Depuis une c
 
 Le tableau des actions décrit, pour chaque entité, l'action exécutée et son résultat : action, issue exécutée ou bloquée, cause éventuelle, puis les variations d'énergie, de faim, de soif et de fatigue, et, le cas échéant, la réserve consommée. C'est ce tableau qui rend une action inspectable sans lire le code du moteur.
 
-Un instantané est donc auto-suffisant pour l'état dynamique, et non auto-suffisant pour la topologie. Cette distinction a une conséquence directe pour l'observatoire : il conserve la description initiale, l'applique une fois, puis suit les mutations. Un consommateur qui aurait manqué l'initialisation, par exemple à cause d'une reconnexion avant le premier instantané, ne peut pas reconstruire la topologie à partir des seuls instantanés. C'est une des raisons pour lesquelles l'observatoire signale les trous au lieu de les combler, comme le chapitre 16 le montrera.
+Un instantané est donc auto-suffisant pour l'état dynamique, et non auto-suffisant pour la topologie. Cette distinction a une conséquence directe pour l'observatoire : il conserve la description initiale, l'applique une fois, puis suit les mutations. Un consommateur qui aurait manqué l'initialisation, par exemple à cause d'une reconnexion avant le premier instantané, ne peut pas reconstruire la topologie à partir des seuls instantanés. C'est une des raisons pour lesquelles l'observatoire signale les trous au lieu de les combler, comme le chapitre 17 le montrera.
 
-## 12.5 Les événements
+## 14.5 Les événements
 
 À côté des instantanés, le moteur émet des événements typés, utiles au diagnostic et à l'analyse. La liste rassemble ceux que la version décrite émet ou peut émettre.
 
 | Événement | Moment | Contenu principal |
-| :-- | :-- | :-- |
+| :-- | :-- | :-- |
 | résumé de tick | à chaque tick | nombre de vivants |
 | décision prise | à chaque décision | intention, utilité, état, preuves, cause |
 | action terminée | à chaque action | résultat de l'exécution |
 | message envoyé | à l'émission | identifiant, émetteur, type, charge |
-| message reçu | à la réception | confiance effective, sauts |
 | groupe formé | à la formation | membres, identifiant |
 | groupe dissous | à la dissolution | durée de vie, bilan |
-| décision de groupe | à la décision | intention dominante, part pondérée |
-| entité née | à une naissance | parents |
 | entité morte | à une mort | identifiant |
-| construction posée, retirée | à une mutation | obstacle |
-| saison changée | au basculement | saison |
-| appartenance territoriale changée | au franchissement | entrée, sortie |
-| livre écrit, livre lu | à l'écriture ou à la lecture | auteur, lecteurs |
+
+Sept autres événements complètent la liste, et suivent la même règle de lecture : la réception d'un message, la décision d'un groupe, une naissance, une construction posée ou retirée, un changement de saison, un franchissement de territoire, et l'écriture ou la lecture d'un livre.
 
 La règle qui gouverne cette double publication est le point le plus délicat du contrat. Un événement raconte ce qui s'est passé ; un instantané décrit ce qui est. Un consommateur peut s'abonner aux événements pour réagir, afficher un effet, journaliser, mais s'il veut connaître l'état, il doit lire l'instantané. Appliquer les mutations d'un événement en plus de celles d'un instantané produirait un double comptage.
 
@@ -103,9 +95,9 @@ Trois précisions datées méritent d'être reprises, parce qu'elles corrigent d
 
 **Une distance non mesurée n'est pas une distance nulle.** L'événement de formation de groupe et l'instantané de groupe portent la distance maximale et la distance moyenne des paires liées ; une valeur absente signifie non mesurée, jamais zéro.
 
-**Une décision collective est exposée, jamais injectée.** La décision d'un groupe reste un constat publié, dans l'état et dans l'événement. Elle n'entre dans aucun score individuel hors candidat individuel tracé, conformément à ce que le chapitre 10 a décrit.
+**Une décision collective est exposée, jamais injectée.** La décision d'un groupe reste un constat publié, dans l'état et dans l'événement. Elle n'entre dans aucun score individuel hors candidat individuel tracé, conformément à ce que le chapitre 11 a décrit.
 
-## 12.6 Le contrôle et sa machine à états
+## 14.6 Le contrôle et sa machine à états
 
 Le contrôle suit une machine à états. Un monde inactif se prépare, un monde préparé devient prêt, un monde prêt démarre après acquittement, un monde en cours se met en pause et reprend, un monde arrivé à son nombre maximal de ticks se termine, et une réinitialisation ramène à l'état inactif depuis un monde terminé ou en cours.
 
@@ -117,7 +109,7 @@ Une règle illustre la méthode mieux qu'un long discours. Un démarrage alors q
 
 Le contrôle est non intrusif : aucune commande ne retire de tirage au générateur ni ne change la trajectoire. Un run interrompu puis repris produit exactement le même état qu'un run ininterrompu, et un test le vérifie.
 
-## 12.7 Le flux est best-effort, l'archive ne l'est pas
+## 14.7 Le flux est best-effort, l'archive ne l'est pas
 
 Voici la limite déclarée la plus importante de ce chapitre : le flux temps réel est best-effort. La diffusion WebSocket ne garantit ni l'absence de perte ni la livraison à un client indisponible. Un consommateur lent, déconnecté ou fermé fait perdre des trames : l'émetteur abandonne la trame au bout d'un délai borné et ne la rejoue pas, sans jamais faire échouer la simulation.
 
@@ -127,7 +119,7 @@ C'est pourquoi l'ingestion de l'observatoire accepte les deux voies, le flux tem
 
 Cette asymétrie entre le direct et l'archive est un choix de conception, et il vaut d'être assumé. Un flux temps réel parfait, avec reprise et acquittement, imposerait au moteur d'attendre ses clients, donc de ralentir quand un observateur ralentit. Un monde scientifique ne peut pas dépendre de la vitesse d'un écran. L'archive, elle, peut être exigeante, parce qu'elle n'a pas de contrainte de temps réel : elle est écrite une fois, complètement, ou elle échoue.
 
-## 12.8 La compatibilité ascendante
+## 14.8 La compatibilité ascendante
 
 La règle est simple et unique. Un ajout de champ est compatible, donc mineur : les consommateurs doivent tolérer les champs qu'ils ne connaissent pas. Une suppression, un renommage ou un changement de sens sont incompatibles, donc majeurs. Le champ de version de l'instantané permet aux consommateurs de détecter les évolutions.
 
@@ -143,15 +135,6 @@ Cette règle a une conséquence pratique : plusieurs fonctionnalités récentes
 
 La règle rend aussi le versionnage indépendant possible. Puisqu'un ajout est compatible, un composant peut évoluer sans forcer ses clients à changer en même temps. Un client écrit pour une version ancienne continue de fonctionner en ignorant les nouveautés, au lieu de se briser. Dans un projet où les composants versionnent séparément, cette règle n'est pas un confort : c'est ce qui empêche une évolution locale de propager une renumérotation générale.
 
-## 12.9 Ce que ce chapitre apporte à la question directrice
+Le contrat est une promesse tenue, et c'est en cela qu'il compte : une topologie publiée une fois, un instantané par tick qui fait autorité, des événements pour le diagnostic, un contrôle qui ne tire aucun aléa, une compatibilité qui tient en une règle. Ce que le monde garantit est écrit ; ce qui n'y figure pas n'est pas garanti, même si le code le fait aujourd'hui.
 
-Ce chapitre a montré que le monde parle à ses clients par des contrats explicites, versionnés et non intrusifs : une topologie publiée une fois, un instantané par tick qui fait autorité, des événements pour le diagnostic, un contrôle qui ne tire aucun aléa, une compatibilité qui repose sur une seule règle.
-
-C'est ce qui permet de séparer décider, mesurer et montrer sans créer de dépendances cachées. Les clients observent un flux autoritaire ; ils ne le réécrivent pas. Sans cette séparation, l'observateur ferait partie du monde qu'il observe, et la question directrice perdrait son sens : je ne mesure pas l'émergence avec un instrument qui la provoque.
-
-## 12.10 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il n'établit pas que les clients exploitent correctement les contrats. Un contrat mal lu produit des mesures fausses sans qu'aucun test du moteur ne s'en aperçoive.
-- Il ne donne aucune mesure de débit ni de latence. Ces chiffres dépendent de la machine et ne sont pas publiés pendant la revue ; je ne les avance pas.
-- Il ne décrit pas la version 2.0.0 du protocole PRISM, qui est une proposition et non un état.
-- Il ne garantit rien sur un flux direct interrompu : la perte est possible, déclarée, et l'archive est la seule voie complète.
+La réserve est dans le transport, et elle est déclarée. Le flux temps réel peut perdre des trames, et une trame manquante ne prouve rien sur ce qui s'est passé : seule l'archive est complète, et c'est elle qui porte la preuve. Un chapitre qui promettrait un direct sans perte promettrait ce que ce projet refuse de payer.

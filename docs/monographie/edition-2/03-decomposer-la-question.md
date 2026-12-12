@@ -4,7 +4,7 @@
 
 Ce chapitre prend la question au mot, littéralement. Chaque terme est défini, situé dans son histoire, traduit en exigences testables, puis confronté à ce qui est réellement mis en place. C'est le contrat de lecture de tout le texte : quand il dira « émergence », « autonome » ou « lois », le lecteur saura quelle promesse exacte est tenue, et laquelle ne l'est pas.
 
-Une règle d'écriture s'applique ici. Les valeurs citées sont les valeurs par défaut du code à la version décrite. Elles vivent dans les documents de configuration et de contenu de chaque composant, dont la source et la date sont à l'annexe I, et ce chapitre ne recopie que celles qu'il peut dater. Là où une valeur n'a pas été vérifiée à la date de cette édition, la phrase reste sans chiffre : une définition n'a pas besoin d'un nombre pour être utile, et un nombre faux coûte plus cher qu'un nombre absent.
+Les valeurs citées ici sont les valeurs par défaut du code à la version décrite, et leur source comme leur date sont à l'annexe I ; ce chapitre ne recopie que celles qu'il peut dater. Là où une valeur n'a pas été vérifiée à la date de cette édition, la phrase reste sans chiffre : une définition n'a pas besoin d'un nombre pour être utile, et un nombre faux coûte plus cher qu'un nombre absent.
 
 ## 3.1 « Environnement virtuel » : un espace où les positions ont des conséquences
 
@@ -26,7 +26,7 @@ L'histoire du terme va des automates aux agents BDI. Les architectures BDI (*Bel
 
 LIVEX opérationnalise cette architecture. Chaque entité reçoit huit traits singuliers tirés autour d'une valeur neutre (annexe I), six besoins à taux et seuils, la faim, la soif, la fatigue, la sécurité, le social et la curiosité (annexe I), une perception locale et faillible, une mémoire à décroissance exponentielle, des croyances révisables, un catalogue d'actions aux coûts calibrés, et une décision par utilité transparente.
 
-La fonction d'utilité est la clé de l'autonomie fonctionnelle. Sa forme exacte, avec ses constantes et leur origine, est donnée au chapitre 8 ; sa structure suffit ici :
+La fonction d'utilité est la clé de l'autonomie fonctionnelle. Sa forme exacte, avec ses constantes et leur origine, est donnée au chapitre 9 ; sa structure suffit ici :
 
 ```text
 utilité = (bénéfice − coût − risque) × confiance × personnalité + urgence
@@ -42,7 +42,7 @@ Ce qui est construit : des trajectoires singulières produites par des règles 
 
 Fondamentales veut dire trois choses : petites, locales, sans cas spécial pour le collectif. Comme en physique, où peu de lois engendrent une grande complexité sans la décrire. L'histoire de cette idée va des automates cellulaires, où des règles minimales produisent des dynamiques riches, aux essaims, où la robustesse naît sans chef. La leçon est constante : contraindre sans ordonner.
 
-LIVEX pose ces lois sous la forme d'une boucle à ordre causal strict, décrite au chapitre 11 : percevoir, se souvenir, croire, s'user, éprouver ses manques, désirer, envisager, peser, trancher, s'engager, agir, encaisser, transformer le monde, raconter, recommencer. Les coûts et les gains sont fixes. La communication est publique, locale et dégradable. Les groupes exigent un minimum de membres et se revoient à intervalle régulier. Les naissances se font par consentement, les morts par dissolution, les territoires par présence, les saisons par le tick.
+LIVEX pose ces lois sous la forme d'une boucle à ordre causal strict, décrite au chapitre 12 : percevoir, se souvenir, croire, s'user, éprouver ses manques, désirer, envisager, peser, trancher, s'engager, agir, encaisser, transformer le monde, raconter, recommencer. Les coûts et les gains sont fixes. La communication est publique, locale et dégradable. Les groupes exigent un minimum de membres et se revoient à intervalle régulier. Les naissances se font par consentement, les morts par dissolution, les territoires par présence, les saisons par le tick.
 
 Aucune règle ne dit « au tick mille, créer un événement » ni « si la population dépasse tel seuil, fonder un village ». Les sept principes du chapitre 2 interdisent l'exception narrative. Ce qui est construit : des lois qui rendent possible sans programmer. Ce qui ne l'est pas : la garantie que le possible advienne. L'émergence reste à observer, jamais promise.
 
@@ -74,7 +74,7 @@ Ce critère a reçu une définition opératoire à cinq conditions, cumulatives,
 4. Elle disparaît ou change de manière mesurée sous une ablation ou un contraste préenregistré.
 5. Elle est mesurée par une statistique définie et seuillée avant le run, avec une provenance à trois états.
 
-Le protocole qui accompagne ces conditions exige le pré-enregistrement des seuils, un nombre minimal de graines, un contre-factuel obligatoire, et l'interdiction de déplacer les critères après observation. Un score composite, un visuel ou une scène isolée restent des illustrations, jamais des preuves.
+Le protocole qui accompagne ces conditions exige le pré-enregistrement des seuils, un nombre minimal de graines, un contre-factuel obligatoire, et l'interdiction de déplacer les critères après observation. Un indicateur agrégé, un visuel ou une scène isolée restent des illustrations, jamais des preuves.
 
 Ce dernier point mérite une insistance, parce qu'il est le plus facile à trahir. Rien n'est plus tentant, devant une structure spectaculaire, que de conclure qu'une société est née. Je m'interdis ce raccourci. Une structure observée est un **fait** : un groupe s'est formé, à tel tick, avec tels membres. Ce qu'elle **signifie** en termes sociologiques est une **interprétation**, qui n'engage pas le moteur. Et l'**hypothèse** qu'elle représenterait un phénomène social général est une troisième chose, qui demanderait des méthodes et des données hors des moyens de ce projet. Ces trois niveaux ne se confondent jamais.
 
@@ -93,10 +93,10 @@ J'ajoute la preuve attendue pour chaque ligne, parce que c'est cette colonne qui
 
 | Terme | Preuve attendue | Où elle se lit |
 | :-- | :-- | :-- |
-| Environnement virtuel | configuration du monde et tests du contenu | chapitre 7 |
-| Entités autonomes | tests de cognition et trace de décision | chapitre 8 |
-| Lois fondamentales | boucle à ordre strict, absence de cas collectif | chapitre 11 |
-| Structures non programmées | moteurs de métriques et analyse causale | chapitres 16 et 17 |
+| Environnement virtuel | configuration du monde et tests du contenu | chapitre 8 |
+| Entités autonomes | tests de cognition et trace de décision | chapitre 9 |
+| Lois fondamentales | boucle à ordre strict, absence de cas collectif | chapitre 12 |
+| Structures non programmées | moteurs de métriques et analyse causale | chapitres 17 et 18 |
 
 Cette grille n'est pas un résumé : c'est ce que le texte s'engage à ne pas redéfinir en cachette. Chaque chapitre suivant montre comment une ligne est remplie, avec quelle preuve et sous quelle réserve.
 
@@ -114,15 +114,6 @@ La deuxième est que les catégories de la grille sont elles-mêmes un choix. Un
 
 La troisième est que la grille ne couvre pas la qualité d'une observation. Une chaîne causale complète peut décrire un événement trivial, et un événement remarquable peut être mal tracé. Les deux défauts sont différents, et ils ne se corrigent pas de la même manière.
 
-## 3.7 Ce que ce chapitre apporte à la question directrice
+Une phrase est devenue une grille, et la grille tient en quatre lignes qu'un lecteur peut opposer au texte. « Environnement virtuel », « autonome », « lois » et « non programmé » ont maintenant des définitions opératoires, chacune reliée à un mécanisme réel, et le mot « émergence » y gagne son sens faible, celui qui reste analysable.
 
-Ce chapitre a transformé une phrase en grille. Il a montré que « environnement virtuel », « autonome », « lois » et « non programmé » ont des définitions opératoires, chacune reliée à un mécanisme réel. Il a aussi posé la limite de l'entreprise : les lois rendent possible, elles ne garantissent pas que le possible advienne.
-
-Le chapitre 4 recule d'un pas. Il situe LIVEX dans les lignées dont il hérite, de la vie artificielle aux agents génératifs, et montre comment chacune a fourni une réponse partielle à la question, dont le projet tente la synthèse. Chaque lignée laisse aussi une dette, et c'est cette dette qui indique où le projet doit être neuf.
-
-## 3.8 Ce que ce chapitre ne permet pas encore de conclure
-
-- Il ne démontre pas que les définitions proposées suffisent à trancher la question. Elles la rendent instruisable, ce qui est déjà beaucoup.
-- Il n'établit pas que chaque exigence testable soit satisfaite aujourd'hui. La grille sert à situer ce qui l'est et ce qui ne l'est pas.
-- Il ne rend pas la notion de « non explicitement programmé » décidable dans l'absolu. Elle ne l'est que relativement à un code, une configuration et une version.
-- Il ne garantit pas que la grille couvre tous les cas d'intérêt. Un phénomène non prévu par les catégories restera invisible.
+La grille ne tranche rien. Une exigence formulée n'est pas une exigence satisfaite, et « non explicitement programmé » ne se décide que relativement à un code, une configuration et une version : rien, dans cette version, ne nomme la structure. Un phénomène qui ne tombe dans aucun des quatre niveaux instrumentés restera invisible, et ce livre dira qu'il n'a pas été observé, jamais qu'il n'existe pas.
