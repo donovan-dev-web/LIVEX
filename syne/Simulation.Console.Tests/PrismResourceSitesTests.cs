@@ -204,6 +204,30 @@ public sealed class PrismResourceSitesTests
     }
 
     [Fact]
+    public void Build_ClaimsAWaterColumnForItsReachableBlockEvenWhenDeeperBlocksComeFirst()
+    {
+        // REV-81 : une colonne d'eau porte plusieurs blocs, et l'ordre canonique
+        // (Y, X, Z) présente le plus **profond** en premier. Réclamer la colonne sur ce
+        // bloc-là la brûlait : le bloc de surface, buvable, ne pouvait plus revendiquer,
+        // donc la mer et les mares ne publiaient aucune source alors que 713 blocs
+        // d'eau de la graine 7 avaient un voisin praticable (262 gisements avant).
+        PrismWorldGrid grid = Grid(
+            8,
+            8,
+            surfaceZ: 10,
+            (3, 3, 4, WaterMaterialId),
+            (3, 3, 11, WaterMaterialId));
+
+        PrismResourceSites sites = PrismResourceSites.Build(grid, Materials());
+
+        ResourceNode node = Assert.Single(sites.Nodes);
+        Assert.Equal(ResourceKind.Water, node.Kind);
+        Assert.Equal(1, sites.DrinkableCount);
+        Assert.True(sites.TrySource(node.Id, out PrismBlockPosition source));
+        Assert.Equal(new PrismBlockPosition(3, 3, 11), source);
+    }
+
+    [Fact]
     public void Build_IgnoresBlocksWhoseMaterialIsNotAResource()
     {
         PrismWorldGrid grid = Grid(8, 8, surfaceZ: 10, (3, 3, 11, StoneMaterialId));

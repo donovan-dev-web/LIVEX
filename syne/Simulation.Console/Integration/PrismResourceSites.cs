@@ -150,8 +150,15 @@ public sealed class PrismResourceSites
                      .ThenBy(block => block.X)
                      .ThenBy(block => block.Z))
         {
+            // REV-81 : une colonne n'est « prise » que lorsqu'elle a produit un gisement
+            // **atteignable**. La réclamer d'avance condamnait les colonnes d'eau : le
+            // premier bloc de la colonne dans l'ordre (Y, X, Z) est le plus profond, donc
+            // le plus éloigné de la rive, et son refus brûlait la colonne entière — la
+            // surface, elle buvable, ne pouvait plus revendiquer. Mesuré graine 7 :
+            // 4 957 blocs d'eau, 1 320 avec un voisin praticable, 713 à |dz| ≤ 1, mais
+            // 262 gisements buvables seulement ; après, 713.
             if (!materialKinds.TryGetValue(block.MaterialId, out ResourceKind kind) ||
-                !claimedColumns.Add((block.X, block.Y, kind)))
+                claimedColumns.Contains((block.X, block.Y, kind)))
             {
                 continue;
             }
@@ -178,6 +185,12 @@ public sealed class PrismResourceSites
 
             approach ??= shareable;
             if (approach is not { } cell)
+            {
+                continue;
+            }
+
+            // Le gisement existe : la colonne est désormais servie pour cette nature.
+            if (!claimedColumns.Add((block.X, block.Y, kind)))
             {
                 continue;
             }

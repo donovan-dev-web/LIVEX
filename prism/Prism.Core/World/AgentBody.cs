@@ -139,6 +139,34 @@ public sealed class AgentInventory
         return true;
     }
 
+    /// <summary>
+    /// Place libre pour un objet, en <b>objets</b> — pas en emplacements ni en types
+    /// portés (REV-81). Compte la place restante des piles du même objet et la place
+    /// entière des emplacements vides, bornée à <see cref="int.MaxValue"/>. C'est la
+    /// seule définition de la place libre : la prendre ailleurs, par exemple en
+    /// comptant les objets portés, donnait des refus de capacité alors qu'il restait
+    /// de la place.
+    /// </summary>
+    public int FreeSpace(ushort itemTypeId, int maxStackSize)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxStackSize);
+        long available = 0;
+        foreach (var slot in _slots)
+        {
+            if (slot is { ItemTypeId: var existingId, Quantity: var existingQuantity } &&
+                existingId == itemTypeId)
+            {
+                available += maxStackSize - existingQuantity;
+            }
+            else if (!slot.HasValue)
+            {
+                available += maxStackSize;
+            }
+        }
+
+        return (int)Math.Min(available, int.MaxValue);
+    }
+
     public bool CanAdd(ushort itemTypeId, int quantity, int maxStackSize)
     {
         if (quantity <= 0)
@@ -157,21 +185,7 @@ public sealed class AgentInventory
             return false;
         }
 
-        long available = 0;
-        foreach (var slot in _slots)
-        {
-            if (slot is { ItemTypeId: var existingId, Quantity: var existingQuantity } &&
-                existingId == itemTypeId)
-            {
-                available += maxStackSize - existingQuantity;
-            }
-            else if (!slot.HasValue)
-            {
-                available += maxStackSize;
-            }
-        }
-
-        return quantity <= available;
+        return quantity <= FreeSpace(itemTypeId, maxStackSize);
     }
 
     public bool TryAdd(ushort itemTypeId, int quantity, int maxStackSize, out int remaining) =>

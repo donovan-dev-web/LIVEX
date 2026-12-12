@@ -35,6 +35,23 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
   `SeekWater` (17 292 contre 2 279 décisions), et `source_not_found` monte à 76 (pile vidée non
   dédiscréditée hors case d'approche). Rapport : `docs/reviews/REV-79-EAU-ACCES-ET-DEBIT-2026-12-12.md`.
 
+### Fixed — **graine 7 et portage (REV-81, 12 décembre 2026)** — engineVersion 0.26.0
+
+- **Les sources buvables sont publiées par le premier bloc atteignable de la colonne.** Les
+  gisements sont construits dans l'ordre (Y, X, Z) : une colonne d'eau présentait son bloc **le plus
+  profond** en premier, dont aucun voisin n'est praticable ; réclamer la colonne sur ce bloc la
+  brûlait, et la surface — seule buvable depuis la rive — ne pouvait plus revendiquer. Mesure graine
+  7 : 4 957 blocs d'eau, 1 320 avec un voisin praticable, 713 à ±1 niveau, **262 gisements buvables
+  au lieu de 652**. Aucune tolérance de pente n'est ajoutée.
+- **La quantité prélevée est bornée à la place libre, en objets.** `AgentInventory.FreeSpace` est la
+  seule définition de la place libre (piles entamées du même objet + emplacements vides × `maxStack`) ;
+  `TakeGroundItem` prélève `min(demande, place libre, pile)` au lieu de refuser en bloc. Les 832
+  `capacity_reached` de la graine 23 tombent à 0 sans dépasser l'inventaire.
+- **Runs couplés, 2 000 ticks.** Graine 7 : `d3fc4baf0cc94177` deux fois, **1 146 décisions `Drink`**
+  (0 avant), 165 consommations, 652 buvables. Graine 11 : `88eebf6ebe87abf7`, 3 683 `Drink`,
+  316 consommations. Graine 23 : `dba0cc93a22e1bd5`, 1 789 `Drink`, 273 consommations. Rapport :
+  `docs/reviews/REV-81-GRAINE-7-ET-PORTAGE-2026-12-12.md`.
+
 ### Added — **tenir la soif (REV-80, 12 décembre 2026)** — engineVersion 0.25.0
 
 - **La recherche d'eau produit une croyance.** Une région crue porteuse d'eau est balayée par

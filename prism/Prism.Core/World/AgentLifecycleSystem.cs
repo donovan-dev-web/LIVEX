@@ -933,10 +933,12 @@ public sealed class AgentLifecycleSystem
         ulong groundItemId,
         int quantity,
         BlockActionRules rules,
+        out int takenQuantity,
         out string? errorCode)
     {
         ArgumentNullException.ThrowIfNull(rules);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(quantity);
+        takenQuantity = 0;
         errorCode = null;
         if (!_agents.TryGet(agentId, out var agent))
         {
@@ -977,15 +979,22 @@ public sealed class AgentLifecycleSystem
             return false;
         }
 
-        var stack = groundItem.Stack with { Quantity = quantity };
-        if (!agent.Inventory.CanAdd(stack.ItemTypeId, quantity, stack.MaxStackSize))
+        // REV-81 : la prise se borne à la place **libre**, en objets. Demander la
+        // quantité nominale (12 objets d'un coup) et refuser le tout quand la place
+        // manquait produisait 832 `capacity_reached` sur la graine 23, alors que
+        // l'inventaire pouvait encore prendre une partie. Refuser reste juste quand
+        // la place libre vaut zéro.
+        int take = Math.Min(quantity, agent.Inventory.FreeSpace(groundItem.Stack.ItemTypeId, groundItem.Stack.MaxStackSize));
+        take = Math.Min(take, groundItem.Stack.Quantity);
+        if (take <= 0)
         {
             errorCode = "capacity_reached";
             return false;
         }
 
+        var stack = groundItem.Stack with { Quantity = take };
         EnsureRevisionAvailable();
-        if (!_groundItems.TryTake(groundItemId, quantity, out var removed))
+        if (!_groundItems.TryTake(groundItemId, take, out var removed))
         {
             // Course normale entre deux agents sur la même pile (REV-76) : le
             // contrôle ci-dessus a lu la quantité d'avant le prélèvement de
@@ -1005,6 +1014,7 @@ public sealed class AgentLifecycleSystem
             return false;
         }
 
+        takenQuantity = take;
         _revision++;
         return true;
     }

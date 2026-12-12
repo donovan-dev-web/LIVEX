@@ -67,6 +67,15 @@ les agents. Le `WorldHash` historique porte sur le terrain et ses métadonnées;
 des ressources initiales est déterminée par la seed, `contentHash` (qui comprend `params.json`)
 et `worldGenVersion`.
 
+**Publication des sources buvables (REV-81, 12 décembre 2026).** Un bloc n'est un gisement que
+s'il a une **case d'approche** praticable dans le cube d'adjacence (±1 niveau). Une colonne d'eau
+porte plusieurs blocs, et l'ordre canonique (Y, X, Z) présente le plus profond en premier : réclamer
+la colonne sur ce bloc-là la brûlait, et la surface — seule buvable depuis la rive — ne pouvait plus
+revendiquer. Une colonne est donc réclamée **par le premier bloc qui aboutit** à une case
+d'approche, jamais par le premier bloc rencontré. Mesure graine 7 : 4 957 blocs d'eau, 1 320 avec un
+voisin praticable, 713 à ±1 niveau, **262 gisements buvables avant, 652 après**. Aucune tolérance de
+pente n'est ajoutée : un bloc sous 30 niveaux de berge reste hors d'atteinte.
+
 **Pack par défaut (REV-76, 12 décembre 2026).** Le pack `minimal` déclare désormais un champ
 `initialResources` — `default-flatbread`, `flatbread` × 8, 80 piles sur `[16, 16, 224, 224]`,
 soit 640 galettes. C'est la couche 8 ci-dessus, sans code nouveau : sans elle, un run couplé

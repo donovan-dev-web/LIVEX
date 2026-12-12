@@ -171,6 +171,14 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// graine 7 et portage → 0.26.0 (REV-81, 12 décembre 2026) : **altération volontaire
+    /// de trajectoire**. (1) Une colonne d'eau est réclamée par le premier bloc qui aboutit
+    /// à une case d'approche, et non par le premier bloc rencontré : la graine 7 publie
+    /// 652 gisements buvables au lieu de 262, donc les agents boivent. (2) La quantité
+    /// prélevée par `ObtenirObjet` est bornée à la place libre **en objets** : plus de
+    /// refus `capacity_reached` quand une partie seulement rentre. `stateChecksum` et
+    /// `--disable salience` restent inchangés.
+    ///
     /// tenue de la soif → 0.25.0 (REV-80, 12 décembre 2026) : **altération volontaire
     /// de trajectoire**. (1) Une recherche d'eau **balaie une région crue** : quatre points
     /// par région (aux quarts et trois quarts), un point atteint entre dans la mémoire des

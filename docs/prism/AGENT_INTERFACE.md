@@ -112,6 +112,13 @@ continuait pendant que la macro déplaçait le même corps et le chemin cassait 
 suivant (ordre `Aller` lancé t=72, cassé t=73 le tick d'un pas de macro ; agent 11
 cassé t=90 juste après une macro terminée t=89 ; mesuré REV-77).
 
+**Quantité d'une acquisition (REV-81).** `ObtenirObjet` prélève **au plus** la place libre de
+l'inventaire, comptée en **objets** (`AgentInventory.FreeSpace`) : piles entamées du même objet plus
+emplacements vides × `maxStack`. Demander la quantité nominale et refuser le tout quand elle ne
+rentre pas produisait 832 `capacity_reached` sur la graine 23 alors que l'inventaire pouvait encore
+prendre une partie. La quantité publiée par le pas (`quantityAcquired`) est celle **réellement**
+prise ; le refus `capacity_reached` ne reste que pour une place libre nulle.
+
 **Ce que SYNE doit respecter.** Une seule commande de chaque `kind` en vol par agent ;
 une macro `ObtenirObjet` n'est pas réémise avant son issue (sinon l'hôte la refuse en
 série `action_already_active`). Le `commandId` est la seule clé de corrélation : une

@@ -524,8 +524,11 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
                     source.SourceId,
                     step.Quantity,
                     _blockRules!,
+                    out var acquired,
                     out var takeError);
-                return new StepExecution(taken, taken ? step.Quantity : 0, takeError);
+                // La quantité publiée est celle **réellement** prise : la place libre
+                // peut être plus petite que la demande (REV-81).
+                return new StepExecution(taken, acquired, takeError);
             }
 
             return InvokeActionHandler(
