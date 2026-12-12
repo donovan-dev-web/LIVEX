@@ -10,7 +10,7 @@
 
 ## 1. Vue d'ensemble
 
-Après la release V1, LIVEX développe PRISM V2 comme autorité du monde physique. Les rôles V2 décrits ici sont en service pour le socle : le host PRISM exécute la génération, le tick et les systèmes d'action ; le couplage applique les observations à SYNE et l'extraction du monde historique de SYNE est achevée. Les validations de release (viewer complet, intégration ECHOS/Launcher V2, empreinte de monde v2) restent ouvertes. SYNE porte la cognition, ECHOS l'observation et l'analyse, et le Launcher orchestre les processus.
+Après la release V1, LIVEX développe PRISM V2 comme autorité du monde physique. Les rôles V2 décrits ici sont en service pour le socle : le host PRISM exécute la génération, le tick et les systèmes d'action ; le couplage applique les observations à SYNE et l'extraction du monde historique de SYNE est achevée. Le viewer est livré (P11), l'intégration ECHOS/Launcher V2 est livrée et l'empreinte de monde v2 est épinglée (G2 franchie le 29 novembre 2026, `docs/prism/G2-REPORT.md`) ; la recette G6 reste ouverte. SYNE porte la cognition, ECHOS l'observation et l'analyse, et le Launcher orchestre les processus.
 
 ```mermaid
 flowchart TB
@@ -136,8 +136,8 @@ des systèmes physiques de SYNE est achevée.
 | PRISM V2 | .NET headless (`Prism.Core`/`Prism.Host`) ; viewer Silk.NET/OpenGL facultatif |
 | PRISM V1 | Projet Unreal livré en 1.0.0 avec PRISM-LDK (`PrismLdk`) |
 | Mock SYNE | Node.js ; outil de développement, non moteur scientifique |
-| Tests C# | xUnit + Moq |
-| Tests interface | Avalonia headless + xUnit (Launcher) ; Vitest + ESLint + Prettier **retirés** avec `echos-ui` |
+| Tests C# | xUnit |
+| Tests interface | Avalonia headless + xUnit (Launcher) |
 | CI/CD | GitHub Actions |
 | Conteneurisation | **Retirée** (08/10/2026) — distribution par artefacts natifs + Launcher, arbitrage A1 |
 
@@ -158,7 +158,7 @@ LIVEX/
 │   ├── echos/
 │   ├── launcher/
 │   ├── prism/
-│   └── installer/         # Spécification seule, aucun code à ce jour
+│   └── installer/         # `Setup.App`, `Setup.Core`, `Setup.Tests.*`
 └── .github/workflows/     # GitHub Actions (ci.yml, release.yml)
 ```
 

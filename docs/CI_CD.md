@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (général)
 **Statut** : [STABLE]
-**Dernière mise à jour** : 27 septembre 2026
+**Dernière mise à jour** : 12 décembre 2026
 **Dépend de** : `governance/GITFLOW.md`, `../VERSIONING.md`
 **Source Monographie** : §7.1 (stack CI/CD), Annexe J (jalon 12 « CI/CD & Déploiement »)
 
@@ -10,12 +10,12 @@
 
 ## 1. Objectif
 
-Ce document décrit le pipeline d'intégration et de déploiement continu de LIVEX, exécuté avec **GitHub Actions**. Le dépôt contient SYNE (.NET), ECHOS (Python + React/TypeScript), PRISM (projet Unreal qui intègre le plugin PRISM-LDK/`PrismLdk`), ainsi que `syne-mock` (Node.js, outil d'intégration).
+Ce document décrit le pipeline d'intégration et de déploiement continu de LIVEX, exécuté avec **GitHub Actions**. Le dépôt contient SYNE (.NET), ECHOS (Python), PRISM V2 (.NET) et PRISM V1 (projet Unreal qui intègre le plugin PRISM-LDK/`PrismLdk`, artefact externe), ainsi que `syne-mock` (Node.js, outil d'intégration).
 
 ## 2. Principes
 
 - **CI sur tout événement** : chaque PR et chaque push sur `main`/`develop` lance la validation.
-- **Séparation par composant** : les jobs ciblent les chemins `../syne/`, `../echos/`, `../prism/`, `../syne-mock/` et les documents concernés. Les anciens chemins de prototypes sont historiques.
+- **Séparation par composant** : les jobs ciblent les chemins `syne/`, `echos/`, `prism/`, `syne-mock/` et les documents concernés. Les anciens chemins de prototypes sont historiques.
 - **Échec = blocage** : un job rouge bloque la fusion (protection de branche).
 - **Conteneurisation** : **retirée** (08/10/2026, arbitrage A1) — plus d'image ni de registre GHCR ; la distribution et l'installation sont portées par le Launcher (artefacts natifs `linux-x64`/`win-x64`).
 
@@ -52,10 +52,9 @@ réactivée quand la signature de commits sera en place.
 | SDK .NET | `actions/setup-dotnet` (version pinnée `global.json`, SDK 10.0.400 [HÉRITÉ]) | version présente |
 | Restore | `dotnet restore` | succès |
 | Build | `dotnet build --no-restore` | succès, warnings tolérés mais tracés |
-| Tests unitaires | `dotnet test` (xUnit + Moq) | 100% vert |
+| Tests unitaires | `dotnet test` (xUnit) | 100% vert |
 | Couverture | Coverlet (`coverlet.*.runsettings`) | **≥ 80%** sur le code couvert (objectif V2, Annexe I.3) |
 | Analyse statique | ex. `dotnet format` / analyzers .NET | sans erreur bloquante |
-| Front (interface) | `npm ci` + Vitest/ESLint/Prettier (héritage prototype) | lint + tests |
 | Mock SYNE | `npm ci` + `npm run lint` + `npm test` dans `../syne-mock/` | lint ESLint/Prettier + tests du contrat et du comportement simulé |
 | Intégration mock → ECHOS | `npm ci` dans `../syne-mock/` + `pytest echos/tests/test_syne_mock_integration.py` (gate `LIVEX_MOCK_E2E=1`) | le client ECHOS ingère le flux du mock jusqu'au stockage et à l'API, sans build .NET |
 | Intégration U8 (SYNE → ECHOS) | `dotnet build --configuration Release` (syne) + `pytest echos/tests/test_syne_echos_integration.py` (gate `LIVEX_SYNE_E2E=1`) | le même trajet contre le moteur .NET réel |

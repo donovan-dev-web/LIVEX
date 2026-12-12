@@ -4,7 +4,7 @@
 **Statut** : [STABLE]
 **Dernière mise à jour** : 15 novembre 2026
 **Dépend de** : `DETERMINISM.md`, `ARCHITECTURE.md`
-**Source Monographie** : §7.1 (xUnit + Moq), Annexe J (jalons de validation, 160+ tests), Annexe I (benchmarks)
+**Source Monographie** : §7.1 (xUnit), Annexe J (jalons de validation, 160+ tests), Annexe I (benchmarks)
 
 ---
 
@@ -15,7 +15,6 @@ Au relevé du **15 novembre 2026**, la suite exécutée compte **813 tests réus
 ## 2. Stack de tests (Monographie §7.1)
 
 - **xUnit** — framework de test.
-- **Moq** — isolation des dépendances.
 - **XPlat Code Coverage** (Coverlet) — mesurer la couverture.
 - CI : exécuté dans `ci.yml` GitHub Actions.
 
