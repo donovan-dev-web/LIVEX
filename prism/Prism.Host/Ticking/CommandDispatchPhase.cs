@@ -213,6 +213,17 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
         if (_pending.ContainsKey(command.AgentId))
         {
             _conflicts?.RecordOverwrittenPendingAction();
+            // Sonde temporaire REV-56 (12 décembre 2026) : inerte hors `LIVEX_PENDING_PROBE`.
+            // Elle nomme la commande qui remplace l'action différée en attente, parce que le
+            // remplacement jette l'entrée précédente sans la résoudre.
+            var replaced = _pending[command.AgentId];
+            PendingActionProbe.RecordReplacement(
+                command.Tick,
+                command.AgentId,
+                replaced.Kind,
+                replaced.CommandId,
+                command.Kind,
+                command.CommandId);
         }
 
         _pending[command.AgentId] = new PendingAction(
