@@ -1,5 +1,7 @@
 # Protocoles d'expérience LIVEX — phase 1 (préparation)
 
+> **État.** Aucun run exécuté. Les protocoles ne sont pas exécutables en l'état : voir [`EXECUTER-UN-PROTOCOLE.md`](EXECUTER-UN-PROTOCOLE.md).
+
 **Statut global** : préparation seule. **Aucun run scientifique, aucune mesure et aucun test de campagne n'a été exécuté.**
 **Références** : [roadmap d'alignement](../reviews/ROADMAP-ALIGNEMENT-LIVEX.md) (R5, REV-08 et REV-14 à REV-20), [backlog de revue](../reviews/BACKLOG-REVUE-LIVEX.md).
 
