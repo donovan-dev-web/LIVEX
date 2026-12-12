@@ -3,6 +3,8 @@
 **Composant** : LIVEX (général) · **Statut** : [RELEASE 1.0.0] · **Dernière mise à jour** : 31 octobre 2026
 **Dépend de** : [`ROADMAP.md`](ROADMAP.md), [`VERSIONING.md`](../../VERSIONING.md), manifestes, contrats et tests des composants
 
+> **Archive figée.** Ce relevé décrit la release 1.0.0 au 31 octobre 2026. Il n'est plus mis à jour. Pour l'état courant, voir [`LIVEX-CURRENT-STATUS.md`](LIVEX-CURRENT-STATUS.md).
+
 > **Photographie historique de la release V1 au 31/10/2026.** La release publique `livex-v1.0.0` est publiée et taguée. Les suites des composants ont été exécutées et validées pour cette release ; ce relevé en conserve les compteurs. Il ne décrit pas l'état d'intégration de PRISM V2. Consulter le [statut transversal actuel](LIVEX-CURRENT-STATUS.md) pour les travaux V2. Un test vert valide le comportement couvert, pas toute la pile ni une conclusion scientifique générale.
 
 | Référence | Valeur |

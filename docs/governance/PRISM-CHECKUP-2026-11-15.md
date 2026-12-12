@@ -114,7 +114,7 @@ Chaque ligne est vérifiable dans le fichier cité. La gravité indique le risqu
 | 2 | `docs/prism/TESTING.md:4` | « PRISM 444/444 au 11 novembre » | 525/525 au 15 novembre | Haute |
 | 3 | `docs/governance/LIVEX-CURRENT-STATUS.md:31` | « PRISM 477/477 (Core 232) » | 487 (Core 242, +10 tests de champ de distance) | Moyenne |
 | 4 | `docs/governance/LIVEX-CURRENT-STATUS.md:8` | « état connu au 8 novembre », alors que l'en-tête dit 15 novembre | contradiction interne ; la ligne 24 répète une phrase orpheline | Moyenne |
-| 5 | `docs/prism/PRISM_SYNTHESIS.md:4` | « G4 franchie, G1 en attente », 9 novembre | G5 franchie, travail du 15 novembre absent | Haute |
+| 5 | `docs/prism/archive/PRISM_SYNTHESIS.md:4` | « G4 franchie, G1 en attente », 9 novembre | G5 franchie, travail du 15 novembre absent | Haute |
 | 6 | `docs/prism/VISION.md:4` | « SPÉCIFICATION V2 — NON IMPLÉMENTÉ » | P0–P11 implémentés, 487 tests | Haute |
 | 7 | `docs/prism/ROADMAP.md:4` | baseline B7 du 11 novembre : 4 533 ms à 1 000 agents, 1 744 ms à 100 | B9 du 14–15 novembre : 560 ms à 1 000, 431 ms à 100 (banc de bots) | Moyenne |
 | 8 | `docs/prism/CHANGELOG.md` | aucune entrée pour `WorldGenVersion 2` / `ShoreBand 0` | changement non commité qui re-épingle 9 empreintes et rend l'agriculture côtière possible | Haute |

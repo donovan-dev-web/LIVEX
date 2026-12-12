@@ -10,6 +10,11 @@
 > [`LIVEX-STATUS.md`](LIVEX-STATUS.md). Les chiffres ci-dessous sont ceux des
 > suites exécutées le 15 novembre 2026 et **additionnés en un total projet**.
 
+> **Relevé de release V1.** Le détail de la release 1.0.0 (compteurs, couverture,
+> inventaire du code) reste dans [`LIVEX-STATUS.md`](LIVEX-STATUS.md), figé au
+> 31 octobre 2026. Ce document-ci est le point d'entrée de l'état courant ; le
+> relevé V1 ne doit pas être additionné aux chiffres ci-dessous.
+
 ## Synthèse
 
 LIVEX 1.0.0 reste la release publique fondée sur SYNE 0.17.0, ECHOS 0.1.0,

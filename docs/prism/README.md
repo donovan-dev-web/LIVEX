@@ -30,12 +30,33 @@ PRISM V2 est **l'autorité du monde** : un monde voxel borné, déterministe, pi
 | Ressources | Réserves globales (`Food`, `Water`, `Wood`, `Mineral`) | Objets physiques, inventaires, conteneurs, chaînes de production |
 | Échelle SYNE↔moteur | `k`, TPS, cellules World Partition (ADR-003) | Supprimée : 1 bloc = 1 m, aucune conversion |
 
+## En une page
+
+**Quoi.** PRISM V2 est le composant de LIVEX qui porte le **monde** : un monde borné
+2.5D décrit par des **données** (matériaux, objets, recettes, gabarits). Les agents
+(SYNE) émettent des intentions ; PRISM les exécute sur plusieurs ticks et renvoie
+observations et événements.
+
+**Pourquoi.** Enrichir ce que les agents peuvent faire (extraction, outils,
+agriculture, stockage, construction), créer des raisons structurelles de coopérer,
+alléger SYNE du monde, et donner à LIVEX une identité visuelle.
+
+**Comment.** .NET : noyau headless sans dépendance graphique, hôte avec contrôle HTTP
+et pas de verrouillage par tick, visualiseur Silk.NET OpenGL facultatif. Arithmétique
+entière et hasard à compteur pour un déterminisme bit-à-bit.
+
+**Ce qui est incertain.** Le budget réel du modèle 2.5D (porte G1) et l'émergence de
+la coopération (porte G7, résultat négatif possible et publiable).
+
+Pour l'état daté (phases, portes, compteurs), voir le
+[statut transversal](../governance/LIVEX-CURRENT-STATUS.md) et [`ROADMAP.md`](ROADMAP.md).
+
 ## Documents
 
 | Document | Rôle |
 | :-- | :-- |
 | [`VISION.md`](VISION.md) | Objectifs, principes, périmètre et hors-périmètre |
-| [`PRISM_SYNTHESIS.md`](PRISM_SYNTHESIS.md) | Synthèse d'une page, pour lecteurs pressés et recruteurs |
+| *Synthèse d'une page* | Voir § [En une page](#en-une-page) ci-dessus |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Projets .NET, couches, threads, flux, dépendances |
 | [`RESPONSIBILITIES.md`](RESPONSIBILITIES.md) | Répartition SYNE / PRISM / ECHOS / Launcher et plan d'extraction du monde de SYNE |
 | [`DATA_MODEL.md`](DATA_MODEL.md) | Grille, chunks, blocs, objets, inventaires, agents physiques, structures |
@@ -61,7 +82,7 @@ PRISM V2 est **l'autorité du monde** : un monde voxel borné, déterministe, pi
 
 ## Où lire quoi
 
-- **Comprendre le pourquoi** : `VISION.md`, `PRISM_SYNTHESIS.md`, `adr/ADR-004`.
+- **Comprendre le pourquoi** : `VISION.md`, § « En une page » ci-dessus, `adr/ADR-004`.
 - **Implémenter le noyau** : `DATA_MODEL.md`, `SIMULATION_LOOP.md`, `DETERMINISM.md`, `CONTENT_SPEC.md`.
 - **Implémenter le côté agent (SYNE)** : `API_CONTRACTS.md`, `AGENT_INTERFACE.md`, `RESPONSIBILITIES.md` §4.
 - **Planifier** : `ROADMAP.md`, `ISSUES.md`, `PERFORMANCE.md`.

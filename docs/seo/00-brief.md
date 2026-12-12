@@ -103,7 +103,7 @@ Le présent cadrage ne modifie aucun contenu du site. La mise en œuvre éditori
 
 - Demande de cadrage du run : cible, objectifs, marchés, langues, mots-clés, accès et contraintes, reçue le 22 novembre 2026.
 - Stratégie documentaire : [`docs/governance/LIVEX_Strategie_de_communication_v1.md`](../governance/LIVEX_Strategie_de_communication_v1.md), notamment positionnement, publics, prudence et objectifs.
-- Stratégie éditoriale du site : [`docs/website/LIVEX_Strategie_de_communication.md`](../website/LIVEX_Strategie_de_communication.md).
+- La stratégie éditoriale du site est portée par le même document ; il n'existe plus de copie séparée.
 - Référentiel SEO existant : [`docs/website/SEO.md`](../website/SEO.md).
 - Architecture et internationalisation : `site/astro.config.mjs`, `site/package.json`, `site/src/layouts/BaseLayout.astro`, `site/src/pages/`, `site/scripts/fix-sitemap.mjs`.
 - Site consulté le 22 novembre 2026 : [accueil](https://donovan-dev-web.github.io/LIVEX/), [émergence](https://donovan-dev-web.github.io/LIVEX/comprendre/emergence/), [SYNE](https://donovan-dev-web.github.io/LIVEX/technique/syne/), [journal](https://donovan-dev-web.github.io/LIVEX/actualites/), [téléchargement](https://donovan-dev-web.github.io/LIVEX/telecharger/). Les pages rendues peuvent être en retard sur le dépôt courant.
