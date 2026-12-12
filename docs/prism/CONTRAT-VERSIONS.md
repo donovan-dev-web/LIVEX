@@ -25,7 +25,7 @@ Le contrat SYNE↔PRISM porte trois numéros différents à la fois. Cette page 
 
 Cette dette a un seul ticket : **PRISM-144** (`docs/prism/ISSUES.md`), « Aligner la version du fil sur le contrat `1.1.0` ». Critère écrit : `ProtocolVersion.Current` et les tests de compatibilité passent à `1.1.0` dans le même changement.
 
-Aucun autre ticket ne traite l'alignement des versions du contrat. Un ajout de champ ne bumpe pas `ProtocolVersion.Current` tout seul : PRISM-144 est un changement unique, qui aligne le fil sur la version du document à ce moment-là — **`1.2.0`** après l'ajout de `macro_step_completed` et `macro_stalled` — avec ses tests de compatibilité. Si un troisième numéro apparaît un jour, cette page et PRISM-144 sont les deux endroits à mettre à jour.
+Aucun autre ticket ne traite l'alignement des versions du contrat. Un ajout de champ ne bumpe pas `ProtocolVersion.Current` tout seul : PRISM-144 est un changement unique, qui aligne le fil sur la version du document — **`1.1.0`**, celle que `docs/prism/API_CONTRACTS.md` porte déjà avec `macro_step_completed` et `macro_stalled` — avec ses tests de compatibilité. Un prochain ajout de champ suivra la règle du § 3 et donnera `1.2.0`. Si un troisième numéro apparaît un jour, cette page et PRISM-144 sont les deux endroits à mettre à jour.
 
 ## 3. Règle pour une addition
 
