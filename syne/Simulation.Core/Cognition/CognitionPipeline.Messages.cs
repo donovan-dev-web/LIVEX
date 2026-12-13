@@ -271,8 +271,23 @@ public sealed partial class CognitionPipeline
                 // Le candidat n'existe que si l'agent porte une graine et croit une
                 // parcelle ; la faim, le coût et le risque passent par la formule
                 // d'utilité comme pour les autres. Aucun seuil n'est écrit ici.
-                if (!candidates.Any(goal => goal.Kind == DesireKind.Cultivate)
-                    && AgriculturalDesires.Evaluate(mind, current) is { } farm)
+                // REV-98 : lecture seule, par agent et par délibération. Elle dit
+                // si la parcelle et la source de graine sont crues au même tick.
+                GoalTarget? farmCandidate = AgriculturalDesires.Evaluate(mind, current);
+                AgriProbe.Emit(
+                    currentTick,
+                    entity.Id.Value,
+                    current?.Parcel is not null,
+                    current?.SeedSource is not null,
+                    mind.CarriedCount(AgriculturalDesires.SeedItemKey) > 0,
+                    farmCandidate is null
+                        ? "rien"
+                        : string.Equals(farmCandidate.Value.TargetType, "seed", StringComparison.Ordinal)
+                            ? "graine"
+                            : "parcelle");
+
+                if (!candidates.Any(goal => goal.Kind == DesireKind.Cultivate) &&
+                    farmCandidate is { } farm)
                 {
                     candidates.Add(new Goal(DesireKind.Cultivate, currentTick, farm));
                     (benefitOverrides ??= new Dictionary<DesireKind, double>(2))[DesireKind.Cultivate] =

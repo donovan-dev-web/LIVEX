@@ -43,7 +43,21 @@ public sealed partial class CognitionPipeline
         // renaît à la délibération suivante — aucun état « déjà refusé ».
         if (kind == DesireKind.Cultivate && knowledgeFresh)
         {
-            return AgriculturalDesires.Evaluate(mind, knowledge) is { } farm
+            GoalTarget? farmGoal = AgriculturalDesires.Evaluate(mind, knowledge);
+            // REV-98 : lecture seule. Ce que la sonde dit décide de la suite ;
+            // elle ne change aucune décision.
+            AgriProbe.Emit(
+                currentTick,
+                entityId,
+                knowledge?.Parcel is not null,
+                knowledge?.SeedSource is not null,
+                mind.CarriedCount(AgriculturalDesires.SeedItemKey) > 0,
+                farmGoal is null
+                    ? "abandon"
+                    : string.Equals(farmGoal.Value.TargetType, "seed", StringComparison.Ordinal)
+                        ? "graine"
+                        : "parcelle");
+            return farmGoal is { } farm
                 ? new Goal(kind, currentTick, farm)
                 : null;
         }
