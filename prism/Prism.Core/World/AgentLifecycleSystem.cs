@@ -821,9 +821,13 @@ public sealed class AgentLifecycleSystem
         return best;
     }
 
+    // Loi de cible (REV-109) : le contact est le cube 3×3×3 — huit cases autour de
+    // la source dans le plan de marche, et |dz| ≤ 1 (vérifié sur les pieds). Ordre
+    // déterministe : orthogonales d'abord, puis diagonales.
     private static readonly (int Dx, int Dy)[] ApproachOffsets =
     [
         (0, -1), (-1, 0), (1, 0), (0, 1),
+        (-1, -1), (1, -1), (-1, 1), (1, 1),
     ];
 
     public bool StartMoveOrder(
@@ -896,7 +900,15 @@ public sealed class AgentLifecycleSystem
             }
             else
             {
-                errorCode = "path_not_found";
+                // Loi de cible (REV-109) : quand aucune case de contact n'existe,
+                // le refus est **nommé**. Une cible qui n'est pas une case où l'on
+                // se tient (eau, paroi, bloc plein) n'a pas de chemin par
+                // construction : c'est la source qu'on ne peut pas approcher, pas
+                // un chemin qu'on n'a pas trouvé. Le silence `path_not_found` a
+                // coûté huit tours de lecture.
+                bool standable = _movement.CanStandAt(target.X, target.Y, out int targetFeetZ) &&
+                                 Math.Abs(targetFeetZ - target.Z) <= 1;
+                errorCode = standable ? "path_not_found" : "source_not_found";
                 return false;
             }
         }
@@ -945,9 +957,16 @@ public sealed class AgentLifecycleSystem
             }
         }
 
+        // Loi de niveau (REV-109) : la case atteignable la plus proche n'est une
+        // destination que si elle est **en contact** avec la source. Une case
+        // proche mais hors du cube 3×3×3 ferait arriver l'agent sans qu'il puisse
+        // toucher : ce n'est pas une arrivée, c'est une information incomplète.
         return AStarPathfinder.FindNearestReachable(
             _movement, startX, startY, target.X, target.Y, MaximumSearchNodes) is { } reach
             && (reach.X != startX || reach.Y != startY)
+            && Math.Abs(reach.X - target.X) <= 1
+            && Math.Abs(reach.Y - target.Y) <= 1
+            && Math.Abs(reach.FeetZ - target.Z) <= 1
                 ? new BlockCoordinate(reach.X, reach.Y, reach.FeetZ)
                 : null;
     }
