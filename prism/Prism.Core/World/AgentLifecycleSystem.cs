@@ -615,11 +615,111 @@ public sealed class AgentLifecycleSystem
         }
 
         _budgetTick = tick;
+        ProbeResourcesAtTick(tick);
         foreach (var agent in _agents.Agents)
         {
             var allowance = (long)agent.Profile.SpeedPermille * MoveBudgetPerTick / 1000;
             agent.CreditMoveBudget(allowance, allowance + MaximumStepCost);
         }
+    }
+
+    /// <summary>
+    /// Sonde de mesure (REV-88) : au tick demandé, pour chaque agent, trouve la case d'eau la plus
+    /// proche et la pile de nourriture la plus proche, et écrit si elles appartiennent à sa
+    /// composante. Inerte sans <c>PRISM_DEBUG_PATH=1</c> et hors des ticks de mesure.
+    /// </summary>
+    public void ProbeResourcesAtTick(long tick)
+    {
+        if (!PathDiagnostics.IsEnabled || tick != 250)
+        {
+            return;
+        }
+
+        var liquids = _movement.Rules.LiquidMaterials;
+        var water = new List<(int X, int Y)>();
+        for (int y = 0; y < _world.Height; y++)
+        {
+            for (int x = 0; x < _world.Width; x++)
+            {
+                SurfaceColumn column = _world.GetSurfaceColumn(x, y);
+                if (liquids.Contains(column.MaterialId))
+                {
+                    water.Add((x, y));
+                    continue;
+                }
+
+                // L'eau est posée en surcharge au-dessus du sol (mare, mer).
+                bool wet = false;
+                for (int dz = -1; dz <= 2 && !wet; dz++)
+                {
+                    if (_world.TryGetBlockOverride(
+                            new BlockCoordinate(x, y, column.SurfaceZ + dz), out var block)
+                        && !block.IsAir && liquids.Contains(block.MaterialId))
+                    {
+                        wet = true;
+                    }
+                }
+
+                if (wet)
+                {
+                    water.Add((x, y));
+                }
+            }
+        }
+
+        var food = _groundItems.Snapshot()
+            .Select(static item => (item.Position.X, item.Position.Y))
+            .Distinct()
+            .ToList();
+
+        foreach (AgentBody agent in _agents.Agents)
+        {
+            ProbeNearest(agent, water, "water");
+            ProbeNearest(agent, food, "food");
+        }
+    }
+
+    private void ProbeNearest(AgentBody agent, List<(int X, int Y)> cells, string kind)
+    {
+        if (cells.Count == 0)
+        {
+            return;
+        }
+
+        int startX = agent.Position.CellX;
+        int startY = agent.Position.CellY;
+        (int X, int Y) nearest = cells[0];
+        int best = int.MaxValue;
+        foreach (var cell in cells)
+        {
+            int distance = Math.Max(Math.Abs(cell.X - startX), Math.Abs(cell.Y - startY));
+            if (distance < best || distance == best && (cell.Y < nearest.Y || cell.Y == nearest.Y && cell.X < nearest.X))
+            {
+                best = distance;
+                nearest = cell;
+            }
+        }
+
+        var target = new BlockCoordinate(nearest.X, nearest.Y, 0);
+        var path = AStarPathfinder.FindPath(
+            _movement, startX, startY, nearest.X, nearest.Y, MaximumSearchNodes);
+        bool reachable = path.Status == PathfindingStatus.Found;
+        int resolvedX = nearest.X;
+        int resolvedY = nearest.Y;
+        int expanded = path.ExpandedNodes;
+        if (!reachable && kind.Equals("water", StringComparison.Ordinal))
+        {
+            // Pour l'eau seulement : la case atteignable la plus proche, si elle existe.
+            if (AStarPathfinder.FindNearestReachable(
+                    _movement, startX, startY, nearest.X, nearest.Y, MaximumSearchNodes) is { } reach)
+            {
+                resolvedX = reach.X;
+                resolvedY = reach.Y;
+            }
+        }
+
+        PathDiagnostics.RecordResolution(
+            kind, agent.AgentId, startX, startY, target, reachable, resolvedX, resolvedY, expanded, _movement);
     }
 
     /// <summary>

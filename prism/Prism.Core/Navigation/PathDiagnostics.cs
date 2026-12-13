@@ -30,6 +30,74 @@ public static class PathDiagnostics
     public static bool IsEnabled => Enabled;
 
     /// <summary>
+    /// Écrit la résolution d'une cible hors composante (REV-86) : ce que l'agent a demandé, ce que
+    /// le monde a pu offrir, et la taille de la composante explorée (REV-88).
+    /// </summary>
+    public static void RecordResolution(
+        string kind,
+        ulong agentId,
+        int startX,
+        int startY,
+        BlockCoordinate requested,
+        bool reachable,
+        int resolvedX,
+        int resolvedY,
+        int expanded,
+        MovementGraph movement)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        string? file = Environment.GetEnvironmentVariable("LIVEX_DEBUG_PATH_FILE");
+        if (string.IsNullOrWhiteSpace(file))
+        {
+            return;
+        }
+
+        // Fichier distinct de celui des refus : la sonde de REV-88 s'y lit seule.
+        file += ".resolutions.csv";
+        int distance = Math.Max(Math.Abs(requested.X - startX), Math.Abs(requested.Y - startY));
+        string line = string.Join(
+            ',',
+            kind,
+            agentId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            startX.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            startY.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            requested.X.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            requested.Y.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            distance.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            reachable ? "1" : "0",
+            resolvedX.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            resolvedY.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            expanded.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            movement.CanStandAt(resolvedX, resolvedY, out _) ? "1" : "0");
+
+        lock (Gate)
+        {
+            try
+            {
+                if (!File.Exists(file))
+                {
+                    File.AppendAllText(
+                        file,
+                        "kind,agent,startX,startY,requestedX,requestedY,distance,reachable,resolvedX,resolvedY,"
+                        + "componentNodes,resolvedStandable" + Environment.NewLine);
+                }
+
+                File.AppendAllText(file, line + Environment.NewLine);
+            }
+            catch (IOException)
+            {
+            }
+            catch (UnauthorizedAccessException)
+            {
+            }
+        }
+    }
+
+    /// <summary>
     /// Rejoue la recherche échouée au budget du monde et écrit une ligne : case de départ, cible,
     /// distance de Chebyshev, budget calculé, nœuds développés par l'essai refusé, puis l'issue de
     /// l'essai complet — atteinte ou non, nœuds développés, longueur du chemin.
