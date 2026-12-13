@@ -250,6 +250,68 @@ if (args.Length == 3 && args[0] == "--spawn")
     return;
 }
 
+// Sonde de falaises (REV-112), en LECTURE SEULE : compte les paires de cases
+// voisines dont les pieds diffèrent de 2 niveaux ou plus, et la distribution des
+// écarts. Usage : --cliffs <contenu> <graine>
+if (args.Length == 3 && args[0] == "--cliffs")
+{
+    var cliffCompilation = new Prism.Content.ContentPackCompiler().CompileDirectory(args[1]);
+    if (!cliffCompilation.Succeeded || !ulong.TryParse(args[2], out ulong cliffSeed))
+    {
+        Console.Error.WriteLine("Contenu invalide ou graine invalide.");
+        Environment.ExitCode = 2;
+        return;
+    }
+
+    var cliffPack = cliffCompilation.Pack!;
+    var cliffWorld = Prism.Core.World.WorldGenerator.Generate(
+        cliffSeed,
+        Prism.Content.WorldGenerationConfigCompiler.Compile(cliffPack));
+    var cliffGraph = new Prism.Core.World.MovementGraph(
+        cliffWorld.Grid,
+        Prism.Content.MovementRuleRuntimeCompiler.Compile(cliffPack));
+
+    var histogram = new SortedDictionary<int, int>();
+    int pairs = 0;
+    for (int y = 0; y < cliffWorld.Grid.Height; y++)
+    {
+        for (int x = 0; x < cliffWorld.Grid.Width; x++)
+        {
+            if (!cliffGraph.CanStandAt(x, y, out int feet))
+            {
+                continue;
+            }
+
+            foreach (var (dx, dy) in new[] { (1, 0), (0, 1) })
+            {
+                int nx = x + dx;
+                int ny = y + dy;
+                if (!cliffGraph.CanStandAt(nx, ny, out int nfeet))
+                {
+                    continue;
+                }
+
+                int gap = Math.Abs(nfeet - feet);
+                if (gap < 2)
+                {
+                    continue;
+                }
+
+                pairs++;
+                histogram[gap] = histogram.GetValueOrDefault(gap) + 1;
+            }
+        }
+    }
+
+    Console.WriteLine($"falaises (|dz| >= 2) = {pairs}");
+    foreach (var entry in histogram)
+    {
+        Console.WriteLine($"  |dz|={entry.Key} : {entry.Value}");
+    }
+
+    return;
+}
+
 if (args.Length == 1 && args[0] is "--help" or "-h")
 {
     Console.WriteLine("PRISM headless host");
