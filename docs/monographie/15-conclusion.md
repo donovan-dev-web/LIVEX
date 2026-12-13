@@ -16,7 +16,7 @@ Le projet a produit une plateforme expérimentale en temps réel. Ses responsabi
 
 - **SYNE décide.** En V1, un moteur autonome et autoritaire, déterministe, persistant, indépendant du rendu. En V2 couplé, SYNE porte la cognition, applique aux croyances les observations PRISM et envoie les commandes ; l'extraction de son monde historique est achevée depuis (voir la note en tête de chapitre).
 - **ECHOS mesure sans toucher.** Un observatoire headless qui analyse les flux SYNE. Son ingestion PRISM V2 sait valider et stocker les enveloppes brutes ; le cycle de run et les métriques restent à raccorder.
-- **PRISM V1 montrait ; PRISM V2 simule.** La release 1.0.0 incluait Unreal et le plugin PRISM-LDK. La V2 est un host .NET qui porte le monde physique, avec rendu facultatif.
+- **PRISM V1 montrait ; PRISM V2 simule.** La V1 s'appuyait sur une scène de rendu. La V2 est un host .NET qui porte le monde physique, avec rendu facultatif.
 - **Le Launcher archive sans relayer.** Un orchestrateur de bureau livré en V1 ; le cycle complet d'orchestration PRISM V2 reste à intégrer.
 
 Autour, deux outils assument des rôles modestes : le mock émule sans prouver, l'installateur promet sans affirmer.

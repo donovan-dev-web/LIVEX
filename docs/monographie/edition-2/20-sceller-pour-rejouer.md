@@ -112,7 +112,7 @@ Le format intègre des contre-mesures : refus des chemins de traversée, plafon
 
 L'absence de secret mérite une phrase. Un paquet d'archive est destiné à être partagé : il ne doit contenir aucun jeton, aucune clé, aucun mot de passe. Un format d'archive partageable doit être sûr à partager par construction, non par précaution ajoutée après coup.
 
-Des limites sont déclarées, et je les cite avec leur date : 65 535 runs par paquet, une taille d'entrée plafonnée à seize gibioctets depuis le 7 octobre 2026, un ratio de décompression plafonné à cent pour un (annexe I, relevé du 30 septembre 2026, mis à jour le 7 octobre 2026). Ces plafonds sont des garde-fous, non des optimums.
+Des limites sont déclarées, et je les cite avec leur date : 65 535 runs par paquet, une taille d'entrée plafonnée à seize gibioctets depuis le 7 octobre 2026, un ratio de décompression plafonné à cent pour un (annexe I, relevé du 7 octobre 2026). Ces plafonds sont des garde-fous, non des optimums.
 
 Deux sujets restent ouverts, et je ne les comble pas : le chiffrement et la signature du paquet. Aucun des deux n'est prévu dans cette version. Un paquet destiné au partage devrait sans doute être signé, mais la signature suppose une autorité de certification définie, et cette décision n'est pas prise.
 

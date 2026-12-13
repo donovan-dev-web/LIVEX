@@ -13,11 +13,11 @@ Ce livre décrit un état, mais le projet a une histoire : un prototype a préc�
 | Documentation | un document de spécification unique | documents par composant, décisions d'architecture numérotées, monographie |
 | Composants | un moteur avec rendu intégré | SYNE, ECHOS, PRISM, Launcher, installateur, séparés par contrats |
 | Persistance | sérialisation simple | snapshot bit-à-bit et schéma relationnel versionné |
-| Rendu | Godot 4.7.2 (.NET) | Unreal Engine, par un plugin de transport |
+| Rendu | Godot 4.7.2 (.NET) | viewer séparé du monde, en processus distinct |
 
 Le passage d'un artefact à un système est le mouvement le plus structurant de cette histoire. Il explique la plupart des différences qui suivent.
 
-Sur le rendu, le prototype utilisait **Godot 4.7.2 en édition .NET**, cohérent avec un dépôt majoritairement .NET, tandis que le choix du moteur définitif restait ouvert. La version décrite retient **Unreal Engine**, avec un plugin d'intégration en couche mince. La conséquence est la même dans les deux cas : le moteur de simulation ne dépend d'aucun moteur graphique, et les documents historiques qui citent Godot décrivent une couche de représentation, non l'état actuel.
+Sur le rendu, le prototype utilisait **Godot 4.7.2 en édition .NET**, cohérent avec un dépôt majoritairement .NET. La version décrite sépare le monde de son affichage : le monde vit dans un host headless, et un viewer lit son flux de lecture. La conséquence est la même dans les deux cas : le moteur de simulation ne dépend d'aucun moteur graphique, et les documents historiques qui citent Godot décrivent une couche de représentation, non l'état actuel.
 
 ## 2. Ce qui a été conservé
 
@@ -35,7 +35,7 @@ Chacun des cinq choix ci-dessus a sa décision d'architecture : ce qui a été c
 
 | Élément | Prototype | Version décrite | Motif du changement |
 | :-- | :-- | :-- | :-- |
-| Rendu (décision ADR-002) | Godot 4.7.2 (.NET) | Unreal Engine, par un plugin | changer de rendu sans toucher au moteur |
+| Rendu | Godot 4.7.2 (.NET) | viewer séparé du monde | changer de rendu sans toucher au moteur |
 | Persistance (ADR-011) | JSON simple | JSON bit-à-bit **et** schéma SQLite versionné | transactionnalité, requêtes, migration |
 | Observatoire (ADR-007 du Launcher) | interface intégrée | service sans interface | mesurer sans risquer d'influencer |
 | Échelle temporelle (ADR-017) | un tick fixe | échelle configurable | découpler le rythme de la physique simulée |

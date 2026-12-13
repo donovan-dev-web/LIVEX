@@ -3,8 +3,8 @@
 > **Note de statut — référence conceptuelle, snapshot V0.1 (superseded).** Ce
 > document conserve la vision et les spécifications de la période de conception
 > initiale. Il n'est pas prescriptif : la réalisation actuelle est PRISM V2
-> (simulation .NET headless, monde voxel 2.5D), et non le projet Unreal de la
-> V1. Les contrats et procédures à jour sont maintenus dans
+> (simulation .NET headless, monde 2,5D). Cette monographie n'expose que la
+> vision de conception. Les contrats et procédures à jour sont maintenus dans
 > [`docs/README.md`](../../README.md), [`docs/prism/README.md`](../../prism/README.md)
 > et les documentations SYNE/ECHOS ; les choix historiques de moteur dans cette
 > monographie ne décrivent plus l'implémentation courante.
@@ -377,7 +377,7 @@ Ces trois acronymes désignent les trois modules architecturaux de LIVEX :
     
 - **ECHOS** (*Emergent Cognition & Holistic Observation System*) \- Le système d’observation, d’analyse et de pilotage. Il consomme les événements produits par SYNE, calculent des métriques d’émergence, analyse les trajectoires et fournit l’interface de la simulation (observation, contrôle, calibration). (Stack du prototype : Python/Django — à définir pour la V0.1.)  
     
-- **PRISM** (*Perceptual Rendering & Interactive Simulation Module*) \- La couche de représentation. Elle affiche le monde en 3D et permet à l’utilisateur d’interagir avec la simulation sans jamais devenir la source de vérité du monde. Elle est actuellement implémentée avec Godot (prototype), mais le moteur graphique définitif reste ouvert (Unreal Engine, Unity ou autre).
+- **PRISM** (*Perceptual Rendering & Interactive Simulation Module*) \- La couche de représentation. Elle affiche le monde en 3D et permet à l’utilisateur d’interagir avec la simulation sans jamais devenir la source de vérité du monde. Elle est actuellement implémentée avec Godot (prototype), mais le moteur graphique définitif reste ouvert (un moteur graphique, à trancher).
 
 **Invariant architectural** : SYNE peut exister sans ECHOS et PRISM. ECHOS et PRISM peuvent évoluer indépendamment tant qu'ils respectent les contrats définis avec SYNE.
 
@@ -675,7 +675,7 @@ Cependant, les défis restent majeurs : coût de calcul, reproductibilité, late
 ### 2.7.2 Ce que SYNE ne fait pas
 
 - Il ne **rend pas** la scène graphique.  
-- Il ne **dépend** d'aucun moteur graphique (Godot, Unity, Unreal).  
+- Il ne **dépend** d'aucun moteur graphique (Godot, Unity ou autre).  
 - Il ne **décide** pas des résultats à partir de ce que ECHOS souhaite observer.  
 - Il ne **donne** pas à une entité une connaissance globale du monde.  
 - Il ne **narrate** pas artificiellement les événements.  
@@ -821,7 +821,7 @@ SYNE doit respecter un ensemble d'invariants fondamentaux :
 La liste des interdictions est aussi importante que la liste des responsabilités :
 
 -  Rendre directement la scène graphique.  
--  Dépendre d'Unreal Engine, Unity ou d'un autre moteur de rendu.  
+-  Dépendre d'un moteur de rendu particulier.  
 -  Décider des résultats à partir de ce que ECHOS souhaite observer.  
 -  Donner à une entité une connaissance globale du monde.  
 -  Introduire une narration pour expliquer artificiellement un événement.  
@@ -2382,7 +2382,7 @@ Les paramètres doivent être :
 La liste des interdictions est aussi importante que la liste des responsabilités. SYNE ne doit jamais :
 
 1. **Rendre directement la scène graphique** \- le rendu est la fonction de PRISM.  
-2. **Dépendre d'Unreal Engine, Unity ou d'un autre moteur de rendu** \- SYNE fonctionne headless.  
+2. **Dépendre d'un moteur de rendu particulier** \- SYNE fonctionne headless.  
 3. **Décider des résultats à partir de ce que ECHOS souhaiterait observer** \- ECHOS observe, il ne dirige pas.  
 4. **Donner à une entité une connaissance globale du monde** \- l'observabilité partielle est un principe.  
 5. **Introduire une narration pour expliquer artificiellement un événement** \- les événements sont des faits causaux.  
@@ -2843,17 +2843,17 @@ PRISM est un **reflet du monde simulé**, jamais un co-auteur de la simulation. 
 
 ### 5.2.1 Le problème
 
-Unreal Engine et Unity disposent chacun de leur propre organisation des objets, composants, scènes, physique, rendu et logique de gameplay. Si le modèle de simulation était construit autour des abstractions d'un moteur graphique, le projet serait lié à ce moteur pour toujours.
+Les moteurs graphiques disposent chacun de leur propre organisation des objets, composants, scènes, physique, rendu et logique de gameplay. Si le modèle de simulation était construit autour des abstractions d'un moteur graphique, le projet serait lié à ce moteur pour toujours.
 
 ### 5.2.2 La solution
 
-PRISM est un **framework intermédiaire** : il définit des concepts propres à LIVEX (entité, ressource, obstacle, croyance, groupe) et les adapte au moteur graphique choisi. Si le moteur change (Godot → Unity → Unreal), seuls les adaptateurs changent, pas le modèle de simulation.
+PRISM est un **framework intermédiaire** : il définit des concepts propres à LIVEX (entité, ressource, obstacle, croyance, groupe) et les adapte au moteur graphique choisi. Si le moteur change, seuls les adaptateurs changent, pas le modèle de simulation.
 
 Modèle LIVEX (SYNE)  
     ↓ adaptation  
 PRISM (framework intermédiaire)  
     ↓ bindings  
-Godot / Unity / Unreal (moteur graphique)
+Godot / Unity / autre (moteur graphique)
 
 ### 5.2.3 Le moteur actuel : Godot
 
@@ -2864,7 +2864,7 @@ Le prototype utilise **Godot 4.7.2 édition .NET**, avec C\# comme langage. Ce c
 - GDScript : rompt la cohérence .NET.  
 - Godot non-.NET : incompatible avec le workflow C\#.  
 - Three.js : alternative à Godot pour un rendu 2D/3D dans l’interface ECHOS ; non retenu pour PRISM.  
-- Unity/Unreal : surdimensionnés pour un prototype de visualisation.
+- Unity : surdimensionné pour un prototype de visualisation.
 
 ## 5.3 Scènes et Architecture
 
@@ -3147,7 +3147,7 @@ Les limites reconnues de l'implémentation actuelle :
 
 ### 5.15.1 L'évolution envisagée
 
-PRISM évoluera vers un framework complet destiné à **Unreal Engine ou Unity**. Le moteur graphique définitif reste volontairement ouvert ; le choix sera effectué après comparaison des besoins de PRISM, du pipeline d'assets, des performances et des contraintes de développement.
+PRISM évoluera vers un framework complet destiné à **un moteur graphique**. Le moteur graphique définitif reste volontairement ouvert ; le choix sera effectué après comparaison des besoins de PRISM, du pipeline d'assets, des performances et des contraintes de développement.
 
 ### 5.15.2 Les fonctionnalités futures
 

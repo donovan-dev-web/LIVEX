@@ -51,21 +51,11 @@ Les ADR-014 à ADR-016 racontent autre chose, et c'est une histoire précieuse :
 
 L'ADR-002 porte une décision de méthode, rappelée à plusieurs reprises dans le livre : le calcul causal n'est **pas** effectué en ligne, sur le flux temps réel. Il est reconstruit après coup, à partir des traces persistées, parce qu'une analyse en ligne pourrait ralentir le moteur et, à la marge, modifier le monde observé. Cette décision est un cas particulier de la règle d'or : observer sans toucher.
 
-## 4. PRISM V1 (`docs/prism/adr/`)
+## 4. PRISM (`docs/prism/adr/`)
 
-| Référence | Décision |
-| :-- | :-- |
-| ADR-002 | Unreal Engine et plugin PRISM-LDK pour PRISM |
-| ADR-003 | Échelle et cadence SYNE ↔ Unreal (facteur 100, 6 ticks par seconde, monde d'environ 5 km²) |
-
-Ces décisions décrivent l'architecture Unreal de PRISM V1. L'ADR-003 fixe l'échelle de représentation : le facteur 100 convertit les unités logiques en centimètres Unreal, et la cadence de 6 ticks par seconde découle de l'échelle temporelle. Cette géométrie ne s'applique pas au monde PRISM V2.
-
-## 4.1. PRISM V2
-
-Les décisions `docs/prism/adr/ADR-004` à `ADR-012` documentent la refonte
-V2 : monde physique autoritaire, modèle 2,5D, déterminisme entier, transport
-HTTP/WebSocket et host headless. Elles complètent l'histoire V1 sans
-transformer rétroactivement ses ADR Unreal en décisions V2.
+Les décisions `docs/prism/adr/ADR-004` à `ADR-013` documentent le monde
+physique autoritaire : modèle 2,5D, déterminisme entier, transport
+HTTP/WebSocket, host headless et convention d'un bloc pour un mètre.
 
 ## 5. Launcher (`docs/launcher/adr/`)
 
@@ -79,7 +69,7 @@ transformer rétroactivement ses ADR Unreal en décisions V2.
 | ADR-006 | PRISM conçu mais verrouillé |
 | ADR-007 | Consoles natives et fenêtre d'analyse dans le Launcher, ECHOS sans interface |
 
-L'**ADR-003** est une décision d'architecture au sens fort : elle retire à ECHOS toute interface et transfère la présentation au Launcher. Elle explicite une frontière qui reste valable. Les **ADR du Launcher 005/006** décrivent son mode V1, dont PRISM Unreal verrouillé ; ils ne décrivent pas la lane d'intégration PRISM V2, encore en cours.
+L'**ADR-003** est une décision d'architecture au sens fort : elle retire à ECHOS toute interface et transfère la présentation au Launcher. Elle explicite une frontière qui reste valable. Les **ADR du Launcher 005/006** décrivent son mode V1, où PRISM restait verrouillé ; ils ne décrivent pas l'intégration PRISM V2, encore en cours.
 
 ## 6. Installateur (`docs/installer/adr/`)
 

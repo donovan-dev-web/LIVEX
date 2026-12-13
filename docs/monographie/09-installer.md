@@ -41,13 +41,12 @@ runs ; celles-ci ont leur propre cycle de vie. De même, le Launcher reste
 l'autorité pour l'orchestration, tandis que l'installateur reste un outil de
 distribution.
 
-## 3. Le passage de PRISM V1 à PRISM V2
+## 3. PRISM V2 dans l'installateur
 
-La release 1.0.0 distribue l'architecture V1, dont PRISM Unreal et le plugin
-PRISM-LDK. PRISM V2 est un nouveau composant .NET headless composé d'un host,
-d'un noyau, d'un compilateur de contenu, de bots et d'un viewer facultatif.
-Le contrat est gelé en `1.0.0`, mais toutes les validations et le parcours
-de release ne sont pas achevés.
+PRISM V2 est un composant .NET headless composé d'un host, d'un noyau,
+d'un compilateur de contenu, de bots et d'un viewer facultatif. Le contrat
+est gelé en `1.0.0`, mais toutes les validations et le parcours de release
+ne sont pas achevés.
 
 Le manifeste du host PRISM V2 est raccordé au Launcher générique et les scripts
 de publication autonome existent. Cela ne signifie pas que les paquets V2

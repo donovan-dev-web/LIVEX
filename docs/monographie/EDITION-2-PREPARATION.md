@@ -11,7 +11,7 @@
 
 Quarante-neuf chapitres existent : quarante-cinq chapitres numérotés et quatre ouvertures de partie. Deux chapitres sont à créer. Une ligne par chapitre, pas plus.
 
-Sur ces quarante-neuf : **trente-trois justes**, **six périmés**, **dix à réécrire**. Aucun n'est à supprimer : l'histoire de la V1 reste utile, à condition d'être datée. Les treize annexes ont leur propre tableau, plus bas.
+Sur ces chapitres : **trente et un justes**, **six périmés**, **dix à réécrire**. Aucun n'est à supprimer : chaque chapitre décrit le produit tel qu'il est. Les treize annexes ont leur propre tableau, plus bas.
 
 États : **juste** (le texte tient), **périmé** (des faits ont bougé), **à réécrire** (le cadre du chapitre est faux), **à créer**.
 
@@ -62,12 +62,10 @@ Sur ces quarante-neuf : **trente-trois justes**, **six périmés**, **dix à ré
 | 6-VI. Formules des métriques | juste | Inchangé. |
 | 6-VII. Indice de viabilité | juste | Dire que la spécification n'est pas encore implémentée. |
 | 6-VIII. Composites et causalité | juste | Inchangé. |
-| 7. PRISM (ouverture) | juste | Garder la V1 comme histoire, la V2 comme présent. |
-| 7-I. Projet Unreal | juste | Repère historique, à garder tel quel. |
-| 7-II. Plugin LDK | juste | Repère historique. |
-| 7-III. Échelle et transport | juste | Repère historique. |
-| 7-IV. Flux et rendu | juste | Repère historique. |
-| 7-V. PRISM V2 | à réécrire | Décrire la session réelle : modes Hôte et Viewer, pilotage, viewer facultatif. |
+| 7. PRISM (ouverture) | juste | Décrire la V2 : monde autoritaire, rendu facultatif. |
+| 7-I. PRISM V2 | à réécrire | Décrire la session réelle : modes Hôte et Viewer, pilotage, viewer facultatif. |
+| 7-II. Échelle, cadence et transport | juste | Convention d'un bloc pour un mètre, canaux, cycle de préparation. |
+| 7-III. Flux et rendu | juste | Hiérarchie des messages, interpolation, interdits du rendu. |
 | 8. Launcher (ouverture) | juste | Inchangé. |
 | 8-I. Orchestration | à réécrire | Décrire la session V2 pilotée, plus le « reste à intégrer ». |
 | 8-II. Campagnes et `.livexp` | périmé | Vérifier le format contre le code ; ajouter le paquet scellé. |

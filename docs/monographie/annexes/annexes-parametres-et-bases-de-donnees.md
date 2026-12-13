@@ -20,7 +20,7 @@ Cette annexe rassemble deux matériaux que le récit n'interrompt pas : les **pa
 > moteur ; seul `reference` subsiste et PRISM fournit la géométrie.)*
 | `world.metersPerUnit` | 1,0 | Conversion des unités logiques |
 
-Deux profils coexistent : le scénario de référence (cadence 10) et le profil destiné au rendu (cadence 6, monde de 2 240 sur 2 240, soit environ 5 km² après conversion). Le facteur 100 de conversion vers Unreal est fixé par l'ADR-003 de PRISM.
+Deux profils coexistaient au moment de l'édition : le scénario de référence (cadence 10) et un profil destiné au rendu (cadence 6). La convention spatiale du monde est fixée à un bloc pour un mètre par l'ADR-013 de PRISM.
 
 ## 2. Paramètres des ressources
 

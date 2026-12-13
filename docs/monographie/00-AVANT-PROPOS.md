@@ -47,10 +47,9 @@ Il faut ajouter une mise en garde qui reviendra souvent : **ce livre ne fournit 
 
 ## 4. L'état décrit
 
-Cette édition est mise à jour au 4 novembre 2026. Elle distingue la release
-publique V1 et le développement de PRISM V2. Les passages anciens qui décrivent
-les contrats Unreal de V1 restent des faits historiques ; ils ne sont plus le
-modèle d'intégration actuel.
+Cette édition est mise à jour au 4 novembre 2026. Elle décrit le développement
+de PRISM V2, monde physique autoritaire, et le couplage avec SYNE tel qu'il est
+établi à cette date.
 
 Le relevé V1 détaillé, arrêté au 31 octobre, est conservé dans le [statut de la
 release](../ARCHIVES.md). L'état transversal V2 est synthétisé
@@ -67,8 +66,6 @@ que les compteurs mesurés à des dates différentes ne soient pas additionnés.
   cette voie n'est pas encore raccordée au cycle de production des runs et aux
   métriques.Relevé du 15 novembre 2026 : **419 réussis, 14 ignorés,
 couverture 91,14 %**.
-- **PRISM V1 / PRISM-LDK** : projet et plugin Unreal livrés avec LIVEX 1.0.0.
-  Ils sont historiques et restent documentés à ce titre.
 - **PRISM V2** : simulation .NET headless, autorité du monde physique. Le
   contrat SYNE↔PRISM `1.0.0`, le host, les cinq chaînes d'actions et les
   campagnes de bots sont implémentés ; **487 tests sont verts au 15 novembre
@@ -84,10 +81,10 @@ couverture 91,14 %**.
 | Composant | Rôle V1 | Rôle en couplage V2 |
 | :-- | :-- | :-- |
 | SYNE | simuler le monde, décider, persister | décider et porter l'état cognitif ; monde délégué à PRISM (extraction achevée) |
-| PRISM | représenter les données SYNE dans Unreal | simuler l'état physique et appliquer les commandes |
+| PRISM | représenter le monde simulé | simuler l'état physique et appliquer les commandes |
 | ECHOS | ingérer et analyser les flux SYNE | conserver aussi les enveloppes de lecture PRISM ; intégration analytique en cours |
 | Launcher | lancer les services V1 et archiver les campagnes | orchestration PRISM V2 en cours d'intégration |
-| `syne-mock` | émuler les contrats SYNE pour les clients Unreal | outil historique, ne remplace ni SYNE ni `Prism.Bots` |
+| `syne-mock` | émuler les contrats SYNE pour un client de rendu | outil historique, ne remplace ni SYNE ni `Prism.Bots` |
 | Installateur | distribuer la release publique | distribution V2 à préparer |
 
 Les résultats expérimentaux ne changent pas de portée avec l'architecture : le
