@@ -8,6 +8,16 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
+### Fixed — **une cible hors de la composante n'est plus une impasse (REV-86, 13 décembre 2026)**
+
+- **Loi du monde, pas consigne d'agent.** Quand une commande `Aller` vise une case que l'agent ne
+  peut pas joindre — elle est hors de sa composante connexe —, l'hôte cherche d'abord la cible au
+  budget du monde, puis, si elle n'y est pas, pose la marche sur la case atteignable la plus proche
+  (distance de Chebyshev, ordre canonique pour les égalités). L'ordre publié porte la case retenue.
+  Mesuré sur la graine 23 : `path_budget_exceeded` 312 → **0**, repas 325 → **381**, `Drink`
+  2 133 → **2 716** ; trois empreintes dorées du bot `random` ré-épinglées après ce gain mesuré.
+  Rapport : `docs/reviews/REV-86-COMPOSANTE-2026-12-13.md`.
+
 ### Added
 - **Des mares intérieures, et un masque de région déchiffrable (REV-79, 12 décembre 2026)** : le pack minimal déclare `world.ponds` (`spacingRegions: 2`, `radius: 2`) — une mare tous les 32 blocs dans les zones entièrement plaine ou forêt, bassin de deux blocs rempli d'eau **en surcharge** jusqu'au niveau du sol, chaque cellule en zone `Shore` (donc ni site d'apparition ni arbre dedans). Motif : la soif monte de 0,7 point par tick et un `Drink` rend 30 points (lois de SYNE), soit une boisson toutes les 43 ticks ; à une cellule par tick cela borne le trajet utile à une vingtaine de cellules, et une carte où l'eau n'existe qu'au bord rend la survie impossible. `WorldGenerationResult.PondBlocksPlaced` compte les blocs d'eau posés. La correspondance **tag → bit** du masque de région est publiée par `Prism.Core.Perception.RegionTagMask` (bit = identifiant de registre = index du nom trié par ordinal ; `drinkable` = bit 2 pour le pack minimal), utilisée par `PerceptionRuleRuntimeCompiler` et documentée dans `AGENT_INTERFACE.md` §5.3. Le monde du pack change : empreintes dorées V2 et des bots ré-épinglées (valeurs et causes dans les tests). Contrat d'agent inchangé ; `CONTENT_SPEC.md` §5.1 et `AGENT_INTERFACE.md` §5.4 à jour.
 

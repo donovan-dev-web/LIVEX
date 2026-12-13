@@ -759,9 +759,6 @@ public sealed class AgentLifecycleSystem
             _pathfinding);
         if (path.Status != PathfindingStatus.Found)
         {
-            errorCode = path.Status == PathfindingStatus.NodeBudgetExceeded
-                ? "path_budget_exceeded"
-                : "path_not_found";
             // REV-85 : la trace qui tranche entre « plafond court » et « cible inatteignable ».
             if (path.Status == PathfindingStatus.NodeBudgetExceeded)
             {
@@ -775,7 +772,35 @@ public sealed class AgentLifecycleSystem
                     _movement);
             }
 
-            return false;
+            // Loi du monde (REV-86) : une cible hors de la composante de l'agent n'est pas une
+            // impasse. Le budget proportionnel d'abord, puis, s'il ne suffit pas, la composante
+            // entière ; si la cible n'y est toujours pas, le monde offre la case atteignable la
+            // plus proche d'elle. L'agent n'apprend rien de nouveau : la marche qu'il a demandée
+            // est honorée jusqu'où le monde le permet. Mesuré en REV-85 : 312 refus, 33 cibles
+            // praticables et hors composante (composante 6 000 cases, budget médian 3 840).
+            int startX = agent!.Position.CellX;
+            int startY = agent.Position.CellY;
+            PathfindingResult full = AStarPathfinder.FindPath(
+                _movement, startX, startY, target.X, target.Y, MaximumSearchNodes);
+            if (full.Status == PathfindingStatus.Found)
+            {
+                path = full;
+            }
+            else if (AStarPathfinder.FindNearestReachable(
+                         _movement, startX, startY, target.X, target.Y, MaximumSearchNodes) is { } reach
+                     && (reach.X != startX || reach.Y != startY)
+                     && AStarPathfinder.FindPath(
+                             _movement, startX, startY, reach.X, reach.Y, MaximumSearchNodes)
+                         is { Status: PathfindingStatus.Found } toReach)
+            {
+                path = toReach;
+                target = new BlockCoordinate(reach.X, reach.Y, reach.FeetZ);
+            }
+            else
+            {
+                errorCode = "path_not_found";
+                return false;
+            }
         }
 
         var start = new BlockCoordinate(agent.Position.CellX, agent.Position.CellY, agent.Position.FeetZ);

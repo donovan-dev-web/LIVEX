@@ -56,7 +56,7 @@ public sealed class MoveOrderTests
     }
 
     [Fact]
-    public void MoveOrderRejectsUnknownAgentsAndUnreachableTargets()
+    public void MoveOrderRejectsUnknownAgentsAndOutOfBoundsTargetsAndResolvesUnreachableOnes()
     {
         var world = CreateFlatWorld(3, 1);
         world.SetSurfaceColumn(2, 0, new SurfaceColumn(4, 2, 0, 0));
@@ -71,14 +71,18 @@ public sealed class MoveOrderTests
             out _));
         Assert.Equal("agent_not_found", agentError);
 
-        Assert.False(lifecycle.StartMoveOrder(
+        // REV-86, loi du monde : une cible hors de la composante n'est plus une impasse. La case
+        // (2,0) est liquide, donc hors de la composante ; le monde pose la marche sur la case
+        // atteignable la plus proche, (1,0), et l'ordre part avec un pas.
+        Assert.True(lifecycle.StartMoveOrder(
             7,
             "liquid",
             new BlockCoordinate(2, 0, 5),
             out var pathError,
-            out _));
-        Assert.Equal("path_not_found", pathError);
-        Assert.Equal(0, lifecycle.MoveOrderCount);
+            out var pathSteps));
+        Assert.Null(pathError);
+        Assert.Equal(1, pathSteps);
+        Assert.Equal(1, lifecycle.MoveOrderCount);
 
         Assert.False(lifecycle.StartMoveOrder(
             7,

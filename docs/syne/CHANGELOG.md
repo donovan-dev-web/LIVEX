@@ -1,3 +1,11 @@
+### Fixed — **une cible de recherche hors composante devient une marche vers la case la plus proche (REV-86, 13 décembre 2026)** — engineVersion 0.29.0
+
+- Le pont ne change pas : l'agent évalue, pèse et choisit comme avant. C'est l'hôte qui honore un
+  `Aller` impossible en visant la case atteignable la plus proche de la cible demandée. Effet mesuré
+  sur la graine 23 : `path_budget_exceeded` 312 → 0, repas 325 → 381, `Drink` 2 133 → 2 716, la
+  survie reste non tenue (agents 1, 5 et 9 à 100). Rapport :
+  `docs/reviews/REV-86-COMPOSANTE-2026-12-13.md`.
+
 # CHANGELOG — SYNE
 
 **Composant** : SYNE

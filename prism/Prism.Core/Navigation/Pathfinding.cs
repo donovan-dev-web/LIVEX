@@ -159,6 +159,12 @@ public sealed class PathfindingCache
     private sealed record CacheEntry(PathCacheKey Key, PathfindingResult Result);
 }
 
+/// <summary>
+/// Résolution d'une cible hors de la composante (REV-86) : la case atteignable la plus proche
+/// de la cible demandée, et le nombre de nœuds développés pour la trouver.
+/// </summary>
+public readonly record struct NearestReachable(int X, int Y, int FeetZ, int ExpandedNodes);
+
 public static class AStarPathfinder
 {
     public static PathfindingResult FindPath(
@@ -480,6 +486,106 @@ public static class AStarPathfinder
         {
             Reads = readSet,
         };
+    }
+
+    /// <summary>
+    /// Case atteignable la plus proche d'une cible qui ne l'est pas (REV-86). Loi du monde :
+    /// une cible hors de la composante de l'agent n'est pas une impasse, le monde offre la
+    /// meilleure case qu'il peut offrir.
+    /// </summary>
+    /// <remarks>
+    /// Le parcours est un Dijkstra borné depuis la case de départ, sans heuristique : il visite
+    /// exactement la composante de l'agent, comme le fait une recherche qui échoue, et retient la
+    /// case de distance de Chebyshev minimale à la cible. À égalité, l'ordre canonique (y puis x)
+    /// tranche, donc deux appels identiques rendent la même case.
+    /// </remarks>
+    public static NearestReachable? FindNearestReachable(
+        MovementGraph graph,
+        int startX,
+        int startY,
+        int goalX,
+        int goalY,
+        int maximumExpandedNodes)
+    {
+        ArgumentNullException.ThrowIfNull(graph);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximumExpandedNodes);
+
+        var start = graph.GetNode(startX, startY);
+        if (start is null)
+        {
+            return null;
+        }
+
+        int width = graph.World.Width;
+        int height = graph.World.Height;
+        int size = checked(width * height);
+        SearchScratch scratch = _scratch ??= new SearchScratch();
+        scratch.Begin(size);
+        int[] stamp = scratch.Stamp;
+        int[] costs = scratch.Cost;
+        int[] feetZ = scratch.FeetZ;
+        int generation = scratch.Generation;
+
+        int startIndex = (start.Value.Y * width) + start.Value.X;
+        stamp[startIndex] = generation;
+        costs[startIndex] = 0;
+        feetZ[startIndex] = start.Value.FeetZ;
+
+        var frontier = new PriorityQueue<int, (int Cost, int Y, int X)>();
+        frontier.Enqueue(startIndex, (0, start.Value.Y, start.Value.X));
+        int bestDistance = Math.Max(Math.Abs(goalX - start.Value.X), Math.Abs(goalY - start.Value.Y));
+        int bestY = start.Value.Y;
+        int bestX = start.Value.X;
+        int bestFeetZ = start.Value.FeetZ;
+        var expanded = 0;
+
+        while (frontier.TryDequeue(out int currentIndex, out var priority))
+        {
+            if (stamp[currentIndex] != generation || priority.Cost != costs[currentIndex])
+            {
+                continue;
+            }
+
+            var current = new MovementNode(
+                currentIndex % width,
+                currentIndex / width,
+                feetZ[currentIndex]);
+            int distance = Math.Max(Math.Abs(goalX - current.X), Math.Abs(goalY - current.Y));
+            if (distance < bestDistance ||
+                distance == bestDistance && (current.Y < bestY || current.Y == bestY && current.X < bestX))
+            {
+                bestDistance = distance;
+                bestY = current.Y;
+                bestX = current.X;
+                bestFeetZ = current.FeetZ;
+            }
+
+            if (expanded >= maximumExpandedNodes)
+            {
+                break;
+            }
+
+            expanded++;
+            int currentCost = costs[currentIndex];
+            foreach (var edge in graph.Neighbors(current))
+            {
+                int destinationIndex = (edge.Destination.Y * width) + edge.Destination.X;
+                var candidateCost = checked(currentCost + edge.Cost);
+                if (stamp[destinationIndex] == generation && candidateCost >= costs[destinationIndex])
+                {
+                    continue;
+                }
+
+                stamp[destinationIndex] = generation;
+                costs[destinationIndex] = candidateCost;
+                feetZ[destinationIndex] = edge.Destination.FeetZ;
+                frontier.Enqueue(
+                    destinationIndex,
+                    (candidateCost, edge.Destination.Y, edge.Destination.X));
+            }
+        }
+
+        return new NearestReachable(bestX, bestY, bestFeetZ, expanded);
     }
 
     private static IReadOnlyList<MovementNode> ReconstructPath(
