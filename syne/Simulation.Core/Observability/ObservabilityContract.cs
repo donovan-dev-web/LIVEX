@@ -171,7 +171,7 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
-    /// faim de la graine 23 et marche vers sa propre case → 0.28.0 (REV-83, 13 décembre 2026) :
+    /// faim de la graine 23 et marche vers sa propre case → 0.28.1 (REV-83, 13 décembre 2026) :
     /// **altération volontaire de trajectoire**. (1) Une **recherche** (`search-SeekFood`,
     /// point à 8 blocs) n'est plus traduite en `ObtenirObjet` : un point se parcourt, il n'a
     /// pas de source à prélever. L'hôte refusait chaque tentative en `source_not_found` et

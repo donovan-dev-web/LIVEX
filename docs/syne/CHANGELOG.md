@@ -35,6 +35,16 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
   `SeekWater` (17 292 contre 2 279 décisions), et `source_not_found` monte à 76 (pile vidée non
   dédiscréditée hors case d'approche). Rapport : `docs/reviews/REV-79-EAU-ACCES-ET-DEBIT-2026-12-12.md`.
 
+### Fixed — **une cible de recherche au bord sortait du monde (REV-84, 13 décembre 2026)** — engineVersion 0.28.1
+
+- **La case visée s'arrête à `Width - 1`, la position continue à `Width`.** `Position.Clamp` borne
+  une position à `[0, Width]` ; la projection en case faisait donc `floor(256,0) = 256`, hors du
+  monde. PRISM refusait chaque `Aller` correspondant en `target_out_of_bounds` (graine 23, agent 12 :
+  ticks 957, 987, 1017, 1047) et la cible, toujours « devant », était redemandée sans fin. Le pont
+  borne maintenant la case à la dernière case du monde (largeur et hauteur lues dans l'instantané).
+  Défaut de **loi du monde**, pas de perception. Rapport :
+  `docs/reviews/REV-84-BUDGET-DE-CHEMIN-2026-12-13.md`.
+
 ### Fixed — **faim de la graine 23 et marche vers sa propre case (REV-83, 13 décembre 2026)** — engineVersion 0.28.0
 
 - **Une recherche se parcourt, elle ne se prélève pas.** Le pont traduisait tout désir `SeekFood`

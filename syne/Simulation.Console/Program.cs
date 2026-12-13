@@ -764,6 +764,18 @@ public static class Program
         {
             int x = WorldSpace.BlockOf(position.X);
             int y = WorldSpace.BlockOf(position.Y);
+            // Une position continue peut valoir exactement la taille du monde :
+            // `Position.Clamp` borne à [0, Width], pas à la dernière case. La case,
+            // elle, s'arrête à Width - 1. Sans cette borne, une cible de recherche au
+            // bord sortait du monde et PRISM la refusait `target_out_of_bounds` à
+            // chaque décision (REV-84, graine 23, agent 12 : ticks 957, 987, 1017,
+            // 1047 — la cible restait devant, donc elle était redemandée sans fin).
+            if (prismGrid is not null)
+            {
+                x = Math.Clamp(x, 0, prismGrid.Width - 1);
+                y = Math.Clamp(y, 0, prismGrid.Height - 1);
+            }
+
             return new PrismBlockPosition(
                 x,
                 y,
