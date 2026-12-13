@@ -1066,6 +1066,8 @@ public static class Program
         int dropPendingMove = 0;
         int honoredInFlight = 0;
         int moveInterrupted = 0;
+        // Causes groupées du silence « aucune commande » (REV-118).
+        var noCommandCauses = new Dictionary<string, int>(StringComparer.Ordinal);
         int dropStanding = 0;
         int dropDedup = 0;
         // Capacité de portage du pack : la quantité qu'une acquisition cherche à ramener
@@ -1384,6 +1386,25 @@ public static class Program
                         // abandonnée, la délibération suivante choisit ailleurs.
                         // Uniforme : aucun nom de désir ici.
                         dropNoCommand++;
+
+                        // Trace par décision (REV-118) : un total de silence ne dit pas
+                        // sa cause. Causes groupées, aucune décision prise ici.
+                        string cause = decision.Target is null
+                            ? "sans_cible"
+                            : decision.Missing || decision.State == DecisionState.None
+                                ? "sans_decision"
+                                : decision.Chosen == DesireKind.Eat
+                                    ? "rien_a_manger"
+                                    : "non_traduisible";
+                        noCommandCauses[cause] = noCommandCauses.GetValueOrDefault(cause) + 1;
+                        DecisionProbe.Record(
+                            tick,
+                            decision.EntityId,
+                            decision.Chosen.ToString(),
+                            decision.Target?.Label,
+                            decision.Target?.TargetType,
+                            "sans_commande",
+                            cause);
                         loop?.Cognition.AbandonSearch(decision.EntityId, "no_command");
                         continue;
                     }
@@ -1407,6 +1428,15 @@ public static class Program
                             $"commandId={command.CommandId} payload={command.Payload.GetRawText()} " +
                             $"inventaire_cru=[{carriedNow}]");
                     }
+
+                    DecisionProbe.Record(
+                        tick,
+                        command.AgentId,
+                        decision.Chosen.ToString(),
+                        decision.Target?.Label,
+                        decision.Target?.TargetType,
+                        "emuise",
+                        null);
 
                     if (command.Kind == "ObtenirObjet" && pendingMacro.ContainsKey(command.AgentId))
                     {
@@ -2071,7 +2101,11 @@ public static class Program
                         $"sans_commande={dropNoCommand}, macro_en_vol={dropPendingMacro}, " +
                         $"marche_en_vol={dropPendingMove}, deja_sur_place={dropStanding}, " +
                         $"dedoublonnee={dropDedup} ; attente : honoree_en_vol={honoredInFlight}, " +
-                        $"marche_interrompue={moveInterrupted}.");
+                        $"marche_interrompue={moveInterrupted} ; " +
+                        $"causes du silence : {string.Join(", ", noCommandCauses
+                            .OrderByDescending(pair => pair.Value)
+                            .ThenBy(pair => pair.Key, StringComparer.Ordinal)
+                            .Select(pair => $"{pair.Key}={pair.Value}"))}.");
                     if (production is not null)
                     {
                         string unsupported = production.UnsupportedGoals.Count == 0
