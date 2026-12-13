@@ -28,6 +28,10 @@ public sealed class AgentLifecycleTickPhase(
 
         foreach (var status in lifecycle.AdvanceMoveOrders())
         {
+            // Sonde de cycle de vie (REV-107), lecture seule : l'arrivée d'un ordre
+            // de marche est publiée ici, pas au dispatch.
+            LifecycleProbe.RecordOutcome(
+                context.Tick, status.AgentId, status.CommandId, "Aller", status.ErrorCode);
             context.AddEvent(new EventEnvelope(
                 ProtocolVersion.Current.ToString(),
                 context.Tick,
