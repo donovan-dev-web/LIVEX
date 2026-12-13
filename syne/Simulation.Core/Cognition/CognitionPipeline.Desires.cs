@@ -303,6 +303,33 @@ public sealed partial class CognitionPipeline
     }
 
     /// <summary>
+    /// Loi de connaissance (REV-114) : <b>un refus nommé retire la croyance
+    /// d'atteignabilité de cette cible</b>, quel que soit le motif. Ce n'est pas une
+    /// règle de conduite : l'expérience corrige la croyance, et rien d'autre. Elle
+    /// vaut pour toute cible — eau, nourriture, bloc, poste de travail.
+    /// </summary>
+    public bool RetireRefusedTarget(ulong entityId, string reason)
+    {
+        if (!_minds.TryGetValue(entityId, out MindState? mind) ||
+            mind.Intention is not { } intention)
+        {
+            return false;
+        }
+
+        bool retired = false;
+        if (intention.Target is { } target && !string.IsNullOrWhiteSpace(target.Label))
+        {
+            retired = DiscardNodeBelief(entityId, target.Label);
+        }
+
+        // L'intention est libérée : l'agent ne s'entête pas sur une cible que le
+        // monde vient de lui refuser. La délibération suivante choisit ailleurs.
+        mind.Intention = null;
+        _ = reason;
+        return retired;
+    }
+
+    /// <summary>
     /// Abandon d'une recherche (REV-78) : le monde a refusé la destination
     /// (`path_not_found`). L'intention est libérée, la délibération suivante choisit
     /// un autre point — une recherche qui ne peut pas aboutir ne s'entête pas.

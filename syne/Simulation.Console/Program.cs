@@ -1622,12 +1622,20 @@ public static class Program
                     // Destination d'une recherche refusée par le monde (REV-78) : le point
                     // n'est pas atteignable. La recherche est abandonnée ; sinon l'agent
                     // retente le même point à chaque fenêtre de réessai.
+                    // Loi de connaissance (REV-114) : un refus **nommé** retire la croyance
+                    // d'atteignabilité de la cible, quel que soit le motif. Les motifs de
+                    // cycle de vie ne parlent pas de la cible (`superseded`, `cancelled`,
+                    // `action_already_active`, `macro_in_flight`) : ils ne retirent rien.
                     if (loop is not null &&
                         envelope.Kind == "action_failed" &&
                         envelope.AgentId is { } failedAgent &&
-                        (string.Equals(reason, "path_not_found", StringComparison.Ordinal) ||
-                         string.Equals(reason, "target_unreachable", StringComparison.Ordinal)))
+                        !string.IsNullOrWhiteSpace(reason) &&
+                        !string.Equals(reason, "superseded", StringComparison.Ordinal) &&
+                        !string.Equals(reason, "cancelled", StringComparison.Ordinal) &&
+                        !string.Equals(reason, "action_already_active", StringComparison.Ordinal) &&
+                        !string.Equals(reason, "macro_in_flight", StringComparison.Ordinal))
                     {
+                        loop.Cognition.RetireRefusedTarget(failedAgent, reason);
                         loop.Cognition.AbandonSearch(failedAgent, reason);
                     }
 
