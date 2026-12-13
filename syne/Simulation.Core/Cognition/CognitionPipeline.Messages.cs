@@ -341,7 +341,8 @@ public sealed partial class CognitionPipeline
                 // nouveau choix à un objectif terminé bloquerait l'action terminale.
                 DesireKind? hysteresisReference = TargetReached(entity, mind) ? null : mind.Intention?.Kind;
                 (IReadOnlyList<UtilityScore> scores, UtilityScore best) = Deliberate(
-                    mind, candidates, currentTick, entity.Id.Value, current, hysteresisReference, benefitOverrides);
+                    mind, candidates, currentTick, entity.Id.Value, entity.Position, current,
+                    hysteresisReference, benefitOverrides);
                 GoalTarget? target = ResolveTarget(best.Kind, mind, current, entity.Position, entity.Id.Value, currentTick);
                 mind.RecordDecision(
                     scores,

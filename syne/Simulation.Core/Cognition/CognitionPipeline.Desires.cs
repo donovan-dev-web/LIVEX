@@ -589,6 +589,7 @@ public sealed partial class CognitionPipeline
         IReadOnlyList<Goal> candidates,
         ulong currentTick,
         ulong entityId,
+        Simulation.Core.World.Position self,
         CognitionKnowledge? knowledge,
         DesireKind? currentIntention,
         IReadOnlyDictionary<DesireKind, double>? benefitOverrides = null)
@@ -612,6 +613,24 @@ public sealed partial class CognitionPipeline
         double? Override(DesireKind kind) =>
             benefitOverrides is { } map && map.TryGetValue(kind, out double value) ? value : null;
 
+        // REV-106 : la loi de faisabilité, en une entrée uniforme. L'horizon de
+        // survie restant vient des lois du monde (dérive des besoins) ; le délai
+        // vient du trajet vers le lieu du paiement plus la durée de réalisation
+        // déclarée par le contenu. Aucun nom de désir dans la règle.
+        double horizon = FeasibilityLaw.HorizonTicks(mind.Needs, _options.Agents.Needs);
+        Feasibility Verdict(Goal goal)
+        {
+            double declared = actions.BenefitDelayTicks.TryGetValue(goal.Kind.ToString(), out double ticks)
+                ? ticks
+                : 0.0;
+            double travel = goal.Target is { } target
+                ? Math.Max(
+                    Math.Abs(target.Position.X - self.X),
+                    Math.Abs(target.Position.Y - self.Y))
+                : 0.0;
+            return new Feasibility(FeasibilityLaw.DelayTicks(travel, declared), horizon);
+        }
+
         var scores = new List<UtilityScore>(candidates.Count + 1)
         {
             UtilityEvaluator.Evaluate(
@@ -630,6 +649,8 @@ public sealed partial class CognitionPipeline
                 continue;
             }
 
+            Feasibility verdict = Verdict(goal);
+            AgriProbe.EmitFeasibility(currentTick, entityId, goal.Kind, verdict.DelayTicks, verdict.HorizonTicks);
             scores.Add(UtilityEvaluator.Evaluate(
                 goal.Kind,
                 mind.Needs,
@@ -639,7 +660,8 @@ public sealed partial class CognitionPipeline
                 actions,
                 currentIntention,
                 benefitOverride: Override(goal.Kind),
-                knowledgeConfidence: Epistemic(goal.Kind)));
+                knowledgeConfidence: Epistemic(goal.Kind),
+                feasibility: verdict));
         }
 
         // Engagements (D5) : chaque engagement actif ajoute un candidat d'aide

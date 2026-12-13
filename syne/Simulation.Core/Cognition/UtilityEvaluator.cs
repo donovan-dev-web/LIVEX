@@ -86,7 +86,8 @@ public static class UtilityEvaluator
         ActionSettings actions,
         DesireKind? currentIntention = null,
         double? benefitOverride = null,
-        double? knowledgeConfidence = null)
+        double? knowledgeConfidence = null,
+        Feasibility? feasibility = null)
     {
         ArgumentNullException.ThrowIfNull(needs);
         ArgumentNullException.ThrowIfNull(factors);
@@ -103,6 +104,15 @@ public static class UtilityEvaluator
         // U = (benefit − cost − risk) × confidence × personality + urgency reste
         // strictement identique.
         double benefit = benefitOverride ?? BenefitOf(kind, needs, actions);
+
+        // REV-106 (décision de Donovan) : la faisabilité d'abord. Un bénéfice que
+        // l'agent ne vivra pas pour recevoir vaut ZÉRO — barrière, pas décote.
+        // Loi uniforme : aucun nom de désir ici.
+        if (feasibility is { } verdict)
+        {
+            benefit = verdict.BenefitOf(benefit);
+        }
+
         if (currentIntention is { } current && current == kind)
         {
             benefit *= actions.Deliberation.AlignBonus;

@@ -84,6 +84,27 @@ public static class AgriProbe
         }
     }
 
+    /// <summary>
+    /// Faisabilité d'un candidat (REV-106) : délai de réalisation du bénéfice et
+    /// horizon de survie restant, au tick de la délibération. Permet de dire en
+    /// points pourquoi un bénéfice est tombé à zéro ou pourquoi il a gagné.
+    /// </summary>
+    public static void EmitFeasibility(ulong tick, ulong agentId, DesireKind kind, double delay, double horizon)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        Console.Error.WriteLine(
+            string.Concat(
+                "AGF t=", tick.ToString(CultureInfo.InvariantCulture),
+                " a=", agentId.ToString(CultureInfo.InvariantCulture),
+                " k=", kind.ToString(),
+                " delay=", delay.ToString("0.0", CultureInfo.InvariantCulture),
+                " horizon=", horizon.ToString("0.0", CultureInfo.InvariantCulture)));
+    }
+
     /// <summary>Désir effectivement retenu au tick, pour joindre l'arbitrage.</summary>
     public static void EmitWinner(ulong tick, ulong agentId, DesireKind kind)
     {

@@ -18,6 +18,17 @@ public sealed class ActionSettings
     /// </summary>
     public double MoveEnergyCost { get; set; } = 0.03;
 
+    /// <summary>
+    /// Durée de réalisation d'un bénéfice, par objet visé (REV-106) : ticks entre
+    /// le début de l'action et le paiement du bénéfice. <b>Donnée de contenu</b>,
+    /// pas une règle : une culture mûrit, une fabrication dure. La loi de
+    /// faisabilité ne nomme aucun désir — elle additionne ce délai au trajet.
+    /// </summary>
+    public Dictionary<string, double> BenefitDelayTicks { get; set; } = new(StringComparer.Ordinal)
+    {
+        ["Cultivate"] = 150.0,
+    };
+
     /// <summary>Énergie regagnée par Repos — calibration B1 (hérité de D1).</summary>
     public double RestEnergyGain { get; set; } = 1.5;
 
