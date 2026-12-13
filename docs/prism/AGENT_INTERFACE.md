@@ -119,6 +119,16 @@ rentre pas produisait 832 `capacity_reached` sur la graine 23 alors que l'invent
 prendre une partie. La quantité publiée par le pas (`quantityAcquired`) est celle **réellement**
 prise ; le refus `capacity_reached` ne reste que pour une place libre nulle.
 
+**Une seule marche en vol (REV-82).** Une commande `Aller` reste en vol jusqu'à son issue
+(`action_completed` à l'arrivée, `action_failed` sinon) ; tant qu'elle l'est, l'agent n'en émet pas
+d'autre. La réémission toutes les 30 ticks (fenêtre de dédoublonnage) créait une **nouvelle**
+commande qui remplaçait l'ordre de déplacement avant son avance : sur la graine 7, l'agent 2 est
+resté à la même case du tick 900 à 2 000, et l'agent 5 gardait 27 `Aller` ouverts à la fin (40
+départs pour 16 clôtures). Une fois la règle appliquée, le maximum tombe à 3 marches ouvertes par
+agent : `Drink` 967 → 2 091, consommations 165 → 306, soif minimale 20,0–27,8 sur toutes les
+tranches de la graine 7. Aucune règle de comportement n'est ajoutée : c'est le cycle de vie d'une
+commande.
+
 **Ce que SYNE doit respecter.** Une seule commande de chaque `kind` en vol par agent ;
 une macro `ObtenirObjet` n'est pas réémise avant son issue (sinon l'hôte la refuse en
 série `action_already_active`). Le `commandId` est la seule clé de corrélation : une

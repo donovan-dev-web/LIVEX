@@ -35,6 +35,28 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
   `SeekWater` (17 292 contre 2 279 décisions), et `source_not_found` monte à 76 (pile vidée non
   dédiscréditée hors case d'approche). Rapport : `docs/reviews/REV-79-EAU-ACCES-ET-DEBIT-2026-12-12.md`.
 
+### Fixed — **macros en vol (REV-82, 12 décembre 2026)** — engineVersion 0.27.0
+
+- **Une seule marche en vol par agent.** Le pont réémettait `Aller` toutes les 30 ticks (fenêtre de
+  dédoublonnage) avec un nouveau `commandId` ; l'hôte acceptait la nouvelle commande et l'ordre de
+  déplacement était remplacé avant d'avancer. Sur la graine 7, l'agent 2 est resté à la case
+  (51, 33) du tick 900 à la fin, et l'agent 5 gardait 27 `Aller` ouverts (40 départs, 16 clôtures).
+  L'agent ne bougeait plus, donc ne buvait plus et ne mangeait plus. La marche en vol est
+  maintenant suivie par agent et libérée par une **issue** portant son `commandId`
+  (`action_completed` avec `completed` vrai, ou `action_failed`) — jamais par l'accusé de réception,
+  qui arrive au tick suivant. Une soupape de 600 ticks libère une marche dont l'hôte ne publie
+  aucune issue. Maximum mesuré après correctif : 3 marches ouvertes par agent.
+- **Effet mesuré, graine 7, 2 000 ticks** : empreinte `11c26d0385060842` (deux passes identiques),
+  décisions `Drink` 967 → **2 091**, consommations 165 → **306**, commandes non réémises
+  6 752 → 2 846, et la soif ne sature plus jamais (minima 20,0 / 20,2 / 20,4 / 20,6 / 3,0 / 20,4 /
+  27,8 / 20,0 par tranche de 250 ticks). La faim reste à 20.
+- **Graines 11 et 23, 2 000 ticks** : `ac6949c456e54308` et `2556247dad4355a9`. La soif est tenue
+  sur les trois graines (minima 17,9 à 70). La faim est tenue sur 7 et 11, mais **pas sur la 23** :
+  elle sature à 100 sur les deux dernières tranches (4 puis 2 consommations). Point ouvert.
+- `not_adjacent` (45 sur la graine 7, 46 sur la 11, 44 sur la 23) est une **conséquence** de ce
+  cycle, pas une cause : il ne retire aucune croyance et ne bloque aucune émission. Il n'est pas
+  corrigé.
+
 ### Fixed — **graine 7 et portage (REV-81, 12 décembre 2026)** — engineVersion 0.26.0
 
 - **Les sources buvables sont publiées par le premier bloc atteignable de la colonne.** Les

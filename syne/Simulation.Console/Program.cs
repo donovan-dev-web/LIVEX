@@ -41,6 +41,16 @@ public static class Program
     /// </summary>
     private const int PrismCommandRefreshTicks = 30;
 
+    /// <summary>
+    /// Délai de sécurité d'une marche en vol (REV-82), en ticks. Une commande `Aller`
+    /// reste en vol jusqu'à son issue ; si l'hôte n'en publie aucune (commande perdue),
+    /// l'agent serait immobilisé pour toujours. Ce délai est une soupape de cycle de vie,
+    /// pas une règle de comportement : passé 600 ticks sans issue, la marche est réputée
+    /// perdue et l'agent peut en émettre une autre. Aucune marche normale ne dure autant
+    /// (le budget de pas par tick est de trois cases).
+    /// </summary>
+    private const long MoveOrderTimeoutTicks = 600;
+
     public static async Task<int> Main(string[] args)
     {
         try
@@ -1004,6 +1014,13 @@ public static class Program
         // La cible crue est portée avec la commande : un refus `source_not_found`
         // retire cette croyance (révision négative, AGENT_INTERFACE §5).
         var pendingMacro = new Dictionary<ulong, (string CommandId, string? Label, PrismBlockPosition? Hint)>();
+        // Une seule marche en vol par agent (REV-82). La réémission d'un `Aller` toutes
+        // les 30 ticks (fenêtre de dédoublonnage) créait une nouvelle commande qui
+        // remplaçait l'ordre de déplacement avant son avance : sur la graine 7, agent 2
+        // est resté à la case (51, 33) du tick 900 à la fin, avec 60 `Aller` acceptés
+        // et jamais clos, 940 `Aller` émis pour 398 arrivées. L'agent ne bouge plus, donc
+        // il ne boit plus et ne mange plus — paralysie du moteur, pas choix de l'agent.
+        var pendingMove = new Dictionary<ulong, (string CommandId, long IssuedTick)>();
         // Consommations en vol (REV-76) : la satisfaction d'un `Consommer` exécuté par
         // PRISM s'applique quand l'hôte publie `action_completed` pour cette commande.
         var pendingConsumption = new Dictionary<string, (ulong AgentId, DesireKind Kind)>(StringComparer.Ordinal);
@@ -1304,6 +1321,12 @@ public static class Program
                         continue;
                     }
 
+                    if (command.Kind == "Aller" && pendingMove.ContainsKey(command.AgentId) &&
+                        tick - pendingMove[command.AgentId].IssuedTick < MoveOrderTimeoutTicks)
+                    {
+                        continue;
+                    }
+
                     string payload = command.Payload.GetRawText();
                     if (lastCommands.TryGetValue((command.AgentId, command.Kind), out var previous) &&
                         string.Equals(previous.Payload, payload, StringComparison.Ordinal) &&
@@ -1319,6 +1342,11 @@ public static class Program
                     }
 
                     lastCommands[(command.AgentId, command.Kind)] = (payload, tick);
+                    if (command.Kind == "Aller")
+                    {
+                        pendingMove[command.AgentId] = (command.CommandId, tick);
+                    }
+
                     if (command.Kind == "ObtenirObjet")
                     {
                         pendingMacro[command.AgentId] = (
@@ -1449,6 +1477,29 @@ public static class Program
                                     reasonElement.ValueKind == JsonValueKind.String
                         ? reasonElement.GetString()!
                         : string.Empty;
+
+                    // Marche close (REV-82) : toute issue portant ce `commandId` libère la
+                    // marche en vol de l'agent, quelle que soit la raison. Sans cela une
+                    // commande perdue en route immobilisait l'agent pour toujours.
+                    // Seule une **issue** libère la marche : `action_completed` avec
+                    // `result.completed` vrai, ou `action_failed` — pas l'accusé de réception
+                    // (`started`), qui arrivait au tick suivant et laissait repartir la
+                    // réémission toutes les 30 ticks (mesuré : 58 marches ouvertes par agent).
+                    if (pendingMove.Count > 0 &&
+                        IsMacroFinished(envelope) &&
+                        envelope.Payload.ValueKind == JsonValueKind.Object &&
+                        envelope.Payload.TryGetProperty("commandId", out JsonElement moveIdElement) &&
+                        moveIdElement.ValueKind == JsonValueKind.String &&
+                        moveIdElement.GetString() is { } finishedMoveId)
+                    {
+                        foreach (ulong movingAgent in pendingMove
+                                     .Where(pair => string.Equals(pair.Value.CommandId, finishedMoveId, StringComparison.Ordinal))
+                                     .Select(pair => pair.Key)
+                                     .ToList())
+                        {
+                            pendingMove.Remove(movingAgent);
+                        }
+                    }
 
                     // Destination d'une recherche refusée par le monde (REV-78) : le point
                     // n'est pas atteignable. La recherche est abandonnée ; sinon l'agent

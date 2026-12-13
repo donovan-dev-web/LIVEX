@@ -171,6 +171,13 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// macros en vol → 0.27.0 (REV-82, 12 décembre 2026) : **altération volontaire de
+    /// trajectoire**. Une seule marche (`Aller`) en vol par agent : elle reste ouverte jusqu'à
+    /// son issue et n'est plus réémise toutes les 30 ticks. Sans cette règle, un agent
+    /// immobile réémettait une marche qui remplaçait la précédente avant son avance (graine 7 :
+    /// 940 `Aller` pour 398 arrivées, faim et soif saturées après t ≈ 1 000). `stateChecksum`
+    /// et `--disable salience` restent inchangés.
+    ///
     /// graine 7 et portage → 0.26.0 (REV-81, 12 décembre 2026) : **altération volontaire
     /// de trajectoire**. (1) Une colonne d'eau est réclamée par le premier bloc qui aboutit
     /// à une case d'approche, et non par le premier bloc rencontré : la graine 7 publie
