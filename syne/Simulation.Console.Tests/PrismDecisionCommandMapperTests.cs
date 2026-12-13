@@ -63,7 +63,7 @@ public sealed class PrismDecisionCommandMapperTests
     }
 
     [Fact]
-    public void Map_CultivateSendsTheParcelCellAboveThePerceivedSoil()
+    public void Map_SkipsCultivate_WhenTheObservedInventoryDoesNotHoldTheSeed()
     {
         // REV-92 : la cible porte le libellé de la parcelle (bloc de sol perçu) ;
         // le contrat PRISM attend la case d'air AU-DESSUS du sol (surfaceZ + 1).
@@ -81,14 +81,10 @@ public sealed class PrismDecisionCommandMapperTests
             Missing: false,
             Target: target);
 
-        IReadOnlyList<CommandEnvelope> commands = PrismDecisionCommandMapper.Map(7, [decision], Map);
-
-        CommandEnvelope command = Assert.Single(commands);
-        Assert.Equal("Cultiver", command.Kind);
-        Assert.True(CommandPayloadValidator.TryValidate(command.Kind, command.Payload, out string? detail), detail);
-        Assert.Equal(5, command.Payload.GetProperty("parcel").GetProperty("x").GetInt32());
-        Assert.Equal(6, command.Payload.GetProperty("parcel").GetProperty("y").GetInt32());
-        Assert.Equal(53, command.Payload.GetProperty("parcel").GetProperty("z").GetInt32());
+        // REV-94 : la graine doit être dans l'inventaire **observé**. Ici le
+        // catalogue ne nomme aucun objet graine : rien ne part.
+        Assert.Empty(PrismDecisionCommandMapper.Map(7, [decision], Map));
+        Assert.False(PrismDecisionCommandMapper.IsMappable(decision));
     }
 
     [Fact]
