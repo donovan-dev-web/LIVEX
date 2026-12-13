@@ -186,9 +186,14 @@ public sealed class MacroActionCommandHandler : IWorldCommandHandler
 
         if (!result.Succeeded)
         {
+            // Sonde de cycle de vie (REV-104), lecture seule : un refus est une réponse.
+            LifecycleProbe.RecordCommand(
+                context.Tick, command.AgentId, Kind, command.CommandId, accepted: false, result.ErrorCode);
             return CommandExecutionResult.Failure(result.ErrorCode!);
         }
 
+        LifecycleProbe.RecordCommand(
+            context.Tick, command.AgentId, Kind, command.CommandId, accepted: true, reason: null);
         _commandIds.Add(command.AgentId, command.CommandId);
         return CommandExecutionResult.Success(JsonSerializer.SerializeToElement(
             new { started = true, result.Step },

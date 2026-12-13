@@ -751,6 +751,8 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
         var payload = JsonSerializer.SerializeToElement(
             new { commandId, reason, result },
             ProtocolJson.Options);
+        // Sonde de cycle de vie (REV-104), lecture seule : l'issue publiée.
+        LifecycleProbe.RecordOutcome(context.Tick, agentId, commandId, kind, reason);
         context.AddEvent(new EventEnvelope(
             ProtocolVersion.Current.ToString(),
             context.Tick,
