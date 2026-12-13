@@ -35,6 +35,23 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
   `SeekWater` (17 292 contre 2 279 décisions), et `source_not_found` monte à 76 (pile vidée non
   dédiscréditée hors case d'approche). Rapport : `docs/reviews/REV-79-EAU-ACCES-ET-DEBIT-2026-12-12.md`.
 
+### Fixed — **faim de la graine 23 et marche vers sa propre case (REV-83, 13 décembre 2026)** — engineVersion 0.28.0
+
+- **Une recherche se parcourt, elle ne se prélève pas.** Le pont traduisait tout désir `SeekFood`
+  en `ObtenirObjet`, y compris quand la cible était un **point de recherche** (`search-SeekFood`,
+  8 blocs dans une direction tirée) : l'hôte cherchait un objet là où l'agent n'avait rien perçu et
+  refusait `source_not_found`. L'agent restait immobile et redécidait la même chose toutes les 30
+  ticks (graine 23 : 250 décisions `SeekFood` par tranche, 0 marche, 0 repas, faim à 100 dès
+  t ≈ 1 500). Une cible `node` reste une acquisition ; une cible `point` devient une marche
+  (`Aller`), et la pile est visée une fois perçue.
+- **Aucune marche vers la case où l'agent se tient déjà.** Le pont lit `selfFeet` dans
+  l'observation et n'émet plus d'ordre `Aller` dont la cible est cette case : l'agent est déjà
+  arrivé. Mesuré graine 23 : 107 marches à `stepCount = 0` sur 289 → **0 sur 335**.
+- **Effet mesuré, graine 23, 2 000 ticks** : consommations 221 → 318, `Drink` 1 308 → 2 133,
+  faim minimale 20 à 34 sur toutes les tranches (elle saturait à 100), soif 17,9 à 38,9.
+  `path_budget_exceeded` monte de 187 à 273 : les agents marchent au lieu de rester sur place.
+  Une empreinte de refus nouvelle, `target_out_of_bounds` (35, agent 12), reste à instruire.
+
 ### Fixed — **macros en vol (REV-82, 12 décembre 2026)** — engineVersion 0.27.0
 
 - **Une seule marche en vol par agent.** Le pont réémettait `Aller` toutes les 30 ticks (fenêtre de

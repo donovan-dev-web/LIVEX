@@ -171,6 +171,16 @@ public static class ObservabilityContract
     /// à l'utilité individuelle, règlement PRISM atomique et état négocié persisté.
     /// L'ajout d'état de snapshot est nullable et absent hors négociation.
     ///
+    /// faim de la graine 23 et marche vers sa propre case → 0.28.0 (REV-83, 13 décembre 2026) :
+    /// **altération volontaire de trajectoire**. (1) Une **recherche** (`search-SeekFood`,
+    /// point à 8 blocs) n'est plus traduite en `ObtenirObjet` : un point se parcourt, il n'a
+    /// pas de source à prélever. L'hôte refusait chaque tentative en `source_not_found` et
+    /// l'agent restait immobile, faim à 100 (graine 23 : 4 puis 2 consommations par tranche
+    /// après t ≈ 1 500 ; après, 20 à 34 de faim minimale et 318 consommations). (2) Le pont
+    /// n'émet plus de `Aller` vers la case où l'agent se tient déjà : 107 marches à
+    /// `stepCount = 0` sur 289 disparaissent entièrement. `stateChecksum` et
+    /// `--disable salience` restent inchangés.
+    ///
     /// macros en vol → 0.27.0 (REV-82, 12 décembre 2026) : **altération volontaire de
     /// trajectoire**. Une seule marche (`Aller`) en vol par agent : elle reste ouverte jusqu'à
     /// son issue et n'est plus réémise toutes les 30 ticks. Sans cette règle, un agent

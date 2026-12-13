@@ -770,6 +770,21 @@ public static class Program
                 prismGrid is not null && prismGrid.TryFeetZ(x, y, out int feetZ) ? feetZ : 0);
         }
 
+        // Cible d'une commande `Aller` : `payload.target.{x,y}` (contrat PRISM). Sert
+        // à reconnaître une marche vers la case où l'agent se tient déjà (REV-83).
+        static bool TryReadMoveTarget(JsonElement payload, out int x, out int y)
+        {
+            x = 0;
+            y = 0;
+            return payload.ValueKind == JsonValueKind.Object &&
+                   payload.TryGetProperty("target", out JsonElement target) &&
+                   target.ValueKind == JsonValueKind.Object &&
+                   target.TryGetProperty("x", out JsonElement xElement) &&
+                   xElement.TryGetInt32(out x) &&
+                   target.TryGetProperty("y", out JsonElement yElement) &&
+                   yElement.TryGetInt32(out y);
+        }
+
         // Boire : la cible cognitive est la case d'approche, le bloc à viser est le
         // bloc d'eau lui-même (adjacence à distance 1 côté PRISM).
         PrismBlockPosition? MapDrinkSource(GoalTarget target) =>
@@ -1323,6 +1338,21 @@ public static class Program
 
                     if (command.Kind == "Aller" && pendingMove.ContainsKey(command.AgentId) &&
                         tick - pendingMove[command.AgentId].IssuedTick < MoveOrderTimeoutTicks)
+                    {
+                        continue;
+                    }
+
+                    // Marche vers la case où l'agent se tient déjà (REV-83) : l'ordre
+                    // ne déplace rien, se clôt au tick suivant et revient toutes les
+                    // 30 ticks (graine 23 : 107 marches à `stepCount = 0` sur 289, dont
+                    // 8 par tranche pour les agents 7 et 8). L'agent est **déjà**
+                    // arrivé : la marche est un fait accompli, pas une commande à
+                    // émettre. La case courante vient de l'observation (`selfFeet`),
+                    // elle n'est ni devinée ni mémorisée par le pont.
+                    if (command.Kind == "Aller" &&
+                        selfFeet.TryGetValue(command.AgentId, out PrismBlockPosition standing) &&
+                        TryReadMoveTarget(command.Payload, out int moveX, out int moveY) &&
+                        moveX == standing.X && moveY == standing.Y)
                     {
                         continue;
                     }

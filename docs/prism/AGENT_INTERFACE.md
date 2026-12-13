@@ -129,6 +129,14 @@ agent : `Drink` 967 → 2 091, consommations 165 → 306, soif minimale 20,0–2
 tranches de la graine 7. Aucune règle de comportement n'est ajoutée : c'est le cycle de vie d'une
 commande.
 
+**Une recherche se parcourt (REV-83).** Une cible de type `point` (`search-SeekFood`, huit blocs
+dans une direction tirée) n'est pas un gisement : le pont l'envoie en `Aller`, jamais en
+`ObtenirObjet`. Demander une acquisition sur un point que l'agent n'a pas perçu produisait
+`source_not_found` toutes les 30 ticks et un agent immobile (graine 23 : faim à 100 dès t ≈ 1 500),
+alors que la même décision envoyée en `Aller` fait marcher l'agent jusqu'à la pile qu'il perçoit
+ensuite. Le pont n'émet pas non plus de `Aller` dont la cible est la case où l'agent se tient déjà
+(`stepCount = 0`, mesuré 107 sur 289, puis 0 sur 335).
+
 **Ce que SYNE doit respecter.** Une seule commande de chaque `kind` en vol par agent ;
 une macro `ObtenirObjet` n'est pas réémise avant son issue (sinon l'hôte la refuse en
 série `action_already_active`). Le `commandId` est la seule clé de corrélation : une

@@ -215,6 +215,19 @@ public static class PrismDecisionCommandMapper
                     ProtocolJson.Options);
                 break;
 
+            // Une **recherche** (`search-SeekFood`) n'est pas un gisement : le point
+            // est une direction à parcourir, pas une source où prélever. La viser
+            // comme une acquisition demandait à l'hôte de trouver un objet là où
+            // l'agent n'a rien perçu : refus `source_not_found` toutes les 30 ticks,
+            // agent immobile, faim à 100 (REV-83, graine 23 dès t≈1 500 : 250
+            // décisions `SeekFood` par tranche, 0 marche, 0 repas). Un point se
+            // parcourt (`Aller`) ; arrivé, l'agent perçoit la pile et la vise comme
+            // un nœud.
+            case DesireKind.SeekFood or DesireKind.SecureFood
+                when vocabulary?.Items.HasFood == true &&
+                     !string.Equals(decision.Target!.Value.TargetType, "node", StringComparison.Ordinal):
+                goto default;
+
             // Nourriture : acquisition par tag. `hint` reste l'opinion de SYNE sur
             // l'emplacement de la source, `hintRadius` borne la recherche autour.
             case DesireKind.SeekFood or DesireKind.SecureFood when vocabulary?.Items.HasFood == true:
