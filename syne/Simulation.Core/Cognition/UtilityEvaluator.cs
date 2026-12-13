@@ -271,6 +271,15 @@ public static class UtilityEvaluator
         ArgumentNullException.ThrowIfNull(actions);
 
         double drive = needs.Drive(kind);
+
+        // Loi du désir (REV-116) : l'utilité d'un besoin satisfait est NULLE — pas
+        // négative, pas constante. Un agent ne peut pas agir pour une soif qu'il n'a
+        // pas. Uniforme : aucun nom de ressource, la même règle pour tout désir.
+        if (drive <= 0.0)
+        {
+            return 0.0;
+        }
+
         double sigmoid = 1.0 / (1.0 + Math.Exp(-0.1 * (drive - 50.0)));
         double urgency = sigmoid * 20.0;
         if (goalAge > 100)

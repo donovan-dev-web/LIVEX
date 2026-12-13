@@ -1059,6 +1059,13 @@ public static class Program
         int decisionsWithTarget = 0;
         int commandsSent = 0;
         int commandsSuppressed = 0;
+        // Où le silence apparaît (REV-116), compté par porte de sortie : une
+        // décision gagnante qui n'émet rien doit être attribuée à une cause.
+        int dropNoCommand = 0;
+        int dropPendingMacro = 0;
+        int dropPendingMove = 0;
+        int dropStanding = 0;
+        int dropDedup = 0;
         // Capacité de portage du pack : la quantité qu'une acquisition cherche à ramener
         // (REV-79). Sans pack lisible, un objet, comme avant.
         int carrySlots = PrismContentMaterials.LoadCarrySlots(cli.PrismContentDir);
@@ -1369,6 +1376,13 @@ public static class Program
                         carrySlots);
                     if (command is null)
                     {
+                        // Loi de l'émission (REV-116) : un désir qui gagne doit se
+                        // traduire par quelque chose. Une décision sans commande ne
+                        // reste pas immobile sur la même cible : la recherche est
+                        // abandonnée, la délibération suivante choisit ailleurs.
+                        // Uniforme : aucun nom de désir ici.
+                        dropNoCommand++;
+                        loop?.Cognition.AbandonSearch(decision.EntityId, "no_command");
                         continue;
                     }
 
@@ -1394,12 +1408,14 @@ public static class Program
 
                     if (command.Kind == "ObtenirObjet" && pendingMacro.ContainsKey(command.AgentId))
                     {
+                        dropPendingMacro++;
                         continue;
                     }
 
                     if (command.Kind == "Aller" && pendingMove.ContainsKey(command.AgentId) &&
                         tick - pendingMove[command.AgentId].IssuedTick < MoveOrderTimeoutTicks)
                     {
+                        dropPendingMove++;
                         continue;
                     }
 
@@ -1415,6 +1431,7 @@ public static class Program
                         TryReadMoveTarget(command.Payload, out int moveX, out int moveY) &&
                         moveX == standing.X && moveY == standing.Y)
                     {
+                        dropStanding++;
                         continue;
                     }
 
@@ -1423,6 +1440,7 @@ public static class Program
                         string.Equals(previous.Payload, payload, StringComparison.Ordinal) &&
                         tick - previous.Tick < PrismCommandRefreshTicks)
                     {
+                        dropDedup++;
                         continue;
                     }
 
@@ -2033,7 +2051,10 @@ public static class Program
                         $"[{kinds}], {commandsSent} commande(s) émise(s), {resourceSites.Count} gisement(s) " +
                         $"dont {resourceSites.DrinkableCount} buvable(s) — " +
                         $"issues PRISM : {outcomes} ; refus durables : {failureMemory.Describe()}, " +
-                        $"{commandsSuppressed} commande(s) non réémise(s).");
+                        $"{commandsSuppressed} commande(s) non réémise(s) ; silence : " +
+                        $"sans_commande={dropNoCommand}, macro_en_vol={dropPendingMacro}, " +
+                        $"marche_en_vol={dropPendingMove}, deja_sur_place={dropStanding}, " +
+                        $"dedoublonnee={dropDedup}.");
                     if (production is not null)
                     {
                         string unsupported = production.UnsupportedGoals.Count == 0
