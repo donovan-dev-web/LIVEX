@@ -1,0 +1,57 @@
+// SPDX-FileCopyrightText: 2026 Donovan Chartrain
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+// Projet : LIVEX (SYNE)
+// Auteur : CHARTRAIN Donovan
+// Rôle : Désir agricole (REV-92) : cultiver une parcelle crue, avec une graine portée.
+
+using Simulation.Core.World;
+
+namespace Simulation.Core.Cognition;
+
+/// <summary>
+/// Agriculture (REV-92) : un désir <b>instrumental</b> — la terre et la graine
+/// sont des connaissances, la culture est une capacité offerte.
+/// </summary>
+/// <remarks>
+/// <para>
+/// <b>Ce que ce fichier ne fait pas.</b> Il n'écrit aucune règle du type « si la
+/// faim dépasse X, planter ». Il rend un candidat quand deux faits sont vrais :
+/// l'agent <b>porte une graine</b> (inventaire observé) et il <b>croit une
+/// parcelle</b> (sol nu ou terre labourée perçu). La faim n'entre pas ici : elle
+/// entre dans l'utilité, comme pour toutes les actions.
+/// </para>
+/// <para>
+/// <b>Pourquoi la graine est exigée.</b> Le monde refuse <c>Cultiver</c> sans
+/// graine en main (<c>item_missing</c>) : proposer une action que le monde
+/// refusera serait une croyance fausse. La graine est donc une précondition de
+/// la capacité, pas une consigne de comportement.
+/// </para>
+/// <para>
+/// <b>Le nom de la graine.</b> Le pack minimal nomme la graine <c>wheat_seed</c>
+/// (objet de contenu). Ce nom est une donnée de contenu, pas une règle : il est
+/// isolé ici, et la question ouverte du rapport est de le lire du pack plutôt
+/// que de le nommer dans le cœur.
+/// </para>
+/// </remarks>
+public static class AgriculturalDesires
+{
+    /// <summary>Objet de contenu semé par la macro <c>Cultiver</c> du pack minimal.</summary>
+    public const string SeedItemKey = "wheat_seed";
+
+    /// <summary>
+    /// Parcelle à cultiver, ou <c>null</c> si la capacité n'est pas disponible :
+    /// pas de graine portée, ou aucune parcelle crue. Aucune autre condition.
+    /// </summary>
+    public static GoalTarget? Evaluate(MindState mind, CognitionKnowledge? knowledge)
+    {
+        ArgumentNullException.ThrowIfNull(mind);
+
+        if (mind.CarriedCount(SeedItemKey) <= 0)
+        {
+            return null;
+        }
+
+        return knowledge?.Parcel;
+    }
+}

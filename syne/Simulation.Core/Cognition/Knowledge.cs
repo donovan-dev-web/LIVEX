@@ -54,7 +54,12 @@ public readonly record struct CognitionKnowledge(
     GoalTarget? Peer,
     GoalTarget? Landmark,
     bool AtFoodSource,
-    bool AtWaterSource)
+    bool AtWaterSource,
+    // Agriculture (REV-92) : la parcelle crue la plus proche et le fait d'y être.
+    // Ajoutés en fin de record avec défaut : aucune construction existante ne
+    // change, et un monde sans parcelle connu donne `null`/`false`.
+    GoalTarget? Parcel = null,
+    bool AtParcel = false)
 {
     /// <summary>Connaissance vide (agent sans aucune observation utile).</summary>
     public static readonly CognitionKnowledge Empty = new(null, null, null, null, false, false);
@@ -67,6 +72,9 @@ public readonly record struct CognitionKnowledge(
 
     public bool KnowsLandmark => Landmark is not null;
 
+    /// <summary>L'agent croit une parcelle cultivable (sol nu ou terre labourée).</summary>
+    public bool KnowsParcel => Parcel is not null;
+
     /// <summary>Cible d'une action : la source pour un besoin physiologique, le pair pour un besoin social.</summary>
     public GoalTarget? TargetFor(DesireKind kind) => kind switch
     {
@@ -75,6 +83,7 @@ public readonly record struct CognitionKnowledge(
         DesireKind.Socialize or DesireKind.Give or DesireKind.Trade => Peer,
         DesireKind.Explore => Landmark,
         DesireKind.Flee => Peer,
+        DesireKind.Cultivate => Parcel,
         _ => null,
     };
 
@@ -94,6 +103,7 @@ public readonly record struct CognitionKnowledge(
         DesireKind.Socialize or DesireKind.Give or DesireKind.Trade => Peer?.Confidence,
         DesireKind.Explore => Landmark?.Confidence,
         DesireKind.Flee => Peer?.Confidence,
+        DesireKind.Cultivate => Parcel?.Confidence,
         _ => null,
     };
 
@@ -160,6 +170,22 @@ public static partial class KnowledgeBuilder
         BlockOf(self.Y) == BlockOf(contactCell.Y);
 
     private static int BlockOf(double worldUnits) => (int)Math.Floor(worldUnits);
+
+    /// <summary>
+    /// État d'une <b>parcelle</b> cultivable (REV-92), sujet
+    /// <c>parcel-&lt;x&gt;-&lt;y&gt;-&lt;z&gt;</c>, valeur « x,y,z,amount ». Le sol
+    /// perçu devient un fait que la cognition peut viser ; il n'est pas un
+    /// gisement (on ne le consomme pas), il n'entre donc pas dans <c>node-</c>.
+    /// </summary>
+    public const string ParcelStatePredicate = "state";
+
+    /// <summary>Libellé canonique d'une parcelle : <c>parcel-&lt;x&gt;-&lt;y&gt;-&lt;z&gt;</c> (bloc de sol).</summary>
+    public static string ParcelLabel(int x, int y, int z) =>
+        string.Concat(
+            "parcel-",
+            x.ToString(CultureInfo.InvariantCulture), "-",
+            y.ToString(CultureInfo.InvariantCulture), "-",
+            z.ToString(CultureInfo.InvariantCulture));
 
     /// <summary>Nom du fait d'Ã©tat d'un gisement (Â« x,y,amount Â»), sujet <c>node-&lt;label&gt;</c>.</summary>
     public const string NodeStatePredicate = "state";

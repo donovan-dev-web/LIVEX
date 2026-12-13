@@ -36,6 +36,11 @@ public static partial class KnowledgeBuilder
         ulong landmarkTick = ulong.MaxValue;
         GoalTarget? peer = null;
         double peerDistance = double.MaxValue;
+        // Agriculture (REV-92) : la parcelle crue la plus proche. Une parcelle
+        // n'est pas un gisement : le sol ne se consomme pas, il se travaille.
+        GoalTarget? parcel = null;
+        double parcelDistance = double.MaxValue;
+        bool atParcel = false;
         bool atFood = false;
         bool atWater = false;
 
@@ -91,6 +96,29 @@ public static partial class KnowledgeBuilder
                     landmarkTick = belief.UpdatedTick;
                 }
             }
+            else if (string.Equals(fact.Predicate, ParcelStatePredicate, StringComparison.Ordinal) &&
+                     fact.Subject.StartsWith("parcel-", StringComparison.Ordinal))
+            {
+                if (!TryParseParcelState(fact.Value, out Position position, out double _))
+                {
+                    continue;
+                }
+
+                string label = fact.Subject;
+                double distance = self.DistanceTo(position);
+                if (distance < parcelDistance)
+                {
+                    parcel = new GoalTarget(
+                        "parcel",
+                        Fnv1a64.HashUtf8(label),
+                        label,
+                        position,
+                        belief.UpdatedTick,
+                        belief.Confidence);
+                    parcelDistance = distance;
+                    atParcel = IsAtContact(self, position);
+                }
+            }
             else if (string.Equals(fact.Predicate, EntityPositionPredicate, StringComparison.Ordinal) &&
                      fact.Subject.StartsWith("entity-", StringComparison.Ordinal))
             {
@@ -131,9 +159,33 @@ public static partial class KnowledgeBuilder
             atFood = true;
         }
 
-        return new CognitionKnowledge(food, water, peer, landmark, atFood, atWater);
+        return new CognitionKnowledge(food, water, peer, landmark, atFood, atWater, parcel, atParcel);
     }
 
+
+    /// <summary>
+    /// État d'une parcelle (« x,y,z,amount ») : le sol perçu, repéré par sa case.
+    /// </summary>
+    private static bool TryParseParcelState(string value, out Position position, out double amount)
+    {
+        position = default;
+        amount = 0.0;
+        string[] parts = value.Split(',');
+        if (parts.Length < 3 ||
+            !double.TryParse(parts[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double x) ||
+            !double.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out double y))
+        {
+            return false;
+        }
+
+        if (parts.Length >= 4)
+        {
+            double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out amount);
+        }
+
+        position = new Position(x, y);
+        return true;
+    }
 
     /// <summary>
     /// Repli mÃ©moire : les observations de gisements encore assez saillantes

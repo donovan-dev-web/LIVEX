@@ -53,6 +53,9 @@ public sealed class BodyNeeds
         Simulation.Core.Cognition.DesireKind.Flee => (1.0 - Safety) * 100.0,
         Simulation.Core.Cognition.DesireKind.Socialize => Social * 100.0,
         Simulation.Core.Cognition.DesireKind.Explore => Curiosity * 100.0,
+        // Agriculture (REV-92) : cultiver vise la nourriture — le même besoin que
+        // chercher une pile. Aucune autre pulsion n'est inventée.
+        Simulation.Core.Cognition.DesireKind.Cultivate => Hunger,
         _ => 0.0,
     };
 
@@ -75,6 +78,7 @@ public sealed class BodyNeeds
         Simulation.Core.Cognition.DesireKind.Flee => Safety <= SafetyThreshold,
         Simulation.Core.Cognition.DesireKind.Socialize => Social >= SocialThreshold,
         Simulation.Core.Cognition.DesireKind.Explore => Curiosity >= CuriosityThreshold,
+        Simulation.Core.Cognition.DesireKind.Cultivate => Hunger >= HungerThreshold,
         _ => false,
     };
 
@@ -94,7 +98,10 @@ public sealed class BodyNeeds
             Simulation.Core.Cognition.DesireKind.Rest => Fatigue >= settings.FatigueTriggerThreshold,
             Simulation.Core.Cognition.DesireKind.Flee => Safety <= SafetyThreshold,
             Simulation.Core.Cognition.DesireKind.Socialize => Social >= SocialThreshold,
-            Simulation.Core.Cognition.DesireKind.Explore => Curiosity >= CuriosityThreshold,
+                        Simulation.Core.Cognition.DesireKind.Explore =>
+                Curiosity >= CuriosityThreshold,
+            Simulation.Core.Cognition.DesireKind.Cultivate =>
+                Hunger >= settings.HungerTriggerThreshold,
             _ => false,
         };
     }

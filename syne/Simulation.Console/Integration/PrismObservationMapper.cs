@@ -3,6 +3,7 @@
 
 using System.Text.Json;
 using Prism.Contracts;
+using Simulation.Core.Cognition;
 using Simulation.Core.Perception;
 using Simulation.Core.World;
 
@@ -31,7 +32,8 @@ public static class PrismObservationMapper
     public static IReadOnlyList<Observation> ToObservations(
         ObservationEnvelope envelope,
         PrismResourceSites? resourceSites = null,
-        PrismItemCatalog? itemCatalog = null)
+        PrismItemCatalog? itemCatalog = null,
+        IReadOnlySet<ushort>? tillableMaterials = null)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         return ToObservations(
@@ -42,7 +44,8 @@ public static class PrismObservationMapper
                 envelope.Changes,
                 envelope.Self),
             resourceSites,
-            itemCatalog);
+            itemCatalog,
+            tillableMaterials);
     }
 
     /// <summary>
@@ -55,7 +58,8 @@ public static class PrismObservationMapper
     public static IReadOnlyList<Observation> ToObservations(
         PrismAgentObservation observation,
         PrismResourceSites? resourceSites = null,
-        PrismItemCatalog? itemCatalog = null)
+        PrismItemCatalog? itemCatalog = null,
+        IReadOnlySet<ushort>? tillableMaterials = null)
     {
         ArgumentNullException.ThrowIfNull(observation);
 
@@ -82,7 +86,7 @@ public static class PrismObservationMapper
                 continue;
             }
 
-            var mapped = MapEntry(entry, observation.Tick, itemCatalog);
+            var mapped = MapEntry(entry, observation.Tick, itemCatalog, tillableMaterials);
             if (mapped is not null)
             {
                 result.Add(mapped);
@@ -397,7 +401,56 @@ public static class PrismObservationMapper
         return kind.Length > 0;
     }
 
-    private static Observation? MapEntry(JsonElement entry, long tick, PrismItemCatalog? itemCatalog)
+    /// <summary>
+    /// Un bloc perçu : obstacle par défaut ; <b>parcelle</b> (REV-92) quand son
+    /// matériau est labourrable selon le pack de contenu. Le sol est une capacité
+    /// (on peut y semer), pas un mur : la même observation porte alors les deux
+    /// faits, et la décision reste libre de s'en servir ou non.
+    /// </summary>
+    private static Observation MapBlock(
+        JsonElement entry,
+        int x,
+        int y,
+        long tick,
+        ulong entityId,
+        IReadOnlySet<ushort>? tillableMaterials)
+    {
+        int z = ReadInt(entry, "z");
+        ushort materialId = (ushort)ReadInt(entry, "materialId");
+        if (tillableMaterials is { Count: > 0 } tillable && tillable.Contains(materialId))
+        {
+            return new Observation(
+                entityId == 0 ? DeterministicId($"block:{x}:{y}") : entityId,
+                "parcel",
+                new Position(x, y),
+                1.0,
+                (ulong)tick,
+                new Dictionary<string, string>(StringComparer.Ordinal)
+                {
+                    ["label"] = KnowledgeBuilder.ParcelLabel(x, y, z),
+                    ["z"] = z.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                    ["amount"] = "1",
+                });
+        }
+
+        return new Observation(
+            entityId == 0 ? DeterministicId($"block:{x}:{y}") : entityId,
+            "obstacle",
+            new Position(x, y),
+            1.0,
+            (ulong)tick,
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["z"] = z.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["materialId"] = materialId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            });
+    }
+
+    private static Observation? MapEntry(
+        JsonElement entry,
+        long tick,
+        PrismItemCatalog? itemCatalog,
+        IReadOnlySet<ushort>? tillableMaterials = null)
     {
         if (!TryReadEntryKind(entry, out string kind))
         {
@@ -417,17 +470,7 @@ public static class PrismObservationMapper
 
         return kind switch
         {
-            "Block" => new Observation(
-                entityId == 0 ? DeterministicId($"block:{x}:{y}") : entityId,
-                "obstacle",
-                position,
-                1.0,
-                (ulong)tick,
-                new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["z"] = ReadInt(entry, "z").ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    ["materialId"] = ReadInt(entry, "materialId").ToString(System.Globalization.CultureInfo.InvariantCulture),
-                }),
+            "Block" => MapBlock(entry, x, y, tick, entityId, tillableMaterials),
             // Objet au sol **comestible** (étape 3b) : il devient une cible de
             // nourriture nommée (`resource-food-<id>`), la seule forme que la
             // cognition sait reconnaître (`Knowledge.KindFromLabel`). Sans

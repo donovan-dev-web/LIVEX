@@ -63,6 +63,35 @@ public sealed class PrismDecisionCommandMapperTests
     }
 
     [Fact]
+    public void Map_CultivateSendsTheParcelCellAboveThePerceivedSoil()
+    {
+        // REV-92 : la cible porte le libellé de la parcelle (bloc de sol perçu) ;
+        // le contrat PRISM attend la case d'air AU-DESSUS du sol (surfaceZ + 1).
+        var target = new GoalTarget(
+            "parcel", 42UL, "parcel-5-6-52", new Position(5.5, 6.5), 7, 1.0);
+        var decision = new DecisionRecord(
+            Tick: 7,
+            EntityId: 9,
+            Deliberated: true,
+            Interrupted: false,
+            Chosen: DesireKind.Cultivate,
+            Utility: 0.5,
+            Scores: [],
+            State: DecisionState.New,
+            Missing: false,
+            Target: target);
+
+        IReadOnlyList<CommandEnvelope> commands = PrismDecisionCommandMapper.Map(7, [decision], Map);
+
+        CommandEnvelope command = Assert.Single(commands);
+        Assert.Equal("Cultiver", command.Kind);
+        Assert.True(CommandPayloadValidator.TryValidate(command.Kind, command.Payload, out string? detail), detail);
+        Assert.Equal(5, command.Payload.GetProperty("parcel").GetProperty("x").GetInt32());
+        Assert.Equal(6, command.Payload.GetProperty("parcel").GetProperty("y").GetInt32());
+        Assert.Equal(53, command.Payload.GetProperty("parcel").GetProperty("z").GetInt32());
+    }
+
+    [Fact]
     public void Map_DrinkTargetsTheSourceBlockResolvedByTheCaller()
     {
         // La cible cognitive est la case d'approche ; le bloc buvable est à côté.

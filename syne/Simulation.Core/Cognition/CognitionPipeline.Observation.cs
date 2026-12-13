@@ -298,6 +298,23 @@ public sealed partial class CognitionPipeline
             Fact shelter = new($"structure-{label}", KnowledgeBuilder.StructureShelterPredicate, bonus);
             mind.Beliefs.ApplyObservation(shelter, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
         }
+        else if (observation.EntityType == "parcel")
+        {
+            // Agriculture (REV-92) : le sol perçu devient un fait nommé
+            // `parcel-<x>-<y>-<z>` — la même loi que le gisement, un autre sujet.
+            // Ce n'est pas une cible de consommation : la conversion en désir relève
+            // de la décision, pas de l'écriture du fait.
+            string label = observation.Attributes.TryGetValue("label", out string? parcelLabel) && parcelLabel.Length > 0
+                ? parcelLabel
+                : $"parcel-{observation.Position.X}-{observation.Position.Y}-0";
+            string amount = observation.Attributes.TryGetValue("amount", out string? parcelAmount) ? parcelAmount : "1";
+            Fact state = new(
+                label,
+                KnowledgeBuilder.ParcelStatePredicate,
+                string.Concat(CanonicalPosition(observation.Position), ",", amount));
+            storeInMemory = !(mind.Beliefs.TryGet(state, out Belief? knownParcel) && !knownParcel.IsExpired(currentTick));
+            mind.Beliefs.ApplyObservation(state, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
+        }
         else if (observation.EntityType == "obstacle")
         {
             // Le rayon n'est pas toujours fourni (une observation PRISM décrit un

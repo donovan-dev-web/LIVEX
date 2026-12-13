@@ -1,3 +1,15 @@
+### Added — **l'agriculture entre dans SYNE : désir `Cultivate` et commande `Cultiver` (REV-92, 13 décembre 2026)** — engineVersion 0.30.0
+
+- Le monde savait tout faire (sol labourrable, blé à quatre stades, récolte mangeable, macro `Cultiver`) ;
+  la cognition ne demandait jamais rien. Un désir **instrumental** `Cultivate` est ajouté : il naît de
+  deux faits, **une graine portée** (`wheat_seed`, inventaire observé) et **une parcelle crue** (sol
+  labourrable perçu, publié par `PrismObservationMapper` comme fait `parcel-<x>-<y>-<z>`), et il est
+  évalué par la formule d'utilité comme les autres — bénéfice de faim, coût de déplacement, risque de
+  flétrissement. Aucune règle « si faim > X alors planter » : la faim est un besoin, la terre et la
+  graine sont des connaissances. Le pont traduit la cible en `Cultiver{ parcel }` ; l'hôte laboure, sème,
+  attend et récolte, et choisit la graine portée. Mesure et rapport :
+  `docs/reviews/REV-92-AGRICULTURE-SYNE-2026-12-13.md`. PRISM inchangé.
+
 ### Fixed — **une cible de recherche hors composante devient une marche vers la case la plus proche (REV-86, 13 décembre 2026)** — engineVersion 0.29.0
 
 - Le pont ne change pas : l'agent évalue, pèse et choisit comme avant. C'est l'hôte qui honore un

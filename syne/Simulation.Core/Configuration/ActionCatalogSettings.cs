@@ -45,5 +45,9 @@ public sealed class ActionCatalogSettings
         // jamais générée) — la décomposition et l'exécution appartiennent au
         // planificateur de production et à l'hôte.
         ["produce"] = new ActionEntrySettings(),
+        // Agriculture (REV-92) : cultiver une parcelle crue. Mouvement jusqu'à la
+        // parcelle puis macro-action de l'hôte (`Cultiver`) : le cœur ne simule
+        // aucun effet de besoin — la récolte devient un objet mangeable du monde.
+        ["cultivate"] = new ActionEntrySettings { Movement = true },
     };
 }

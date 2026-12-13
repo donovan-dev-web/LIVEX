@@ -1494,6 +1494,10 @@ public static class Program
             },
             resourceSites: resourceSites,
             itemCatalog: itemCatalog,
+            // Agriculture (REV-92) : les matériaux labourables du pack, pour que le
+            // sol perçu devienne une parcelle croyable. Vide sans contenu : aucun
+            // fait de parcelle, aucune capacité agricole — dégradation explicite.
+            tillableMaterials: PrismContentMaterials.LoadTillable(cli.PrismContentDir),
             onTickResult: result =>
             {
                 // Issues de commandes publiées par PRISM : une commande refusée

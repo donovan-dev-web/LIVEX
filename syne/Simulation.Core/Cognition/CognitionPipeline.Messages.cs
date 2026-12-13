@@ -267,6 +267,18 @@ public sealed partial class CognitionPipeline
                     }
                 }
 
+                // Agriculture (REV-92) : une capacité offerte, jamais prescrite.
+                // Le candidat n'existe que si l'agent porte une graine et croit une
+                // parcelle ; la faim, le coût et le risque passent par la formule
+                // d'utilité comme pour les autres. Aucun seuil n'est écrit ici.
+                if (!candidates.Any(goal => goal.Kind == DesireKind.Cultivate)
+                    && AgriculturalDesires.Evaluate(mind, current) is { } farm)
+                {
+                    candidates.Add(new Goal(DesireKind.Cultivate, currentTick, farm));
+                    (benefitOverrides ??= new Dictionary<DesireKind, double>(2))[DesireKind.Cultivate] =
+                        UtilityEvaluator.BenefitOf(DesireKind.Cultivate, mind.Needs, actions);
+                }
+
                 void AddInstrumental(InstrumentalDesire desire)
                 {
                     if (candidates.Any(goal => goal.Kind == desire.Kind))

@@ -149,6 +149,85 @@ public static class PrismContentMaterials
     }
 
     /// <summary>
+    /// Matériaux <b>labourables</b> du pack (REV-92) : ceux que le contenu déclare
+    /// <c>"tillable": true</c> (le pack minimal : la terre). C'est la seule table
+    /// qui dise qu'un bloc perçu peut devenir une parcelle ; sans elle, SYNE ne
+    /// pourrait que deviner. Vide si le pack est absent ou illisible.
+    /// </summary>
+    public static IReadOnlySet<ushort> LoadTillable(string? contentDirectory)
+    {
+        var none = new HashSet<ushort>();
+        if (string.IsNullOrWhiteSpace(contentDirectory))
+        {
+            return none;
+        }
+
+        string materialsDirectory = Path.Combine(contentDirectory, "materials");
+        if (!Directory.Exists(materialsDirectory))
+        {
+            return none;
+        }
+
+        var ids = new List<string>();
+        var tillable = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string file in Directory.EnumerateFiles(materialsDirectory, "*.json").OrderBy(path => path, StringComparer.Ordinal))
+        {
+            JsonDocument document;
+            try
+            {
+                document = JsonDocument.Parse(File.ReadAllText(file));
+            }
+            catch (Exception exception) when (exception is JsonException or IOException)
+            {
+                return none;
+            }
+
+            using (document)
+            {
+                if (document.RootElement.ValueKind != JsonValueKind.Array)
+                {
+                    continue;
+                }
+
+                foreach (JsonElement material in document.RootElement.EnumerateArray())
+                {
+                    if (material.ValueKind != JsonValueKind.Object ||
+                        !material.TryGetProperty("id", out JsonElement idElement) ||
+                        idElement.ValueKind != JsonValueKind.String)
+                    {
+                        continue;
+                    }
+
+                    string id = idElement.GetString()!;
+                    ids.Add(id);
+                    if (material.TryGetProperty("tillable", out JsonElement flag) &&
+                        flag.ValueKind == JsonValueKind.True)
+                    {
+                        tillable.Add(id);
+                    }
+                }
+            }
+        }
+
+        if (ids.Count == 0 || ids.Count > ushort.MaxValue + 1)
+        {
+            return none;
+        }
+
+        ids.Sort(StringComparer.Ordinal);
+        var result = new HashSet<ushort>();
+        for (int index = 0; index < ids.Count; index++)
+        {
+            if (tillable.Contains(ids[index]))
+            {
+                result.Add((ushort)index);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// Bit du tag <c>drinkable</c> dans le masque de région de PRISM (REV-79), lu dans
     /// <c>tags.json</c>.
     /// </summary>

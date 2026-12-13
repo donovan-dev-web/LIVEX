@@ -134,6 +134,9 @@ public static class PrismDecisionCommandMapper
             DesireKind.SeekFood or DesireKind.SeekWater or DesireKind.Explore or
                 DesireKind.Socialize or DesireKind.Flee or DesireKind.SecureFood => decision.Target is not null,
             DesireKind.Drink => decision.Target is not null,
+            // Agriculture (REV-92) : la cible porte le libellé de la parcelle
+            // (`parcel-<x>-<y>-<z>`) ; sans lui, aucune coordonnée à viser.
+            DesireKind.Cultivate => decision.Target is { TargetType: "parcel" },
             _ => false,
         };
     }
@@ -204,6 +207,39 @@ public static class PrismDecisionCommandMapper
         JsonElement payload;
         switch (decision.Chosen)
         {
+            // Agriculture (REV-92) : `Cultiver` est une macro-action du monde —
+            // labourer (si le sol est labourrable), semer, attendre la maturité,
+            // récolter. SYNE ne scripte aucune étape : il nomme une parcelle et
+            // laisse le monde faire son travail. La graine n'est pas nommée :
+            // l'hôte choisit celle que l'agent porte (`TryResolveSeed`), et le
+            // désir n'existe déjà qu'avec une graine en main.
+            case DesireKind.Cultivate when decision.Target is { TargetType: "parcel" } parcel:
+            {
+                // Le niveau du sol vient du libellé (`parcel-<x>-<y>-<z>`) : la
+                // Position de SYNE est en 2D, `mapPosition` ne peut pas le donner.
+                PrismBlockPosition support = mapPosition(parcel.Position);
+                int supportZ = support.Z;
+                string[] parts = parcel.Label.Split('-');
+                if (parts.Length >= 4 &&
+                    int.TryParse(parts[^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedZ) &&
+                    int.TryParse(parts[^2], NumberStyles.Integer, CultureInfo.InvariantCulture, out _) &&
+                    int.TryParse(parts[^3], NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+                {
+                    supportZ = parsedZ;
+                }
+
+                kind = "Cultiver";
+                payload = JsonSerializer.SerializeToElement(
+                    new
+                    {
+                        // La parcelle est la case d'air **au-dessus** du sol perçu
+                        // (`parcel.Z == surfaceZ + 1`, contrat PRISM).
+                        parcel = new { x = support.X, y = support.Y, z = supportZ + 1 },
+                    },
+                    ProtocolJson.Options);
+                break;
+            }
+
             // Manger : consommer un objet **porté** (l'identifiant vient du
             // catalogue de contenu et de l'inventaire observé, jamais d'une
             // supposition sur le pack).

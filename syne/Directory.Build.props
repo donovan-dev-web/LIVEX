@@ -14,7 +14,7 @@
       d'assemblage EngineVersion ci-dessous : ne jamais réécrire le numéro
       dans un fichier .cs.
     -->
-    <Version>0.29.2</Version>
+    <Version>0.30.0</Version>
   </PropertyGroup>
 
   <ItemGroup>

@@ -84,7 +84,13 @@ demandable après la fenêtre. La mesure ne montre aucune perte d'action aboutie
 (86 avant comme après) : ce sont des répétitions qui disparaissent, pas du
 comportement.
 
-Restent à câbler : `FabriquerMacro`/`Cultiver` (chaînes de production),
+`Cultiver` est câblé depuis REV-92 (13 décembre 2026) : le désir `Cultivate` de
+SYNE le produit quand l'agent porte une graine et croit une parcelle, et le pont
+traduit la cible en `Cultiver{ parcel }`. L'hôte choisit la graine portée
+(`TryResolveSeed`), SYNE ne la nomme pas.
+
+Restent à câbler : `FabriquerMacro` (chaîne de fabrication ; SYNE décompose les
+recettes et émet `Fabriquer`/`ObtenirObjet` étape par étape),
 `DemarrerChantier`/`Contribuer` (chantiers), `Transferer` (dons/échanges). Aucune
 décision SYNE ne les produit aujourd'hui — ce sont les désirs correspondants qui
 manquent, pas le vocabulaire PRISM.

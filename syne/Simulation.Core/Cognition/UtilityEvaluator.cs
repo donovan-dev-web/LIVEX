@@ -175,6 +175,10 @@ public static class UtilityEvaluator
             // manque de réserve — l'appelant (pipeline) le fournit en
             // `benefitOverride` (`InstrumentalDesires.MaxBenefit × manque`).
             DesireKind.SecureFood => 0.0,
+            // Agriculture (REV-92) : la culture vise à manger — même loi de
+            // bénéfice que chercher une pile (faim réelle), modulée par son
+            // coût et son risque. Rien n'est prescrit : c'est un candidat.
+            DesireKind.Cultivate => Math.Min(needs.Hunger, 100.0) * 0.6,
             _ => 0.0,
         };
     }
@@ -190,6 +194,8 @@ public static class UtilityEvaluator
             // Sécurité alimentaire (SYNE-222) : c'est un déplacement vers la source
             // connue, donc le coût de mouvement — comme SeekFood.
             DesireKind.SecureFood => actions.MoveEnergyCost,
+            // Aller à la parcelle et y travailler : même coût de déplacement.
+            DesireKind.Cultivate => actions.MoveEnergyCost,
             DesireKind.Eat => actions.Catalog.Entries["eat"].EnergyCost ?? actions.MoveEnergyCost,
             DesireKind.Drink => actions.Catalog.Entries["drink"].EnergyCost ?? actions.MoveEnergyCost,
             DesireKind.Take => actions.Catalog.Entries["take"].EnergyCost ?? actions.MoveEnergyCost,
@@ -208,6 +214,9 @@ public static class UtilityEvaluator
         DesireKind.Explore => 0.25,
         DesireKind.SeekFood or DesireKind.SeekWater => 0.15,
         DesireKind.SecureFood => 0.15,
+        // Une culture peut flétrir avant la récolte (règle de croissance du
+        // monde) : le risque est réel, pas décoratif.
+        DesireKind.Cultivate => 0.20,
         DesireKind.Give or DesireKind.Trade => 0.15,
         DesireKind.Socialize => 0.10,
         DesireKind.Eat or DesireKind.Drink => 0.10,
@@ -229,6 +238,8 @@ public static class UtilityEvaluator
             DesireKind.Take => 0.5 + factors.Greed,
             // Constituer une réserve avant la faim : même ressort que Take (avarice).
             DesireKind.SecureFood => 0.5 + factors.Greed,
+            // Cultiver nourrit : même ressort que chercher à manger (avarice).
+            DesireKind.Cultivate => 0.5 + factors.Greed,
             DesireKind.Explore => 0.5 + factors.Curiosity,
             DesireKind.Socialize => 0.5 + factors.Sociability,
             DesireKind.Give => 0.5 + factors.Sociability,

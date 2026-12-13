@@ -74,6 +74,19 @@ public enum DesireKind
     /// recettes et de l'inventaire observé.
     /// </summary>
     Produce = 15,
+
+    /// <summary>
+    /// Agriculture (REV-92, désir <b>instrumental</b>) : cultiver une parcelle
+    /// connue — sol labouré, graine semée, culture mûre, récolte. N'est jamais
+    /// généré par <see cref="DesireFactory"/> : il vient de
+    /// <see cref="AgriculturalDesires"/> quand l'agent <b>porte une graine</b> et
+    /// <b>croit une parcelle</b>. Comme tout désir, il naît du besoin (faim
+    /// ressentie) et il est évalué par la formule d'utilité : l'agent peut
+    /// préférer chercher une pile, échanger, ou attendre. Aucune condition
+    /// « si faim &gt; X alors planter » n'est écrite : la faim est un besoin, la
+    /// terre et la graine sont des connaissances, et la culture est une capacité.
+    /// </summary>
+    Cultivate = 16,
 }
 
 /// <summary>
@@ -146,7 +159,7 @@ public static class DesireFactory
                 or DesireKind.Eat or DesireKind.Drink
                 or DesireKind.Take or DesireKind.Give or DesireKind.Trade
                 or DesireKind.Attack or DesireKind.Defend
-                or DesireKind.SecureFood or DesireKind.Produce)
+                or DesireKind.SecureFood or DesireKind.Produce or DesireKind.Cultivate)
             {
                 continue;
             }
