@@ -294,7 +294,30 @@ public sealed partial class CognitionPipeline
                     AgriProbe.EmitArbitration(currentTick, entity.Id.Value, probedFarm.Confidence);
                 }
 
-                if (!candidates.Any(goal => goal.Kind == DesireKind.Cultivate) &&
+                // REV-105 : le labour <b>planifie son outil</b>. Si la cible est une
+                // parcelle et que l'agent ne porte pas la houe, `Cultiver` n'est pas
+                // proposé (le monde le refuserait en `tool_missing`) : l'agent
+                // poursuit la houe comme but de production, et le plan est dérivé du
+                // graphe de recettes. Rien n'est donné, aucune recette n'est ajoutée.
+                bool farmNeedsTool = farmCandidate is { } farmTarget &&
+                    !string.Equals(farmTarget.TargetType, "seed", StringComparison.Ordinal) &&
+                    !AgriculturalDesires.CarriesTool(mind);
+
+                if (farmNeedsTool && _production is { } toolProduction)
+                {
+                    mind.ProductionGoal = AgriculturalDesires.ToolItemKey;
+                    if (!candidates.Any(goal => goal.Kind == DesireKind.Produce))
+                    {
+                        candidates.Add(new Goal(
+                            DesireKind.Produce,
+                            currentTick,
+                            ProductionDesires.Target(AgriculturalDesires.ToolItemKey, entity.Position)));
+                        (benefitOverrides ??= new Dictionary<DesireKind, double>(2))[DesireKind.Produce] =
+                            toolProduction.Benefit;
+                    }
+                }
+                else if (!farmNeedsTool &&
+                    !candidates.Any(goal => goal.Kind == DesireKind.Cultivate) &&
                     farmCandidate is { } farm)
                 {
                     candidates.Add(new Goal(DesireKind.Cultivate, currentTick, farm));

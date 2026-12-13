@@ -40,6 +40,21 @@ public static class AgriculturalDesires
     public const string SeedItemKey = "wheat_seed";
 
     /// <summary>
+    /// Outil que la macro <c>Cultiver</c> exige pour labourer (REV-105). Cet objet
+    /// n'est <b>jamais donné</b> : il est un but de production, dérivé du graphe de
+    /// recettes (<c>craft_workbench</c> → <c>make_handle</c> + <c>make_stone_head</c> →
+    /// <c>craft_stone_hoe</c>). Le nom est une donnée de contenu, isolée ici.
+    /// </summary>
+    public const string ToolItemKey = "stone_hoe";
+
+    /// <summary>Vrai si l'agent porte l'outil de labour (inventaire observé).</summary>
+    public static bool CarriesTool(MindState mind)
+    {
+        ArgumentNullException.ThrowIfNull(mind);
+        return mind.CarriedCount(ToolItemKey) > 0;
+    }
+
+    /// <summary>
     /// Prochaine étape de l'intention agricole, ou <c>null</c> si la capacité
     /// n'est pas disponible : aucune parcelle crue, et aucune graine ni source de
     /// graine crue. Aucune autre condition.
