@@ -67,7 +67,7 @@
 | 18 | `docs/echos/METRICS_SPEC.md`, `docs/echos/EMERGENCE_INDICATORS.md`, `docs/echos/DYNAMIC_VIABILITY_INDEX.md` | 12 décembre 2026 | relu |
 | 18 | `docs/echos/METRICS_DICTIONARY.md` | 12 décembre 2026 | relu |
 | 19 | `docs/launcher/INTEGRATION_CONTRACT.md` | 12 décembre 2026 | cité |
-| 20 | `docs/launcher/PACKAGE_FORMAT.md` | 7 octobre 2026 | relu |
+| 20 | `docs/launcher/PACKAGE_FORMAT.md` | 12 décembre 2026 | relu |
 | 21 | `docs/installer/SPECIFICATION.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
 ## I.5 Chapitres 22 à 28
 
@@ -77,7 +77,6 @@
 | 22 | `docs/prism/API_CONTRACTS.md`, `docs/prism/ISSUES.md`, `docs/prism/RESPONSIBILITIES.md` | 12 décembre 2026 | relu |
 | 23 | `docs/prism/DETERMINISM.md`, `docs/syne/DETERMINISM.md` | 12 décembre 2026 | relu |
 | 24 | `docs/governance/realignment/EXPERIMENTAL-VALIDATION-2026-10.md` | 12 décembre 2026 | relu |
-| 24 | `docs/governance/LIVEX-PERFORMANCE-2026-10.md` | 19 octobre 2026 | cité |
 | 25 | `docs/experiments/EXECUTER-UN-PROTOCOLE.md` | 12 décembre 2026 | relu |
 | 25 | `docs/governance/PORTES-G0-G8.md` | 12 décembre 2026 | relu |
 | 26 | `docs/echos/METRICS_DICTIONARY.md`, `docs/LIRE-UNE-MESURE.md` | 12 décembre 2026 | relu |

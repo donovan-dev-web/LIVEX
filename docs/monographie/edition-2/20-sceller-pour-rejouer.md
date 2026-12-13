@@ -10,7 +10,7 @@ Deux niveaux d'exécution organisent le travail.
 
 Une **campagne** est un ensemble paramétré de runs, destiné à produire une analyse agrégée. C'est l'unité de partage et d'archivage. Un **run** est une exécution élémentaire, reproductible et autonome. C'est l'unité d'échec et de reprise.
 
-Une campagne est entièrement décrite par un objet de définition, écrit dans le paquet au moment de sa création. Cet objet porte un identifiant, un titre, un profil d'exécution, la configuration du moteur, référencée ou incluse, le nombre de runs, l'horizon de ticks, la stratégie de dérivation des graines, la graine de base, la politique d'échec et une note libre.
+Une campagne est décrite par une définition écrite dans le paquet à sa création : un profil d'exécution, la configuration du moteur, le nombre de runs, l'horizon de ticks et la graine de base.
 
 Je ne recopie pas la table des champs : elle vit dans le format, et l'annexe I en donne l'adresse. Ce qui compte ici est sa nature déclarative. La définition ne dit pas comment la campagne s'exécute, elle dit ce qu'elle est, et c'est ce qui permet à une reprise de vérifier qu'elle reprend bien le même objet. Une campagne interrompue puis reprise garde sa définition, et un run isolé reste reproductible sans la campagne entière.
 
@@ -112,7 +112,7 @@ Le format intègre des contre-mesures : refus des chemins de traversée, plafon
 
 L'absence de secret mérite une phrase. Un paquet d'archive est destiné à être partagé : il ne doit contenir aucun jeton, aucune clé, aucun mot de passe. Un format d'archive partageable doit être sûr à partager par construction, non par précaution ajoutée après coup.
 
-Des limites sont déclarées, et je les cite avec leur date : 65 535 runs par paquet, une taille d'entrée plafonnée à seize gibioctets depuis le 7 octobre 2026, un ratio de décompression plafonné à cent pour un (annexe I, relevé du 7 octobre 2026). Ces plafonds sont des garde-fous, non des optimums.
+Des limites sont déclarées, et je les cite avec leur date : 65 535 runs par paquet, une taille d'entrée plafonnée à seize gibioctets depuis le 7 octobre 2026, un ratio de décompression plafonné à cent pour un (annexe I, relevé du 30 septembre 2026, mis à jour le 7 octobre 2026). Ces plafonds sont des garde-fous, non des optimums.
 
 Deux sujets restent ouverts, et je ne les comble pas : le chiffrement et la signature du paquet. Aucun des deux n'est prévu dans cette version. Un paquet destiné au partage devrait sans doute être signé, mais la signature suppose une autorité de certification définie, et cette décision n'est pas prise.
 

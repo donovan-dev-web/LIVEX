@@ -47,7 +47,7 @@ Le Launcher n'est pas un bouton de démarrage. Il organise aussi le travail en n
 | Composant | V1 | V2 à la date de cette édition | Frontière à préserver |
 | :-- | :-- | :-- | :-- |
 | SYNE | monde et cognition | cognition couplée ; le monde a été extrait | ne pas présenter les anciennes tables SYNE comme l'état physique |
-| PRISM | représentation du monde simulé | monde .NET autoritaire, rendu facultatif | le viewer ne fait pas avancer le monde |
+| PRISM | Représentation du monde simulé | monde .NET autoritaire, rendu facultatif | le viewer ne fait pas avancer le monde |
 | ECHOS | ingestion et analyse des flux SYNE | ingestion PRISM branchée, analyse par run | une métrique n'est pas une preuve |
 | Launcher | orchestration et archivage V1 | session V2 pilotée | un manifeste n'est pas une intégration |
 

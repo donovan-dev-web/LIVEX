@@ -62,7 +62,7 @@ Ces technologies sont des instruments, jamais des arguments d'autorité.
 | :-- | :-- |
 | SYNE | .NET (C#), xUnit |
 | ECHOS | Python, FastAPI, NumPy, Pandas, SciPy, NetworkX, SQLite, Parquet (PyArrow), pytest |
-| PRISM | .NET (C#), Silk.NET, xUnit |
+| PRISM | Unreal Engine, plugin C++ |
 | Launcher | .NET, Avalonia |
 | syne-mock | Node.js |
 | Installateur | spécification seule, technologies à trancher |
