@@ -27,7 +27,7 @@ public sealed partial class CognitionPipeline
     /// cible reste cru ; sinon l'objectif est ré-ancré sur la cible dérivée de la
     /// connaissance — ou sans cible si l'agent ne sait rien (B-01/B-02).
     /// </summary>
-    private Goal BuildGoal(
+    private Goal? BuildGoal(
         DesireKind kind,
         MindState mind,
         CognitionKnowledge? knowledge,
@@ -36,6 +36,17 @@ public sealed partial class CognitionPipeline
         World.Position self,
         ulong entityId)
     {
+        // Agriculture (REV-97) : le but repasse par **la même évaluation** que sa
+        // création. Sans cela, un but agricole survivait au tick où la graine
+        // n'était plus portée : 2 153 décisions pour zéro action (mesuré). La
+        // précondition tombée, l'intention tombe ; si elle revient, le désir
+        // renaît à la délibération suivante — aucun état « déjà refusé ».
+        if (kind == DesireKind.Cultivate && knowledgeFresh)
+        {
+            return AgriculturalDesires.Evaluate(mind, knowledge) is { } farm
+                ? new Goal(kind, currentTick, farm)
+                : null;
+        }
         // Holdover sans connaissance rafraîchie : l'intention est conservée
         // <b>telle quelle</b>, cible comprise — on ne « perd » pas une destination
         // simplement parce qu'on n'a pas relu le monde ce tick.
