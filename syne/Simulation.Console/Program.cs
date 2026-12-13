@@ -1459,6 +1459,14 @@ public static class Program
                                 StringComparison.Ordinal))
                         {
                             honoredInFlight++;
+                            DecisionProbe.Record(
+                                tick,
+                                command.AgentId,
+                                decision.Chosen.ToString(),
+                                decision.Target?.Label,
+                                decision.Target?.TargetType,
+                                "honoree_en_vol",
+                                null);
                             continue;
                         }
 
@@ -1478,6 +1486,14 @@ public static class Program
                         moveX == standing.X && moveY == standing.Y)
                     {
                         dropStanding++;
+                        DecisionProbe.Record(
+                            tick,
+                            command.AgentId,
+                            decision.Chosen.ToString(),
+                            decision.Target?.Label,
+                            decision.Target?.TargetType,
+                            "deja_sur_place",
+                            null);
                         continue;
                     }
 
@@ -1487,6 +1503,14 @@ public static class Program
                         tick - previous.Tick < PrismCommandRefreshTicks)
                     {
                         dropDedup++;
+                        DecisionProbe.Record(
+                            tick,
+                            command.AgentId,
+                            decision.Chosen.ToString(),
+                            decision.Target?.Label,
+                            decision.Target?.TargetType,
+                            "dedoublonnee",
+                            null);
                         continue;
                     }
 
