@@ -142,6 +142,114 @@ if (args.Length == 5 && args[0] == "--path")
     return;
 }
 
+// Sonde de peuplement (REV-111), en LECTURE SEULE : pour chaque site de
+// peuplement d'une graine, dit la taille de sa composante de marche (3D), si
+// une eau est en contact d'une case de la composante, et si une nourriture y
+// est en contact. Usage : --spawn <contenu> <graine>
+if (args.Length == 3 && args[0] == "--spawn")
+{
+    var spawnCompilation = new Prism.Content.ContentPackCompiler().CompileDirectory(args[1]);
+    if (!spawnCompilation.Succeeded || !ulong.TryParse(args[2], out ulong spawnSeed))
+    {
+        Console.Error.WriteLine("Contenu invalide ou graine invalide.");
+        Environment.ExitCode = 2;
+        return;
+    }
+
+    var spawnPack = spawnCompilation.Pack!;
+    var spawnWorld = Prism.Core.World.WorldGenerator.Generate(
+        spawnSeed,
+        Prism.Content.WorldGenerationConfigCompiler.Compile(spawnPack));
+    var spawnGraph = new Prism.Core.World.MovementGraph(
+        spawnWorld.Grid,
+        Prism.Content.MovementRuleRuntimeCompiler.Compile(spawnPack));
+
+    ushort waterId = spawnPack.Registries.Materials.GetId("water");
+    var foodPositions = new HashSet<(int, int, int)>();
+    foreach (var item in spawnWorld.InitialGroundItems)
+    {
+        foodPositions.Add((item.Position.X, item.Position.Y, item.Position.Z));
+    }
+
+    var grid = spawnWorld.Grid;
+    foreach (var site in spawnWorld.SpawnSites)
+    {
+        if (!spawnGraph.CanStandAt(site.X, site.Y, out int startFeet))
+        {
+            Console.WriteLine($"spawn {site.X},{site.Y} = non franchissable");
+            continue;
+        }
+
+        var seen = new HashSet<(int, int, int)>();
+        var queue = new Queue<(int X, int Y, int Feet)>();
+        queue.Enqueue((site.X, site.Y, startFeet));
+        seen.Add((site.X, site.Y, startFeet));
+        bool water = false;
+        bool food = false;
+        while (queue.Count > 0)
+        {
+            var cell = queue.Dequeue();
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    for (int dz = -1; dz <= 1; dz++)
+                    {
+                        var bx = cell.X + dx;
+                        var by = cell.Y + dy;
+                        var bz = cell.Feet + dz;
+                        if (grid.TryGetBlockOverride(new Prism.Core.World.BlockCoordinate(bx, by, bz), out var over))
+                        {
+                            if (!over.IsAir && over.MaterialId == waterId)
+                            {
+                                water = true;
+                            }
+                        }
+                        else if (grid.TryGetSurfaceColumn(bx, by, out var col) &&
+                                 bz == col.SurfaceZ && col.MaterialId == waterId)
+                        {
+                            water = true;
+                        }
+
+                        if (foodPositions.Contains((bx, by, bz)))
+                        {
+                            food = true;
+                        }
+                    }
+                }
+            }
+
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    if (dx == 0 && dy == 0)
+                    {
+                        continue;
+                    }
+
+                    int nx = cell.X + dx;
+                    int ny = cell.Y + dy;
+                    if (!spawnGraph.CanStandAt(nx, ny, out int nfeet) || Math.Abs(nfeet - cell.Feet) > 1)
+                    {
+                        continue;
+                    }
+
+                    if (seen.Add((nx, ny, nfeet)))
+                    {
+                        queue.Enqueue((nx, ny, nfeet));
+                    }
+                }
+            }
+        }
+
+        Console.WriteLine(
+            $"spawn {site.X},{site.Y},{startFeet} composante={seen.Count} eau_contact={(water ? "oui" : "non")} nourriture_contact={(food ? "oui" : "non")}");
+    }
+
+    return;
+}
+
 if (args.Length == 1 && args[0] is "--help" or "-h")
 {
     Console.WriteLine("PRISM headless host");
