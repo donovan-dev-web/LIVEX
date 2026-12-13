@@ -62,12 +62,17 @@ public sealed class DeterministicCampaignTests
     // seed 1 random 600a02e79c377f1f / greedy 8df7fbe1f0e054f6 / planner 8b39f4469b551d70 ;
     // seed 2 random 57472af970ca3a4d / greedy f8abe6011e040876 / planner b4c6663e87844203 ;
     // seed 3 random ee5a45043613a2e0 / greedy 4e9800191f558466 / planner 490ff3a2a25dc6d8.
+    // 13 décembre 2026 (REV-89) : la berge est un contact — la démarche se pose sur une case
+    // adjacente à la cible quand il en existe une d'atteignable. Les bots, qui visent des cases
+    // d'eau et des cases inatteignables, changent ; le run couplé SYNE ne change pas (empreinte
+    // de la graine 23 identique à REV-86). Anciennes valeurs (REV-86) : seed 1
+    // 21b9c067b923a507 ; seed 3 8446494395c40b8a.
     // 13 décembre 2026 (REV-86) : une cible hors de la composante de l'agent n'est plus une
     // impasse. L'hôte pose la marche sur la case atteignable la plus proche de la cible
     // (mesuré : 312 refus `path_budget_exceeded` → 0 sur la graine 23, repas 325 → 381), donc
     // les trajectoires des bots changent. Gain mesuré avant ré-épinglage. Anciennes valeurs
     // (REV-85) : seed 1 random 5bb85169fbe4892b ; seed 2 a8e88be023ebfbe1 ; seed 3 9cada23f74efcdd2.
-    [InlineData(1UL, "random", "21b9c067b923a507")]
+    [InlineData(1UL, "random", "59a11edb13888ffb")]
     // 9 novembre 2026 : le graphe de déplacement accepte la cellule d'un trou miné (PRISM-102),
     // une station se pose sur le sol de la colonne voisine et le bot outils ne perd plus la
     // chaîne sur `path_not_found`. Greedy et planner bougent, donc leurs empreintes bougent.
@@ -76,7 +81,7 @@ public sealed class DeterministicCampaignTests
     [InlineData(2UL, "random", "ca8328d283051fa4")]
     [InlineData(2UL, "greedy", "19e76a0785130115")]
     [InlineData(2UL, "planner", "b908a4ee90882f0f")]
-    [InlineData(3UL, "random", "8446494395c40b8a")]
+    [InlineData(3UL, "random", "d00749ea97f9a04b")]
     [InlineData(3UL, "greedy", "2671392dae358ba3")]
     [InlineData(3UL, "planner", "5a500512724e76c9")]
     public void ReducedGoldenCampaignKeepsItsFingerprint(ulong seed, string bot, string expected)

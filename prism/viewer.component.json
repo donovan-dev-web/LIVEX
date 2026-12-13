@@ -3,7 +3,7 @@
   "id": "prism-viewer",
   "name": "PRISM Viewer",
   "type": "viewer",
-  "version": "2.0.0-preview.2",
+  "version": "2.0.0-preview.3",
   "runtime": "native",
   "executable": {
     "windows": "bin/Prism.Viewer.exe",

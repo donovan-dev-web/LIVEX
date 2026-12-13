@@ -8,6 +8,21 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
+### Added — **la berge est un contact (REV-89, 13 décembre 2026)**
+
+- **Loi du monde, pas consigne d'agent.** Quand la cible d'une marche n'est pas atteignable — une
+  case d'eau, où l'on ne se tient jamais —, l'hôte pose d'abord la démarche sur une case
+  **adjacente** à la cible (cube 3×3×3, écart de niveau ≤ 1) qui soit atteignable, dans l'ordre
+  canonique (y puis x) ; à défaut seulement, il retient la case atteignable la plus proche (REV-86).
+  L'ordre publié porte la case retenue.
+- **Aucun changement de contrat.** `Consommer` accepte déjà un bloc buvable dans le cube 3×3×3
+  autour des pieds : un agent posé sur la berge boit depuis ce contact, sans nouvelle commande ni
+  nouveau champ. La perception d'une eau non atteignable n'est pas censurée.
+- **Mesure** : deux passes identiques sur la graine 23 (`3d94c3aaad1cd71c`) et sur la graine 31
+  (`10a27b644221deff`) — **mêmes empreintes que REV-86 et REV-87** : le couplage SYNE ne vise jamais
+  une case d'eau, la loi reste offerte et non exercée. Les bots, eux, la rencontrent : empreintes
+  dorées `random` des seeds 1 et 3 ré-épinglées. Voir `docs/reviews/REV-89-BERGE-CONTACT-2026-12-13.md`.
+
 ### Fixed — **une cible hors de la composante n'est plus une impasse (REV-86, 13 décembre 2026)**
 
 - **Loi du monde, pas consigne d'agent.** Quand une commande `Aller` vise une case que l'agent ne

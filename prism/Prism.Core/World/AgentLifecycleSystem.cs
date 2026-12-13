@@ -886,15 +886,13 @@ public sealed class AgentLifecycleSystem
             {
                 path = full;
             }
-            else if (AStarPathfinder.FindNearestReachable(
-                         _movement, startX, startY, target.X, target.Y, MaximumSearchNodes) is { } reach
-                     && (reach.X != startX || reach.Y != startY)
+            else if (TryResolveApproach(startX, startY, target) is { } approach
                      && AStarPathfinder.FindPath(
-                             _movement, startX, startY, reach.X, reach.Y, MaximumSearchNodes)
+                             _movement, startX, startY, approach.X, approach.Y, MaximumSearchNodes)
                          is { Status: PathfindingStatus.Found } toReach)
             {
                 path = toReach;
-                target = new BlockCoordinate(reach.X, reach.Y, reach.FeetZ);
+                target = approach;
             }
             else
             {
@@ -918,6 +916,40 @@ public sealed class AgentLifecycleSystem
         stepCount = steps.Length;
         _revision++;
         return true;
+    }
+
+    /// <summary>
+    /// Loi du monde (REV-89, décision de Donovan) : <b>la berge est un contact</b>. Quand la cible
+    /// d'une marche n'est pas atteignable — une case d'eau, par exemple, où l'on ne se tient jamais —
+    /// le monde pose la démarche sur une case <b>adjacente</b> à la cible : l'agent arrive au
+    /// contact, et la consommation depuis ce contact est déjà permise (`DrinkFromSource` accepte le
+    /// cube 3×3×3). À défaut de case adjacente atteignable, il retient la case atteignable la plus
+    /// proche de la cible (REV-86).
+    /// </summary>
+    private BlockCoordinate? TryResolveApproach(int startX, int startY, BlockCoordinate target)
+    {
+        int waterZ = target.Z;
+        foreach (var offset in ApproachOffsets)
+        {
+            int x = target.X + offset.Dx;
+            int y = target.Y + offset.Dy;
+            if (!_movement.CanStandAt(x, y, out int feetZ) || Math.Abs(feetZ - waterZ) > 1)
+            {
+                continue;
+            }
+
+            if (AStarPathfinder.FindPath(_movement, startX, startY, x, y, MaximumSearchNodes)
+                is { Status: PathfindingStatus.Found })
+            {
+                return new BlockCoordinate(x, y, feetZ);
+            }
+        }
+
+        return AStarPathfinder.FindNearestReachable(
+            _movement, startX, startY, target.X, target.Y, MaximumSearchNodes) is { } reach
+            && (reach.X != startX || reach.Y != startY)
+                ? new BlockCoordinate(reach.X, reach.Y, reach.FeetZ)
+                : null;
     }
 
     public bool CancelMoveOrder(ulong agentId) => _moveOrders.Remove(agentId);

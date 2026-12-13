@@ -3,7 +3,7 @@
   "id": "prism-host",
   "name": "PRISM World Host",
   "type": "immersion",
-  "version": "2.0.0-preview.2",
+  "version": "2.0.0-preview.3",
   "runtime": "native",
   "executable": {
     "windows": "bin/prism-host.exe",

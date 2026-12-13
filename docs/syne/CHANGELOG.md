@@ -17,6 +17,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Changed — **`engineVersion` 0.29.1 (REV-89)**
+
+- PRISM applique la loi de la berge : viser une case d'eau inatteignable mène à sa berge, d'où la
+  consommation est permise. Aucun changement de contrat côté SYNE ; les runs couplés gardent leurs
+  empreintes (`3d94c3aaad1cd71c` sur la 23, `10a27b644221deff` sur la 31).
+
 ### Added — **eau par région et cycle de vie d'acquisition (REV-79, 12 décembre 2026)** — engineVersion 0.24.0
 
 - **La recherche d'eau vise une région crue.** PRISM publie la correspondance tag → bit du masque de
