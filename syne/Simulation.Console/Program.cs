@@ -1077,6 +1077,10 @@ public static class Program
         // `commandId` : agent et inventaire cru au dispatch.
         var seedProbes = new Dictionary<string, (ulong Agent, string Carried)>(StringComparer.Ordinal);
 
+        // REV-96 : agents dont l'incohérence d'inventaire a déjà été dite.
+        var inventoryViewsReported = new HashSet<ulong>();
+        bool seedCatalogReported = false;
+
         // Mémoire d'échec PAR AGENT et PAR CASE d'approche (REV-43, 11 décembre 2026) : la case
         // qui vient de refuser une récolte pour cet agent est écartée de son indice le temps
         // qu'il tente ailleurs, puis elle redevient disponible.
@@ -1225,6 +1229,22 @@ public static class Program
                     if (decision.Target is not null)
                     {
                         decisionsWithTarget++;
+                    }
+
+                    // REV-96 : une fois, au premier tour, on dit si le catalogue
+                    // du pack sait nommer la graine. Sans elle, aucune demande ne
+                    // part et l'on ne saurait pas si c'est le pont ou le monde.
+                    if (!seedCatalogReported)
+                    {
+                        seedCatalogReported = true;
+                        System.Console.Error.WriteLine(
+                            "SYNE - graine : catalogue " +
+                            (itemCatalog.TryGetId(
+                                Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey,
+                                out ushort seedCatalogId)
+                                ? $"id={seedCatalogId}"
+                                : "objet inconnu") +
+                            $" hasFood={itemCatalog.HasFood}");
                     }
 
                     PrismCommandVocabulary? decisionVocabulary = itemCatalog.HasFood
@@ -1469,6 +1489,24 @@ public static class Program
                 }
 
                 carriedByKey[envelope.AgentId] = keys;
+
+                // REV-96 : cohérence des deux vues du même inventaire. Elles
+                // sortent du même `prismCarried` ; si elles divergent, c'est que
+                // quelqu'un lit ailleurs. On le dit une fois par agent.
+                if (itemCatalog.TryGetId(
+                        Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey,
+                        out ushort seedCoherenceId))
+                {
+                    bool byName = keys.ContainsKey(Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey);
+                    bool byId = carriedItems[envelope.AgentId].Contains(seedCoherenceId);
+                    if (byName != byId && inventoryViewsReported.Add(envelope.AgentId))
+                    {
+                        System.Console.Error.WriteLine(
+                            $"SYNE - inventaire incoherent t={envelope.Tick} agent={envelope.AgentId} " +
+                            $"par_nom={byName} par_id={byId} ids=[{string.Join(",", carriedItems[envelope.AgentId])}] " +
+                            $"noms=[{string.Join(",", keys.Keys)}]");
+                    }
+                }
 
                 // Une chaîne est accomplie quand l'objet final est <b>observé</b>
                 // dans l'inventaire, pas seulement au prochain désir de
