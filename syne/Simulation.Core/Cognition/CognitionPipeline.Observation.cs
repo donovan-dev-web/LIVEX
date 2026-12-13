@@ -325,6 +325,17 @@ public sealed partial class CognitionPipeline
                     KnowledgeBuilder.SeedStatePredicate,
                     string.Concat(CanonicalPosition(observation.Position), ",", amount));
                 mind.Beliefs.ApplyObservation(seed, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
+
+                // REV-99 : la source de graine entre en mémoire comme un fait de
+                // terrain, avec son libellé, pour revenir par FillFromMemory.
+                mind.Memory.Store(
+                    MemoryCategory.Observation,
+                    EntitySubject(self.Id.Value),
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"seed|{seedLabel}|{observation.Position.X:0.00}|{observation.Position.Y:0.00}|{observation.Confidence:0.000}|{seedLabel}"),
+                    observation.Confidence,
+                    currentTick);
             }
         }
         else if (observation.EntityType == "seed")
@@ -419,9 +430,18 @@ public sealed partial class CognitionPipeline
                 $"node|{label}|{observation.Position.X:0.00}|{observation.Position.Y:0.00}|{amount}|{observation.Confidence:0.000}");
         }
 
+        // REV-99 : un fait de terrain mémorise son **libellé**, pour tous les
+        // types, pas seulement l'agriculture. Sans lui, un souvenir de parcelle
+        // n'a ni libellé ni niveau `z` et ne peut pas être reconstruit ;
+        // `FillFromMemory` ne peut donc pas le faire revenir comme il fait
+        // revenir un gisement. Le champ est **ajouté en fin** : un récit ancien
+        // (5 champs) reste lisible, il ne porte simplement pas de libellé.
+        string terrainLabel = observation.Attributes.TryGetValue("label", out string? knownLabel)
+            ? knownLabel
+            : string.Empty;
         return string.Create(
             CultureInfo.InvariantCulture,
-            $"{observation.EntityType}|{observation.EntityId}|{observation.Position.X:0.00}|{observation.Position.Y:0.00}|{observation.Confidence:0.000}");
+            $"{observation.EntityType}|{observation.EntityId}|{observation.Position.X:0.00}|{observation.Position.Y:0.00}|{observation.Confidence:0.000}|{terrainLabel}");
     }
 
 

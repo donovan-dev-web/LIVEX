@@ -178,7 +178,11 @@ public class ObservabilityNonIntrusionTests
             rec.Record(loop);
         }
 
-        Assert.Equal("0x67b8fcc909665b19", $"0x{Fnv1a(rec.Text):x16}");
+        // Empreinte recalée par REV-99 : le récit mémorisé d'un fait de terrain
+        // porte son libellé, et la mémoire peut désormais rendre une parcelle ou
+        // une source de graine. La forme des traces change, pas la loi de décision.
+        // 0x67b8fcc909665b19 → **0xc541fa8de3bd75fb**, mesurée deux fois.
+        Assert.Equal("0xc541fa8de3bd75fb", $"0x{Fnv1a(rec.Text):x16}");
     }
 
     [Fact]

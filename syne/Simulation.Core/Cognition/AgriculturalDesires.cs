@@ -63,13 +63,15 @@ public static class AgriculturalDesires
     {
         ArgumentNullException.ThrowIfNull(mind);
 
-        if (knowledge?.Parcel is not { } parcel)
+        // REV-99 : la précondition est « une graine est disponible » — portée,
+        // ou source de graine crue (à portée de la connaissance, pas forcément
+        // de la perception du tick). La parcelle se vérifie au moment de choisir
+        // la cible de `Cultiver`, pas à l'entrée du désir.
+        if (mind.CarriedCount(SeedItemKey) > 0)
         {
-            return null;
+            return knowledge?.Parcel;
         }
 
-        return mind.CarriedCount(SeedItemKey) > 0
-            ? parcel
-            : knowledge?.SeedSource;
+        return knowledge?.SeedSource;
     }
 }

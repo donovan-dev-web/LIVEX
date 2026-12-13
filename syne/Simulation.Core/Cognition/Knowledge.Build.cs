@@ -172,7 +172,19 @@ public static partial class KnowledgeBuilder
 
         if (food is null || water is null || landmark is null)
         {
-            FillFromMemory(mind, self, currentTick, ref food, ref water, ref landmark, ref atFood, ref atWater);
+            FillFromMemory(
+                mind,
+                self,
+                currentTick,
+                ref food,
+                ref water,
+                ref landmark,
+                ref atFood,
+                ref atWater,
+                ref parcel,
+                ref seedSource,
+                ref atParcel,
+                ref atSeed);
         }
 
         // REV-80 : manger ce qu'on porte est un **fait certain**, pas une croyance.
@@ -217,6 +229,46 @@ public static partial class KnowledgeBuilder
     }
 
     /// <summary>
+    /// Récit mémorisé d'un <b>fait de terrain</b> (REV-99) :
+    /// <c>type|entité|x.xx|y.yy|conf|libellé</c>. Le libellé est le dernier champ ;
+    /// un souvenir ancien (sans libellé) n'est simplement pas reconstruit.
+    /// </summary>
+    private static bool TryParseTerrainMemory(
+        string content,
+        out string kind,
+        out string label,
+        out Position position,
+        out double confidence)
+    {
+        kind = string.Empty;
+        label = string.Empty;
+        position = default;
+        confidence = 0.0;
+        if (string.IsNullOrEmpty(content))
+        {
+            return false;
+        }
+
+        string[] parts = content.Split('|');
+        if (parts.Length < 6 ||
+            string.Equals(parts[0], "node", StringComparison.Ordinal) ||
+            string.Equals(parts[0], "entity", StringComparison.Ordinal) ||
+            parts[5].Length == 0 ||
+            !double.TryParse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture, out double x) ||
+            !double.TryParse(parts[3], NumberStyles.Float, CultureInfo.InvariantCulture, out double y) ||
+            !double.TryParse(parts[4], NumberStyles.Float, CultureInfo.InvariantCulture, out double parsedConfidence))
+        {
+            return false;
+        }
+
+        kind = parts[0];
+        label = parts[5];
+        position = new Position(x, y);
+        confidence = parsedConfidence;
+        return true;
+    }
+
+    /// <summary>
     /// Repli mÃ©moire : les observations de gisements encore assez saillantes
     /// (<c>Memory.Recall</c>) fournissent des cibles que la croyance n'a pas
     /// conservÃ©es (expiration, Ã©viction de capacitÃ©). La plus rÃ©cente par
@@ -231,8 +283,44 @@ public static partial class KnowledgeBuilder
         ref GoalTarget? water,
         ref GoalTarget? landmark,
         ref bool atFood,
-        ref bool atWater)
+        ref bool atWater,
+        ref GoalTarget? parcel,
+        ref GoalTarget? seedSource,
+        ref bool atParcel,
+        ref bool atSeed)
     {
+        // REV-99 : les faits de terrain reviennent de la mémoire comme les
+        // gisements — même mécanisme, pas une seconde façon de croire. Ce qui a
+        // été vu du terrain reste vrai tant que rien ne le contredit.
+        if (parcel is null || seedSource is null)
+        {
+            foreach (MemoryRecall recall in mind.Memory.Recall(MemoryCategory.Observation, currentTick))
+            {
+                if (!TryParseTerrainMemory(recall.Entry.Content, out string kind, out string label, out Position position, out double confidence))
+                {
+                    continue;
+                }
+
+                GoalTarget target = new(
+                    kind,
+                    Fnv1a64.HashUtf8(label),
+                    label,
+                    position,
+                    recall.Entry.StoredAt,
+                    Math.Min(confidence, recall.Salience));
+                if (string.Equals(kind, "parcel", StringComparison.Ordinal) && parcel is null)
+                {
+                    parcel = target;
+                    atParcel = IsAtContact(self, position);
+                }
+                else if (string.Equals(kind, "seed", StringComparison.Ordinal) && seedSource is null)
+                {
+                    seedSource = target;
+                    atSeed = IsAtContact(self, position);
+                }
+            }
+        }
+
         if (food is not null && water is not null && landmark is not null)
         {
             return;
