@@ -104,6 +104,11 @@ public sealed partial class CognitionPipeline
             // contenu), pas un lieu ; elle vient du désir, pas de la perception.
             DesireKind.Produce when !string.IsNullOrWhiteSpace(mind.ProductionGoal) =>
                 ProductionDesires.Target(mind.ProductionGoal!, self),
+            // Agriculture (REV-101) : la cible passe par **l'évaluation du désir**,
+            // pas par la seule connaissance. `TargetFor` rendait la parcelle sans
+            // regarder si l'agent porte une graine : la décision gagnait, la
+            // commande ne partait pas (mesuré : 10 697 décisions, 0 `Cultiver`).
+            DesireKind.Cultivate => AgriculturalDesires.Evaluate(mind, knowledge),
             // Recherche motivée (REV-78) : aucune source connue, mais le besoin est
             // déclenché — l'agent choisit un point de prospection. Le point est une
             // destination comme une autre pour l'exécution (`Aller`), mais sa

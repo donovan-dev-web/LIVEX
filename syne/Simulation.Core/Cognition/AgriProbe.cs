@@ -40,6 +40,50 @@ public static class AgriProbe
                 " conf=", confidence.ToString("0.000", CultureInfo.InvariantCulture)));
     }
 
+    /// <summary>
+    /// Détail du score de chaque candidat quand l'agriculture est candidate
+    /// (REV-101) : bénéfice, coût, risque, confiance, modificateur, urgence et
+    /// utilité — de quoi savoir ce qui fait la différence, pas seulement qui gagne.
+    /// </summary>
+    public static void EmitScores(ulong tick, ulong agentId, IReadOnlyList<UtilityScore> scores)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        bool agriculture = false;
+        foreach (UtilityScore score in scores)
+        {
+            if (score.Kind == DesireKind.Cultivate)
+            {
+                agriculture = true;
+                break;
+            }
+        }
+
+        if (!agriculture)
+        {
+            return;
+        }
+
+        foreach (UtilityScore score in scores)
+        {
+            Console.Error.WriteLine(
+                string.Concat(
+                    "AGS t=", tick.ToString(CultureInfo.InvariantCulture),
+                    " a=", agentId.ToString(CultureInfo.InvariantCulture),
+                    " k=", score.Kind.ToString(),
+                    " ben=", score.Benefit.ToString("0.00", CultureInfo.InvariantCulture),
+                    " cost=", score.Cost.ToString("0.00", CultureInfo.InvariantCulture),
+                    " risk=", score.Risk.ToString("0.00", CultureInfo.InvariantCulture),
+                    " conf=", score.Confidence.ToString("0.000", CultureInfo.InvariantCulture),
+                    " pers=", score.PersonalityModifier.ToString("0.000", CultureInfo.InvariantCulture),
+                    " urg=", score.Urgency.ToString("0.00", CultureInfo.InvariantCulture),
+                    " u=", score.Utility.ToString("0.000", CultureInfo.InvariantCulture)));
+        }
+    }
+
     /// <summary>Désir effectivement retenu au tick, pour joindre l'arbitrage.</summary>
     public static void EmitWinner(ulong tick, ulong agentId, DesireKind kind)
     {

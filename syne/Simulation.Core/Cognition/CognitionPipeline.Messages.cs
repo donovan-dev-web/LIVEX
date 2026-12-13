@@ -331,6 +331,8 @@ public sealed partial class CognitionPipeline
                     EvidenceFor(mind, target));
                 mind.DeliberatedThisTick = true;
                 mind.RecordDeliberationState(currentTick, TriggeredNeeds(mind, _options.Agents.Needs));
+                // REV-101 : détail des scores du tick quand l'agriculture concourt.
+                AgriProbe.EmitScores(currentTick, entity.Id.Value, scores);
                 chosenKind = best.Kind;
             }
             else
