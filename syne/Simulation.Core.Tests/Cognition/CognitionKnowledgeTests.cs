@@ -88,7 +88,7 @@ public class CognitionKnowledgeTests
         var catalog = new ActionCatalog(options.Agents.Actions);
         var stocks = new ResourceStocks(options.Resources);
         MindState mind = IgnorantAgent(options);
-        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs);
 
         Assert.False(knowledge.KnowsFood);
         Assert.False(knowledge.KnowsWater);
@@ -114,7 +114,7 @@ public class CognitionKnowledgeTests
         var catalog = new ActionCatalog(options.Agents.Actions);
         var stocks = new ResourceStocks(options.Resources);
         MindState mind = IgnorantAgent(options);
-        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs);
 
         IReadOnlyList<Goal> goals = DesireFactory.Generate(mind.Needs, 10, [], catalog, stocks, knowledge);
 
@@ -130,13 +130,13 @@ public class CognitionKnowledgeTests
         SimulationOptions options = Options();
         MindState mind = IgnorantAgent(options);
         BelieveNode(mind, options, "resource-food-1", Self.X, Self.Y, amount: 100.0, tick: 9);
-        CognitionKnowledge before = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge before = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs);
         Assert.NotNull(before.TargetFor(DesireKind.SeekFood));
 
         Assert.True(mind.Beliefs.Discard(
             "node-resource-food-1",
             KnowledgeBuilder.NodeStatePredicate));
-        CognitionKnowledge after = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge after = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs);
 
         Assert.Null(after.TargetFor(DesireKind.SeekFood));
         Assert.False(mind.Beliefs.Discard("node-resource-food-1", KnowledgeBuilder.NodeStatePredicate));
@@ -151,7 +151,7 @@ public class CognitionKnowledgeTests
         MindState mind = IgnorantAgent(options);
         BelieveNode(mind, options, "resource-food-1", Self.X, Self.Y, amount: 100.0, tick: 9);
 
-        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs);
 
         Assert.True(knowledge.AtFoodSource);
         IReadOnlyList<Goal> goals = DesireFactory.Generate(mind.Needs, 10, [], catalog, stocks, knowledge);
@@ -173,7 +173,7 @@ public class CognitionKnowledgeTests
         MindState mind = IgnorantAgent(options);
         BelieveNode(mind, options, "resource-water-1", x: 320.0, y: 250.0, amount: 100.0, tick: 9);
 
-        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs);
 
         Assert.False(knowledge.AtWaterSource);
         IReadOnlyList<Goal> goals = DesireFactory.Generate(mind.Needs, 10, [], catalog, stocks, knowledge);
@@ -194,7 +194,7 @@ public class CognitionKnowledgeTests
         MindState mind = IgnorantAgent(options);
         BelieveNode(mind, options, "resource-food-1", Self.X, Self.Y, amount: 0.0, tick: 9);
 
-        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, 10, options.Agents.Beliefs);
 
         Assert.False(knowledge.KnowsFood);
         IReadOnlyList<Goal> goals = DesireFactory.Generate(mind.Needs, 10, [], catalog, stocks, knowledge);
@@ -214,8 +214,7 @@ public class CognitionKnowledgeTests
             mind,
             Self,
             currentTick: 6,
-            options.Agents.Beliefs,
-            options.Resources.InteractionRadius);
+            options.Agents.Beliefs);
 
         Assert.True(knowledge.KnowsWater);
         Assert.Equal(400.0, knowledge.WaterSource!.Value.Position.X, 10);
@@ -237,9 +236,9 @@ public class CognitionKnowledgeTests
         BelieveNode(informed, options, "resource-water-1", x: 260.0, y: 250.0, amount: 100.0, tick: 9);
 
         CognitionKnowledge ignorantKnowledge = KnowledgeBuilder.Build(
-            ignorant, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+            ignorant, Self, 10, options.Agents.Beliefs);
         CognitionKnowledge informedKnowledge = KnowledgeBuilder.Build(
-            informed, Self, 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+            informed, Self, 10, options.Agents.Beliefs);
 
         var factors = new AgentFactors(TraitSet.NeutralAll);
         UtilityScore withoutKnowledge = UtilityEvaluator.Evaluate(

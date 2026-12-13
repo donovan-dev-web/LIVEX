@@ -140,14 +140,17 @@ public class PlannerTests
     }
 
     [Fact]
-    public void APursuitIsSatisfiedOnlyWithinInteractionReach()
+    public void APursuitIsSatisfiedOnlyOnTheContactCell()
     {
+        // REV-91 : une poursuite de gisement se franchit sur la case de contact
+        // (le point publié), pas dans un rayon autour d'elle.
         GoalTarget target = NodeTarget(x: 250, y: 100);
         var pursuit = new PlanStep(DesireKind.SeekFood, target.Canonical);
         var terminal = new PlanStep(DesireKind.Eat, target.Canonical);
 
         Assert.True(Planner.IsSatisfied(pursuit, target, new Position(250, 100), interactionRadius: 2.0));
-        Assert.True(Planner.IsSatisfied(pursuit, target, new Position(251, 100), interactionRadius: 2.0));
+        Assert.False(Planner.IsSatisfied(pursuit, target, new Position(251, 100), interactionRadius: 2.0));
+        Assert.False(Planner.IsSatisfied(pursuit, target, new Position(250, 102), interactionRadius: 2.0));
         Assert.False(Planner.IsSatisfied(pursuit, target, new Position(300, 100), interactionRadius: 2.0));
         // Une action terminale ne se franchit pas par la position : elle s'exécute.
         Assert.False(Planner.IsSatisfied(terminal, target, new Position(250, 100), interactionRadius: 2.0));

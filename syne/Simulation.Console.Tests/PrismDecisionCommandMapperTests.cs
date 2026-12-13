@@ -202,7 +202,7 @@ public sealed class PrismDecisionCommandMapperTests
             [Decision(9, DesireKind.Drink)],
             Map,
             _ => new PrismBlockPosition(3, 4, 11),
-            Vocabulary([2], carried: [2]));
+            vocabulary: Vocabulary([2], carried: [2]));
 
         CommandEnvelope command = Assert.Single(commands);
         Assert.Equal("Consommer", command.Kind);

@@ -457,13 +457,17 @@ public sealed partial class CognitionPipeline
 
 
     /// <summary>
-    /// La cible connue de l'intention est-elle <b>atteinte</b> (à portée
-    /// d'interaction) ? C'est la condition d'accomplissement d'une poursuite : le
-    /// but cesse alors d'être poursuivi, l'action terminale peut être choisie.
+    /// La cible connue de l'intention est-elle <b>atteinte</b> ? C'est la condition
+    /// d'accomplissement d'une poursuite : le but cesse alors d'être poursuivi,
+    /// l'action terminale peut être choisie. Un <b>gisement</b> est atteint au
+    /// contact (case à Chebyshev ≤ 1, la règle du monde — REV-91) ; tout autre
+    /// point l'est à portée d'interaction.
     /// </summary>
     private bool TargetReached(Entity self, MindState mind) =>
         mind.Intention is { Target: { } target } &&
-        self.Position.DistanceTo(target.Position) <= _options.Resources.InteractionRadius;
+        (string.Equals(target.TargetType, "node", StringComparison.Ordinal)
+            ? KnowledgeBuilder.IsAtContact(self.Position, target.Position)
+            : self.Position.DistanceTo(target.Position) <= _options.Resources.InteractionRadius);
 
 
     /// <summary>

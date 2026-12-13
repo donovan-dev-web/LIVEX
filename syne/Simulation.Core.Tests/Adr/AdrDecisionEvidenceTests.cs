@@ -86,7 +86,7 @@ public class AdrDecisionEvidenceTests
         MindState mind = ThirstyAgent(options);
         BelieveNode(mind, options, "resource-water-1", x: 320.0, y: 250.0, amount: 100.0, tick: 9);
 
-        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, currentTick: 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, currentTick: 10, options.Agents.Beliefs);
         GoalTarget target = knowledge.WaterSource!.Value;
         IReadOnlyList<DecisionEvidence> evidence = CognitionPipeline.EvidenceFor(mind, target);
 
@@ -114,7 +114,7 @@ public class AdrDecisionEvidenceTests
         MindState mind = ThirstyAgent(options);
         RememberNode(mind, "resource-water-1", x: 400.0, y: 250.0, amount: 80.0, tick: 5);
 
-        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, currentTick: 6, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, currentTick: 6, options.Agents.Beliefs);
         GoalTarget target = knowledge.WaterSource!.Value;
 
         // Garantie de la voie mémoire : aucune croyance de gisement ne subsiste.
@@ -145,7 +145,7 @@ public class AdrDecisionEvidenceTests
         MindState mind = ThirstyAgent(options);
         BelieveNode(mind, options, "resource-water-1", x: 320.0, y: 250.0, amount: 100.0, tick: 9);
 
-        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, currentTick: 10, options.Agents.Beliefs, options.Resources.InteractionRadius);
+        CognitionKnowledge knowledge = KnowledgeBuilder.Build(mind, Self, currentTick: 10, options.Agents.Beliefs);
         GoalTarget target = knowledge.WaterSource!.Value;
         Decide(mind, DesireKind.SeekWater, target, CognitionPipeline.EvidenceFor(mind, target), tick: 10);
 

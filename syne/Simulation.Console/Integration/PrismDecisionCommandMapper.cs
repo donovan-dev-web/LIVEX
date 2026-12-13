@@ -181,8 +181,7 @@ public static class PrismDecisionCommandMapper
     /// <summary>
     /// Traduit une décision, ou <c>null</c> si elle n'a pas d'équivalent PRISM.
     /// <paramref name="mapSource"/> résout le bloc à viser pour une consommation
-    /// (boire) quand la cible cognitive désigne une case d'approche et non le bloc
-    /// source lui-même ; à défaut, la position de la cible sert de source.
+    /// (boire) ; à défaut, la position de la cible sert de source.
     /// </summary>
     public static CommandEnvelope? MapOne(
         long tick,
@@ -264,8 +263,8 @@ public static class PrismDecisionCommandMapper
                 GoalTarget target = decision.Target!.Value;
                 bool consumes = decision.Chosen is DesireKind.Drink;
                 kind = consumes ? "Consommer" : "Aller";
-                PrismBlockPosition position = consumes && mapSource?.Invoke(target) is { } source
-                    ? source
+                PrismBlockPosition position = consumes
+                    ? mapSource?.Invoke(target) ?? mapPosition(target.Position)
                     : mapPosition(target.Position);
                 payload = JsonSerializer.SerializeToElement(
                     new { target = new { x = position.X, y = position.Y, z = position.Z } },

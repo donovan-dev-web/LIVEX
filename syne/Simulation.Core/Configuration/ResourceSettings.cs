@@ -37,9 +37,10 @@ public sealed class ResourceSettings
     public double NodeRegenerationRate { get; set; } = 1.0;
 
     /// <summary>
-    /// Rayon d'interaction avec un gisement : distance maximale à laquelle une
-    /// action terminale (Eat/Drink/Take) prélève la source, et à laquelle
-    /// l'arrivée à une destination est considérée atteinte.
+    /// Rayon d'interaction pour les destinations qui ne sont pas des gisements
+    /// (points de recherche, pairs) : distance à laquelle l'arrivée est considérée
+    /// atteinte. Le contact avec un gisement, lui, n'est pas un rayon : c'est sa
+    /// case de contact (rive praticable), dans le cube 3×3×3 du monde (REV-91).
     /// </summary>
     public double InteractionRadius { get; set; } = 2.0;
 

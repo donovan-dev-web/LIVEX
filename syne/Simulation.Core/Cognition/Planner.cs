@@ -238,15 +238,18 @@ public static class Planner
 
     /// <summary>
     /// Une étape est-elle déjà franchie ? Oui pour une poursuite dont la cible est
-    /// à portée d'interaction ; une étape non-poursuite ne se franchit qu'en
-    /// s'exécutant.
+    /// atteinte : un <b>gisement</b> au contact (case à Chebyshev ≤ 1, la règle du
+    /// monde — REV-91), tout autre point à portée d'interaction. Une étape
+    /// non-poursuite ne se franchit qu'en s'exécutant.
     /// </summary>
     public static bool IsSatisfied(PlanStep step, GoalTarget? target, Position self, double interactionRadius)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(interactionRadius);
         return IsPursuit(step.Kind)
             && target is { } aimed
-            && self.DistanceTo(aimed.Position) <= interactionRadius;
+            && (string.Equals(aimed.TargetType, "node", StringComparison.Ordinal)
+                ? KnowledgeBuilder.IsAtContact(self, aimed.Position)
+                : self.DistanceTo(aimed.Position) <= interactionRadius);
     }
 
     /// <summary>Clé stable d'une intention : <c>&lt;intention&gt;@&lt;cible|-></c>.</summary>

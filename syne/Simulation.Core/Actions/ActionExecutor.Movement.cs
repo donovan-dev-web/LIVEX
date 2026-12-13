@@ -18,7 +18,9 @@ public sealed partial class ActionExecutor
 
     /// <summary>
     /// Vrai si l'action peut appliquer sa satisfaction : action sans cible (effet
-    /// immédiat) ou cible connue atteinte à portée d'interaction.
+    /// immédiat) ou cible connue atteinte — un <b>gisement</b> au contact (case à
+    /// Chebyshev ≤ 1, la règle du monde — REV-91), un autre point à portée
+    /// d'interaction.
     /// </summary>
     private bool ArrivedAtTarget(Entity entity, MindState mind, DesireKind kind)
     {
@@ -27,7 +29,9 @@ public sealed partial class ActionExecutor
             return true;
         }
 
-        return entity.Position.DistanceTo(target.Position) <= _options.Resources.InteractionRadius;
+        return string.Equals(target.TargetType, "node", StringComparison.Ordinal)
+            ? KnowledgeBuilder.IsAtContact(entity.Position, target.Position)
+            : entity.Position.DistanceTo(target.Position) <= _options.Resources.InteractionRadius;
     }
 
 

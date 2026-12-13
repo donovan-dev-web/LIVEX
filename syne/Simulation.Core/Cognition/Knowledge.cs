@@ -145,6 +145,22 @@ public static partial class KnowledgeBuilder
     /// <summary>Confiance minimale d'une croyance pour servir de cible (sous ce seuil : connaissance nÃ©gligeable).</summary>
     public const double MinConfidence = 0.2;
 
+    /// <summary>
+    /// L'agent est-il <b>au contact</b> d'un gisement ? Il se tient sur la case de
+    /// contact que le monde a retenue pour ce gisement — la rive praticable, dont
+    /// les pieds sont à un niveau du bloc. Cette case est dans le cube 3×3×3 que
+    /// la consommation accepte (<c>BlockActionSystem.IsAdjacent</c>) ; SYNE ne
+    /// connaît pas le niveau, donc il ne prétend pas connaître les autres cases du
+    /// cube : il ne se croit au contact que là où le monde l'attend (REV-91,
+    /// décision de Donovan). Le point publié d'un gisement est cette case, et la
+    /// marche la vise — contact et déplacement parlent du même lieu.
+    /// </summary>
+    public static bool IsAtContact(Position self, Position contactCell) =>
+        BlockOf(self.X) == BlockOf(contactCell.X) &&
+        BlockOf(self.Y) == BlockOf(contactCell.Y);
+
+    private static int BlockOf(double worldUnits) => (int)Math.Floor(worldUnits);
+
     /// <summary>Nom du fait d'Ã©tat d'un gisement (Â« x,y,amount Â»), sujet <c>node-&lt;label&gt;</c>.</summary>
     public const string NodeStatePredicate = "state";
 

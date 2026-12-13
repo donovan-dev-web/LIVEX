@@ -33,6 +33,13 @@ namespace Simulation.Console.Integration;
 /// inatteignable n'est pas une cible.
 /// </para>
 /// <para>
+/// REV-91 (13 décembre 2026) : le <b>point publié</b> d'un gisement est sa case
+/// d'approche — la seule case dont le monde garantit qu'elle est dans le cube 3×3×3 de
+/// la consommation (pieds à un niveau du bloc). La croyance « au contact » est
+/// l'égalité de case avec ce point, et la marche le vise : plus de rayon de 2 blocs
+/// autour d'un point, qui croyait au contact depuis une case où le monde refuse.
+/// </para>
+/// <para>
 /// Le libellé suit la convention des gisements SYNE
 /// (<c>resource-&lt;kind&gt;-&lt;n&gt;</c>) : <c>KnowledgeBuilder.KindFromLabel</c> en
 /// déduit le <see cref="ResourceKind"/> sans table supplémentaire, et la
@@ -221,6 +228,8 @@ public sealed class PrismResourceSites
             nodes.Add(new ResourceNode(
                 label,
                 kind,
+                // REV-91 : la case de contact (la rive praticable), pas le bloc :
+                // c'est la seule case du cube que le monde garantit.
                 WorldSpace.CellCenter(cell.X, cell.Y),
                 amount: 1.0,
                 capacity: 1.0,
@@ -345,7 +354,8 @@ public sealed class PrismResourceSites
 
     /// <summary>
     /// Décrit un bloc ressource perçu : libellé du gisement et position de sa
-    /// case d'approche (la position que la cognition doit viser).
+    /// <b>case de contact</b> (la rive praticable, REV-91) — le point que la
+    /// cognition porte et la destination de la marche.
     /// </summary>
     public bool TryDescribe(int x, int y, int z, out string label, out Position approach)
     {

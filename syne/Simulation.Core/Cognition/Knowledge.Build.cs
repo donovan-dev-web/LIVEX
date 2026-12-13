@@ -19,8 +19,7 @@ public static partial class KnowledgeBuilder
         MindState mind,
         Position self,
         ulong currentTick,
-        BeliefSettings settings,
-        double interactionRadius)
+        BeliefSettings settings)
     {
         ArgumentNullException.ThrowIfNull(mind);
         ArgumentNullException.ThrowIfNull(settings);
@@ -58,7 +57,9 @@ public static partial class KnowledgeBuilder
 
                 string label = fact.Subject["node-".Length..];
                 double distance = self.DistanceTo(position);
-                bool atHand = distance <= interactionRadius && amount > 0.0;
+                // Contact (REV-91) : la case du gisement, pas un rayon autour d'un
+                // point. La croyance « je suis au contact » est celle du monde.
+                bool atHand = IsAtContact(self, position) && amount > 0.0;
 
                 // Un gisement dont on croit la quantitÃ© Ã©puisÃ©e n'est pas une
                 // destination : la cible est invalide et l'objectif doit Ãªtre rÃ©visÃ©.
@@ -115,7 +116,7 @@ public static partial class KnowledgeBuilder
 
         if (food is null || water is null || landmark is null)
         {
-            FillFromMemory(mind, self, currentTick, interactionRadius, ref food, ref water, ref landmark, ref atFood, ref atWater);
+            FillFromMemory(mind, self, currentTick, ref food, ref water, ref landmark, ref atFood, ref atWater);
         }
 
         // REV-80 : manger ce qu'on porte est un **fait certain**, pas une croyance.
@@ -145,7 +146,6 @@ public static partial class KnowledgeBuilder
         MindState mind,
         Position self,
         ulong currentTick,
-        double interactionRadius,
         ref GoalTarget? food,
         ref GoalTarget? water,
         ref GoalTarget? landmark,
@@ -176,7 +176,6 @@ public static partial class KnowledgeBuilder
                 continue;
             }
 
-            double distance = self.DistanceTo(position);
             var target = new GoalTarget(
                 "node",
                 Fnv1a64.HashUtf8(label),
@@ -191,12 +190,12 @@ public static partial class KnowledgeBuilder
             if (kind == ResourceKind.Food && food is null)
             {
                 food = target;
-                atFood = distance <= interactionRadius;
+                atFood = IsAtContact(self, position);
             }
             else if (kind == ResourceKind.Water && water is null)
             {
                 water = target;
-                atWater = distance <= interactionRadius;
+                atWater = IsAtContact(self, position);
             }
             else if (landmark is null)
             {

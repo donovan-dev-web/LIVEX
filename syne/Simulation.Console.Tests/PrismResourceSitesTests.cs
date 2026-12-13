@@ -108,10 +108,12 @@ public sealed class PrismResourceSitesTests
     }
 
     [Fact]
-    public void Build_PutsTheNodeOnAStandableNeighbour()
+    public void Build_PutsTheNodeOnTheContactCellOfTheSourceBlock()
     {
         // L'eau est posée en surcharge au-dessus de la surface : l'agent ne peut pas
-        // s'y tenir, donc la cible est la case praticable voisine (nord en premier).
+        // s'y tenir. Depuis REV-91 le point publié est la case de contact (le voisin
+        // praticable, nord en premier) — la seule case dont le monde garantit qu'elle
+        // est dans le cube 3×3×3 de la consommation.
         PrismWorldGrid grid = Grid(8, 8, surfaceZ: 10, (3, 3, 11, WaterMaterialId));
 
         PrismResourceSites sites = PrismResourceSites.Build(grid, Materials());
@@ -142,14 +144,17 @@ public sealed class PrismResourceSitesTests
         Assert.False(sites.TrySource(node.Id, out _));
     }
 
-    [Fact]
-    public void TryDescribe_RecognisesThePerceivedBlockNotTheApproachCell()
+        [Fact]
+    public void TryDescribe_RecognisesThePerceivedBlockAndPublishesItsContactCell()
     {
         PrismWorldGrid grid = Grid(8, 8, surfaceZ: 10, (3, 3, 11, WaterMaterialId));
         PrismResourceSites sites = PrismResourceSites.Build(grid, Materials());
 
+
         Assert.True(sites.TryDescribe(3, 3, 11, out string label, out Position approach));
         Assert.Equal("resource-water-1", label);
+        // REV-91 : le point publié est la case de contact, celle où le monde attend
+        // l'agent pour boire.
         Assert.Equal(new Position(3.5, 2.5), approach);
 
         // La case d'approche n'est pas une source : elle ne porte pas d'eau.

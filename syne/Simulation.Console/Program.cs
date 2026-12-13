@@ -797,7 +797,7 @@ public static class Program
                    yElement.TryGetInt32(out y);
         }
 
-        // Boire : la cible cognitive est la case d'approche, le bloc à viser est le
+        // Boire : la cible cognitive est la case de contact, le bloc à viser est le
         // bloc d'eau lui-même (adjacence à distance 1 côté PRISM).
         PrismBlockPosition? MapDrinkSource(GoalTarget target) =>
             resourceSites.TrySource(target.Label, out PrismBlockPosition source) ? source : null;

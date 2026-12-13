@@ -17,6 +17,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Changed — **`engineVersion` 0.29.2 (REV-91)** — la portée de consommation est une case, pas un rayon
+
+- **La croyance « au contact » est celle du monde.** `AtWaterSource` / `AtFoodSource` ne comparent
+  plus une distance à un rayon (`InteractionRadius = 2.0`, distance euclidienne au point du nœud) :
+  elles exigent que l'agent se tienne sur la **case de contact** du gisement — la rive praticable que
+  le monde a retenue, seule case dont les pieds sont à un niveau du bloc et que le cube 3×3×3 de
+  `Consommer` accepte. Le point publié reste cette case, et la marche la vise : contact et
+  déplacement parlent du même lieu. SYNE ne connaît pas le niveau, donc il ne se croit pas au
+  contact depuis les autres cases du cube ; il ne demande jamais une consommation que le monde
+  refusera. Portée : `Planner`, `ActionExecutor` et `CognitionPipeline` franchissent une poursuite de
+  gisement au contact, les autres destinations gardent le rayon d'interaction (points de recherche,
+  pairs). Ne touche pas la portée de perception ni le contrat PRISM. Mesure et rapport :
+  `docs/reviews/REV-91-PORTEE-CONSOMMATION-2026-12-13.md`.
+
 ### Changed — **`engineVersion` 0.29.1 (REV-89)**
 
 - PRISM applique la loi de la berge : viser une case d'eau inatteignable mène à sa berge, d'où la
