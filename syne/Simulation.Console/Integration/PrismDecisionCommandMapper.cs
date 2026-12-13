@@ -126,8 +126,14 @@ public static class PrismDecisionCommandMapper
 
         return decision.Chosen switch
         {
-            // Manger ne vise aucun lieu : c'est l'objet porté qui est consommé.
-            DesireKind.Eat => vocabulary?.CarriedFoodItemId is not null,
+            // Loi de la chaîne (REV-119) : un désir qui exige une ressource qu'on ne
+            // porte pas se déplie en **prendre puis consommer**. Manger devant une
+            // source connue sans rien porter est donc traduisible : la première
+            // commande est la prise, la consommation suit quand l'objet est porté.
+            // Uniforme : la règle parle de « ressource non portée », pas de repas.
+            DesireKind.Eat => vocabulary?.CarriedFoodItemId is not null ||
+                              (decision.Target is { TargetType: "node" } &&
+                               vocabulary?.Items.HasFood == true),
             // SecureFood (SYNE-222) est une poursuite vers une source de nourriture
             // connue ; en mode couplé l'hôte sait l'exécuter jusqu'au prélèvement
             // (ObtenirObjet), sinon un simple déplacement.
@@ -290,6 +296,28 @@ public static class PrismDecisionCommandMapper
                         item = seedItemId,
                         quantity = 1,
                         hint = new { x = hint.X, y = hint.Y, z = seedZ },
+                        hintRadius = AcquisitionHintRadius,
+                    },
+                    ProtocolJson.Options);
+                break;
+            }
+
+            // Loi de la chaîne (REV-119) : rien de comestible en main devant une
+            // source connue — l'étape est la **prise**, pas la consommation. Le
+            // monde a déjà ce verbe (`ObtenirObjet`) ; le pont ne fait que nommer
+            // l'étape qui manquait.
+            case DesireKind.Eat
+                when vocabulary?.CarriedFoodItemId is null &&
+                     decision.Target is { TargetType: "node" }:
+            {
+                PrismBlockPosition hint = mapPosition(decision.Target.Value.Position);
+                kind = "ObtenirObjet";
+                payload = JsonSerializer.SerializeToElement(
+                    new
+                    {
+                        tag = PrismItemCatalog.FoodTag,
+                        quantity = 1,
+                        hint = new { x = hint.X, y = hint.Y, z = hint.Z },
                         hintRadius = AcquisitionHintRadius,
                     },
                     ProtocolJson.Options);
