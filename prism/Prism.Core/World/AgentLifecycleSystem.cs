@@ -392,6 +392,21 @@ public sealed class AgentLifecycleSystem
                     ? "path_budget_exceeded"
                     : "path_not_found";
 
+                // REV-85 : un refus ne dit pas si la cible était atteignable. La trace rejoue la
+                // recherche au budget du monde et écrit le chiffre qui tranche (inerte sans
+                // PRISM_DEBUG_PATH=1).
+                if (path.Status == PathfindingStatus.NodeBudgetExceeded)
+                {
+                    PathDiagnostics.Record(
+                        agentId,
+                        startX,
+                        startY,
+                        target,
+                        MoveSearchNodes(startX, startY, target),
+                        path.ExpandedNodes,
+                        _movement);
+                }
+
                 // Un échec ne dépend que des régions lues et de la cible : le mémoriser
                 // évite de relancer la même recherche impossible à chaque tick. Un échec
                 // sans lecture (`Reads` nul) n'a lancé aucune recherche — la cible n'est
@@ -747,6 +762,19 @@ public sealed class AgentLifecycleSystem
             errorCode = path.Status == PathfindingStatus.NodeBudgetExceeded
                 ? "path_budget_exceeded"
                 : "path_not_found";
+            // REV-85 : la trace qui tranche entre « plafond court » et « cible inatteignable ».
+            if (path.Status == PathfindingStatus.NodeBudgetExceeded)
+            {
+                PathDiagnostics.Record(
+                    agentId,
+                    agent!.Position.CellX,
+                    agent.Position.CellY,
+                    target,
+                    MoveSearchNodes(agent.Position.CellX, agent.Position.CellY, target),
+                    path.ExpandedNodes,
+                    _movement);
+            }
+
             return false;
         }
 
