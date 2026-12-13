@@ -133,11 +133,17 @@ public sealed partial class CognitionPipeline
     /// redemandé toutes les 300 ticks, cinq refus). La mémoire n'est pas touchée :
     /// elle porte un souvenir daté, pas une croyance courante.
     /// </summary>
-    public bool DiscardNodeBelief(ulong entityId, string label)
+    public bool DiscardNodeBelief(ulong entityId, string label, ulong tick = 0)
     {
         if (string.IsNullOrWhiteSpace(label) || !_minds.TryGetValue(entityId, out MindState? mind))
         {
             return false;
+        }
+
+        // Loi de datation (REV-115) : le refus est daté, il contredit le souvenir.
+        if (tick > 0)
+        {
+            mind.Refute(label, tick);
         }
 
         return mind.Beliefs.Discard(string.Concat("node-", label), KnowledgeBuilder.NodeStatePredicate);

@@ -31,6 +31,31 @@ public sealed class MindState
 {
     private readonly Dictionary<DesireKind, double> _successRates = new();
 
+    // Loi de datation (REV-115) : tick du dernier refus nommé par libellé de cible.
+    private readonly Dictionary<string, ulong> _refutedAt = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Loi de connaissance (REV-115) : <b>la connaissance la plus récente l'emporte</b>.
+    /// Un refus nommé n'efface pas le souvenir — l'historique reste — il le
+    /// <b>contredit</b> à partir de ce tick. Uniforme : aucun cas par ressource.
+    /// </summary>
+    public void Refute(string label, ulong tick)
+    {
+        if (!string.IsNullOrWhiteSpace(label))
+        {
+            _refutedAt[label] = tick;
+        }
+    }
+
+    /// <summary>
+    /// Vrai si un refus au moins aussi récent que le souvenir le contredit : la
+    /// mémoire ne peut alors pas rétablir la croyance d'atteignabilité.
+    /// </summary>
+    public bool IsRefutedAt(string label, ulong storedAt) =>
+        !string.IsNullOrWhiteSpace(label) &&
+        _refutedAt.TryGetValue(label, out ulong refusedAt) &&
+        refusedAt >= storedAt;
+
     public MindState(SimulationOptions options)
     {
         ArgumentNullException.ThrowIfNull(options);

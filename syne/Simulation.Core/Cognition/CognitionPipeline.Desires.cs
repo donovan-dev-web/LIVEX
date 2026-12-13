@@ -308,7 +308,7 @@ public sealed partial class CognitionPipeline
     /// règle de conduite : l'expérience corrige la croyance, et rien d'autre. Elle
     /// vaut pour toute cible — eau, nourriture, bloc, poste de travail.
     /// </summary>
-    public bool RetireRefusedTarget(ulong entityId, string reason)
+    public bool RetireRefusedTarget(ulong entityId, string reason, ulong tick)
     {
         if (!_minds.TryGetValue(entityId, out MindState? mind) ||
             mind.Intention is not { } intention)
@@ -319,6 +319,9 @@ public sealed partial class CognitionPipeline
         bool retired = false;
         if (intention.Target is { } target && !string.IsNullOrWhiteSpace(target.Label))
         {
+            // Loi de datation (REV-115) : le refus contredit le souvenir à partir de
+            // ce tick ; la mémoire ne peut plus rétablir cette cible.
+            mind.Refute(target.Label, tick);
             retired = DiscardNodeBelief(entityId, target.Label);
         }
 

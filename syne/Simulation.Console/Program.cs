@@ -1635,7 +1635,7 @@ public static class Program
                         !string.Equals(reason, "action_already_active", StringComparison.Ordinal) &&
                         !string.Equals(reason, "macro_in_flight", StringComparison.Ordinal))
                     {
-                        loop.Cognition.RetireRefusedTarget(failedAgent, reason);
+                        loop.Cognition.RetireRefusedTarget(failedAgent, reason, (ulong)envelope.Tick);
                         loop.Cognition.AbandonSearch(failedAgent, reason);
                     }
 
@@ -1671,7 +1671,7 @@ public static class Program
                             if (string.Equals(reason, "source_not_found", StringComparison.Ordinal) &&
                                 label is not null)
                             {
-                                loop?.Cognition.DiscardNodeBelief(done, label);
+                                loop?.Cognition.DiscardNodeBelief(done, label, (ulong)envelope.Tick);
                             }
 
                             _ = hintCell;

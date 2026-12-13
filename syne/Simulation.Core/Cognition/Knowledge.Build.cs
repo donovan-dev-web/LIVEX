@@ -301,6 +301,13 @@ public static partial class KnowledgeBuilder
                     continue;
                 }
 
+                // Loi de datation (REV-115) : un refus plus récent que le souvenir
+                // le contredit ; la mémoire ne rétablit pas la croyance.
+                if (mind.IsRefutedAt(label, recall.Entry.StoredAt))
+                {
+                    continue;
+                }
+
                 GoalTarget target = new(
                     kind,
                     Fnv1a64.HashUtf8(label),
@@ -341,6 +348,12 @@ public static partial class KnowledgeBuilder
         {
             MemoryEntry entry = recall.Entry;
             if (!TryParseNodeMemory(entry.Content, out string _, out Position position, out double _, out double confidence))
+            {
+                continue;
+            }
+
+            // Loi de datation (REV-115) : le refus le plus récent bat le souvenir.
+            if (mind.IsRefutedAt(label, entry.StoredAt))
             {
                 continue;
             }
