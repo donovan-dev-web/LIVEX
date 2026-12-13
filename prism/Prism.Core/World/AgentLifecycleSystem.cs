@@ -39,6 +39,10 @@ public sealed class AgentLifecycleSystem
     private readonly WorldGrid _world;
     private StructureEffectConsumer? _structureEffects;
     private MovementGraph _movement;
+
+    // Étiquettes de composantes (REV-113) : la connexité est un fait du terrain.
+    // Recalculées seulement quand la grille change.
+    private ComponentLabels? _components;
     private readonly PerceptionSystem _perception;
 
     /// <summary>
@@ -574,6 +578,20 @@ public sealed class AgentLifecycleSystem
     private int MaximumSearchNodes => Math.Max(1, checked(_world.Width * _world.Height));
 
     /// <summary>
+    /// Étiquettes de composantes du terrain (REV-113), recalculées quand la grille
+    /// change. La connexité ne dépend pas du nombre de nœuds visités.
+    /// </summary>
+    private ComponentLabels EnsureComponents()
+    {
+        if (_components is null || _components.Revision != _world.Revision)
+        {
+            _components = ComponentLabels.Build(_world, _movement);
+        }
+
+        return _components;
+    }
+
+    /// <summary>
     /// Budget d'une recherche de <b>déplacement</b>, proportionnel à la distance à vol d'oiseau
     /// (REV-42, décision du propriétaire du 10 décembre 2026). Le 10 novembre 2026, une borne de
     /// ce type avait été retirée : elle cassait deux empreintes de campagne (graines 1 et 3, bot
@@ -852,13 +870,29 @@ public sealed class AgentLifecycleSystem
             return false;
         }
 
+        // Loi de connexité (REV-113) : si la cible praticable n'est pas dans la même
+        // composante que l'agent, aucun chemin n'existe — le refus est nommé et
+        // immédiat, sans explorer la composante entière pour le découvrir.
+        ComponentLabels components = EnsureComponents();
+        if (_movement.CanStandAt(target.X, target.Y, out _) &&
+            !components.SameComponent(agent!.Position.CellX, agent.Position.CellY, target.X, target.Y))
+        {
+            errorCode = "not_connected";
+            return false;
+        }
+
         var path = AStarPathfinder.FindPath(
             _movement,
             agent!.Position.CellX,
             agent.Position.CellY,
             target.X,
             target.Y,
-            MoveSearchNodes(agent.Position.CellX, agent.Position.CellY, target),
+            // Loi de connexité (REV-113) : dans la même composante, un chemin existe.
+            // La recherche doit donc aboutir : le budget est celui du monde, pas un
+            // plafond arbitraire qui dirait « je ne sais pas ».
+            components.SameComponent(agent.Position.CellX, agent.Position.CellY, target.X, target.Y)
+                ? MaximumSearchNodes
+                : MoveSearchNodes(agent.Position.CellX, agent.Position.CellY, target),
             _searchCache,
             _pathfinding);
         if (path.Status != PathfindingStatus.Found)

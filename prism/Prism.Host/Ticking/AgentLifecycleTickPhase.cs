@@ -26,6 +26,20 @@ public sealed class AgentLifecycleTickPhase(
         // REV-39 : le budget de déplacement se crédite une fois par tick, avant tout pas.
         lifecycle.BeginTick(context.Tick);
 
+        // Trace de position (REV-113), lecture seule : une ligne par agent et par tick.
+        if (PositionProbe.Enabled)
+        {
+            foreach (var snapshot in lifecycle.SnapshotAgents())
+            {
+                PositionProbe.Record(
+                    context.Tick,
+                    snapshot.AgentId,
+                    snapshot.Position.CellX,
+                    snapshot.Position.CellY,
+                    snapshot.Position.FeetZ);
+            }
+        }
+
         foreach (var status in lifecycle.AdvanceMoveOrders())
         {
             // Sonde de cycle de vie (REV-107), lecture seule : l'arrivée d'un ordre
