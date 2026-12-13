@@ -228,6 +228,46 @@ public static class PrismContentMaterials
     }
 
     /// <summary>
+    /// Matériaux qui <b>rendent une graine</b> quand on les mine (REV-93) : ceux
+    /// dont la liste de produits du pack contient l'objet de graine. C'est la loi
+    /// du monde qui dit qu'un bloc donne une graine ; SYNE ne la suppose pas.
+    /// </summary>
+    /// <remarks>
+    /// Le pack minimal : l'herbe rend <c>wheat_seed</c> à 1 000 ‰. Sans cette
+    /// table, aucun agent ne peut croire qu'un bloc lui donnera une graine, et
+    /// l'agriculture reste sans entrée (REV-92, mesuré : 0 décision).
+    /// </remarks>
+    public static IReadOnlySet<ushort> LoadSeedSources(string? contentDirectory, string seedItem)
+    {
+        var none = new HashSet<ushort>();
+        if (string.IsNullOrWhiteSpace(seedItem))
+        {
+            return none;
+        }
+
+        IReadOnlyList<MaterialFile> materials = ReadMaterials(contentDirectory);
+        if (materials.Count == 0)
+        {
+            return none;
+        }
+
+        var ids = materials.Select(material => material.Id).ToList();
+        ids.Sort(StringComparer.Ordinal);
+        var result = new HashSet<ushort>();
+        for (int index = 0; index < ids.Count; index++)
+        {
+            MaterialFile material = materials.First(candidate =>
+                string.Equals(candidate.Id, ids[index], StringComparison.Ordinal));
+            if (material.DropItems.Any(item => string.Equals(item, seedItem, StringComparison.OrdinalIgnoreCase)))
+            {
+                result.Add((ushort)index);
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
     /// Bit du tag <c>drinkable</c> dans le masque de région de PRISM (REV-79), lu dans
     /// <c>tags.json</c>.
     /// </summary>

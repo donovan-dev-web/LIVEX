@@ -89,6 +89,14 @@ SYNE le produit quand l'agent porte une graine et croit une parcelle, et le pont
 traduit la cible en `Cultiver{ parcel }`. L'hôte choisit la graine portée
 (`TryResolveSeed`), SYNE ne la nomme pas.
 
+**Obtenir la graine (REV-93, 13 décembre 2026).** Tant que l'agent ne porte pas de
+graine, la même intention vise le bloc cru qui en rend et le pont émet
+**`ObtenirObjet` `{ item: "wheat_seed", quantity: 1, hint, hintRadius: 8 }`** :
+l'hôte cherche la source près de l'indice, la rejoint et y prélève. La croyance
+`seed-<x>-<y>-<z>` vient du pack (produits du matériau), pas d'une supposition, et
+un `source_not_found` la révise comme les autres gisements. Rien n'est nouveau côté
+PRISM : c'est la macro d'acquisition déjà utilisée pour la nourriture.
+
 Restent à câbler : `FabriquerMacro` (chaîne de fabrication ; SYNE décompose les
 recettes et émet `Fabriquer`/`ObtenirObjet` étape par étape),
 `DemarrerChantier`/`Contribuer` (chantiers), `Transferer` (dons/échanges). Aucune

@@ -33,7 +33,8 @@ public static class PrismObservationMapper
         ObservationEnvelope envelope,
         PrismResourceSites? resourceSites = null,
         PrismItemCatalog? itemCatalog = null,
-        IReadOnlySet<ushort>? tillableMaterials = null)
+        IReadOnlySet<ushort>? tillableMaterials = null,
+        IReadOnlySet<ushort>? seedMaterials = null)
     {
         ArgumentNullException.ThrowIfNull(envelope);
         return ToObservations(
@@ -45,7 +46,8 @@ public static class PrismObservationMapper
                 envelope.Self),
             resourceSites,
             itemCatalog,
-            tillableMaterials);
+            tillableMaterials,
+            seedMaterials);
     }
 
     /// <summary>
@@ -59,7 +61,8 @@ public static class PrismObservationMapper
         PrismAgentObservation observation,
         PrismResourceSites? resourceSites = null,
         PrismItemCatalog? itemCatalog = null,
-        IReadOnlySet<ushort>? tillableMaterials = null)
+        IReadOnlySet<ushort>? tillableMaterials = null,
+        IReadOnlySet<ushort>? seedMaterials = null)
     {
         ArgumentNullException.ThrowIfNull(observation);
 
@@ -86,7 +89,7 @@ public static class PrismObservationMapper
                 continue;
             }
 
-            var mapped = MapEntry(entry, observation.Tick, itemCatalog, tillableMaterials);
+            var mapped = MapEntry(entry, observation.Tick, itemCatalog, tillableMaterials, seedMaterials);
             if (mapped is not null)
             {
                 result.Add(mapped);
@@ -413,24 +416,34 @@ public static class PrismObservationMapper
         int y,
         long tick,
         ulong entityId,
-        IReadOnlySet<ushort>? tillableMaterials)
+        IReadOnlySet<ushort>? tillableMaterials,
+        IReadOnlySet<ushort>? seedMaterials = null)
     {
         int z = ReadInt(entry, "z");
         ushort materialId = (ushort)ReadInt(entry, "materialId");
         if (tillableMaterials is { Count: > 0 } tillable && tillable.Contains(materialId))
         {
+            var attributes = new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["label"] = KnowledgeBuilder.ParcelLabel(x, y, z),
+                ["z"] = z.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["amount"] = "1",
+            };
+
+            // REV-93 : le même bloc peut rendre une graine (produit du pack). Le
+            // fait accompagne la parcelle ; il ne la remplace pas.
+            if (seedMaterials is { Count: > 0 } seeds && seeds.Contains(materialId))
+            {
+                attributes["seedLabel"] = KnowledgeBuilder.SeedLabel(x, y, z);
+            }
+
             return new Observation(
                 entityId == 0 ? DeterministicId($"block:{x}:{y}") : entityId,
                 "parcel",
                 new Position(x, y),
                 1.0,
                 (ulong)tick,
-                new Dictionary<string, string>(StringComparer.Ordinal)
-                {
-                    ["label"] = KnowledgeBuilder.ParcelLabel(x, y, z),
-                    ["z"] = z.ToString(System.Globalization.CultureInfo.InvariantCulture),
-                    ["amount"] = "1",
-                });
+                attributes);
         }
 
         return new Observation(
@@ -450,7 +463,8 @@ public static class PrismObservationMapper
         JsonElement entry,
         long tick,
         PrismItemCatalog? itemCatalog,
-        IReadOnlySet<ushort>? tillableMaterials = null)
+        IReadOnlySet<ushort>? tillableMaterials = null,
+        IReadOnlySet<ushort>? seedMaterials = null)
     {
         if (!TryReadEntryKind(entry, out string kind))
         {
@@ -470,7 +484,7 @@ public static class PrismObservationMapper
 
         return kind switch
         {
-            "Block" => MapBlock(entry, x, y, tick, entityId, tillableMaterials),
+            "Block" => MapBlock(entry, x, y, tick, entityId, tillableMaterials, seedMaterials),
             // Objet au sol **comestible** (étape 3b) : il devient une cible de
             // nourriture nommée (`resource-food-<id>`), la seule forme que la
             // cognition sait reconnaître (`Knowledge.KindFromLabel`). Sans

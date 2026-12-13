@@ -1498,6 +1498,11 @@ public static class Program
             // sol perçu devienne une parcelle croyable. Vide sans contenu : aucun
             // fait de parcelle, aucune capacité agricole — dégradation explicite.
             tillableMaterials: PrismContentMaterials.LoadTillable(cli.PrismContentDir),
+            // Graine (REV-93) : les matériaux qui rendent une graine selon le pack.
+            // Vide sans contenu : l'agriculture reste sans entrée, sans erreur.
+            seedMaterials: PrismContentMaterials.LoadSeedSources(
+                cli.PrismContentDir,
+                Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey),
             onTickResult: result =>
             {
                 // Issues de commandes publiées par PRISM : une commande refusée

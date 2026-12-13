@@ -1,3 +1,14 @@
+### Added — **la graine devient atteignable : le désir agricole a une entrée (REV-93, 13 décembre 2026)** — engineVersion 0.31.0
+
+- REV-92 avait câblé `Cultivate` et mesuré **0 décision** : aucun agent ne porte de graine, et rien ne
+  demandait d'en obtenir. La graine est maintenant un **moyen** de la même intention : quand l'agent ne
+  porte pas de graine mais **croit** un bloc dont le pack déclare un produit de graine (fait
+  `seed-<x>-<y>-<z>`, lu par `PrismContentMaterials.LoadSeedSources`), la cible de `Cultivate` est ce bloc
+  et le pont émet `ObtenirObjet { item: "wheat_seed", hint }`. La macro est exécutée par l'hôte ; une fois
+  la graine en main, la cible redevient la parcelle et le pont émet `Cultiver{ parcel }`. Toujours aucune
+  règle de comportement : le désir concourt dans la même formule d'utilité et peut perdre. Rapport :
+  `docs/reviews/REV-93-GRAINE-2026-12-13.md`. PRISM inchangé.
+
 ### Added — **l'agriculture entre dans SYNE : désir `Cultivate` et commande `Cultiver` (REV-92, 13 décembre 2026)** — engineVersion 0.30.0
 
 - Le monde savait tout faire (sol labourrable, blé à quatre stades, récolte mangeable, macro `Cultiver`) ;

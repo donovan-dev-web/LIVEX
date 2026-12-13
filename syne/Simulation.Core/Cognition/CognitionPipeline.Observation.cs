@@ -314,6 +314,31 @@ public sealed partial class CognitionPipeline
                 string.Concat(CanonicalPosition(observation.Position), ",", amount));
             storeInMemory = !(mind.Beliefs.TryGet(state, out Belief? knownParcel) && !knownParcel.IsExpired(currentTick));
             mind.Beliefs.ApplyObservation(state, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
+
+            // Graine (REV-93) : le même sol peut rendre une graine quand on le
+            // mine. C'est un fait du contenu, publié par le pont avec le bloc ;
+            // il ouvre la capacité sans prescrire de comportement.
+            if (observation.Attributes.TryGetValue("seedLabel", out string? seedLabel) && seedLabel.Length > 0)
+            {
+                Fact seed = new(
+                    seedLabel,
+                    KnowledgeBuilder.SeedStatePredicate,
+                    string.Concat(CanonicalPosition(observation.Position), ",", amount));
+                mind.Beliefs.ApplyObservation(seed, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
+            }
+        }
+        else if (observation.EntityType == "seed")
+        {
+            // Graine (REV-93) : bloc perçu qui rend une graine (produit du pack).
+            string label = observation.Attributes.TryGetValue("label", out string? seedLabel) && seedLabel.Length > 0
+                ? seedLabel
+                : $"seed-{observation.Position.X}-{observation.Position.Y}-0";
+            string amount = observation.Attributes.TryGetValue("amount", out string? seedAmount) ? seedAmount : "1";
+            Fact state = new(
+                label,
+                KnowledgeBuilder.SeedStatePredicate,
+                string.Concat(CanonicalPosition(observation.Position), ",", amount));
+            mind.Beliefs.ApplyObservation(state, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
         }
         else if (observation.EntityType == "obstacle")
         {

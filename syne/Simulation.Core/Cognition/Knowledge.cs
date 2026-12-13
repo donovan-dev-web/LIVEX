@@ -59,7 +59,12 @@ public readonly record struct CognitionKnowledge(
     // Ajoutés en fin de record avec défaut : aucune construction existante ne
     // change, et un monde sans parcelle connu donne `null`/`false`.
     GoalTarget? Parcel = null,
-    bool AtParcel = false)
+    bool AtParcel = false,
+    // Graine (REV-93) : le bloc perçu qui rend une graine. C'est le **moyen**
+    // d'entrer dans l'agriculture quand l'agent n'en porte pas. Ajouté en fin de
+    // record avec défaut : un monde sans bloc à graine donne `null`.
+    GoalTarget? SeedSource = null,
+    bool AtSeedSource = false)
 {
     /// <summary>Connaissance vide (agent sans aucune observation utile).</summary>
     public static readonly CognitionKnowledge Empty = new(null, null, null, null, false, false);
@@ -183,6 +188,22 @@ public static partial class KnowledgeBuilder
     public static string ParcelLabel(int x, int y, int z) =>
         string.Concat(
             "parcel-",
+            x.ToString(CultureInfo.InvariantCulture), "-",
+            y.ToString(CultureInfo.InvariantCulture), "-",
+            z.ToString(CultureInfo.InvariantCulture));
+
+    /// <summary>
+    /// État d'une <b>source de graine</b> (REV-93), sujet
+    /// <c>seed-&lt;x&gt;-&lt;y&gt;-&lt;z&gt;</c>, même valeur que la parcelle. Le bloc
+    /// qui rend une graine quand on le mine est une croyance : le pack publie ses
+    /// produits, l'agent perçoit le bloc, rien n'est supposé.
+    /// </summary>
+    public const string SeedStatePredicate = "state";
+
+    /// <summary>Libellé canonique d'une source de graine : <c>seed-&lt;x&gt;-&lt;y&gt;-&lt;z&gt;</c>.</summary>
+    public static string SeedLabel(int x, int y, int z) =>
+        string.Concat(
+            "seed-",
             x.ToString(CultureInfo.InvariantCulture), "-",
             y.ToString(CultureInfo.InvariantCulture), "-",
             z.ToString(CultureInfo.InvariantCulture));

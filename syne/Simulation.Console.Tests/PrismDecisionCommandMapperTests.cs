@@ -92,6 +92,36 @@ public sealed class PrismDecisionCommandMapperTests
     }
 
     [Fact]
+    public void Map_SkipsTheSeedAcquisition_WhenTheCatalogCannotNameTheSeed()
+    {
+        // REV-93 : la graine est un moyen. Tant que l'agent n'en porte pas, la
+        // cible est le bloc cru qui en rend — mais le pont n'émet `ObtenirObjet`
+        // que si le catalogue du pack sait nommer l'objet : l'hôte attend un
+        // identifiant numérique, et viser un identifiant inventé serait une
+        // croyance fausse. Ici le catalogue ne connaît que la nourriture.
+        var target = new GoalTarget("seed", 42UL, "seed-5-6-52", new Position(5.5, 6.5), 7, 1.0);
+        var decision = new DecisionRecord(
+            Tick: 7,
+            EntityId: 9,
+            Deliberated: true,
+            Interrupted: false,
+            Chosen: DesireKind.Cultivate,
+            Utility: 0.5,
+            Scores: [],
+            State: DecisionState.New,
+            Missing: false,
+            Target: target);
+
+        Assert.Empty(PrismDecisionCommandMapper.Map(
+            7,
+            [decision],
+            Map,
+            mapSource: null,
+            vocabulary: Vocabulary([3])));
+        Assert.False(PrismDecisionCommandMapper.IsMappable(decision, Vocabulary([3])));
+    }
+
+    [Fact]
     public void Map_DrinkTargetsTheSourceBlockResolvedByTheCaller()
     {
         // La cible cognitive est la case d'approche ; le bloc buvable est à côté.

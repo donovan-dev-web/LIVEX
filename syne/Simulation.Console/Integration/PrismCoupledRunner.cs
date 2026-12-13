@@ -31,6 +31,7 @@ public sealed class PrismCoupledRunner
     private readonly PrismResourceSites? _resourceSites;
     private readonly PrismItemCatalog? _itemCatalog;
     private readonly IReadOnlySet<ushort>? _tillableMaterials;
+    private readonly IReadOnlySet<ushort>? _seedMaterials;
     private readonly Action<ulong, string, string, string, long>? _onCommandFailed;
     private readonly ChannelReader<string>? _manualCheckpointRequests;
     private readonly CoupledPace? _pace;
@@ -48,6 +49,7 @@ public sealed class PrismCoupledRunner
         Action<TickResult>? onTickResult = null,
         PrismItemCatalog? itemCatalog = null,
         IReadOnlySet<ushort>? tillableMaterials = null,
+        IReadOnlySet<ushort>? seedMaterials = null,
         Action<ulong, string, string, string, long>? onCommandFailed = null,
         ChannelReader<string>? manualCheckpointRequests = null,
         CoupledPace? pace = null)
@@ -64,6 +66,7 @@ public sealed class PrismCoupledRunner
         _onTickResult = onTickResult;
         _itemCatalog = itemCatalog;
         _tillableMaterials = tillableMaterials;
+        _seedMaterials = seedMaterials;
         _onCommandFailed = onCommandFailed;
         _manualCheckpointRequests = manualCheckpointRequests;
         _pace = pace;
@@ -185,7 +188,12 @@ public sealed class PrismCoupledRunner
                     envelope.AgentId,
                     envelope.Changes,
                     envelope.Self);
-                var mapped = PrismObservationMapper.ToObservations(prismObservation, _resourceSites, _itemCatalog, _tillableMaterials);
+                var mapped = PrismObservationMapper.ToObservations(
+                    prismObservation,
+                    _resourceSites,
+                    _itemCatalog,
+                    _tillableMaterials,
+                    _seedMaterials);
                 _onObservations?.Invoke(envelope.AgentId, mapped, tick);
             }
 

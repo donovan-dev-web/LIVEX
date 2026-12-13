@@ -41,6 +41,11 @@ public static partial class KnowledgeBuilder
         GoalTarget? parcel = null;
         double parcelDistance = double.MaxValue;
         bool atParcel = false;
+        // Graine (REV-93) : le bloc cru qui rend une graine est le moyen d'entrer
+        // dans l'agriculture. Même nature qu'une parcelle : un lieu, pas un gisement.
+        GoalTarget? seedSource = null;
+        double seedDistance = double.MaxValue;
+        bool atSeed = false;
         bool atFood = false;
         bool atWater = false;
 
@@ -119,6 +124,29 @@ public static partial class KnowledgeBuilder
                     atParcel = IsAtContact(self, position);
                 }
             }
+            else if (string.Equals(fact.Predicate, SeedStatePredicate, StringComparison.Ordinal) &&
+                     fact.Subject.StartsWith("seed-", StringComparison.Ordinal))
+            {
+                if (!TryParseParcelState(fact.Value, out Position position, out double _))
+                {
+                    continue;
+                }
+
+                string label = fact.Subject;
+                double distance = self.DistanceTo(position);
+                if (distance < seedDistance)
+                {
+                    seedSource = new GoalTarget(
+                        "seed",
+                        Fnv1a64.HashUtf8(label),
+                        label,
+                        position,
+                        belief.UpdatedTick,
+                        belief.Confidence);
+                    seedDistance = distance;
+                    atSeed = IsAtContact(self, position);
+                }
+            }
             else if (string.Equals(fact.Predicate, EntityPositionPredicate, StringComparison.Ordinal) &&
                      fact.Subject.StartsWith("entity-", StringComparison.Ordinal))
             {
@@ -159,7 +187,8 @@ public static partial class KnowledgeBuilder
             atFood = true;
         }
 
-        return new CognitionKnowledge(food, water, peer, landmark, atFood, atWater, parcel, atParcel);
+        return new CognitionKnowledge(
+            food, water, peer, landmark, atFood, atWater, parcel, atParcel, seedSource, atSeed);
     }
 
 

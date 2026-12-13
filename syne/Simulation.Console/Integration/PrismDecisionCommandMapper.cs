@@ -136,7 +136,13 @@ public static class PrismDecisionCommandMapper
             DesireKind.Drink => decision.Target is not null,
             // Agriculture (REV-92) : la cible porte le libellé de la parcelle
             // (`parcel-<x>-<y>-<z>`) ; sans lui, aucune coordonnée à viser.
-            DesireKind.Cultivate => decision.Target is { TargetType: "parcel" },
+            // REV-93 : la cible est soit la parcelle (on porte une graine, on sème),
+            // soit le bloc qui rend une graine (il faut d'abord en obtenir une).
+            // Pour une graine, l'objet doit être **identifié** dans le catalogue :
+            // `ObtenirObjet` attend un identifiant numérique, pas un nom de contenu.
+            DesireKind.Cultivate => decision.Target is { TargetType: "parcel" } ||
+                (decision.Target is { TargetType: "seed" } && vocabulary is not null &&
+                 vocabulary.Items.TryGetId(Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey, out _)),
             _ => false,
         };
     }
@@ -235,6 +241,41 @@ public static class PrismDecisionCommandMapper
                         // La parcelle est la case d'air **au-dessus** du sol perçu
                         // (`parcel.Z == surfaceZ + 1`, contrat PRISM).
                         parcel = new { x = support.X, y = support.Y, z = supportZ + 1 },
+                    },
+                    ProtocolJson.Options);
+                break;
+            }
+
+            // Agriculture (REV-93) : pas encore de graine en main — on demande à
+            // l'hôte d'en obtenir une au bloc cru qui en rend (`ObtenirObjet`
+            // nomme l'objet, l'indice est la croyance de l'agent). C'est un moyen :
+            // la graine ne sert qu'à ce que la parcelle permet, manger plus tard.
+            case DesireKind.Cultivate when decision.Target is { TargetType: "seed" } seed:
+            {
+                PrismBlockPosition hint = mapPosition(seed.Position);
+                int seedZ = hint.Z;
+                string[] seedParts = seed.Label.Split('-');
+                if (seedParts.Length >= 4 &&
+                    int.TryParse(seedParts[^1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsedSeedZ))
+                {
+                    seedZ = parsedSeedZ;
+                }
+
+                // `item` est l'identifiant **numérique** du registre de contenu
+                // (le validateur refuse une chaîne : `invalid_payload`, mesuré
+                // 90 fois au premier essai). Le nom de contenu reste dans le
+                // cœur ; le pont le résout par le catalogue du pack.
+                vocabulary!.Items.TryGetId(
+                    Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey,
+                    out ushort seedItemId);
+                kind = "ObtenirObjet";
+                payload = JsonSerializer.SerializeToElement(
+                    new
+                    {
+                        item = seedItemId,
+                        quantity = 1,
+                        hint = new { x = hint.X, y = hint.Y, z = seedZ },
+                        hintRadius = AcquisitionHintRadius,
                     },
                     ProtocolJson.Options);
                 break;

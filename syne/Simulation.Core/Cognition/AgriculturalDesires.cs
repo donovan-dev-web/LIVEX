@@ -40,18 +40,36 @@ public static class AgriculturalDesires
     public const string SeedItemKey = "wheat_seed";
 
     /// <summary>
-    /// Parcelle à cultiver, ou <c>null</c> si la capacité n'est pas disponible :
-    /// pas de graine portée, ou aucune parcelle crue. Aucune autre condition.
+    /// Prochaine étape de l'intention agricole, ou <c>null</c> si la capacité
+    /// n'est pas disponible : aucune parcelle crue, et aucune graine ni source de
+    /// graine crue. Aucune autre condition.
     /// </summary>
+    /// <remarks>
+    /// <para>
+    /// REV-93 : l'intention reste la même (cultiver), mais elle a maintenant deux
+    /// entrées. Si l'agent <b>porte</b> une graine, la cible est la parcelle et le
+    /// pont émet <c>Cultiver</c>. Sinon, si l'agent <b>croit</b> un bloc qui rend
+    /// une graine, la cible est ce bloc : la graine est un <b>moyen</b>, pas une
+    /// consigne. Une fois la graine en main, l'étape suivante se déduit de l'état
+    /// du monde, pas d'une règle de comportement.
+    /// </para>
+    /// <para>
+    /// <b>Pourquoi la parcelle reste exigée.</b> Sans parcelle crue, une graine ne
+    /// mène à rien : le désir serait une impasse. Exiger les deux garde la
+    /// croyance honnête (on ne cherche une graine que pour semer quelque part).
+    /// </para>
+    /// </remarks>
     public static GoalTarget? Evaluate(MindState mind, CognitionKnowledge? knowledge)
     {
         ArgumentNullException.ThrowIfNull(mind);
 
-        if (mind.CarriedCount(SeedItemKey) <= 0)
+        if (knowledge?.Parcel is not { } parcel)
         {
             return null;
         }
 
-        return knowledge?.Parcel;
+        return mind.CarriedCount(SeedItemKey) > 0
+            ? parcel
+            : knowledge?.SeedSource;
     }
 }
