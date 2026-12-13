@@ -140,9 +140,24 @@ public static class PrismDecisionCommandMapper
             // soit le bloc qui rend une graine (il faut d'abord en obtenir une).
             // Pour une graine, l'objet doit être **identifié** dans le catalogue :
             // `ObtenirObjet` attend un identifiant numérique, pas un nom de contenu.
-            DesireKind.Cultivate => decision.Target is { TargetType: "parcel" } ||
-                (decision.Target is { TargetType: "seed" } && vocabulary is not null &&
-                 vocabulary.Items.TryGetId(Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey, out _)),
+            // Pour une graine, l'objet doit être **identifié** dans le catalogue :
+            // `ObtenirObjet` attend un identifiant numérique, pas un nom de contenu.
+            // REV-94 : et pour `Cultiver`, l'agent doit **porter** la graine d'après
+            // l'inventaire observé. Un but qui survit au tick où la graine a été
+            // plantée ne doit pas produire une seconde commande : le monde la
+            // refusait en `invalid_payload` (mesuré : 83 sur 600 ticks).
+            DesireKind.Cultivate => decision.Target switch
+            {
+                { TargetType: "parcel" } => vocabulary is not null &&
+                    vocabulary.Items.TryGetId(
+                        Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey, out ushort heldSeed) &&
+                    vocabulary.CarriedItemIds is { Count: > 0 } held &&
+                    held.Contains(heldSeed),
+                { TargetType: "seed" } => vocabulary is not null &&
+                    vocabulary.Items.TryGetId(
+                        Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey, out _),
+                _ => false,
+            },
             _ => false,
         };
     }

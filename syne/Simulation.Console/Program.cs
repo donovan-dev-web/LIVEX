@@ -1787,8 +1787,11 @@ public static class Program
                 if (string.Equals(reason, "invalid_payload", StringComparison.Ordinal) &&
                     loggedInvalidPayloads.Add(kind + "|" + payload))
                 {
+                    // L'inventaire observé au moment du refus : c'est lui qui dit si
+                    // SYNE croyait porter la graine que l'hôte ne voit pas.
                     System.Console.Error.WriteLine(
-                        $"SYNE - refus invalid_payload t={failureTick} agent={agentId} kind={kind} payload={payload}");
+                        $"SYNE - refus invalid_payload t={failureTick} agent={agentId} kind={kind} " +
+                        $"payload={payload} inventaire_cru=[{string.Join(",", carriedItems.GetValueOrDefault(agentId) ?? [])}]");
                 }
 
                 // Révision de croyance (REV-94) : la graine crue n'est pas là où
