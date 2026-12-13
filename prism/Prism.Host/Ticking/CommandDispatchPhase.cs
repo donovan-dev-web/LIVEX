@@ -192,6 +192,11 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
                     ProtocolJson.Options));
             }
 
+            // Sonde de cycle de vie (REV-107), lecture seule : second chemin de
+            // publication (commandes du monde : Aller, Consommer, Miner...).
+            LifecycleProbe.RecordCommand(
+                context.Tick, command.AgentId, command.Kind, command.CommandId, result.Succeeded, result.ErrorCode);
+
             RecordToolUse(command, result);
 
             if (claimGroups is not null &&
@@ -522,6 +527,8 @@ public sealed class CommandDispatchPhase : ICheckpointableWorldTickPhaseHandler
         var payload = JsonSerializer.SerializeToElement(
             new CommandEventPayload(command.CommandId, result.ErrorCode, result.Payload),
             ProtocolJson.Options);
+        // Sonde de cycle de vie (REV-107), lecture seule : l'issue publiée.
+        LifecycleProbe.RecordOutcome(tick, command.AgentId, command.CommandId, command.Kind, result.ErrorCode);
         return new EventEnvelope(
             ProtocolVersion.Current.ToString(),
             tick,
