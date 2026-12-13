@@ -1068,6 +1068,11 @@ public static class Program
         // inatteignable n'est pas redemandée à chaque fenêtre de rafraîchissement.
         var failureMemory = new PrismCommandFailureMemory();
 
+        // REV-94 : empreintes des commandes refusees en `invalid_payload` deja
+        // journalisees. Une fois par forme suffit : c'est un defaut de SYNE, il se
+        // repete a l'identique et noierait le journal.
+        var loggedInvalidPayloads = new HashSet<string>(StringComparer.Ordinal);
+
         // Mémoire d'échec PAR AGENT et PAR CASE d'approche (REV-43, 11 décembre 2026) : la case
         // qui vient de refuser une récolte pour cet agent est écartée de son indice le temps
         // qu'il tente ailleurs, puis elle redevient disponible.
@@ -1772,6 +1777,41 @@ public static class Program
                         exchangeCommandsInFlight.Remove(offerId);
                         System.Console.Error.WriteLine(
                             $"SYNE — échange {offerId} refusé par PRISM à t={failureTick}: {reason}");
+                    }
+                }
+
+                // REV-94 : un refus `invalid_payload` est un défaut de SYNE, pas une
+                // condition du monde. On journalise la commande **exacte** qui a été
+                // refusée, une fois par empreinte : sans elle, la cause ne se lit que
+                // dans des hypothèses.
+                if (string.Equals(reason, "invalid_payload", StringComparison.Ordinal) &&
+                    loggedInvalidPayloads.Add(kind + "|" + payload))
+                {
+                    System.Console.Error.WriteLine(
+                        $"SYNE - refus invalid_payload t={failureTick} agent={agentId} kind={kind} payload={payload}");
+                }
+
+                // Révision de croyance (REV-94) : la graine crue n'est pas là où
+                // l'agent la croit. Même loi que pour un gisement (`source_not_found`,
+                // REV-80) : le refus retire la croyance, et le désir ne la represente pas.
+                // `invalid_payload` compte aussi : la demande n'est pas exécutable, donc
+                // insister sur la même croyance ne rendra jamais de graine.
+                if (kind == "ObtenirObjet" &&
+                    (string.Equals(reason, "source_not_found", StringComparison.Ordinal) ||
+                     string.Equals(reason, "invalid_payload", StringComparison.Ordinal)))
+                {
+                    using JsonDocument failedSeed = JsonDocument.Parse(payload);
+                    if (failedSeed.RootElement.ValueKind == JsonValueKind.Object &&
+                        failedSeed.RootElement.TryGetProperty("hint", out JsonElement hint) &&
+                        hint.ValueKind == JsonValueKind.Object &&
+                        hint.TryGetProperty("x", out JsonElement hx) &&
+                        hint.TryGetProperty("y", out JsonElement hy) &&
+                        hint.TryGetProperty("z", out JsonElement hz) &&
+                        hx.TryGetInt32(out int sx) && hy.TryGetInt32(out int sy) && hz.TryGetInt32(out int sz))
+                    {
+                        loop?.Cognition.DiscardNodeBelief(
+                            agentId,
+                            Simulation.Core.Cognition.KnowledgeBuilder.SeedLabel(sx, sy, sz));
                     }
                 }
 
