@@ -1047,7 +1047,7 @@ public static class Program
         // est resté à la case (51, 33) du tick 900 à la fin, avec 60 `Aller` acceptés
         // et jamais clos, 940 `Aller` émis pour 398 arrivées. L'agent ne bouge plus, donc
         // il ne boit plus et ne mange plus — paralysie du moteur, pas choix de l'agent.
-        var pendingMove = new Dictionary<ulong, (string CommandId, long IssuedTick)>();
+        var pendingMove = new Dictionary<ulong, (string CommandId, long IssuedTick, string Payload)>();
         // Consommations en vol (REV-76) : la satisfaction d'un `Consommer` exécuté par
         // PRISM s'applique quand l'hôte publie `action_completed` pour cette commande.
         var pendingConsumption = new Dictionary<string, (ulong AgentId, DesireKind Kind)>(StringComparer.Ordinal);
@@ -1064,6 +1064,8 @@ public static class Program
         int dropNoCommand = 0;
         int dropPendingMacro = 0;
         int dropPendingMove = 0;
+        int honoredInFlight = 0;
+        int moveInterrupted = 0;
         int dropStanding = 0;
         int dropDedup = 0;
         // Capacité de portage du pack : la quantité qu'une acquisition cherche à ramener
@@ -1412,11 +1414,25 @@ public static class Program
                         continue;
                     }
 
-                    if (command.Kind == "Aller" && pendingMove.ContainsKey(command.AgentId) &&
-                        tick - pendingMove[command.AgentId].IssuedTick < MoveOrderTimeoutTicks)
+                    // Loi de l'attente (REV-117) : attendre un ordre en vol ne jette pas
+                    // la décision. Si la décision vise **la même** destination, la marche
+                    // en vol l'honore déjà : ce n'est pas un silence. Si elle vise une
+                    // autre destination, la décision contraire **interrompt** la marche :
+                    // le monde remplace l'ordre (une autorité de déplacement par agent).
+                    if (command.Kind == "Aller" &&
+                        pendingMove.TryGetValue(command.AgentId, out var inFlight) &&
+                        tick - inFlight.IssuedTick < MoveOrderTimeoutTicks)
                     {
-                        dropPendingMove++;
-                        continue;
+                        if (string.Equals(
+                                inFlight.Payload,
+                                command.Payload.GetRawText(),
+                                StringComparison.Ordinal))
+                        {
+                            honoredInFlight++;
+                            continue;
+                        }
+
+                        moveInterrupted++;
                     }
 
                     // Marche vers la case où l'agent se tient déjà (REV-83) : l'ordre
@@ -1453,7 +1469,7 @@ public static class Program
                     lastCommands[(command.AgentId, command.Kind)] = (payload, tick);
                     if (command.Kind == "Aller")
                     {
-                        pendingMove[command.AgentId] = (command.CommandId, tick);
+                        pendingMove[command.AgentId] = (command.CommandId, tick, payload);
                     }
 
                     if (command.Kind == "ObtenirObjet")
@@ -2054,7 +2070,8 @@ public static class Program
                         $"{commandsSuppressed} commande(s) non réémise(s) ; silence : " +
                         $"sans_commande={dropNoCommand}, macro_en_vol={dropPendingMacro}, " +
                         $"marche_en_vol={dropPendingMove}, deja_sur_place={dropStanding}, " +
-                        $"dedoublonnee={dropDedup}.");
+                        $"dedoublonnee={dropDedup} ; attente : honoree_en_vol={honoredInFlight}, " +
+                        $"marche_interrompue={moveInterrupted}.");
                     if (production is not null)
                     {
                         string unsupported = production.UnsupportedGoals.Count == 0
