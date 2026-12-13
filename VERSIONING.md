@@ -31,6 +31,10 @@ Pour chaque composant appliquant SemVer :
 Règles transverses :
 
 - Version `0.x.y` : pendant la phase d'exploration (V0.1), un incrément de `x` est toléré pour un changement mineur, mais **tout contrat de transport ou de persistance cassé impose l'incrément de `x`** (pas de faux `MAJOR` avant la 1.0).
+- **Format du récit mémorisé (REV-99, 13 décembre 2026)** : le contenu mémorisé d'une observation de terrain
+  porte son libellé en **dernier champ** (`type|entité|x.xx|y.yy|conf|libellé`). Le champ est ajouté :
+  un récit antérieur à cinq champs reste lisible et n'est simplement pas reconstruit. La trajectoire d'un
+  run changeant (mémoire relue), l'`engineVersion` monte en MINOR — 0.31.0 → **0.32.0**.
 - Le **déterminisme bit-à-bit** (§2.3.4 de la Monographie) est un contrat : toute modification qui altère la trajectoire reproductible d'un run avec la même seed incrémente au minimum `MINOR` et impose la mise à jour de l'identifiant de version moteur (`engineVersion`) qui entre dans la définition d'un run.
 
 ## 4. Tags Git

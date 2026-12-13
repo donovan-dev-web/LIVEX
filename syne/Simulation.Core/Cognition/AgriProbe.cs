@@ -25,6 +25,36 @@ public static class AgriProbe
     public static readonly bool Enabled =
         string.Equals(Environment.GetEnvironmentVariable("LIVEX_AGRITRACE"), "1", StringComparison.Ordinal);
 
+    /// <summary>Confiance du fait agricole candidat, pour l'arbitrage (REV-100).</summary>
+    public static void EmitArbitration(ulong tick, ulong agentId, double confidence)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        Console.Error.WriteLine(
+            string.Concat(
+                "AGU t=", tick.ToString(CultureInfo.InvariantCulture),
+                " a=", agentId.ToString(CultureInfo.InvariantCulture),
+                " conf=", confidence.ToString("0.000", CultureInfo.InvariantCulture)));
+    }
+
+    /// <summary>Désir effectivement retenu au tick, pour joindre l'arbitrage.</summary>
+    public static void EmitWinner(ulong tick, ulong agentId, DesireKind kind)
+    {
+        if (!Enabled)
+        {
+            return;
+        }
+
+        Console.Error.WriteLine(
+            string.Concat(
+                "AGW t=", tick.ToString(CultureInfo.InvariantCulture),
+                " a=", agentId.ToString(CultureInfo.InvariantCulture),
+                " won=", kind.ToString()));
+    }
+
     /// <summary>Une ligne de lecture : faits crus, graine portée, verdict de l'évaluation.</summary>
     public static void Emit(
         ulong tick,

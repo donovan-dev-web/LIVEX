@@ -1,3 +1,14 @@
+### Changed — **le récit mémorisé du terrain porte son libellé (REV-99, 13 décembre 2026)** — engineVersion 0.32.0
+
+- Le contenu mémorisé d'une observation de terrain est désormais `type|entité|x.xx|y.yy|conf|libellé`,
+  **pour tous les types** et pas seulement l'agriculture. Sans le libellé, un souvenir de parcelle ne
+  portait ni libellé ni niveau `z` et `FillFromMemory` ne pouvait pas le reconstruire — alors qu'il
+  reconstruit déjà le repère, la nourriture et l'eau. Effet mesuré (600 ticks, graine 23) : délibérations
+  sans croyance agricole 267 → 0 (agent 1), 284 → 4 (agent 5). Le champ est **ajouté en fin** : un récit
+  antérieur (cinq champs) reste lisible, il n'est simplement pas reconstruit. L'empreinte de perception
+  épinglée est recalée (`0x67b8fcc909665b19` → `0xc541fa8de3bd75fb`) ; la version du format suit au
+  §3 de `VERSIONING.md`. Coût de mémoire et de traces : non mesuré.
+
 ### Added — **la graine devient atteignable : le désir agricole a une entrée (REV-93, 13 décembre 2026)** — engineVersion 0.31.0
 
 - REV-92 avait câblé `Cultivate` et mesuré **0 décision** : aucun agent ne porte de graine, et rien ne

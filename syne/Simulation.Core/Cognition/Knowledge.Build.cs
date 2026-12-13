@@ -233,7 +233,7 @@ public static partial class KnowledgeBuilder
     /// <c>type|entité|x.xx|y.yy|conf|libellé</c>. Le libellé est le dernier champ ;
     /// un souvenir ancien (sans libellé) n'est simplement pas reconstruit.
     /// </summary>
-    private static bool TryParseTerrainMemory(
+    internal static bool TryParseTerrainMemory(
         string content,
         out string kind,
         out string label,

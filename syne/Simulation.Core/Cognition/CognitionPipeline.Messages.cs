@@ -286,6 +286,14 @@ public sealed partial class CognitionPipeline
                             ? "graine"
                             : "parcelle");
 
+                // REV-100 : sonde d'arbitrage. La confiance du fait agricole (celle
+                // de la parcelle rappelée bornée par la saillance) est écrite à chaque
+                // délibération ; le gagnant est joint plus loin par la même clé (t, a).
+                if (farmCandidate is { } probedFarm)
+                {
+                    AgriProbe.EmitArbitration(currentTick, entity.Id.Value, probedFarm.Confidence);
+                }
+
                 if (!candidates.Any(goal => goal.Kind == DesireKind.Cultivate) &&
                     farmCandidate is { } farm)
                 {
@@ -445,6 +453,9 @@ public sealed partial class CognitionPipeline
                 chosenKind = collective.Decision;
             }
         }
+
+        // REV-100 : le désir retenu au tick, pour joindre la sonde d'arbitrage.
+        AgriProbe.EmitWinner(currentTick, entity.Id.Value, chosenKind);
 
         mind.Intention = BuildGoal(chosenKind, mind, knowledge, knowledgeFresh, currentTick, entity.Position, entity.Id.Value);
 
