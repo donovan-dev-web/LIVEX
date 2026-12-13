@@ -35,6 +35,113 @@ if (args.Length == 2 && args[0] == "--content-hash")
     return;
 }
 
+// Sonde de bloc (REV-110), en LECTURE SEULE : charge le pack, génère le monde
+// avec la graine, et répond pour des coordonnées. Elle ne tick pas, n'écrit rien,
+// et ne décide rien : c'est un instrument de lecture du monde réel.
+// Usage : --block <contenu> <graine> <x,y,z> [<x,y,z> ...]
+if (args.Length >= 4 && args[0] == "--block")
+{
+    var blockCompilation = new Prism.Content.ContentPackCompiler().CompileDirectory(args[1]);
+    if (!blockCompilation.Succeeded)
+    {
+        foreach (var error in blockCompilation.Errors)
+        {
+            Console.Error.WriteLine($"{error.Code}: {error.Path}: {error.Message}");
+        }
+
+        Environment.ExitCode = 3;
+        return;
+    }
+
+    if (!ulong.TryParse(args[2], out ulong blockSeed))
+    {
+        Console.Error.WriteLine("A valid seed is required.");
+        Environment.ExitCode = 2;
+        return;
+    }
+
+    var blockPack = blockCompilation.Pack!;
+    var blockWorld = Prism.Core.World.WorldGenerator.Generate(
+        blockSeed,
+        Prism.Content.WorldGenerationConfigCompiler.Compile(blockPack));
+    var blockMovement = new Prism.Core.World.MovementGraph(
+        blockWorld.Grid,
+        Prism.Content.MovementRuleRuntimeCompiler.Compile(blockPack));
+
+    foreach (var spec in args.Skip(3))
+    {
+        var parts = spec.Split(',');
+        if (parts.Length != 3 ||
+            !int.TryParse(parts[0], out int bx) ||
+            !int.TryParse(parts[1], out int by) ||
+            !int.TryParse(parts[2], out int bz))
+        {
+            Console.Error.WriteLine($"Invalid coordinate: {spec}");
+            Environment.ExitCode = 2;
+            return;
+        }
+
+        string material;
+        if (blockWorld.Grid.TryGetBlockOverride(new Prism.Core.World.BlockCoordinate(bx, by, bz), out var over))
+        {
+            material = over.IsAir ? "air(override)" : $"{blockPack.Registries.Materials.GetKey(over.MaterialId)}(override)";
+        }
+        else if (!blockWorld.Grid.TryGetSurfaceColumn(bx, by, out var column))
+        {
+            material = "hors-monde";
+        }
+        else if (bz > column.SurfaceZ)
+        {
+            material = "air";
+        }
+        else if (bz == column.SurfaceZ)
+        {
+            material = blockPack.Registries.Materials.GetKey(column.MaterialId);
+        }
+        else
+        {
+            material = $"sous-sol(surface z={column.SurfaceZ})";
+        }
+
+        bool standable = blockMovement.CanStandAt(bx, by, out int feetZ);
+        Console.WriteLine($"block {bx},{by},{bz} = {material} | surfaceZ={(blockWorld.Grid.TryGetSurfaceColumn(bx, by, out var c2) ? c2.SurfaceZ.ToString() : "-")} | CanStandAt={standable} feetZ={(standable ? feetZ.ToString() : "-")}");
+    }
+
+    return;
+}
+
+// Sonde de chemin (REV-110), en LECTURE SEULE : dit si une marche existe entre
+// deux cases, avec le budget du monde. Usage : --path <contenu> <graine> <x0,y0> <x1,y1>
+if (args.Length == 5 && args[0] == "--path")
+{
+    var pathCompilation = new Prism.Content.ContentPackCompiler().CompileDirectory(args[1]);
+    if (!pathCompilation.Succeeded || !ulong.TryParse(args[2], out ulong pathSeed))
+    {
+        Console.Error.WriteLine("Contenu invalide ou graine invalide.");
+        Environment.ExitCode = 2;
+        return;
+    }
+
+    var pathPack = pathCompilation.Pack!;
+    var pathWorld = Prism.Core.World.WorldGenerator.Generate(
+        pathSeed,
+        Prism.Content.WorldGenerationConfigCompiler.Compile(pathPack));
+    var pathGraph = new Prism.Core.World.MovementGraph(
+        pathWorld.Grid,
+        Prism.Content.MovementRuleRuntimeCompiler.Compile(pathPack));
+    var from = args[3].Split(',');
+    var to = args[4].Split(',');
+    var result = Prism.Core.Navigation.AStarPathfinder.FindPath(
+        pathGraph,
+        int.Parse(from[0]),
+        int.Parse(from[1]),
+        int.Parse(to[0]),
+        int.Parse(to[1]),
+        6000);
+    Console.WriteLine($"path {args[3]} -> {args[4]} = {result.Status} steps={result.Path.Count} expanded={result.ExpandedNodes}");
+    return;
+}
+
 if (args.Length == 1 && args[0] is "--help" or "-h")
 {
     Console.WriteLine("PRISM headless host");
