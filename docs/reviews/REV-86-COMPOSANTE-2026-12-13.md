@@ -92,8 +92,27 @@ manger ni boire. L'agent 12 reste à 100 de soif.
 
 ## 3. Graine 31
 
-**Non jouée.** La chaîne `d90c`/`d90d` était lancée ; le temps du tour s'est épuisé avant la fin de
-la première passe. C'est le seul élément du tour qui manque.
+Passe `d90c` : `syne_exit=0`, empreinte `10a27b644221deff`, **0** refus `path_budget_exceeded`,
+**324** repas, **0** marche nulle. La seconde passe `d90d` tournait encore à la clôture du tour :
+c'est le seul élément qui manque pour la paire identique.
+
+| Agent | Faim min | Soif min | Repas | Marches | `path_budget_exceeded` |
+| :-- | --: | --: | --: | --: | --: |
+| 1 | 100,0 | 100,0 | 0 | 26 | 0 |
+| 2 | 70,0 | 70,0 | 5 | 40 | 0 |
+| 3 | 20,0 | 25,4 | 64 | 52 | 0 |
+| 4 | 100,0 | 100,0 | 0 | 20 | 0 |
+| 5 | 22,5 | 25,0 | 20 | 28 | 0 |
+| 6 | 55,0 | 70,0 | 9 | 16 | 0 |
+| 7 | 26,5 | 27,5 | 66 | 71 | 0 |
+| 8 | 29,5 | 29,7 | 35 | 33 | 0 |
+| 9 | 35,0 | 39,4 | 19 | 36 | 0 |
+| 10 | 20,0 | 20,1 | 47 | 44 | 0 |
+| 11 | 20,0 | 20,6 | 39 | 41 | 0 |
+| 12 | 52,5 | 36,0 | 20 | 30 | 0 |
+
+Comme sur la 23 : plus aucun refus de budget, et deux agents (1 et 4) restent à 100 de faim et de
+soif sans jamais manger.
 
 ## 4. L'arrêt de l'hôte pendant `prepare` (REV-84)
 
