@@ -1338,6 +1338,17 @@ public static class Program
                         }
 
                         int stepIndex = production.CurrentStepIndex(decision.EntityId);
+
+                        // Trace de décomposition (REV-120) : ce que le pont déplie
+                        // réellement, objectif et longueur du plan de production.
+                        DecisionProbe.Record(
+                            tick,
+                            decision.EntityId,
+                            "Produce",
+                            goal,
+                            string.Concat("steps=", production.CurrentStepCount(decision.EntityId)),
+                            "production",
+                            null);
                         string productionCommandId = PrismProductionCommandMapper.CommandId(
                             tick, decision.EntityId, stepIndex, productionCommand);
                         CommandEnvelope? productionEnvelope = PrismProductionCommandMapper.Map(

@@ -179,6 +179,13 @@ public sealed class PrismProductionExecutive
         _runs.TryGetValue(agentId, out ProductionRun? run) ? run.Index : -1;
 
     /// <summary>
+    /// Longueur du plan de production en cours (dépliage des sous-recettes), ou 0.
+    /// Lecture seule : sert à mesurer la décomposition, pas à décider.
+    /// </summary>
+    public int CurrentStepCount(ulong agentId) =>
+        _runs.TryGetValue(agentId, out ProductionRun? run) ? run.Plan.Steps.Count : 0;
+
+    /// <summary>
     /// Prochaine commande à émettre pour <paramref name="goal"/>, ou <c>false</c>
     /// s'il faut attendre (commande en vol, délai de réessai, plan terminé).
     /// </summary>
