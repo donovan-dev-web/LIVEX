@@ -953,6 +953,19 @@ public sealed class AgentLifecycleSystem
             .Select(static node => new BlockCoordinate(node.X, node.Y, node.FeetZ))
             .ToArray();
         EnsureRevisionAvailable();
+        // REV-123 : une marche qui en remplace une autre le dit, avec ce qu'il restait.
+        if (BodyProbe.Enabled && _moveOrders.TryGetValue(agentId, out MoveOrderState? replaced))
+        {
+            BodyProbe.RecordReplaced(
+                BodyProbe.CurrentTick,
+                agentId,
+                replaced.CommandId,
+                replaced.Target,
+                replaced.Steps.Length - replaced.NextStep,
+                commandId,
+                target);
+        }
+
         _moveOrders[agentId] = new MoveOrderState(
             commandId,
             target,

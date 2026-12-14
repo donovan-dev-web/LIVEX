@@ -146,6 +146,10 @@ public sealed class MacroActionCommandHandler : IWorldCommandHandler
                 out BlockCoordinate walkTarget,
                 out int walkRemaining))
         {
+            // REV-123 : la macro qui prend le corps est nommée dans la trace.
+            BodyProbe.RecordSuperseded(
+                command.AgentId, walkCommandId, walkTarget, walkRemaining, command.Kind);
+
             context.AddEvent(new EventEnvelope(
                 ProtocolVersion.Current.ToString(),
                 context.Tick,

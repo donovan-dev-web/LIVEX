@@ -602,6 +602,7 @@ public sealed class PrismHostRuntime : IWorldHost
             {
                 var previousWorldRevision = _generatedWorld?.Grid.Revision;
                 var previousAgentRevision = _agentLifecycle?.Revision;
+                Prism.Core.World.BodyProbe.SetTick(request.Tick);
                 var result = _worldHost!.Step(request);
                 double worldMs = RuntimeTickProfiling
                     ? (System.Diagnostics.Stopwatch.GetTimestamp() - stepEntered) * 1000.0 / System.Diagnostics.Stopwatch.Frequency
