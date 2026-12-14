@@ -313,9 +313,16 @@ public sealed class PrismResourceSites
         int fromY,
         out PrismBlockPosition approach,
         Func<PrismBlockPosition, bool>? allow = null,
-        Func<Site, long>? contentionPenalty = null)
+        Func<Site, long>? contentionPenalty = null,
+        Func<PrismBlockPosition, bool>? reject = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(item);
+        // REV-128 : `reject` est un filtre DUR, appliqué aussi au repli. Il porte
+        // ce que le monde a déjà dit : cette case n'est pas atteignable depuis la
+        // composante de l'agent (`not_connected`). L'appliquer au choix évite de
+        // renvoyer l'agent vers une source qu'il ne peut pas joindre — le test
+        // d'atteignabilité du monde, fait au moment du choix.
+        bool Reachable(PrismBlockPosition cell) => reject is null || !reject(cell);
         // REV-43 (11 décembre 2026) : `allow` sert à écarter, POUR UN AGENT ET POUR UN TEMPS
         // BORNÉ, la seule case d'approche qui vient d'échouer. Le repli sur la recherche sans
         // filtre garantit qu'une exclusion n'est jamais définitive : si toutes les cases sont
@@ -324,7 +331,7 @@ public sealed class PrismResourceSites
                 kind,
                 fromX,
                 fromY,
-                site => site.DropItems.Contains(item) && (allow is null || allow(site.Approach)),
+                site => site.DropItems.Contains(item) && (allow is null || allow(site.Approach)) && Reachable(site.Approach),
                 out approach,
                 contentionPenalty))
         {
@@ -336,18 +343,21 @@ public sealed class PrismResourceSites
                 kind,
                 fromX,
                 fromY,
-                site => site.DropItems.Contains(item),
+                site => site.DropItems.Contains(item) && Reachable(site.Approach),
                 out approach,
                 contentionPenalty))
         {
             return true;
         }
 
+        // Repli de famille : la matière n'est pas produite par un gisement voisin,
+        // prendre le plus proche de la famille — mais jamais une case que le monde
+        // a déclarée inatteignable (REV-128).
         return TryNearestMatching(
             kind,
             fromX,
             fromY,
-            static _ => true,
+            site => Reachable(site.Approach),
             out approach,
             contentionPenalty);
     }
