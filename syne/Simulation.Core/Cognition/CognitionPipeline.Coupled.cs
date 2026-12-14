@@ -47,6 +47,7 @@ public sealed partial class CognitionPipeline
         _exchangeItems = exchangeItems is null
             ? new Dictionary<string, ExchangeItemProfile>(StringComparer.Ordinal)
             : new Dictionary<string, ExchangeItemProfile>(exchangeItems, StringComparer.Ordinal);
+        NeedsProbe.SetTick(currentTick);
         List<Entity> ordered = _world.Entities
             .OrderBy(entity => entity.Id.Value)
             .ToList();
@@ -63,6 +64,8 @@ public sealed partial class CognitionPipeline
             mind.LastPlanTrace = null;
 
             mind.Needs.Advance(_options.Agents.Needs);
+            // REV-126 : la courbe des besoins, une ligne par tick et par agent.
+            NeedsProbe.Emit(currentTick, entity.Id.Value, mind.Needs, _options.Agents.Needs);
 
             GroupDecisionPreference? groupPreference = _groups.DecisionForMember(entity.Id.Value);
             DesireKind chosenKind = Deliberate(mind, entity, currentTick, groupPreference);
@@ -112,11 +115,17 @@ public sealed partial class CognitionPipeline
         ActionDefinition definition = _catalog[kind];
         if (kind == DesireKind.Eat)
         {
+            double before = mind.Needs.Hunger;
             mind.Needs.RecoverHunger(definition.HungerRecovery);
+            NeedsProbe.EmitRecovery(
+                NeedsProbe.CurrentTick, entityId, "faim", definition.HungerRecovery, before, mind.Needs.Hunger);
         }
         else
         {
+            double before = mind.Needs.Thirst;
             mind.Needs.RecoverThirst(definition.ThirstRecovery);
+            NeedsProbe.EmitRecovery(
+                NeedsProbe.CurrentTick, entityId, "soif", definition.ThirstRecovery, before, mind.Needs.Thirst);
         }
     }
 }
