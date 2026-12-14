@@ -1227,6 +1227,10 @@ public static class Program
                 decisionsSeen += decisions.Count;
                 // REV-121 : un plan dont la commande ne revient pas meurt sans le dire.
                 production?.TraceStalls(tick);
+                // REV-124 : qui, du desir ou de la fenetre, coupe la relance d'un plan
+                // qui attend une matiere. Lecture seule.
+                var produceSeen = new HashSet<ulong>();
+                var chosenByAgent = new Dictionary<ulong, DesireKind>();
                 foreach (ExchangeSettlement settlement in loop.Cognition.PendingExchangeSettlements)
                 {
                     if (exchangeCommandsInFlight.Contains(settlement.Offer.OfferId))
@@ -1254,6 +1258,7 @@ public static class Program
                         liveLoop.Cognition.TryCreateTradeOffer(decision, tradeTarget.TargetId);
                     }
 
+                    chosenByAgent[decision.EntityId] = decision.Chosen;
                     decisionsByKind[decision.Chosen] = decisionsByKind.GetValueOrDefault(decision.Chosen) + 1;
                     if (decision.Target is not null)
                     {
@@ -1297,7 +1302,9 @@ public static class Program
 
                         // Matière manquante : aller la chercher prime sur un
                         // réessai qui ne peut pas aboutir depuis la même case.
-                        if (production.TrySearch(decision.EntityId, tick, out string missingItem) &&
+                        produceSeen.Add(decision.EntityId);
+                        bool searchArmed = production.TrySearch(decision.EntityId, tick, out string missingItem);
+                        if (searchArmed &&
                             TryMapSearchCommand(tick, decision.EntityId, missingItem, out CommandEnvelope? searchCommand))
                         {
                             string searchPayload = searchCommand!.Payload.GetRawText();
@@ -1324,6 +1331,15 @@ public static class Program
                             commands.Add(searchCommand);
                             commandsSent++;
                             continue;
+                        }
+
+                        if (productionTrace && production.CurrentStepIndex(decision.EntityId) >= 3 &&
+                            !searchArmed)
+                        {
+                            System.Console.Error.WriteLine(
+                                $"[relance] tick {tick} agent {decision.EntityId} goal {goal} " +
+                                $"step {production.CurrentStepIndex(decision.EntityId)}/{production.CurrentStepCount(decision.EntityId)} " +
+                                "produce=oui armed=non");
                         }
 
                         if (!production.TryNext(
@@ -1579,6 +1595,25 @@ public static class Program
 
                     commands.Add(command);
                     commandsSent++;
+                }
+
+                if (productionTrace)
+                {
+                    foreach (ProductionEngagementObservation engagement in production!.ObserveEngagements())
+                    {
+                        if (engagement.StepIndex < 3 || engagement.StepIndex >= engagement.StepCount ||
+                            produceSeen.Contains(engagement.AgentId))
+                        {
+                            continue;
+                        }
+
+                        string chosen = chosenByAgent.TryGetValue(engagement.AgentId, out DesireKind desire)
+                            ? desire.ToString()
+                            : "aucun";
+                        System.Console.Error.WriteLine(
+                            $"[relance] tick {tick} agent {engagement.AgentId} goal {engagement.Goal} " +
+                            $"step {engagement.StepIndex}/{engagement.StepCount} produce=non choisi={chosen}");
+                    }
                 }
 
                 return commands;
