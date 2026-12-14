@@ -185,6 +185,70 @@ public sealed class PrismProductionExecutive
     public int CurrentStepCount(ulong agentId) =>
         _runs.TryGetValue(agentId, out ProductionRun? run) ? run.Plan.Steps.Count : 0;
 
+    /// <summary>Objectif du plan en cours, ou <c>null</c>. Lecture seule.</summary>
+    public string? CurrentGoal(ulong agentId) =>
+        _runs.TryGetValue(agentId, out ProductionRun? run) ? run.Goal : null;
+
+    /// <summary>
+    /// Trace de diagnostic (REV-121) : un plan dont la commande est en vol depuis
+    /// plus de <see cref="StallTicks"/> ticks ne produit plus rien et ne s'abandonne
+    /// pas — c'est un plan qui meurt sans le dire. Une ligne par run et par
+    /// <see cref="StallTracePeriod"/> ticks, sur la sortie d'erreur uniquement
+    /// quand <c>PRISM_DEBUG_PRODUCTION=1</c>.
+    /// </summary>
+    public void TraceStalls(long tick)
+    {
+        if (!_trace)
+        {
+            return;
+        }
+
+        foreach (var entry in _runs.OrderBy(entry => entry.Key))
+        {
+            ProductionRun run = entry.Value;
+            if (run.PendingCommandId is null ||
+                tick - run.IssuedTick < StallTicks ||
+                tick - run.LastStallTrace < StallTracePeriod)
+            {
+                continue;
+            }
+
+            run.LastStallTrace = tick;
+            string step = DescribeStep(run);
+            System.Console.Error.WriteLine(
+                $"[prod-stall] tick {tick} agent {entry.Key} goal {run.Goal} " +
+                $"step {run.Index}/{run.Plan.Steps.Count} {step} " +
+                $"en_vol={run.IssuedTick} attente={tick - run.IssuedTick} " +
+                $"echecs={run.Failures} motif={run.LastReason ?? "-"} " +
+                $"recherche={run.SearchItem ?? "-"} atelier={run.StationPlaced}");
+        }
+    }
+
+    private static string DescribeStep(ProductionRun run)
+    {
+        if (run.Index >= run.Plan.Steps.Count)
+        {
+            return "fin";
+        }
+
+        return run.Plan.Steps[run.Index] switch
+        {
+            GatherStep gather => $"Gather({gather.Item}x{gather.Quantity})",
+            CraftStep craft => $"Craft({craft.RecipeId})",
+            PlaceStep place => $"Place({place.StationItem})",
+            var other => other.GetType().Name,
+        };
+    }
+
+    /// <summary>Délai au-delà duquel une commande en vol est un plan mort (REV-121).</summary>
+    public const long StallTicks = 50;
+
+    /// <summary>Période de la trace d'immobilité, pour ne pas noyer la mesure (REV-121).</summary>
+    public const long StallTracePeriod = 200;
+
+    private readonly bool _trace =
+        Environment.GetEnvironmentVariable("PRISM_DEBUG_PRODUCTION") == "1";
+
     /// <summary>
     /// Prochaine commande à émettre pour <paramref name="goal"/>, ou <c>false</c>
     /// s'il faut attendre (commande en vol, délai de réessai, plan terminé).
@@ -563,6 +627,9 @@ public sealed class PrismProductionExecutive
         public string? StationItem { get; set; }
 
         public string? SearchItem { get; set; }
+
+        /// <summary>Dernier tick tracé comme immobile (REV-121), 0 avant la première trace.</summary>
+        public long LastStallTrace { get; set; }
 
         public long SearchUntilTick { get; set; }
 

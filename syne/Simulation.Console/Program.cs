@@ -1209,6 +1209,8 @@ public static class Program
                     (ulong)tick,
                     itemCatalog.ExchangeProfiles);
                 decisionsSeen += decisions.Count;
+                // REV-121 : un plan dont la commande ne revient pas meurt sans le dire.
+                production?.TraceStalls(tick);
                 foreach (ExchangeSettlement settlement in loop.Cognition.PendingExchangeSettlements)
                 {
                     if (exchangeCommandsInFlight.Contains(settlement.Offer.OfferId))
@@ -1372,7 +1374,8 @@ public static class Program
                         if (productionTrace)
                         {
                             System.Console.Error.WriteLine(
-                                $"[prod] tick {tick} agent {decision.EntityId} step {stepIndex} " +
+                                $"[prod] tick {tick} agent {decision.EntityId} goal {goal} " +
+                                $"step {stepIndex}/{production.CurrentStepCount(decision.EntityId)} " +
                                 $"{productionCommand.GetType().Name} " +
                                 $"carried={DescribeCarried(CarriedKeys(decision.EntityId))}");
                         }
