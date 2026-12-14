@@ -530,13 +530,6 @@ public static class Program
         var recentCells = new Dictionary<ulong, List<PrismBlockPosition>>();
         var stationCells = new Dictionary<ulong, PrismBlockPosition>();
         var placementBlacklist = new Dictionary<ulong, HashSet<PrismBlockPosition>>();
-        // REV-128 : cases que le monde a déclarées inatteignables pour cet agent
-        // (`not_connected`). Elles sortent du choix de source, pour toutes les
-        // matières : eau, pierre, bois, nourriture.
-        var unreachableCells = new Dictionary<ulong, HashSet<PrismBlockPosition>>();
-        bool IsUnreachable(ulong agentId, PrismBlockPosition cell) =>
-            unreachableCells.TryGetValue(agentId, out HashSet<PrismBlockPosition>? cells) &&
-            cells.Contains(cell);
         var pendingProduction = new Dictionary<string, (ulong AgentId, ProductionCommand Command, PrismBlockPosition Cell)>();
         var exchangeCommandsInFlight = new HashSet<string>(StringComparer.Ordinal);
         // Trace du plan de production : sans elle, un abandon ne dit pas quelle
@@ -895,9 +888,7 @@ public static class Program
 
             if (!pinnedSearch.TryGetValue((agentId, item), out PrismBlockPosition approach))
             {
-                if (!resourceSites.TryNearestForItem(
-                        item, kind, feet.X, feet.Y, out approach,
-                        reject: cell => IsUnreachable(agentId, cell)))
+                if (!resourceSites.TryNearestForItem(item, kind, feet.X, feet.Y, out approach))
                 {
                     return false;
                 }
@@ -1026,8 +1017,7 @@ public static class Program
                     feet.Y,
                     out PrismBlockPosition approach,
                     cell => !IsOnCooldown(agentId, cell, tick),
-                    Penalty,
-                    cell => IsUnreachable(agentId, cell)))
+                    Penalty))
             {
                 return null;
             }
@@ -2091,33 +2081,6 @@ public static class Program
                         loop?.Cognition.DiscardNodeBelief(
                             agentId,
                             Simulation.Core.Cognition.KnowledgeBuilder.SeedLabel(sx, sy, sz));
-                    }
-                }
-
-                // REV-128 : `not_connected` est une réponse du monde sur
-                // l'atteignabilité, pas un échec passager. La case visée sort du
-                // choix de source pour cet agent, définitivement.
-                if (string.Equals(reason, "not_connected", StringComparison.Ordinal))
-                {
-                    using JsonDocument refused = JsonDocument.Parse(payload);
-                    if (refused.RootElement.ValueKind == JsonValueKind.Object &&
-                        refused.RootElement.TryGetProperty("target", out JsonElement targetCell) &&
-                        targetCell.ValueKind == JsonValueKind.Object &&
-                        targetCell.TryGetProperty("x", out JsonElement cellX) &&
-                        targetCell.TryGetProperty("y", out JsonElement cellY) &&
-                        targetCell.TryGetProperty("z", out JsonElement cellZ) &&
-                        cellX.TryGetInt32(out int unreachableX) &&
-                        cellY.TryGetInt32(out int unreachableY) &&
-                        cellZ.TryGetInt32(out int unreachableZ))
-                    {
-                        var unreachableCell = new PrismBlockPosition(unreachableX, unreachableY, unreachableZ);
-                        if (!unreachableCells.TryGetValue(agentId, out HashSet<PrismBlockPosition>? cells))
-                        {
-                            cells = [];
-                            unreachableCells[agentId] = cells;
-                        }
-
-                        cells.Add(unreachableCell);
                     }
                 }
 
