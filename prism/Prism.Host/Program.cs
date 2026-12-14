@@ -110,6 +110,75 @@ if (args.Length >= 4 && args[0] == "--block")
     return;
 }
 
+// Sonde de repartition des blocs (REV-120), en LECTURE SEULE : compte les surcharges
+// par materiau et les colonnes dont la surface porte un materiau donne. Ne tick pas,
+// n'ecrit rien. Usage : --count <contenu> <graine> <materiau>
+if (args.Length == 4 && args[0] == "--count")
+{
+    var countCompilation = new Prism.Content.ContentPackCompiler().CompileDirectory(args[1]);
+    if (!countCompilation.Succeeded || !ulong.TryParse(args[2], out ulong countSeed))
+    {
+        Console.Error.WriteLine("Contenu invalide ou graine invalide.");
+        Environment.ExitCode = 2;
+        return;
+    }
+
+    string wanted = args[3];
+    var countPack = countCompilation.Pack!;
+    var countWorld = Prism.Core.World.WorldGenerator.Generate(
+        countSeed,
+        Prism.Content.WorldGenerationConfigCompiler.Compile(countPack));
+    ushort wantedId = countPack.Registries.Materials.GetId(wanted);
+
+    var byMaterial = new SortedDictionary<string, int>(StringComparer.Ordinal);
+    var firstAt = new SortedDictionary<string, string>(StringComparer.Ordinal);
+    int wantedOverrides = 0;
+    foreach (var entry in countWorld.Grid.EnumerateOverrides())
+    {
+        if (entry.Value.IsAir)
+        {
+            continue;
+        }
+
+        string key = countPack.Registries.Materials.GetKey(entry.Value.MaterialId);
+        byMaterial[key] = byMaterial.GetValueOrDefault(key) + 1;
+        firstAt.TryAdd(key, $"{entry.Key.X},{entry.Key.Y},{entry.Key.Z}");
+        if (entry.Value.MaterialId == wantedId)
+        {
+            wantedOverrides++;
+        }
+    }
+
+    int columns = 0;
+    string firstColumn = "-";
+    for (int y = 0; y < countWorld.Grid.Height; y++)
+    {
+        for (int x = 0; x < countWorld.Grid.Width; x++)
+        {
+            if (!countWorld.Grid.TryGetSurfaceColumn(x, y, out var column) || column.MaterialId != wantedId)
+            {
+                continue;
+            }
+
+            columns++;
+            if (columns == 1)
+            {
+                firstColumn = $"{x},{y},{column.SurfaceZ}";
+            }
+        }
+    }
+
+    Console.WriteLine($"monde {countWorld.Grid.Width}x{countWorld.Grid.Height}x{countWorld.Grid.VerticalSize}");
+    Console.WriteLine($"surcharges de '{wanted}' = {wantedOverrides}");
+    Console.WriteLine($"colonnes de surface '{wanted}' = {columns} (premier : {firstColumn})");
+    foreach (var entry in byMaterial)
+    {
+        Console.WriteLine($"  surcharge {entry.Key} = {entry.Value} (premier : {firstAt[entry.Key]})");
+    }
+
+    return;
+}
+
 // Sonde de chemin (REV-110), en LECTURE SEULE : dit si une marche existe entre
 // deux cases, avec le budget du monde. Usage : --path <contenu> <graine> <x0,y0> <x1,y1>
 if (args.Length == 5 && args[0] == "--path")

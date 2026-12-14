@@ -62,9 +62,10 @@ public sealed class PrismWorldGrid
     public IReadOnlyList<PrismSpawnCell> SpawnCells => _spawnCells;
 
     /// <summary>
-    /// Blocs non aériens posés en surcharge (eau, arbres, minerais, constructions)
-    /// dans l'ordre de l'instantané : c'est là que PRISM déclare ses sources — la
-    /// surface seule ne suffit pas à connaître un point d'eau.
+    /// Blocs non aériens du monde : la surface de chaque colonne, plus les
+    /// surcharges (eau, arbres, minerais, constructions). C'est là que PRISM
+    /// déclare ses sources — la surface et les surcharges ensemble, sans quoi une
+    /// matière du sol (la pierre) reste invisible.
     /// </summary>
     public IReadOnlyList<PrismBlockCell> Blocks { get; }
 
@@ -166,6 +167,18 @@ public sealed class PrismWorldGrid
                 if (!TryReadInt(columns[index], "surfaceZ", out int surfaceZ))
                 {
                     continue;
+                }
+
+                // REV-120 : la surface est un bloc du monde, pas seulement une altitude.
+                // PRISM publie chaque colonne (`surfaceZ` + `materialId`) et n'en fait une
+                // surcharge que si quelque chose la remplace. Sans cette ligne, la pierre
+                // du monde n'existe pour SYNE que sous forme de filon déclaré : mesuré
+                // graine 23, 8 763 colonnes de surface en pierre et 16 surcharges de pierre,
+                // donc les agents cherchaient une matière que l'index ne publiait pas.
+                if (TryReadInt(columns[index], "materialId", out int surfaceMaterial) &&
+                    !blocked.Contains((x, y, surfaceZ)))
+                {
+                    blocks.Add(new PrismBlockCell(x, y, surfaceZ, (ushort)surfaceMaterial));
                 }
 
                 int feetZ = surfaceZ + 1;
