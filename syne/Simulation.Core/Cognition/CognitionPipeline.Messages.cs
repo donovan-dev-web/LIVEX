@@ -384,6 +384,16 @@ public sealed partial class CognitionPipeline
                 }
             }
 
+            // REV-125 : ce que la deliberation rend vraiment pour un agent qui
+            // poursuit un but de production. Lecture seule.
+            DelibProbe.Emit(
+                currentTick,
+                entity.Id.Value,
+                mind.ProductionGoal,
+                mind.LastDecisionRecord,
+                mind.LastDecision?.Kind,
+                deliberate);
+
             // Interruptions d'action (SYNE-043) :
             // déclencheur centralisé — un besoin critique dont l'utilité surpasse de >
             // utilityExcessMargin l'action en cours reprend la main, y compris entre
