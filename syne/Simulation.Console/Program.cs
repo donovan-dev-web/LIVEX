@@ -870,14 +870,30 @@ public static class Program
         // ne perçois aucune source ». L'agent se rend alors au gisement connu le
         // plus proche de cette matière — une direction qu'il sait atteindre, pas
         // une matière devinée. Arrivé à portée, il laisse la récolte reprendre.
+        // REV-121 : la destination d'une prospection ne change pas tant que le
+        // trajet est en cours. Recalculer « le plus proche » à chaque tour faisait
+        // changer de gisement en marchant (mesure : agent 8, étape 3/10, cibles
+        // 15,103,35 puis 5,140,57 puis 5,145,57), donc l'agent n'arrivait jamais.
+        // Même loi que l'attente (REV-117) : une destination en vol est honorée.
+        var pinnedSearch = new Dictionary<(ulong AgentId, string Item), PrismBlockPosition>();
+
         bool TryMapSearchCommand(long tick, ulong agentId, string item, out CommandEnvelope? command)
         {
             command = null;
             if (!gatherKinds.TryGetValue(item, out ResourceKind kind) ||
-                !selfFeet.TryGetValue(agentId, out PrismBlockPosition feet) ||
-                !resourceSites.TryNearestForItem(item, kind, feet.X, feet.Y, out PrismBlockPosition approach))
+                !selfFeet.TryGetValue(agentId, out PrismBlockPosition feet))
             {
                 return false;
+            }
+
+            if (!pinnedSearch.TryGetValue((agentId, item), out PrismBlockPosition approach))
+            {
+                if (!resourceSites.TryNearestForItem(item, kind, feet.X, feet.Y, out approach))
+                {
+                    return false;
+                }
+
+                pinnedSearch[(agentId, item)] = approach;
             }
 
             if (Math.Abs(approach.X - feet.X) + Math.Abs(approach.Y - feet.Y) <= 1)
@@ -1297,6 +1313,14 @@ public static class Program
                             lastCommands[(searchCommand.AgentId, searchCommand.Kind)] = (
                                 searchPayload,
                                 tick);
+                            if (productionTrace)
+                            {
+                                // REV-121 : où le plan envoie l'agent chercher sa matière.
+                                System.Console.Error.WriteLine(
+                                    $"[prod-search] tick {tick} agent {decision.EntityId} item {missingItem} " +
+                                    $"aller={searchPayload} etape={production.CurrentStepIndex(decision.EntityId)}/{production.CurrentStepCount(decision.EntityId)}");
+                            }
+
                             commands.Add(searchCommand);
                             commandsSent++;
                             continue;
@@ -1914,6 +1938,10 @@ public static class Program
                                 {
                                     NoteApproachFailure(pending.AgentId, failedCell, result.Tick);
                                 }
+
+                                // REV-121 : l'échec libère la destination épinglée, sinon
+                                // l'agent repart vers un gisement qui ne donne rien.
+                                pinnedSearch.Remove((pending.AgentId, gatherCommand.Item));
 
                                 // Sonde temporaire REV-43 : la case crue et la distance,
                                 // à comparer à ce que PRISM voit au même tick.
