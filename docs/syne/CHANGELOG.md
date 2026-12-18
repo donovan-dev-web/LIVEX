@@ -51,6 +51,20 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Changed — **les croyances de gisement hors composante ne sont plus créées (REV-145, 18 décembre 2026)** — engineVersion inchangé
+
+- **Le filtre est à l'écriture, pas dans `Reachable`.** Une observation `node` dont la case n'est pas
+  dans la composante de marche de l'agent (`PrismWalkableMap`, déjà branché dans `Program.cs` via
+  `Reachability`) ne crée plus de croyance et n'est plus partagée ; `Reachable` et les autres types
+  d'observation restent tels quels. Le souvenir d'observation reste écrit : la mémoire est bornée et
+  relit ses gisements à travers `Reachable` dans `FillFromMemory` ; l'écarter aussi déplacerait les
+  évictions de capacité et changerait l'empreinte. Run de référence (graine 7, 100 agents, 500 ticks,
+  pack minimal, 5 objectifs) : 31 223 sujets nœuds observés, 8 771 croyances hors composante non
+  créées (eau 153, nourriture 9, autres 8 609), 22 452 créées ; empreinte couplée `3b9be7371b73c000`
+  avant et après, décisions identiques. Tests `PrismComponentBeliefFilterTests` (3) ; suites SYNE
+  Release Core 647/647, Console 269/269. Rapport : `docs/reviews/REV-93-GRAINE-2026-12-13.md`. PRISM
+  et le pack inchangés.
+
 ### Changed — **`engineVersion` 0.29.2 (REV-91)** — la portée de consommation est une case, pas un rayon
 
 - **La croyance « au contact » est celle du monde.** `AtWaterSource` / `AtFoodSource` ne comparent
