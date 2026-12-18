@@ -93,13 +93,13 @@ public static partial class KnowledgeBuilder
 
                 var target = new GoalTarget("node", Fnv1a64.HashUtf8(label), label, position, belief.UpdatedTick, belief.Confidence);
                 ResourceKind? kind = KindFromLabel(label);
-                if (kind == ResourceKind.Food && distance < foodDistance)
+                if (kind == ResourceKind.Food && IsCloser(distance, label, foodDistance, food))
                 {
                     food = target;
                     foodDistance = distance;
                     atFood = atHand;
                 }
-                else if (kind == ResourceKind.Water && distance < waterDistance)
+                else if (kind == ResourceKind.Water && IsCloser(distance, label, waterDistance, water))
                 {
                     water = target;
                     waterDistance = distance;
@@ -129,7 +129,7 @@ public static partial class KnowledgeBuilder
 
                 string label = fact.Subject;
                 double distance = self.DistanceTo(position);
-                if (distance < parcelDistance)
+                if (IsCloser(distance, label, parcelDistance, parcel))
                 {
                     parcel = new GoalTarget(
                         "parcel",
@@ -157,7 +157,7 @@ public static partial class KnowledgeBuilder
 
                 string label = fact.Subject;
                 double distance = self.DistanceTo(position);
-                if (distance < seedDistance)
+                if (IsCloser(distance, label, seedDistance, seedSource))
                 {
                     seedSource = new GoalTarget(
                         "seed",
@@ -179,7 +179,7 @@ public static partial class KnowledgeBuilder
                 }
 
                 double distance = self.DistanceTo(position);
-                if (distance < peerDistance)
+                if (IsCloser(distance, fact.Subject, peerDistance, peer))
                 {
                     peer = new GoalTarget(
                         "entity",
@@ -227,6 +227,19 @@ public static partial class KnowledgeBuilder
             food, water, peer, landmark, atFood, atWater, parcel, atParcel, seedSource, atSeed);
     }
 
+
+    /// <summary>
+    /// Départage déterministe des cibles à égale distance : le libellé ordinal le plus
+    /// petit gagne. Sans cela, l'égalité était tranchée par l'ordre du dictionnaire
+    /// des croyances — ordre d'insertion qui change après restauration (le snapshot
+    /// trie par fait), donc une reprise pouvait choisir une autre parcelle équidistante
+    /// et changer la confiance épistémique du candidat (REV-12, preuve prolongée).
+    /// </summary>
+    private static bool IsCloser(double distance, string label, double bestDistance, GoalTarget? best) =>
+        distance < bestDistance ||
+        (best is not null &&
+         distance == bestDistance &&
+         string.CompareOrdinal(label, best.Value.Label) < 0);
 
     /// <summary>
     /// État d'une parcelle (« x,y,z,amount ») : le sol perçu, repéré par sa case.

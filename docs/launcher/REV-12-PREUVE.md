@@ -64,8 +64,73 @@ PRISM) et par `RunPlan.ValidateLockedFields` côté Launcher (tests unitaires).
 
 ## Limites explicites
 
-- La preuve porte sur 20 ticks, 2 agents, pack minimal, un checkpoint à chaque tick.
-  Les structures PRISM hors chantiers et le RNG restent hors persistance ; un run long
-  peut rouvrir la preuve s'il les sollicite autrement.
+- La preuve initiale du lot 2 portait sur 20 ticks, 2 agents, pack minimal, un
+  checkpoint à chaque tick. Elle est prolongée ci-dessous.
+- Les structures PRISM hors chantiers et le RNG restent hors persistance ; le run
+  prolongé ci-dessous les sollicite (8 agents, 200 ticks, pack réel) sans divergence.
 - Les checkpoints plus anciens que le schéma 3 (sans `BridgeState`) sont refusés à la
   reprise couplée : pas de reprise bit-à-bit déguisée.
+
+## Preuve prolongée (lot 3, 18 décembre 2026)
+
+Trois processus neufs, binaires Release, contenu réel `prism/content/e2-trade-specialized`
+(seed 23, 8 agents, `{"agents":{"initialCount":8}}`), cadence 0 t/s, checkpoint
+couplé tous les 20 ticks (`--prism-checkpoint-every 20`) :
+
+1. **Référence** : PRISM neuf + SYNE neuf, 200 ticks (0..199), checkpoints `ref-19`..`ref-199`.
+2. **Arrêt** : PRISM neuf + SYNE neuf, 200 ticks, checkpoints `stop-19`..`stop-199`
+   (état conservé au tick 99 : `stop-99`, empreinte SYNE `2e14e52835a29e9f`).
+3. **Reprise** : hôte PRISM neuf `--prepare` pointé sur le store de l'arrêt,
+   SYNE neuf `--prism-restore-checkpoint stop-99`, 100 ticks (100..199), checkpoints
+   `resumed-119`..`resumed-199` dans le même dossier SYNE.
+
+Sorties journal : `PRISM restauration : ready (dernier tick achevé 99, reprise à 100)`,
+`SYNE - cognition restaurée : 8 esprit(s) depuis .../stop-99.syne.json (tick 99, empreinte
+2e14e52835a29e9f)`, `SYNE - dernier checkpoint couplé : resumed-199 (tick 199)`, empreinte
+couplée `9e44156e7390a582` identique à la référence et à l'arrêt.
+
+### Divergence trouvée puis corrigée
+
+Avant correction, la reprise divergeait sur les **scores de délibération** aux ticks
+119, 139 et 159 (uniquement `scores[6]` / `scores[7]`, désir `Cultivate` = 16) :
+`confidence` et `utility` différaient de ~4e-4 (ex. tick 119, agent 1 :
+`0.8280508171907007` contre `0.8284542714621628`), sans changer la décision choisie
+(`chosen` identique), ni `Fingerprint`, ni `host_state`, ni `world_state` ; les ticks
+179 et 199 redevenaient identiques. Cause : deux parcelles équidistantes ; à égalité
+stricte (`distance < parcelDistance`), `KnowledgeBuilder.Build` choisissait la première
+rencontrée dans l'ordre d'insertion du dictionnaire de croyances. Le snapshot trie les
+croyances par fait (`OrderedByFact`), la restauration les réinsère dans cet ordre trié :
+l'ordre d'insertion changeait, donc la parcelle équidistante retenue aussi, et sa
+confiance épistémique avec elle.
+
+Correctif minimal livré dans `syne/Simulation.Core/Cognition/Knowledge.Build.cs` :
+`IsCloser(distance, label, bestDistance, best)` départage les cibles à égale distance
+par le libellé ordinal le plus petit, pour les gisements (`food`, `water`), les parcelles,
+les sources de graine et les pairs. Aucun changement de format ni de schéma.
+
+### Comparaison bit-à-bit après correction
+
+Comparaison octet pour octet des checkpoints `ref-<t>` et `resumed-<t>` à
+t = 119, 139, 159, 179, 199 :
+
+| Grandeur | Résultat ticks 119..199 |
+| :-- | :-- |
+| `Fingerprint` SYNE | identique (tick 199 : `7cd949fa5a21d895`) |
+| `SnapshotJson` SYNE (cognition, RNG, intention, ProductionGoal, décision, scores) | identique |
+| `PreviousObservationsHash` | identique |
+| `BridgeState` (pont couplé, production, write-back, mémoires, cooldowns) | identique |
+| Identité du manifeste (run-id, graine, agents, pack, origine) | identique |
+| `host_state` PRISM (SQLite) | identique |
+| `world_state` PRISM (SQLite) | identique |
+
+Empreintes SHA-256 au tick 199 (`ref-199` = `resumed-199`) :
+
+- snapshot SYNE : `3f6621ddbfa029f2bc4b77c86663005e3f72c2b0d3c3d2376607105032a9a457`
+- `host_state` PRISM : `9a8732397b0a994e5cebc132916e3d830a32a719b9920fd4473ad1edcaf25336`
+- `world_state` PRISM : `bea1625c343daa24fa9b88f8a54eb8967358913b7df315bb5e81e2a98377b050`
+- empreinte couplée SYNE : `9e44156e7390a582`
+
+Limite de cette extension : la comparaison porte sur un checkpoint tous les 20 ticks
+(5 points de contrôle après reprise, plus l'empreinte couplée finale) et non sur chaque
+tick ; les ticks intermédiaires ne sont pas comparés individuellement. Le coût d'un
+checkpoint (`world_state` ~52 Mo) rend un checkpoint par tick trop lourd pour 200 ticks.
