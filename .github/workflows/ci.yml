@@ -33,6 +33,7 @@ jobs:
       echos: ${{ steps.diff.outputs.echos }}
       launcher: ${{ steps.diff.outputs.launcher }}
       prism: ${{ steps.diff.outputs.prism }}
+      installer: ${{ steps.diff.outputs.installer }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -41,7 +42,7 @@ jobs:
         run: |
           BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
           if [ -z "$BASE" ]; then BASE="develop"; fi
-          for comp in syne echos launcher prism; do
+          for comp in syne echos launcher prism installer; do
             count=$(git diff --name-only "$BASE...HEAD" -- "$comp/" 2>/dev/null | wc -l | tr -d ' ')
             key=$(echo "$comp" | tr '-' '_')
             if [ "$count" -gt 0 ]; then echo "$key=true" >> "$GITHUB_OUTPUT"; else echo "$key=false" >> "$GITHUB_OUTPUT"; fi
@@ -86,6 +87,37 @@ jobs:
         run: |
           python -m pip install -r launcher/contracts/requirements-validation.txt
           python launcher/contracts/validate_manifests.py
+
+  # ---------------------------------------------------------------------
+  # Installateur — .NET (build + tests unitaires xUnit)
+  # ---------------------------------------------------------------------
+  installer-dotnet:
+    name: Build & tests (Installateur .NET)
+    needs: [changes, repo-check]
+    if: needs.changes.outputs.installer == 'true'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: installer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+          global-json-file: installer/global.json
+      - name: Restore
+        run: dotnet restore Setup.Tests.Unit/Setup.Tests.Unit.csproj
+      - name: Build
+        run: dotnet build Setup.Tests.Unit/Setup.Tests.Unit.csproj --no-restore --configuration Release --warnaserror
+      - name: Tests unitaires
+        run: dotnet test Setup.Tests.Unit/Setup.Tests.Unit.csproj --no-build --configuration Release --logger "trx;LogFileName=installer-unit.trx" --results-directory TestResults
+      - name: Upload résultats
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-test-results
+          path: installer/TestResults
+          retention-days: 7
+          if-no-files-found: error
 
   # ---------------------------------------------------------------------
   # SYNE — .NET (build + tests xUnit)

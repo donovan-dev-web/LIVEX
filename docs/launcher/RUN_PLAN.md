@@ -365,5 +365,5 @@ nouvelle ingestion et sans dépendance à ECHOS :
   points conservés, pas l'exhaustivité des instantanés au-delà de la borne.
 - L'analyse ne remplace pas ECHOS pour l'analyse scientifique : elle restitue
   les faits publiés dans l'archive, sans calcul ni interprétation.
-- L'ancienne fenêtre d'analyse ECHOS reste dans l'application ; sa retrait
-  relève du lot 9.
+- L'ancienne fenêtre d'analyse ECHOS est retirée ; la fenêtre intégrée décrite
+  ci-dessus est le seul parcours d'analyse.

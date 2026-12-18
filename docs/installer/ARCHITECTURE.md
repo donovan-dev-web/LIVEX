@@ -593,9 +593,9 @@ partiellement pour autant.
 
 ## 19. Build, CI et tests
 
-- `ci.yml` : aucun job installer dédié actuellement. Les suites xUnit
-  `Setup.Tests.*` sont présentes, mais ce workflow ne rapporte pas leur
-  exécution.
+- `ci.yml` : le job léger `installer-dotnet` construit et teste `Setup.Tests.Unit`
+  quand `installer/` change. Les autres suites xUnit `Setup.Tests.*` restent lancées
+  à la main.
 - `release.yml` : sur tag `livex-v*`, assemble les quatre installateurs, les
   archives de composants, `SHA256SUMS` et les
   attestations, et attache le tout à la release publique. Le tag `livex-v1.0.0`

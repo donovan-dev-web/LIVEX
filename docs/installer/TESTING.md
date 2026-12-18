@@ -1,8 +1,8 @@
 # TESTING — Tests de l'installateur
 
 **Composant** : LIVEX (installateur)
-**Statut** : [STABLE — TESTS LOCAUX ; AUCUN JOB CI]
-**Dernière mise à jour** : 12 décembre 2026
+**Statut** : [STABLE — JOB CI `installer-dotnet`]
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : [`SPECIFICATION.md`](SPECIFICATION.md), [`ARCHITECTURE.md`](ARCHITECTURE.md)
 **Source unique des composants** : `installer/build/components.json`
 
@@ -10,7 +10,7 @@
 
 ## 1. Fait à connaître avant de lire
 
-**Aucun job de CI ne construit ni ne teste l'installateur.** `.github/workflows/ci.yml` ne contient aucune occurrence de `installer` : ni build, ni tests. Les tests décrits ici se lancent à la main. C'est un manque, pas un choix documenté.
+Le job `installer-dotnet` de `.github/workflows/ci.yml` construit et teste `Setup.Tests.Unit` quand le chemin `installer/` change. Les autres projets de test restent lancés à la main.
 
 ## 2. Projets de test
 
@@ -57,6 +57,6 @@ Le résultat attendu est zéro échec. Aucun de ces tests n'a besoin d'élévati
 
 Les options exactes et leurs effets sont dans [`COMMANDES.md`](COMMANDES.md).
 
-## 6. Ce qu'il faudrait pour un job de CI
+## 6. Job CI `installer-dotnet`
 
-Un job `installer-dotnet` qui restaure `installer/Setup.sln`, construit en Release avec `--warnaserror` et lance `dotnet test`. La proposition est consignée dans [`../reviews/AUDIT-DOC-CODE-2026-12-12.md`](../reviews/AUDIT-DOC-CODE-2026-12-12.md) §17. Tant qu'il n'existe pas, ce document ne doit pas laisser croire que les tests tournent ailleurs qu'en local.
+Le job `installer-dotnet` est déclenché par `changes` quand `installer/` est modifié. Il s'exécute sur `ubuntu-latest` : restauration, build Release avec `--warnaserror` et tests unitaires de `Setup.Tests.Unit` (dont `ShippedManifestTests`). Mesure locale du 18 décembre 2026 : 5,9 s pour les tests unitaires (84/84) ; le job complet reste sous une minute. Les résultats sont déposés dans l'artefact `installer-test-results`. Les projets d'intégration, de bout en bout et d'application restent hors du job pour garder son temps d'exécution court.

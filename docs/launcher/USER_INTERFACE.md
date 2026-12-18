@@ -240,7 +240,7 @@ Quand le déroulement est **Continu** et que la reprise est choisie :
 - Un paquet sans rapport affiche son absence avec la cause : run arrêté (`Annule`), run échoué, ou run terminé sans rapport produit par ECHOS ; la fiche garde les autres onglets lisibles.
 - Un paquet corrompu affiche « lecture du paquet impossible : … » et la fenêtre d'analyse donne la même cause au lieu d'un écran blanc.
 - **Fenêtre d'analyse intégrée (lot 8)** : ouverte par **Ouvrir l'analyse** depuis la fiche, elle lit uniquement l'archive `.livexp` ou le dossier local du run — `runs/<run>/data/stream.jsonl` en flux, les journaux du run et le rapport — sans ingestion ni appel à ECHOS. Elle montre la courbe de population publiée (`aliveCount` par instantané, sans interpolation), les instantanés en tableau (tick, population, agents, actions, temps simulé), les événements marquants du flux (issue et cause), le dernier état publié des agents, les causes d'échec/émergence comptées telles quelles (actions du snapshot et événements), le rapport et les journaux (extrait de fin, lignes, troncature ou illisibilité éventuelle). Un flux vide, absent, incomplet ou avec lignes illisibles affiche sa cause ; les données valides restent lues. Une archive `Annule` scellée à l'arrêt reste analysable.
-- L'ancienne fenêtre d'analyse alimentée par l'API REST d'ECHOS (§10.2) n'est plus ouverte par la coquille ; la fenêtre intégrée du §5.3 est le seul parcours d'analyse depuis la fiche Run.
+- La fenêtre intégrée du §5.3 est le seul parcours d'analyse depuis la fiche Run ; l'ancienne fenêtre ECHOS a été retirée.
 
 ---
 
@@ -409,7 +409,7 @@ L'interface n'a aucun rendu temps réel : elle affiche des états et des progres
 
 ## 10. Fenêtres natives
 
-Le Launcher est multi-fenêtre : consoles de composant et fenêtre d'analyse partagent sa composition et son cycle de vie (`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`).
+Le Launcher est multi-fenêtre : les consoles de composant partagent sa composition et son cycle de vie (`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`).
 
 ### 10.1 Consoles de logs, une par composant
 
@@ -425,34 +425,6 @@ Le Launcher est multi-fenêtre : consoles de composant et fenêtre d'analyse par
 | Aucune interprétation | Horodatage, canal, texte |
 | Journaux | Bouton vers le dossier persistant de l'instance |
 | Fermeture | Fermer la fenêtre principale arrête tout, après confirmation si un run tourne |
-
-### 10.2 Fenêtre d'analyse ECHOS historique
-
-Cette fenêtre n'est plus ouverte depuis la coquille ; le parcours d'analyse est la fenêtre intégrée du §5.3 (lecture de l'archive sans ECHOS). Le descriptif ci-dessous reste celui du composant et de ses tests de ViewModel.
-
-| Règle | Comportement |
-| :-- | :-- |
-| Déclencheur | Bouton dans l'onglet Résumé ou Rapport ; fenêtre indépendante, réductible, redimensionnable |
-| Source unique | API REST d'ECHOS sondée chaque seconde ; aucune donnée produite localement |
-| Sous-écrans | Viabilité, Comportements, Statistiques exactes, Comparer, Relations et groupes, Monde observé, Entités, Chaîne causale |
-| Parcours | « Viabilité » par défaut : la survie du run avant toute courbe |
-| Graphiques | Courbes LiveCharts2 en ticks réels, panneaux par unité ; radar et histogramme retirés (ADR-007) |
-| Relecture | Curseur de tick, lecture/pause, précédent/suivant, retour au direct, vitesse sans effet sur SYNE |
-| Viabilité | Chiffres de `GET /api/runs/{id}/viability` : populations, premier tick nul, ticks manquants, conservation, pente d'énergie |
-| État du run | « terminé — extinction observée au tick N », « aucune extinction observée jusqu'au tick N », « incomplet : N tick(s) manquant(s) » ; ECHOS ne distingue pas « en cours » d'« interrompu » |
-| Comparaison | `GET /api/experiments/summary` : contexte de contrôle et dispersion publiée ; refus avec moins de 2 runs, plafond de 6 |
-| Mesures | Libellés, unité, plage, fenêtre, statut et avertissement viennent du catalogue ECHOS (`GET /api/metrics/catalog`) |
-| Phénomènes | « signal selon la règle X » avec valeur observée et seuil ; une liste vide n'est pas une absence |
-| Monde 2D | Description publiée et entités du tick demandé (`GET /api/world`) ; une réserve agrégée par type reste listée et n'est pas projetée sur la carte |
-| Chaîne causale | `GET /api/runs/{id}/causal-chains/{agent}`, une étape par couche, profondeur 1 à 7 ; la boucle est signalée par ECHOS seul |
-| Fiche d'entité | Communauté publiée par ECHOS, distincte des groupes natifs SYNE (`GET /api/runs/{id}/native-groups`), avec l'âge de l'observation |
-| Marqueurs d'événements | Une ligne par tick portant un événement (`GET /api/runs/{id}/events`), bornée à 16 marqueurs |
-| Outil de distribution | Intervalles explicites de 2 à 12 classes, effectif publié par intervalle, `null` et `measured = false` exclus et comptés |
-| Provenance | Chaque valeur vient d'un champ de la réponse ; aucun calcul local (ADR-003) |
-| Lacunes | Trous de série et ticks manquants affichés ; « non mesuré » n'est jamais rendu `0` |
-| Absence explicite | ECHOS injoignable : l'état est affiché, jamais une approximation |
-| Lecture seule | La fenêtre lit, elle ne commande pas |
-| Vue web | Aucune webview, aucun navigateur embarqué, aucun secret en URL |
 
 ---
 
@@ -491,7 +463,7 @@ La cible est implémentée par les lots 0 à 9. Le tableau ci-dessous dit ce qui
 | Résultats et analyse dans la fiche Run | Fait : fiche complète (identité, déroulement, graine, population, pack, tick final, statut, flux, rapport présent ou absent avec cause) ; fenêtre d'analyse intégrée lisant le flux archivé, les journaux et le rapport sans ECHOS (courbe de population, instantanés, événements, agents, causes, journaux) ; archive `Annule` et flux vide/incomplet expliqués | 8 |
 | Finition, accessibilité, recette | Fait côté code : code mort retiré, causes visibles, libellés clarifiés, focus clavier stylé ; recette manuelle en fenêtre réelle restante (§13) | 9 |
 | Détection des composants, ajout d'un dossier, chemins | Existe (Panneau Système, `WorkspaceLayout`) | — |
-| Rapport d'émergence et fenêtre d'analyse | Rapport lu depuis le paquet dans la fiche et la fenêtre d'analyse intégrée (lot 8) ; l'ancienne fenêtre ECHOS n'est plus ouverte par la coquille | 8 |
+| Rapport d'émergence et fenêtre d'analyse | Rapport lu depuis le paquet dans la fiche et la fenêtre d'analyse intégrée (lot 8) ; l'ancienne fenêtre ECHOS est retirée | 8, 9 |
 | Journaux de session et de run, export | Existent (Panneau Système, journaux du run dans la fiche et l'analyse) | — |
 | Consoles de composant, arrêt ordonné, processus enfants | Existent | — |
 | Packs PRISM : liste et `contentHash` | Fait : packs listés par PRISM et empreinte comparée au préflight | 1, 7 |
@@ -527,7 +499,6 @@ Aucune mesure visuelle ou d'accessibilité n'a été inventée : ces points n'on
 ### 13.3 Limites connues
 
 - **Durée réelle de démarrage d'une session continue** : l'attente de disponibilité de SYNE est fixée à 3 minutes dans le code ; le rendu de l'attente reste à valider en fenêtre réelle.
-- **Ancienne fenêtre d'analyse ECHOS** : elle n'est plus ouverte depuis la coquille ; son ViewModel et ses tests restent présents, sa suppression n'entre pas dans le lot 9.
 - **Référence de production visuelle** : la maquette `maquettes/livex-launcher.html` décrit l'ancienne structure ; elle reste un repère de charte, pas de disposition.
 
 ---

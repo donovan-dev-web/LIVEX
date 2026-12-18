@@ -42,7 +42,6 @@ public sealed class LauncherComposition : IDisposable
     private readonly PortAllocator _ports;
     private readonly CampaignRunner _campaigns;
     private readonly EchosAnalysisService _analysis;
-    private readonly EchosTelemetryService _telemetry;
     private readonly LauncherHttpSurface? _surface;
     private readonly HealthProber _prober = new();
     private readonly CancellationTokenSource _supervisionStop = new();
@@ -113,7 +112,6 @@ public sealed class LauncherComposition : IDisposable
         var packageService = new FileSystemPackageService(packagesRoot, new SystemClock());
         _analysis = new EchosAnalysisService(_orchestration, packagesRoot);
         var runExecutor = new ProcessRunExecutor(_processes, _orchestration, _ports, _journal, _prober, _analysis);
-        _telemetry = new EchosTelemetryService(_orchestration);
         _campaigns = new CampaignRunner(packageService, runExecutor, _analysis, new SystemClock(), _journal);
 
         // En production, prendre en compte les racines utilisateur/installation et le registre.
@@ -183,12 +181,6 @@ public sealed class LauncherComposition : IDisposable
     /// Nourri par le gestionnaire de processus, lu par l'interface.
     /// </summary>
     public IComponentLogSource Logs => _logs;
-
-    /// <summary>
-    /// Lecture de la télémétrie ECHOS pour la fenêtre d'analyse native :
-    /// le Launcher présente ce que l'API REST d'ECHOS publie, sans rien recalculer.
-    /// </summary>
-    public IEchosTelemetrySource EchosTelemetry => _telemetry;
 
     /// <summary>
     /// Racines de détection de cette composition : les sources standard en production,
@@ -350,7 +342,6 @@ public sealed class LauncherComposition : IDisposable
 
         _facade?.Dispose();
         _surface?.Dispose();
-        _telemetry.Dispose();
         _analysis.Dispose();
         _logs.Dispose();
         _journal.Dispose();

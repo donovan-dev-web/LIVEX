@@ -67,14 +67,28 @@ public class ShippedManifestTests
     public void Une_Version_Incoherente_Fait_Echouer_La_Validation()
     {
         var json = File.ReadAllText(Path.Combine(RepositoryRoot(), "installer", "build", "components.json"));
-        var broken = json.Replace("\"version\": \"0.19.0\"", "\"version\": \"0.19.1\"", StringComparison.Ordinal);
+        var broken = json.Replace("\"version\": \"0.32.0\"", "\"version\": \"0.32.1\"", StringComparison.Ordinal);
 
         Assert.NotEqual(json, broken);
 
         var issues = ShippedManifest.Parse(broken).Validate(RepositoryRoot());
 
         Assert.Contains(issues, issue => issue.Contains("syne", StringComparison.Ordinal));
-        Assert.Contains(issues, issue => issue.Contains("0.19.1", StringComparison.Ordinal));
+        Assert.Contains(issues, issue => issue.Contains("0.32.1", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Un_Decalage_De_Version_Prism_Fait_Echouer_La_Validation()
+    {
+        var json = File.ReadAllText(Path.Combine(RepositoryRoot(), "installer", "build", "components.json"));
+        var broken = json.Replace("\"version\": \"2.0.0-preview.3\"", "\"version\": \"2.0.0-preview.4\"", StringComparison.Ordinal);
+
+        Assert.NotEqual(json, broken);
+
+        var issues = ShippedManifest.Parse(broken).Validate(RepositoryRoot());
+
+        Assert.Contains(issues, issue => issue.Contains("prism-host", StringComparison.Ordinal));
+        Assert.Contains(issues, issue => issue.Contains("2.0.0-preview.4", StringComparison.Ordinal));
     }
 
     [Fact]

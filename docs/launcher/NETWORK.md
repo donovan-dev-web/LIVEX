@@ -120,7 +120,7 @@ disponibilité.
 | Raison | Conséquence si le Launcher relaisait |
 | :-- | :-- |
 | **Volume** | Un snapshot par tick sur un monde de plusieurs milliers d'agents. Le Launcher ferait un travail qu'aucun de ses composants ne lui demande. |
-| **Disponibilité** | Un bug, un ralentissement ou un plantage de la fenêtre d'analyse interromprait la télémétrie **pendant que la simulation continue**. Le mode Immersion casserait sans raison. |
+| **Disponibilité** | Un bug, un ralentissement ou un plantage de la fenêtre d'analyse intégrée interromprait la lecture **pendant que la simulation continue**. Le mode Immersion casserait sans raison. |
 | **Modèle de couches** | Le Launcher ne détient aucune copie de l'état simulé (`ARCHITECTURE.md` §3). Relayer suppose d'être au courant de l'état, donc de le posséder. |
 | **Mesure** | Le flux direct reste attribuable à une paire de composants par son bloc d'adresses (§12). Un relais le confondrait avec le trafic du canal 1. |
 
@@ -397,7 +397,7 @@ exemples à arrêter.*
 | **Bind local par défaut** | Tous les composants écoutent sur `127.0.0.1`. L'écoute sur le réseau local est une option explicite, jamais implicite. |
 | **Jeton de session** | Généré par le Launcher à chaque démarrage, transmis par variable d'environnement — jamais en argument de ligne de commande, visible dans la liste des processus. Exigé sur toutes les commandes de contrôle. |
 | **Lecture et écriture** | `/health` et `/info` peuvent rester en lecture sans jeton en local ; toute commande exige le jeton. |
-| **Origine navigateur** | Sans interface web, il n'y a **plus d'origine navigateur** à blanchir : la fenêtre d'analyse est un client HTTP natif du Launcher, sur `127.0.0.1` uniquement. |
+| **Origine navigateur** | Sans interface web, il n'y a **plus d'origine navigateur** à blanchir : les consoles et la fenêtre d'analyse intégrée sont des fenêtres natives du Launcher, sans navigateur ni webview. |
 | **TLS** | Non requis en T0. Obligatoire dès qu'on quitte la boucle locale. Gestion des certificats à spécifier. |
 | **Pare-feu** | L'installeur ne modifie pas le pare-feu sans confirmation ; les ports à ouvrir sont documentés. |
 | **Validation** | Les arguments envoyés à un Node Agent respectent les règles de chemins connus et de paramètres validés. |
@@ -432,7 +432,7 @@ n'y figure pas — ce n'est pas un mode, mais l'absence de moteur (voir §9.2).
 | :-- | :-- | :-- |
 | **Simulation seule** | SYNE | Canal 1 seulement : Launcher → SYNE, :5181 |
 | **Analyse pur** | SYNE + ECHOS | + canal 2 : ECHOS ⇄ SYNE sur :5180, en direct |
-| **Analyse et télémétrie** | SYNE + ECHOS + fenêtres natives | + sondage Launcher → ECHOS sur :5000 (fenêtre d'analyse), même flux |
+| **Analyse et télémétrie** | SYNE + ECHOS + fenêtres natives | Aucun sondage ECHOS : la fenêtre d'analyse intégrée lit l'archive locale |
 | **Immersif** | SYNE + PRISM | + canal 2 : PRISM ⇄ SYNE sur :5180, en direct |
 | **Expérience** | SYNE + ECHOS + PRISM | Tous les canaux, plus N instances SYNE |
 | **Personnalisé** | au choix | Le strict nécessaire aux composants retenus |

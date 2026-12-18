@@ -58,7 +58,8 @@ réactivée quand la signature de commits sera en place.
 | Intégration U8 (SYNE → ECHOS) | `dotnet build --configuration Release` (syne) + `pytest echos/tests/test_syne_echos_integration.py` (gate `LIVEX_SYNE_E2E=1`) | le même trajet contre le moteur .NET réel |
 
 La validation PRISM passe par la matrice `prism-dotnet` et par les suites .NET
-(`dotnet test prism/Prism.sln`).
+(`dotnet test prism/Prism.sln`). L'installateur dispose du job léger `installer-dotnet`
+(`Setup.Tests.Unit`) quand `installer/` change.
 
 > Tolérance connaissant la phase du projet : en phase d'exploration V0.1, le pipeline peut être lancé sur les seuls composants modifiés via `paths:` dans GitHub Actions, tout en gardant un job de validation transverse (build de l'assemblage complet) pour détecter les incompatibilités de contrat.
 

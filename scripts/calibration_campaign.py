@@ -2,9 +2,10 @@
 # SPDX-FileCopyrightText: 2026 Donovan Chartrain
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Campagne de calibration de survie SYNE (itération B1).
+"""Campagne de calibration de survie SYNE.
 
-Exécute le moteur batch (``--export-stream``) pour une grille
+Outil de référence pour rejouer la calibration de survie (ADR-016) : il
+exécute le moteur batch (``--export-stream``) pour une grille
 **populations × seeds**, relit le flux d'observabilité écrit par tick et calcule
 les signaux de viabilité déjà définis par / ECHOS schemaVersion 2 :
 

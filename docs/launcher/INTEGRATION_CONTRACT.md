@@ -236,7 +236,7 @@ protocole.
 | **Générer un rapport** | `GenerateReport(experimentPath)` écrit le rapport d'émergence. |
 | **Être pilotable sans interface** | Ces opérations doivent être invocables par la seule API — ECHOS **n'expose aucune interface** (ADR-007). |
 | **Définir les métriques scientifiques** | Le Launcher ne définit aucune métrique ; il transporte et organise. |
-| **Exposer ses séries à titre de télémétrie** | L'API REST (`/api/runs`, `/api/runs/{id}`, `/api/runs/{id}/metrics`, `/api/runs/{id}/decisions`, `/api/beliefs`, `/api/relationships`, `/api/groups`, `/api/world`, `/api/trust-graph`, `/api/emergent-phenomena`, `/api/compare`) alimente la **fenêtre d'analyse native** du Launcher et ses sous-écrans (statistiques, confiance, monde 2D, fiches d'entités), sondée environ chaque seconde. L'observation reste optionnelle : aucune campagne ne dépend de l'ouverture d'une fenêtre. |
+| **Exposer ses séries à titre de télémétrie** | L'API REST (`/api/runs`, `/api/runs/{id}`, `/api/runs/{id}/metrics`, `/api/runs/{id}/decisions`, `/api/beliefs`, `/api/relationships`, `/api/groups`, `/api/world`, `/api/trust-graph`, `/api/emergent-phenomena`, `/api/compare`) reste le contrat de sortie d'ECHOS ; la fenêtre d'analyse intégrée du Launcher lit l'archive du run sans l'appeler. L'observation reste optionnelle : aucune campagne ne dépend de l'ouverture d'une fenêtre. |
 
 ### 10.1 Forme opérante — demandes d'analyse
 

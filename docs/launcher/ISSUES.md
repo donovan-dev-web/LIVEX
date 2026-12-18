@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [REGISTRE ACTIF]
-**Dernière mise à jour** : 6 octobre 2026
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : `ROADMAP.md`, `TESTING.md`, `adr`
 **Source Monographie** : —
 
@@ -61,7 +61,6 @@ perdu. La section « Points restés ouverts » de chaque document alimente ce fi
 | O-39 | **Acceptation du cycle de vie SYNE** : `/health/ready`, `POST /control/shutdown` authentifié et service supervisé présents ; l'intégration d'installation et la validation Windows restent absentes | `INTEGRATION_CONTRACT.md` §6 | **Haute** | J2A / G5 |
 | O-41 | **Distribution du manifeste SYNE** : `../../syne/component.json` et le chemin Linux publié sont déclarés ; un paquet d'installation propre contenant manifeste et exécutable n'a pas encore passé l'acceptation Launcher | `INTEGRATION_CONTRACT.md` §2, `COMPONENTS.md` §12 | **Haute** | J2A / G5 |
 | O-42 | **Instabilité de `ControlServerHardeningTests.OversizedBody_IsRejected_With413_AndNotBuffered`** : le test passe isolé mais échoue par intermittence dans la suite complète du contrôleur. Cause probable : course entre temporisations d'un test et du serveur ; à traiter avant de faire de la suite Console une porte | `INTEGRATION_CONTRACT.md` §6 | Moyenne | J5 |
-| O-43 | **Revue complète des deux grandes fenêtres natives** : `EchosTelemetryService.cs` (889 lignes) et `AnalysisWindowViewModel.cs` (1087 lignes), les deux fichiers les plus grands du Launcher, n'ont été relus qu'en partie lors de la revue de correction du 6 octobre 2026, leur comportement n'étant borné que par leurs tests | `USER_INTERFACE.md` §10, §10.2 | Moyenne | G5 |
 | O-44 | **Tenue du délai de grâce à l'arrêt sur les composants réels** : `ComponentInstallation.ShutdownGrace` lit `timeouts.shutdownMs` (défaut 15 s) et borne l'arrêt manuel, l'annulation de run et la fermeture de l'application ; il reste à mesurer que SYNE et ECHOS réels sortent dans ce délai avant l'arrêt forcé, la valeur par défaut ne s'appliquant qu'à une installation sans manifeste | `INTEGRATION_CONTRACT.md` §5.1 | Moyenne | G2 |
 | O-45 | **Périmètre exact de l'hermétisme** : une composition à racines explicites ne consulte plus les sources standard à la construction ni à la redétection, mais les autres emplacements partagés (journal de sessions, plage de ports interne 5200–5399, racines persistées dans `~/.livex`) restent ouverts à la machine | `COMPONENTS.md` §12, `PACKAGING.md` §4 | Moyenne | G6 |
 
@@ -181,21 +180,7 @@ arbitrables, donc la porte G6 ne peut pas être franchie objectivement.
 
 **Impact.** Bloque G6, et fragilise G2 et G3, dont les tests de charge en dépendent.
 
-### 4.7 O-43 — Revue complète des fenêtres natives
-
-**Question.** Les 889 lignes de `EchosTelemetryService.cs` et les 1087 lignes de
-`AnalysisWindowViewModel.cs` ont-elles été relues intégralement ?
-
-**Enjeu.** Ce sont les deux fichiers les plus grands du Launcher, ajoutés récemment
-(fenêtre d'analyse native, ADR-007) et rarement touchés depuis. La revue de correction
-du 6 octobre 2026 ne les a parcourus qu'en partie, chaque passage étant arrêté par
-leur taille : une logique que les tests n'exercent pas peut y rester intacte.
-
-**Position actuelle.** Revue partielle, comportement contracté par les tests
-unitaires existants (lecture de la télémétrie ECHOS, écrans de la fenêtre d'analyse).
-Une passe complète, fichier par fichier, reste à faire.
-
-### 4.8 O-44 — Tenue du délai de grâce sur composants réels
+### 4.7 O-44 — Tenue du délai de grâce sur composants réels
 
 **Question.** Le délai déclaré au manifeste suffit-il à arrêter réellement SYNE et
 ECHOS, et que devient l'application quand il expire ?
@@ -212,7 +197,7 @@ run, fermeture de l'application — et couvert par le test
 composant n'a pas été mesurée sur des services réels ; elle se rattache à la séquence
 d'arrêt de `INTEGRATION_CONTRACT.md` §5.1 et au point O-34.
 
-### 4.9 O-45 — Périmètre de l'hermétisme
+### 4.8 O-45 — Périmètre de l'hermétisme
 
 **Question.** Une composition construite sur des racines explicites est-elle
 hermétique au-delà de la détection des installations ?
@@ -239,7 +224,7 @@ explicites), partiel pour le reste. Le seuil d'hermétisme attendu par banc n'es
 | **G2** | O-02, O-10, O-14, O-28, O-34, O-44 |
 | **G3** | O-01, O-09, O-13, O-20, O-24 |
 | **G4** | O-15, O-18, O-19 |
-| **G5** | O-43 |
+| **G5** | — |
 | **G6** | O-11, O-16, O-17, O-45 |
 | **Hors V0.1** | O-04, O-08, O-25, O-26 |
 | **Portes P1–P5** | O-29, O-30, O-31, O-32, O-33 |

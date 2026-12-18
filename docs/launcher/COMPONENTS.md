@@ -253,7 +253,7 @@ La frontière porte sur le **calcul**, pas sur l'affichage :
 
 L'observation en direct est assurée par les **fenêtres natives du Launcher**
 (`USER_INTERFACE.md` §10) : les consoles de logs, ouvertes au démarrage de chaque
-composant, et la fenêtre d'analyse qui sonde l'API REST d'ECHOS. Aucune fenêtre
+composant, et la fenêtre d'analyse intégrée qui lit l'archive du run sans appeler ECHOS. Aucune fenêtre
 de navigateur n'est nécessaire — et ECHOS n'en expose plus (ADR-007) : la
 télémétrie est optionnelle au sens où aucune campagne ne dépend de l'ouverture
 d'une fenêtre quelconque.
@@ -322,7 +322,7 @@ flowchart LR
 | Mode | Composants lancés | Ce qu'il apporte |
 | :-- | :-- | :-- |
 | **Analyse pur** | SYNE + ECHOS | Analyse et rapport ; aucune fenêtre d'observation ouverte |
-| **Analyse et télémétrie** | SYNE + ECHOS + fenêtres natives | Consoles de logs et fenêtre d'analyse du Launcher ouvertes pendant la simulation |
+| **Analyse et télémétrie** | SYNE + ECHOS + fenêtres natives | Consoles de logs et fenêtre d'analyse intégrée du Launcher |
 | **Immersif** | SYNE + PRISM | Représentation temps réel du monde |
 | **Expérience** | SYNE + ECHOS + PRISM | Campagne multi-run, analyse, rapports, immersion |
 | **Personnalisé** | Choisis manuellement | Composants, fonctionnalités et services sélectionnés à la main |
@@ -379,7 +379,7 @@ enregistrée d'une combinaison de la matrice.
 | :-- | :-- | :-- | :-- | :-- | :-- |
 | **Simulation seule** | Production | ✓ | — | verrouillé | Exécuter sans analyser, sans observer |
 | **Analyse** | Production | ✓ | ✓ | verrouillé | Analyse et rapport |
-| **Analyse avec télémétrie** | Production | ✓ | ✓ | verrouillé | Idem, fenêtre d'analyse du Launcher ouverte |
+| **Analyse avec télémétrie** | Production | ✓ | ✓ | verrouillé | Idem, fenêtre d'analyse intégrée ouverte |
 | **Immersion** | Production | ✓ | — | verrouillé | Observer le monde en temps réel |
 | **Expérience** | Expérience | ✓ | ✓ | verrouillé | Campagne multi-run et rapports |
 | **Développement** | Développement | stub possible | stub possible | stub possible | Diagnostic et injection de panne |

@@ -38,7 +38,7 @@ Le plan tient en une ligne arithmétique : **6 runs = (50 agents + 100 agents) �
 
 ## Rejouer par script
 
-Une campagne qui ne peut pas être rejouée par un tiers n'est pas une campagne, c'est un récit. LIVEX fournit donc des scripts pour la refaire depuis un clone propre. `scripts/calibration_campaign.py` valide le profil `reference` sur plusieurs graines ; `scripts/reset_campaign.py` enchaîne des runs de manière cohérente via `POST /api/control/reset`, avec surcouche de configuration ; `scripts/v3_campaign.py` explore une campagne V3 portant sur la cadence, le backpressure, le lag et la reprise de worker. Tous empruntent le **chemin HTTP réel** (`--serve`), avec un flux WebSocket segmenté par `runId`. Rejouer n'est pas une option documentaire : c'est le mode d'emploi.
+Une campagne qui ne peut pas être rejouée par un tiers n'est pas une campagne, c'est un récit. LIVEX fournit donc un script pour la refaire depuis un clone propre : `scripts/calibration_campaign.py` valide le profil `reference` sur plusieurs graines. Il emprunte le **chemin HTTP réel** (`--serve`), avec un flux WebSocket segmenté par `runId`. Rejouer n'est pas une option documentaire : c'est le mode d'emploi.
 
 ## Reset ou prepare : la même pente
 

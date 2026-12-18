@@ -76,6 +76,8 @@ dans des fenêtres natives.**
 
 ### 3. Fenêtre d'analyse du Launcher
 
+> **Mise à jour (18 décembre 2026)** : la fenêtre d'analyse ECHOS décrite dans cette section est retirée ; le parcours d'analyse est la fenêtre intégrée `RunAnalysisWindow` (`USER_INTERFACE.md` §5.3), qui lit l'archive du run sans appeler ECHOS. Les consoles de logs restent en place.
+
 - Un bouton ouvre une **seconde fenêtre** du Launcher (multi-fenêtre), qui
   consomme l'API REST d'ECHOS par sondage périodique (1 s) et affiche l'analyse.
 - **Aucune valeur scientifique n'est recalculée** : le Launcher rend les séries
@@ -89,7 +91,7 @@ dans des fenêtres natives.**
 - Le modèle de vue vit dans `Launcher.Presentation`, la collecte HTTP dans
   `Launcher.App` (composition), conformément au découpage de l'ADR-001.
 - La fenêtre porte un **menu de sous-écrans** organisés autour des questions
-  (`USER_INTERFACE.md` §10.2) : **Viabilité** (écran par défaut : issue,
+  (`USER_INTERFACE.md` §5.3) : **Viabilité** (écran par défaut : issue,
   population, besoins, ressources, complétude), **Comportements**, **Statistiques
   exactes**, **Comparer**, **Relations et groupes**, **Monde observé**,
   **Entités**, **Chaîne causale** (ajouté après réalignement : trace décisionnelle

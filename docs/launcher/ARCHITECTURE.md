@@ -378,7 +378,7 @@ livex/                                   # INSTALLATION (racine choisie à l'ins
 | Parcours de maintenance | Une installation valide détectée ouvre la maintenance, pas une nouvelle installation | `../installer/SPECIFICATION.md`, INS-F-37 |
 | Désinstallation | Supprime les fichiers installés, conserve et signale les fichiers inconnus, accessible par `--uninstall` | `../installer/SPECIFICATION.md`, INS-F-60, INS-F-68 |
 | Verrou PRISM | PRISM reste verrouillé tant que son contrat n'est pas satisfait | `adr/ADR-006-prism-verrouille-en-attente.md` |
-| Fenêtres natives | Consoles par composant et fenêtre d'analyse | `adr/ADR-007-consoles-et-fenetre-analyse-natives.md` |
+| Fenêtres natives | Consoles par composant et fenêtre d'analyse intégrée (archive) | `adr/ADR-007-consoles-et-fenetre-analyse-natives.md` |
 | Ce que le Launcher ne fait pas | Aucun rendu 3D, aucune analyse scientifique | `adr/ADR-003-analyse-propriete-de-echos.md` |
 
 ## Points restés ouverts dans ce document
