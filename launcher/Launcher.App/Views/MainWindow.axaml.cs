@@ -3,46 +3,110 @@
 
 // Projet : LIVEX (LAUNCHER)
 // Auteur : CHARTRAIN Donovan
-// Rôle : Fenêtre principale du Launcher (grille 1536 × 1024, trois colonnes).
+// Rôle : Fenêtre principale de la nouvelle coquille (lot 6) : héberge la vue modèle, sans logique métier.
 
+using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Platform.Storage;
+using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using Launcher.Application.RunLibrary;
-using Launcher.Infrastructure;
 using Launcher.Presentation.ViewModel;
-using System.ComponentModel;
-using System.Diagnostics;
-using System.Text;
 
 namespace Launcher.App.Views;
 
-/// <summary>Fenêtre principale du Launcher (grille 1536 × 1024, trois colonnes).</summary>
+/// <summary>Fenêtre principale : Bibliothèque, fiche Run, tiroir Panneau Système et barre de pile.</summary>
 public sealed partial class MainWindow : Window
 {
+    private LauncherShellViewModel? _shell;
     private RunPlanWindow? _runPlanWindow;
+    private bool _shutdownInProgress;
+    private bool _allowClose;
 
     /// <summary>Initialise la fenêtre. Toute la logique de vue vit dans le ViewModel.</summary>
     public MainWindow()
     {
         InitializeComponent();
+        DataContextChanged += (_, _) => AttachShell();
+        Opened += OnOpened;
     }
 
-    /// <summary>Ouvre la fenêtre « Plan de run » (lot 5) sur un plan neuf, sans toucher aux runs.</summary>
-    private void OnOpenRunPlanClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    private async void OnOpened(object? sender, EventArgs e)
     {
+        if (_shell is not null)
+        {
+            try
+            {
+                await _shell.InitializeAsync();
+            }
+            catch (Exception exception)
+            {
+                _shell.SetStatusMessage($"Initialisation incomplète : {exception.Message}");
+            }
+        }
+    }
+
+    private void AttachShell()
+    {
+        if (_shell is not null)
+        {
+            _shell.NewRunRequested -= OnNewRunRequested;
+            _shell.ResumeRequested -= OnResumeRequested;
+            _shell.OpenFolderRequested -= OnOpenFolderRequested;
+        }
+
+        _shell = DataContext as LauncherShellViewModel;
+        if (_shell is not null)
+        {
+            _shell.NewRunRequested += OnNewRunRequested;
+            _shell.ResumeRequested += OnResumeRequested;
+            _shell.OpenFolderRequested += OnOpenFolderRequested;
+        }
+    }
+
+    private void OnNewRunRequested(object? sender, EventArgs e)
+    {
+        if (_shell is null)
+        {
+            return;
+        }
+
+        var viewModel = new RunPlanWindowViewModel(_shell.DraftStore, launchContext: _shell.LaunchContext);
+        OpenPlanWindow(viewModel);
+    }
+
+    private void OnResumeRequested(object? sender, ShellResumeRequest request)
+    {
+        if (_shell is null)
+        {
+            return;
+        }
+
+        var viewModel = RunPlanWindowViewModel.ForResume(
+            _shell.DraftStore,
+            request.Origin,
+            request.CheckpointId,
+            _shell.LaunchContext);
+        OpenPlanWindow(viewModel);
+    }
+
+    private void OpenPlanWindow(RunPlanWindowViewModel viewModel)
+    {
+        if (_shell is null)
+        {
+            return;
+        }
+
         if (_runPlanWindow is { IsVisible: true })
         {
             _runPlanWindow.Activate();
             return;
         }
 
-        var store = new RunPlanDraftStore(WorkspaceLayout.WorkspaceRoot());
-        var viewModel = new RunPlanWindowViewModel(store);
         var window = new RunPlanWindow(viewModel);
+        viewModel.LaunchRequested += OnPlanLaunchRequested;
         window.Closed += (_, _) =>
         {
+            viewModel.LaunchRequested -= OnPlanLaunchRequested;
             if (ReferenceEquals(_runPlanWindow, window))
             {
                 _runPlanWindow = null;
@@ -50,6 +114,44 @@ public sealed partial class MainWindow : Window
         };
         _runPlanWindow = window;
         window.Show(this);
+    }
+
+    private async void OnPlanLaunchRequested(object? sender, RunPlanLaunchRequest request)
+    {
+        if (_shell is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await _shell.AcceptLaunchRequestAsync(request);
+        }
+        catch (Exception exception)
+        {
+            _shell.SetStatusMessage($"Demande de lancement non enregistrée : {exception.Message}");
+        }
+    }
+
+    private void OnOpenFolderRequested(object? sender, string path)
+    {
+        try
+        {
+            if (!Directory.Exists(path))
+            {
+                _shell?.SetStatusMessage($"Ouverture du dossier impossible : dossier introuvable ({path})");
+                return;
+            }
+
+            Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception exception) when (exception is IOException
+            or UnauthorizedAccessException
+            or InvalidOperationException
+            or System.ComponentModel.Win32Exception)
+        {
+            _shell?.SetStatusMessage($"Ouverture du dossier impossible : {exception.Message}");
+        }
     }
 
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)
@@ -67,7 +169,7 @@ public sealed partial class MainWindow : Window
     {
         for (var current = source as Control; current is not null; current = current.GetVisualParent() as Control)
         {
-            if (current is Button or ComboBox)
+            if (current is Button or ComboBox or TextBox)
             {
                 return true;
             }
@@ -76,11 +178,6 @@ public sealed partial class MainWindow : Window
         return false;
     }
 
-    /// <summary>
-    /// Démarre un redimensionnement par une poignée d'arête ou de coin.
-    /// SystemDecorations=None retire le cadre natif : BeginResizeDrag (WindowEdge)
-    /// demande à la plateforme de prendre le relais, comme pour BeginMoveDrag.
-    /// </summary>
     private void OnResizeHandlePressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed
@@ -89,7 +186,6 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // Double-clic sur le bord supérieur : agrandir/restaurer, comme une fenêtre native.
         if (e.ClickCount == 2 && edgeName == "North")
         {
             WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
@@ -104,23 +200,20 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    private void OnMinimizeClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+    private void OnMinimizeClick(object? sender, RoutedEventArgs e) =>
         WindowState = WindowState.Minimized;
 
-    private void OnMaximizeClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) =>
+    private void OnMaximizeClick(object? sender, RoutedEventArgs e) =>
         WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
 
-    private void OnCloseClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Close();
-
-    private bool _shutdownInProgress;
-    private bool _allowClose;
+    private void OnCloseClick(object? sender, RoutedEventArgs e) => Close();
 
     protected override async void OnClosing(WindowClosingEventArgs e)
     {
-        if (!_allowClose && DataContext is MainWindowViewModel { IsPrismRunning: true } viewModel)
+        if (!_allowClose && _shell is { IsSessionRunning: true })
         {
-            // Fermer la fenêtre pendant une session PRISM est un arrêt propre :
-            // on attend l'archivage du run avant de laisser la fenêtre se fermer.
+            // Fermer pendant une session est un arrêt propre : on annule la fermeture,
+            // on arrête la session puis on ferme. Aucune confirmation modale.
             e.Cancel = true;
             if (_shutdownInProgress)
             {
@@ -130,11 +223,11 @@ public sealed partial class MainWindow : Window
             _shutdownInProgress = true;
             try
             {
-                await viewModel.ShutdownAsync();
+                await _shell.ShutdownAsync();
             }
             catch (Exception exception)
             {
-                System.Diagnostics.Trace.WriteLine($"arrêt de la session PRISM en échec : {exception.Message}");
+                Trace.WriteLine($"arrêt de la session en échec : {exception.Message}");
             }
             finally
             {
@@ -147,237 +240,5 @@ public sealed partial class MainWindow : Window
         }
 
         base.OnClosing(e);
-    }
-
-    private async void OnOpenPackageClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel viewModel)
-        {
-            return;
-        }
-
-        try
-        {
-            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Ouvrir une expérience LIVEX",
-                AllowMultiple = false,
-                FileTypeFilter = [new FilePickerFileType("Paquet LIVEX") { Patterns = ["*.livexp"] }],
-            });
-            if (files.Count == 0)
-            {
-                return;
-            }
-
-            var path = files[0].TryGetLocalPath();
-            if (path is null)
-            {
-                viewModel.SetReportStatus("Le paquet doit être accessible comme fichier local.");
-                return;
-            }
-
-            viewModel.OpenPackage(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-        {
-            viewModel.SetReportStatus($"Ouverture du paquet impossible : {exception.Message}");
-        }
-    }
-
-    private async void OnSaveReportClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel { EmergenceReport.Length: > 0 } viewModel)
-        {
-            return;
-        }
-
-        try
-        {
-            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-            {
-                Title = "Enregistrer le rapport ECHOS",
-                SuggestedFileName = $"{Path.GetFileNameWithoutExtension(viewModel.OpenedPackagePath)}-rapport.md",
-                FileTypeChoices = [new FilePickerFileType("Markdown") { Patterns = ["*.md"] }],
-            });
-            if (file is null)
-            {
-                return;
-            }
-
-            var path = file.TryGetLocalPath();
-            if (path is null)
-            {
-                viewModel.SetReportStatus("La destination doit être un fichier local.");
-                return;
-            }
-
-            await File.WriteAllTextAsync(path, viewModel.EmergenceReport, new UTF8Encoding(false));
-            viewModel.SetReportStatus($"Rapport ECHOS enregistré sans modification : {path}");
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-        {
-            viewModel.SetReportStatus($"Enregistrement du rapport impossible : {exception.Message}");
-        }
-    }
-
-    private async void OnExportLogsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel viewModel)
-        {
-            return;
-        }
-
-        try
-        {
-            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-            {
-                Title = "Exporter les journaux de session",
-                SuggestedFileName = "livex-session.ndjson",
-                FileTypeChoices = [new FilePickerFileType("Journal NDJSON") { Patterns = ["*.ndjson"] }],
-            });
-            if (file is null)
-            {
-                return;
-            }
-
-            var path = file.TryGetLocalPath();
-            if (path is null)
-            {
-                viewModel.SetLogStatus("La destination doit être un fichier local.");
-                return;
-            }
-
-            await viewModel.ExportSessionLogsAsync(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-        {
-            viewModel.SetLogStatus($"Export des journaux impossible : {exception.Message}");
-        }
-    }
-
-    private void OnOpenLogsDirectoryClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel viewModel)
-        {
-            return;
-        }
-
-        try
-        {
-            if (!Directory.Exists(viewModel.SessionLogDirectory))
-            {
-                viewModel.SetLogStatus("Le répertoire des journaux n'existe pas encore.");
-                return;
-            }
-
-            Process.Start(new ProcessStartInfo(viewModel.SessionLogDirectory) { UseShellExecute = true });
-            viewModel.SetLogStatus($"Emplacement des journaux : {viewModel.SessionLogDirectory}");
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or InvalidOperationException or Win32Exception)
-        {
-            viewModel.SetLogStatus($"Ouverture de l'emplacement impossible : {exception.Message}");
-        }
-    }
-
-    private async void OnOpenRunLogsClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel viewModel)
-        {
-            return;
-        }
-
-        try
-        {
-            var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-            {
-                Title = "Ouvrir les journaux d'un paquet LIVEX",
-                AllowMultiple = false,
-                FileTypeFilter = [new FilePickerFileType("Paquet LIVEX") { Patterns = ["*.livexp"] }],
-            });
-            if (files.Count == 0)
-            {
-                return;
-            }
-
-            var path = files[0].TryGetLocalPath();
-            if (path is null)
-            {
-                viewModel.SetLogStatus("Le paquet doit être accessible comme fichier local.");
-                return;
-            }
-
-            viewModel.LoadPackageRunLogs(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-        {
-            viewModel.SetLogStatus($"Ouverture des journaux du paquet impossible : {exception.Message}");
-        }
-    }
-
-    private async void OnExportRunLogClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel viewModel || viewModel.SelectedRunLog is null)
-        {
-            return;
-        }
-
-        try
-        {
-            var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
-            {
-                Title = "Exporter le journal de run",
-                SuggestedFileName = SanitizeFileName($"{viewModel.SelectedRunLog.RunId}-{viewModel.SelectedRunLog.Name}"),
-                FileTypeChoices = [new FilePickerFileType("Journal texte") { Patterns = ["*.log", "*.txt"] }],
-            });
-            var path = file?.TryGetLocalPath();
-            if (path is not null)
-            {
-                await viewModel.ExportSelectedRunLogAsync(path);
-            }
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-        {
-            viewModel.SetLogStatus($"Export du journal du run impossible : {exception.Message}");
-        }
-    }
-
-    private static string SanitizeFileName(string fileName)
-    {
-        var invalidCharacters = Path.GetInvalidFileNameChars().Concat(['/', '\\']).ToHashSet();
-        return string.Concat(fileName.Select(character => invalidCharacters.Contains(character) ? '_' : character));
-    }
-
-    private async void OnAddComponentInstallationClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-    {
-        if (DataContext is not MainWindowViewModel viewModel)
-        {
-            return;
-        }
-
-        try
-        {
-            var folders = await StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
-            {
-                Title = "Sélectionner le dossier contenant component.json",
-                AllowMultiple = false,
-            });
-            if (folders.Count == 0)
-            {
-                return;
-            }
-
-            var path = folders[0].TryGetLocalPath();
-            if (path is null)
-            {
-                viewModel.SetLogStatus("Le dossier doit être accessible localement.");
-                return;
-            }
-
-            viewModel.AddComponentInstallation(path);
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
-        {
-            viewModel.SetLogStatus($"Ajout du composant impossible : {exception.Message}");
-        }
     }
 }

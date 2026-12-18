@@ -11,6 +11,7 @@ using System.Text.Json;
 using Launcher.Domain;
 using Launcher.Domain.Model;
 using Launcher.Application;
+using Launcher.Application.RunLibrary;
 using Launcher.Infrastructure;
 using Launcher.Package;
 using Launcher.Protocol;
@@ -25,7 +26,7 @@ namespace Launcher.App.Composition;
 /// cycle de vie réel des composants de la pile, ressources
 /// locales, journaux récents, liste des expériences.
 /// </summary>
-public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
+public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, IDisposable
 {
     private const string SessionTokenPrefix = "lxt-";
     private const int RecentLogCount = 30;
@@ -1074,6 +1075,104 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     /// que la fenêtre console propose d'ouvrir. Chemin construit, non lu : il n'est pas
     /// exigé que le dossier existe déjà.
     /// </summary>
+    /// <summary>Chemins fixes affichés dans le Panneau Système de la nouvelle coquille.</summary>
+    public SystemPaths Paths
+    {
+        get
+        {
+            string dataRoot = Path.GetDirectoryName(_packagesRoot) ?? _packagesRoot;
+            return new SystemPaths(
+                dataRoot,
+                _workspaceRoot,
+                _packagesRoot,
+                Path.Combine(_workspaceRoot, "runs"),
+                Path.Combine(_workspaceRoot, "checkpoints"),
+                Path.Combine(_workspaceRoot, "sessions"),
+                _journalDirectory);
+        }
+    }
+
+    /// <summary>Lit le Panneau Système : pile, packs (--list-packs), chemins et journaux.</summary>
+    public async Task<SystemPanel> ReadSystemPanelAsync(CancellationToken cancellationToken = default)
+    {
+        string? packsJson = await ReadListPacksJsonAsync(cancellationToken).ConfigureAwait(false);
+        return new SystemPanelReader().Read(_orchestration.Registry, Paths, packsJson);
+    }
+
+    private async Task<string?> ReadListPacksJsonAsync(CancellationToken cancellationToken)
+    {
+        ComponentInstallation? installation = _orchestration.Registry.GetActiveInstallation("prism-host");
+        if (installation is null)
+        {
+            return null;
+        }
+
+        string contentRoot = Path.Combine(installation.Location, "content");
+        if (!Directory.Exists(contentRoot))
+        {
+            return null;
+        }
+
+        try
+        {
+            string executable = ResolveExecutable(installation);
+            var start = new ProcessStartInfo
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+            };
+            if (string.Equals(Path.GetExtension(executable), ".dll", StringComparison.OrdinalIgnoreCase))
+            {
+                start.FileName = "dotnet";
+                start.ArgumentList.Add(executable);
+            }
+            else
+            {
+                start.FileName = executable;
+            }
+
+            start.ArgumentList.Add("--list-packs");
+            start.ArgumentList.Add(contentRoot);
+            using var process = new Process { StartInfo = start };
+            if (!process.Start())
+            {
+                return null;
+            }
+
+            Task<string> outputTask = process.StandardOutput.ReadToEndAsync(cancellationToken);
+            _ = process.StandardError.ReadToEndAsync(cancellationToken);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(10));
+            try
+            {
+                await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch (InvalidOperationException)
+                {
+                }
+
+                return null;
+            }
+
+            return process.ExitCode == 0 ? await outputTask.ConfigureAwait(false) : null;
+        }
+        catch (Exception exception) when (exception is IOException
+            or InvalidOperationException
+            or System.ComponentModel.Win32Exception
+            or UnauthorizedAccessException)
+        {
+            return null;
+        }
+    }
+
     public string LogsDirectoryFor(string instanceId)
     {
         if (string.IsNullOrWhiteSpace(instanceId) || instanceId.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
