@@ -214,6 +214,8 @@
               <TextBlock Text="{Binding Detail.Cause}" IsVisible="{Binding Detail.HasCause}" Classes="plan-error" TextWrapping="Wrap"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+              <Button Classes="plan-btn" Content="Ouvrir l'analyse" Command="{Binding OpenAnalysisCommand}"
+                      ToolTip.Tip="{Binding AnalysisDisabledCause}"/>
               <Button Classes="plan-btn" Content="Ouvrir le dossier" Command="{Binding OpenRunFolderCommand}"/>
               <Button Classes="plan-primary" Content="Reprendre" Command="{Binding ResumeCommand}"/>
             </StackPanel>
@@ -269,19 +271,35 @@
               <ScrollViewer>
                 <StackPanel Spacing="8" Margin="0,10,0,0">
                   <Border Classes="shell-card">
-                    <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
-                      <TextBlock Grid.Row="0" Text="Run-id" Classes="plan-muted"/>
-                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Detail.RunId}" Classes="plan-label"/>
-                      <TextBlock Grid.Row="1" Text="Statut" Classes="plan-muted"/>
-                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Detail.StatusText}" Classes="plan-label"/>
-                      <TextBlock Grid.Row="2" Text="Graine" Classes="plan-muted"/>
-                      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Detail.SeedText}" Classes="plan-label"/>
-                      <TextBlock Grid.Row="3" Text="Population" Classes="plan-muted"/>
-                      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Detail.AgentsText}" Classes="plan-label"/>
-                      <TextBlock Grid.Row="4" Text="Dernier tick" Classes="plan-muted"/>
-                      <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Detail.LastTickText}" Classes="plan-label"/>
-                      <TextBlock Grid.Row="5" Text="Empreinte du pack" Classes="plan-muted"/>
-                      <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Detail.HashText}" Classes="plan-label" TextWrapping="Wrap"/>
+                    <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                      <TextBlock Grid.Row="0" Text="Nom" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Detail.Name}" Classes="plan-label"/>
+                      <TextBlock Grid.Row="1" Text="Run-id" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Detail.RunId}" Classes="plan-label"/>
+                      <TextBlock Grid.Row="2" Text="Statut" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding Detail.StatusText}" Classes="plan-label"/>
+                      <TextBlock Grid.Row="3" Text="Déroulement" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding Detail.ExecutionLabel}" Classes="plan-label"/>
+                      <TextBlock Grid.Row="4" Text="Graine" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Detail.SeedText}" Classes="plan-label"/>
+                      <TextBlock Grid.Row="5" Text="Population" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="5" Grid.Column="1" Text="{Binding Detail.AgentsText}" Classes="plan-label"/>
+                      <TextBlock Grid.Row="6" Text="Pack" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="6" Grid.Column="1" Text="{Binding Detail.PackText}" Classes="plan-label"/>
+                      <TextBlock Grid.Row="7" Text="Tick final" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="7" Grid.Column="1" Text="{Binding Detail.LastTickText}" Classes="plan-label"/>
+                      <TextBlock Grid.Row="8" Text="Flux archivé" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="8" Grid.Column="1" Text="{Binding Detail.StreamStatusText}" Classes="plan-label" TextWrapping="Wrap"/>
+                      <TextBlock Grid.Row="9" Text="Rapport d'émergence" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="9" Grid.Column="1" Text="{Binding Detail.ReportStatusText}" Classes="plan-label" TextWrapping="Wrap"/>
+                    </Grid>
+                  </Border>
+                  <Border Classes="shell-card">
+                    <Grid ColumnDefinitions="180,*" RowDefinitions="Auto,Auto">
+                      <TextBlock Grid.Row="0" Text="Empreinte du pack" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Detail.HashText}" Classes="plan-label" TextWrapping="Wrap"/>
+                      <TextBlock Grid.Row="1" Text="Archive / fin" Classes="plan-muted"/>
+                      <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding Detail.EndedAtText}" Classes="plan-label"/>
                     </Grid>
                   </Border>
                 </StackPanel>

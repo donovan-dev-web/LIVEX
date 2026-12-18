@@ -21,6 +21,8 @@ namespace Launcher.Application.RunLibrary;
 /// </summary>
 public sealed class RunSheetReader
 {
+    private const int MaxEmbeddedStreamTailBytes = 8 * 1024 * 1024;
+
     /// <summary>Lit la fiche d'un paquet .livexp ou d'un dossier de run.</summary>
     public RunSheet Read(string sourcePath, string? runId = null, RunSheetReadOptions? options = null)
     {
@@ -44,6 +46,7 @@ public sealed class RunSheetReader
             Name = Path.GetFileNameWithoutExtension(sourcePath),
             CheckpointsCause = "source introuvable",
             ReportCause = "source introuvable",
+            StreamCause = "source introuvable",
         };
     }
 
@@ -70,7 +73,10 @@ public sealed class RunSheetReader
             checkpointsCause = "index de checkpoints absent (data/checkpoints.json)";
         }
 
-        long? lastTick = RunLibraryReader.LastTickFromStreamFile(Path.Combine(directory, "data", "stream.jsonl"));
+        string streamPath = Path.Combine(directory, "data", "stream.jsonl");
+        bool hasStream = File.Exists(streamPath);
+        long? streamSize = hasStream ? new FileInfo(streamPath).Length : null;
+        long? lastTick = RunLibraryReader.LastTickFromStreamFile(streamPath);
         var logs = new List<RunLogFileInfo>();
         CollectDirectoryLogs(Path.Combine(directory, "logs"), logs);
 
@@ -94,6 +100,10 @@ public sealed class RunSheetReader
             Checkpoints = checkpoints,
             CheckpointsCause = checkpointsCause,
             Logs = logs,
+            StreamEntryPath = hasStream ? streamPath : null,
+            HasStream = hasStream,
+            StreamSizeBytes = streamSize,
+            StreamCause = hasStream ? null : "flux absent du dossier (data/stream.jsonl)",
             ReportCause = "paquet .livexp absent — rapport non consultable",
             PackChangeCause = null,
         };
@@ -161,6 +171,7 @@ public sealed class RunSheetReader
                 Cause = $"paquet .livexp illisible : {exception.Message}",
                 ReportCause = $"lecture du paquet impossible : {exception.Message}",
                 CheckpointsCause = $"lecture du paquet impossible : {exception.Message}",
+                StreamCause = $"lecture du paquet impossible : {exception.Message}",
                 ConfigOverlayPath = sourceDirectory is not null && File.Exists(Path.Combine(sourceDirectory, "launcher-config.json"))
                     ? Path.Combine(sourceDirectory, "launcher-config.json")
                     : null,
@@ -181,6 +192,7 @@ public sealed class RunSheetReader
         Cause = cause,
         ReportCause = cause,
         CheckpointsCause = cause,
+        StreamCause = cause,
     };
 
     private RunSheet ReadPackageRun(
@@ -296,6 +308,30 @@ public sealed class RunSheetReader
             lastTick = ticksRequested.Value - 1;
         }
 
+        string streamEntry = $"runs/{run.RunId}/data/stream.jsonl";
+        long? streamLength = reader.TryGetEntryLength(streamEntry);
+        bool hasStream = streamLength is not null;
+        string? streamCause = hasStream ? null : $"flux absent du paquet ({streamEntry})";
+        if (hasStream && streamLength <= MaxEmbeddedStreamTailBytes)
+        {
+            try
+            {
+                byte[]? streamBytes = reader.ReadEntry(streamEntry);
+                if (streamBytes is not null)
+                {
+                    long? streamLastTick = RunLibraryReader.LastTickFromLines(Encoding.UTF8.GetString(streamBytes));
+                    if (streamLastTick is not null)
+                    {
+                        lastTick = lastTick is null ? streamLastTick : Math.Max(lastTick.Value, streamLastTick.Value);
+                    }
+                }
+            }
+            catch (Exception exception) when (exception is IOException or InvalidDataException)
+            {
+                streamCause = $"flux illisible dans le paquet : {exception.Message}";
+            }
+        }
+
         string? reportMarkdown = null;
         string? reportEntry = null;
         bool hasReport = false;
@@ -303,7 +339,12 @@ public sealed class RunSheetReader
         byte[]? reportBytes = reader.ReadEntry(PackageConstants.EmergenceReportEntry);
         if (reportBytes is null)
         {
-            reportCause = "rapport d'émergence absent du paquet (analysis/emergence_report.md)";
+            reportCause = status switch
+            {
+                RunStatuses.Annule => "rapport d'émergence absent — run arrêté (statut Annule), aucun rapport produit ; entrée analysis/emergence_report.md absente du paquet",
+                RunStatuses.Echoue => "rapport d'émergence absent — run échoué, aucun rapport produit ; entrée analysis/emergence_report.md absente du paquet",
+                _ => "rapport d'émergence absent du paquet (analysis/emergence_report.md) — ECHOS n'a pas produit de rapport pour ce run",
+            };
         }
         else
         {
@@ -370,6 +411,10 @@ public sealed class RunSheetReader
             ContentHash = contentHash,
             PackChanged = packChanged,
             PackChangeCause = packCause,
+            StreamEntryPath = hasStream ? streamEntry : null,
+            HasStream = hasStream,
+            StreamSizeBytes = streamLength,
+            StreamCause = streamCause,
             ReportEntryPath = reportEntry,
             HasReport = hasReport,
             ReportMarkdown = reportMarkdown,

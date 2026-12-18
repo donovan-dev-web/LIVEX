@@ -629,7 +629,7 @@ public sealed class RunLibraryReader
         }
     }
 
-    private static long? LastTickFromLines(string text)
+    internal static long? LastTickFromLines(string text)
     {
         string[] lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
         for (int index = lines.Length - 1; index >= 0; index--)

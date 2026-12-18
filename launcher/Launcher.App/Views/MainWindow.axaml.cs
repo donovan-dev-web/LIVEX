@@ -10,6 +10,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
+using Launcher.Application.RunLibrary;
 using Launcher.Presentation.ViewModel;
 
 namespace Launcher.App.Views;
@@ -19,6 +20,7 @@ public sealed partial class MainWindow : Window
 {
     private LauncherShellViewModel? _shell;
     private RunPlanWindow? _runPlanWindow;
+    private RunAnalysisWindow? _analysisWindow;
     private bool _shutdownInProgress;
     private bool _allowClose;
 
@@ -52,6 +54,7 @@ public sealed partial class MainWindow : Window
             _shell.NewRunRequested -= OnNewRunRequested;
             _shell.ResumeRequested -= OnResumeRequested;
             _shell.OpenFolderRequested -= OnOpenFolderRequested;
+            _shell.AnalysisRequested -= OnAnalysisRequested;
         }
 
         _shell = DataContext as LauncherShellViewModel;
@@ -60,6 +63,7 @@ public sealed partial class MainWindow : Window
             _shell.NewRunRequested += OnNewRunRequested;
             _shell.ResumeRequested += OnResumeRequested;
             _shell.OpenFolderRequested += OnOpenFolderRequested;
+            _shell.AnalysisRequested += OnAnalysisRequested;
         }
     }
 
@@ -87,6 +91,31 @@ public sealed partial class MainWindow : Window
             request.CheckpointId,
             _shell.LaunchContext);
         OpenPlanWindow(viewModel);
+    }
+
+    private void OnAnalysisRequested(object? sender, ShellAnalysisRequest request)
+    {
+        if (_shell is null)
+        {
+            return;
+        }
+
+        if (_analysisWindow is { IsVisible: true })
+        {
+            _analysisWindow.Close();
+        }
+
+        var viewModel = new RunAnalysisViewModel(new RunAnalysisReader(), request.SourcePath, request.RunId, request.RunName);
+        var window = new RunAnalysisWindow(viewModel);
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_analysisWindow, window))
+            {
+                _analysisWindow = null;
+            }
+        };
+        _analysisWindow = window;
+        window.Show(this);
     }
 
     private void OpenPlanWindow(RunPlanWindowViewModel viewModel)

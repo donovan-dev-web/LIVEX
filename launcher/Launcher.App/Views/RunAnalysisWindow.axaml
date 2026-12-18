@@ -1,0 +1,252 @@
+<!-- SPDX-FileCopyrightText: 2026 Donovan Chartrain -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Launcher.Presentation.ViewModel"
+        xmlns:app="using:Launcher.Application.RunLibrary"
+        xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+        x:Class="Launcher.App.Views.RunAnalysisWindow"
+        x:DataType="vm:RunAnalysisViewModel"
+        Title="Analyse du run"
+        Width="1280" Height="860"
+        MinWidth="980" MinHeight="640"
+        FontFamily="Inter, Segoe UI, Ubuntu, sans-serif"
+        Background="{DynamicResource LivexBgPageBrush}">
+  <DockPanel Margin="16">
+    <!-- En-tête : identité, source et état de lecture. -->
+    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+      <StackPanel Spacing="3">
+        <TextBlock Text="{Binding Title}" FontFamily="Montserrat, Inter, Segoe UI" FontSize="17"
+                   FontWeight="SemiBold" Foreground="{DynamicResource LivexTextBrush}" LetterSpacing="1.4"/>
+        <TextBlock Text="{Binding SourceText}" Classes="plan-muted" TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding StatusText}" Classes="plan-muted"/>
+        <TextBlock Text="{Binding LoadCause}" IsVisible="{Binding HasLoadCause}" Classes="plan-error"/>
+      </StackPanel>
+    </Grid>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Spacing="10">
+        <!-- Résumé du flux et du rapport. -->
+        <Border Classes="plan-panel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="FLUX ARCHIVÉ" Classes="plan-gold"/>
+            <TextBlock Text="{Binding StreamSummaryText}" Classes="plan-label" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding SamplingNote}" Classes="plan-muted" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding StreamCause}" IsVisible="{Binding HasStreamCause}" Classes="plan-lock"/>
+            <TextBlock Classes="plan-muted" TextWrapping="Wrap"
+                       Text="Lecture seule de stream.jsonl et des journaux du run : aucune ingestion, aucun appel ECHOS, aucun recalcul. Un trou de courbe ou une ligne illisible n'est jamais comblé."/>
+          </StackPanel>
+        </Border>
+
+        <Border Classes="plan-panel" IsVisible="{Binding HasNoData}">
+          <TextBlock Text="{Binding NoDataCause}" Classes="plan-muted" TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Courbe de population publiée. -->
+        <Border Classes="plan-panel" IsVisible="{Binding HasPopulationCurve}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="POPULATION — aliveCount PUBLIÉ PAR INSTANTANÉ" Classes="plan-gold"/>
+            <lvc:CartesianChart Height="260"
+                                Series="{Binding PopulationSeries}"
+                                XAxes="{Binding PopulationXAxes}"
+                                YAxes="{Binding PopulationYAxes}"/>
+            <TextBlock Text="Un point par instantané du flux, en tick réel, sans interpolation." Classes="plan-muted"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Tableau des ticks échantillonnés. -->
+        <Border Classes="plan-panel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="TICKS ET POPULATION" Classes="plan-gold"/>
+            <TextBlock Text="{Binding PointsEmptyCause}" IsVisible="{Binding !HasPopulationPoints}" Classes="plan-muted" TextWrapping="Wrap"/>
+            <StackPanel IsVisible="{Binding HasPopulationPoints}">
+              <Grid ColumnDefinitions="90,110,110,110,120" Margin="0,0,0,4">
+                <TextBlock Text="TICK" Classes="plan-muted"/>
+                <TextBlock Grid.Column="1" Text="POPULATION" Classes="plan-muted"/>
+                <TextBlock Grid.Column="2" Text="AGENTS" Classes="plan-muted"/>
+                <TextBlock Grid.Column="3" Text="ACTIONS" Classes="plan-muted"/>
+                <TextBlock Grid.Column="4" Text="TEMPS SIMULÉ" Classes="plan-muted"/>
+              </Grid>
+              <ScrollViewer MaxHeight="240">
+                <ItemsControl ItemsSource="{Binding PopulationPoints}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="app:RunAnalysisPoint">
+                      <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource LivexBorderInnerBrush}" Padding="0,3">
+                        <Grid ColumnDefinitions="90,110,110,110,120">
+                          <TextBlock Text="{Binding Tick}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="1" Text="{Binding AliveText}" Classes="plan-label"/>
+                          <TextBlock Grid.Column="2" Text="{Binding AgentCountText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="3" Text="{Binding ActionCountText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="4" Text="{Binding TimeText}" Classes="plan-muted"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Événements marquants. -->
+        <Border Classes="plan-panel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="ÉVÉNEMENTS MARQUANTS" Classes="plan-gold"/>
+            <TextBlock Text="{Binding EventsNote}" Classes="plan-muted"/>
+            <TextBlock Text="{Binding EventsEmptyCause}" IsVisible="{Binding !HasEvents}" Classes="plan-muted" TextWrapping="Wrap"/>
+            <StackPanel IsVisible="{Binding HasEvents}">
+              <Grid ColumnDefinitions="70,150,70,70,110,90,170" Margin="0,0,0,4">
+                <TextBlock Text="TICK" Classes="plan-muted"/>
+                <TextBlock Grid.Column="1" Text="TYPE" Classes="plan-muted"/>
+                <TextBlock Grid.Column="2" Text="AGENT" Classes="plan-muted"/>
+                <TextBlock Grid.Column="3" Text="CIBLE" Classes="plan-muted"/>
+                <TextBlock Grid.Column="4" Text="ACTION" Classes="plan-muted"/>
+                <TextBlock Grid.Column="5" Text="ISSUE" Classes="plan-muted"/>
+                <TextBlock Grid.Column="6" Text="CAUSE" Classes="plan-muted"/>
+              </Grid>
+              <ScrollViewer MaxHeight="260">
+                <ItemsControl ItemsSource="{Binding Events}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="app:RunAnalysisEvent">
+                      <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource LivexBorderInnerBrush}" Padding="0,3">
+                        <Grid ColumnDefinitions="70,150,70,70,110,90,170">
+                          <TextBlock Text="{Binding TickText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Type}" Classes="plan-label" TextWrapping="Wrap"/>
+                          <TextBlock Grid.Column="2" Text="{Binding AgentText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="3" Text="{Binding TargetText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="4" Text="{Binding ActionText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="5" Text="{Binding OutcomeText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="6" Text="{Binding CauseText}" Classes="plan-muted" TextWrapping="Wrap"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Agents du dernier instantané. -->
+        <Border Classes="plan-panel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="AGENTS — DERNIER INSTANTANÉ PUBLIÉ" Classes="plan-gold"/>
+            <TextBlock Text="{Binding AgentsEmptyCause}" IsVisible="{Binding !HasAgents}" Classes="plan-muted" TextWrapping="Wrap"/>
+            <StackPanel IsVisible="{Binding HasAgents}">
+              <Grid ColumnDefinitions="60,60,60,80,80,80,80,120,120" Margin="0,0,0,4">
+                <TextBlock Text="ID" Classes="plan-muted"/>
+                <TextBlock Grid.Column="1" Text="1ER TICK" Classes="plan-muted"/>
+                <TextBlock Grid.Column="2" Text="DERNIER" Classes="plan-muted"/>
+                <TextBlock Grid.Column="3" Text="ÉNERGIE" Classes="plan-muted"/>
+                <TextBlock Grid.Column="4" Text="FAIM" Classes="plan-muted"/>
+                <TextBlock Grid.Column="5" Text="SOIF" Classes="plan-muted"/>
+                <TextBlock Grid.Column="6" Text="FATIGUE" Classes="plan-muted"/>
+                <TextBlock Grid.Column="7" Text="ACTION" Classes="plan-muted"/>
+                <TextBlock Grid.Column="8" Text="INTENTION" Classes="plan-muted"/>
+              </Grid>
+              <ScrollViewer MaxHeight="240">
+                <ItemsControl ItemsSource="{Binding Agents}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="app:RunAnalysisAgent">
+                      <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource LivexBorderInnerBrush}" Padding="0,3">
+                        <Grid ColumnDefinitions="60,60,60,80,80,80,80,120,120">
+                          <TextBlock Text="{Binding Id}" Classes="plan-label"/>
+                          <TextBlock Grid.Column="1" Text="{Binding FirstTickText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="2" Text="{Binding LastTickText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="3" Text="{Binding EnergyText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="4" Text="{Binding HungerText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="5" Text="{Binding ThirstText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="6" Text="{Binding FatigueText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="7" Text="{Binding ActionText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="8" Text="{Binding IntentionText}" Classes="plan-muted"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Causes publiées (actions et événements). -->
+        <Border Classes="plan-panel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="CAUSES D'ÉCHEC ET D'ÉMERGENCE — COMPTES DES FAITS PUBLIÉS" Classes="plan-gold"/>
+            <TextBlock Text="{Binding CausesEmptyCause}" IsVisible="{Binding !HasCauses}" Classes="plan-muted" TextWrapping="Wrap"/>
+            <StackPanel IsVisible="{Binding HasCauses}">
+              <Grid ColumnDefinitions="150,150,90,220,60,110" Margin="0,0,0,4">
+                <TextBlock Text="ORIGINE" Classes="plan-muted"/>
+                <TextBlock Grid.Column="1" Text="LIBELLÉ" Classes="plan-muted"/>
+                <TextBlock Grid.Column="2" Text="ISSUE" Classes="plan-muted"/>
+                <TextBlock Grid.Column="3" Text="CAUSE" Classes="plan-muted"/>
+                <TextBlock Grid.Column="4" Text="FAITS" Classes="plan-muted"/>
+                <TextBlock Grid.Column="5" Text="TICKS" Classes="plan-muted"/>
+              </Grid>
+              <ScrollViewer MaxHeight="240">
+                <ItemsControl ItemsSource="{Binding Causes}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="app:RunAnalysisCause">
+                      <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource LivexBorderInnerBrush}" Padding="0,3">
+                        <Grid ColumnDefinitions="150,150,90,220,60,110">
+                          <TextBlock Text="{Binding Origin}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="1" Text="{Binding Label}" Classes="plan-label" TextWrapping="Wrap"/>
+                          <TextBlock Grid.Column="2" Text="{Binding OutcomeText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="3" Text="{Binding CauseText}" Classes="plan-muted" TextWrapping="Wrap"/>
+                          <TextBlock Grid.Column="4" Text="{Binding OccurrencesText}" Classes="plan-muted"/>
+                          <TextBlock Grid.Column="5" Text="{Binding TickRangeText}" Classes="plan-muted"/>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- Rapport d'émergence (lu dans l'archive). -->
+        <Border Classes="plan-panel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="RAPPORT D'ÉMERGENCE" Classes="plan-gold"/>
+            <TextBlock Text="{Binding ReportStatusText}" Classes="plan-muted"/>
+            <TextBlock Text="{Binding ReportCause}" IsVisible="{Binding HasNoReport}" Classes="plan-lock" TextWrapping="Wrap"/>
+            <TextBox Text="{Binding ReportText, Mode=OneWay}" IsVisible="{Binding HasReport}"
+                     IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap"
+                     MinHeight="220" FontFamily="Consolas, monospace" Classes="plan-input"/>
+          </StackPanel>
+        </Border>
+
+        <!-- Journaux du run. -->
+        <Border Classes="plan-panel">
+          <StackPanel Spacing="6">
+            <TextBlock Text="JOURNAUX DU RUN" Classes="plan-gold"/>
+            <TextBlock Text="{Binding LogsCause}" IsVisible="{Binding HasLogsCause}" Classes="plan-muted" TextWrapping="Wrap"/>
+            <ItemsControl ItemsSource="{Binding Logs}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="app:RunAnalysisLog">
+                  <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource LivexBorderInnerBrush}" Padding="0,6">
+                    <StackPanel Spacing="3">
+                      <StackPanel Orientation="Horizontal" Spacing="10">
+                        <TextBlock Text="{Binding Name}" Classes="plan-label"/>
+                        <TextBlock Text="{Binding LineCountText, StringFormat='{}{0} ligne(s)'}" Classes="plan-muted"/>
+                        <TextBlock Text="{Binding SizeText}" Classes="plan-muted"/>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Location}" Classes="plan-muted" TextWrapping="Wrap"/>
+                      <TextBlock Text="{Binding Cause}" IsVisible="{Binding Cause, Converter={x:Static vm:StringConverters.NotEmpty}}"
+                                 Classes="plan-lock" TextWrapping="Wrap"/>
+                      <TextBox Text="{Binding TailText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True"
+                               TextWrapping="Wrap" MaxHeight="140" FontFamily="Consolas, monospace"
+                               Classes="plan-input"/>
+                    </StackPanel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</Window>

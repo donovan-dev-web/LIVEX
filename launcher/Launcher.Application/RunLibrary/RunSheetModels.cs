@@ -114,6 +114,15 @@ public sealed class RunSheet
 
     public string? PackChangeCause { get; init; }
 
+    // --- Flux d'observabilité ---
+    public string? StreamEntryPath { get; init; }
+
+    public bool HasStream { get; init; }
+
+    public long? StreamSizeBytes { get; init; }
+
+    public string? StreamCause { get; init; }
+
     // --- Rapport ---
     public string? ReportEntryPath { get; init; }
 

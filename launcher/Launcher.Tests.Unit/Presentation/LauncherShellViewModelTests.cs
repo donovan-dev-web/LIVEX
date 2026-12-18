@@ -654,6 +654,44 @@ public sealed class LauncherShellViewModelTests : IDisposable
         Assert.Equal(0, idleFacade.StopSessionCalls);
     }
 
+    [Fact]
+    public async Task Fiche_run_ouvre_l_analyse_ou_donne_la_cause()
+    {
+        WriteViewerPackage("VIEWER-0001-RUN-0001");
+        var facade = new FakeFacade(_paths);
+        var shell = new LauncherShellViewModel(facade);
+        await shell.RefreshSystemAsync();
+        await shell.RefreshLibraryAsync();
+        await shell.OpenRunAsync(shell.FilteredRuns[0].Key);
+
+        Assert.True(shell.CanOpenAnalysis);
+        Assert.Equal(string.Empty, shell.AnalysisDisabledCause);
+        ShellAnalysisRequest? request = null;
+        shell.AnalysisRequested += (_, value) => request = value;
+        shell.OpenAnalysisCommand.Execute(null);
+        Assert.NotNull(request);
+        Assert.Equal("RUN-0001", request!.RunId);
+        Assert.EndsWith("VIEWER-0001-RUN-0001.livexp", request.SourcePath, StringComparison.Ordinal);
+        Assert.Contains("Run continu", request.RunName, StringComparison.Ordinal);
+
+        string corruptDir = Path.Combine(_runsRoot, "VIEWER-CORROMPU-RUN-0001");
+        Directory.CreateDirectory(corruptDir);
+        File.WriteAllText(Path.Combine(corruptDir, "VIEWER-CORROMPU-RUN-0001.livexp"), "pas un paquet");
+        var corruptShell = new LauncherShellViewModel(facade);
+        await corruptShell.RefreshSystemAsync();
+        await corruptShell.RefreshLibraryAsync();
+        ShellRunRowViewModel corruptRow = Assert.Single(corruptShell.FilteredRuns, row => row.IsIllisible);
+        await corruptShell.OpenRunAsync(corruptRow.Key);
+
+        Assert.False(corruptShell.CanOpenAnalysis);
+        Assert.Contains("paquet", corruptShell.AnalysisDisabledCause, StringComparison.OrdinalIgnoreCase);
+        request = null;
+        corruptShell.AnalysisRequested += (_, value) => request = value;
+        corruptShell.OpenAnalysis();
+        Assert.Null(request);
+        Assert.Contains("paquet", corruptShell.StatusMessage, StringComparison.OrdinalIgnoreCase);
+    }
+
     private static RunPlanLaunchRequest Request(bool continuous = false, string name = "Run de test", Action<RunPlan>? customize = null)
     {
         var plan = new RunPlan

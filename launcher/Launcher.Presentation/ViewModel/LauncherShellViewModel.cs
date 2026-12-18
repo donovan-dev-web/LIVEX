@@ -274,9 +274,11 @@ public sealed class ShellRunDetailViewModel
 
     public string StatusText => string.IsNullOrWhiteSpace(Sheet.Status) ? "statut inconnu" : Sheet.Status!;
 
-    public string ExecutionLabel => Row.ExecutionLabel;
+    public string ExecutionLabel => Sheet.ExecutionKind != RunExecutionKind.Unknown ? Sheet.ExecutionLabel : Row.ExecutionLabel;
 
     public string DateText => Row.DateText;
+
+    public string EndedAtText => Sheet.EndedAt?.ToLocalTime().ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) ?? DateText;
 
     public string SeedText => Sheet.Seed?.ToString(CultureInfo.InvariantCulture) ?? Row.SeedText;
 
@@ -333,6 +335,14 @@ public sealed class ShellRunDetailViewModel
     public string ReportText => Sheet.ReportMarkdown ?? string.Empty;
 
     public string ReportCause => Sheet.ReportCause ?? "rapport d'émergence absent du run";
+
+    public string ReportStatusText => Sheet.HasReport
+        ? $"présent ({Sheet.ReportEntryPath ?? "analysis/emergence_report.md"})"
+        : $"absent — {ReportCause}";
+
+    public string StreamStatusText => Sheet.HasStream
+        ? $"présent ({Sheet.StreamEntryPath ?? "data/stream.jsonl"}{(Sheet.StreamSizeBytes is { } size ? $", {size} o" : string.Empty)})"
+        : $"absent — {Sheet.StreamCause ?? "flux non trouvé dans la source"}";
 
     public string ConfigText => Sheet.ResolvedConfigJson ?? Sheet.ConfigOverlayJson ?? string.Empty;
 
@@ -417,6 +427,9 @@ public sealed class ShellRunDetailViewModel
 
 /// <summary>Demande d'ouverture du plan de reprise d'un checkpoint.</summary>
 public sealed record ShellResumeRequest(RunPlanCheckpointIdentity Origin, string CheckpointId, string RunName);
+
+/// <summary>Demande d'ouverture de la fenêtre d'analyse intégrée d'un run archivé.</summary>
+public sealed record ShellAnalysisRequest(string SourcePath, string? RunId, string RunName);
 
 /// <summary>Résultat du lancement réel d'un run borné headless.</summary>
 public sealed record ShellBoundedRunResult(
@@ -509,6 +522,7 @@ public sealed class LauncherShellViewModel : ObservableObject
         OpenComponentConsoleCommand = new RelayCommand<string>(OpenComponentConsole);
         OpenPathCommand = new RelayCommand<string>(path => OpenFolder(path));
         OpenRunFolderCommand = new RelayCommand(OpenRunFolder);
+        OpenAnalysisCommand = new RelayCommand(OpenAnalysis, () => CanOpenAnalysis);
         ResumeCommand = new RelayCommand(Resume, () => CanResume);
         ResumeFromLibraryCommand = new RelayCommand<string>(key => _ = ResumeFromLibraryAsync(key));
         PlayRunCommand = new RelayCommand(() => _ = PlayActiveRunAsync(), () => CanPlayActive);
@@ -737,6 +751,33 @@ public sealed class LauncherShellViewModel : ObservableObject
 
     public bool CanOpenRunFolder => Detail is not null && string.IsNullOrEmpty(OpenRunFolderDisabledCause);
 
+    /// <summary>Vrai si le run porte au moins une donnée lisible dans l'analyse (flux, rapport ou journal).</summary>
+    public bool CanOpenAnalysis => Detail is not null
+        && (Detail.Sheet.HasStream || Detail.Sheet.HasReport || Detail.HasLogs);
+
+    public string AnalysisDisabledCause
+    {
+        get
+        {
+            if (Detail is null)
+            {
+                return "aucun run sélectionné";
+            }
+
+            if (CanOpenAnalysis)
+            {
+                return string.Empty;
+            }
+
+            if (!string.IsNullOrWhiteSpace(Detail.Sheet.PackageError))
+            {
+                return $"analyse indisponible : paquet .livexp illisible ({Detail.Sheet.PackageError})";
+            }
+
+            return "aucune donnée d'analyse dans ce run : ni flux, ni rapport, ni journal";
+        }
+    }
+
     public RelayCommand NewRunCommand { get; }
 
     public RelayCommand<string> OpenRunCommand { get; }
@@ -764,6 +805,8 @@ public sealed class LauncherShellViewModel : ObservableObject
     public RelayCommand<string> OpenPathCommand { get; }
 
     public RelayCommand OpenRunFolderCommand { get; }
+
+    public RelayCommand OpenAnalysisCommand { get; }
 
     public RelayCommand ResumeCommand { get; }
 
@@ -920,6 +963,8 @@ public sealed class LauncherShellViewModel : ObservableObject
     public event EventHandler<string>? OpenConsoleRequested;
 
     public event EventHandler<ShellResumeRequest>? ResumeRequested;
+
+    public event EventHandler<ShellAnalysisRequest>? AnalysisRequested;
 
     public bool IsSessionRunning => StackItems.Any(item => item.IsRunning);
 
@@ -1171,6 +1216,21 @@ public sealed class LauncherShellViewModel : ObservableObject
         }
 
         OpenFolder(Detail!.FolderPath);
+    }
+
+    public void OpenAnalysis()
+    {
+        if (!CanOpenAnalysis)
+        {
+            StatusMessage = AnalysisDisabledCause;
+            return;
+        }
+
+        ShellRunDetailViewModel detail = Detail!;
+        string sourcePath = detail.Sheet.PackageReadable && !string.IsNullOrWhiteSpace(detail.Sheet.PackagePath)
+            ? detail.Sheet.PackagePath!
+            : detail.Sheet.SourcePath;
+        AnalysisRequested?.Invoke(this, new ShellAnalysisRequest(sourcePath, detail.RunId, detail.Name));
     }
 
     public void Resume()
@@ -2064,6 +2124,8 @@ public sealed class LauncherShellViewModel : ObservableObject
         OnPropertyChanged(nameof(ResumeAllowedText));
         OnPropertyChanged(nameof(OpenRunFolderDisabledCause));
         OnPropertyChanged(nameof(CanOpenRunFolder));
+        OnPropertyChanged(nameof(CanOpenAnalysis));
+        OnPropertyChanged(nameof(AnalysisDisabledCause));
         CommandManager.InvalidateRequerySuggested();
     }
 

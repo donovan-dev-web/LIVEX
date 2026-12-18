@@ -228,8 +228,8 @@ Quand le déroulement est **Continu** et que la reprise est choisie :
 
 | Onglet | Contenu |
 | :-- | :-- |
-| **Résumé** | Déroulement, plan (nom, graine, agents, pack, empreinte), durée, état du paquet (scellé ou ouvert), disponibilité du rapport ou cause d'absence. Actions : **Ouvrir le dossier**, **Exporter**, **Ouvrir la fenêtre d'analyse** (si un flux ou un rapport existe). |
-| **Rapport** | Rendu Markdown de `analysis/emergence_report.md` produit par ECHOS, avec provenance (version d'ECHOS, horodatage). Export Markdown du contenu original. Jamais d'approximation locale. |
+| **Résumé** | Nom, run-id, statut, déroulement, graine, population, pack, tick final, flux archivé (présent/absent avec cause), empreinte, date de fin, disponibilité du rapport ou cause d'absence. Actions : **Ouvrir l'analyse**, **Ouvrir le dossier**, **Exporter** ; **Ouvrir l'analyse** est désactivé avec sa cause quand le run ne porte ni flux, ni rapport, ni journal. |
+| **Rapport** | Rendu Markdown de `analysis/emergence_report.md` produit par ECHOS, avec provenance quand le paquet en porte. Un rapport absent est affiché avec sa cause (run arrêté `Annule`, run échoué, ou run terminé sans rapport produit par ECHOS) ; jamais d'approximation locale. |
 | **Configuration** | Plan tel qu'exécuté et configuration résolue. Bouton **Réutiliser ce plan** (rouvre le Plan de run prérempli). |
 | **Checkpoints** | Liste des checkpoints du run : identifiant, tick, date, type (manuel, automatique, arrêt), empreinte. Bouton **Reprendre** par ligne, avec les règles du §3.4. |
 | **Journaux** | Journal du run et journaux des composants, avec export. |
@@ -237,9 +237,10 @@ Quand le déroulement est **Continu** et que la reprise est choisie :
 ### 5.3 Rapport et fenêtre d'analyse
 
 - Le rapport est lu depuis le paquet, sans recalcul.
-- Un paquet sans rapport affiche « rapport d'émergence non encore produit » avec la cause (ECHOS absent, run sans tick terminé, etc.).
-- Un paquet corrompu affiche « lecture du paquet impossible : … ».
-- La fenêtre d'analyse native reste une fenêtre séparée, en lecture seule, alimentée par l'API REST d'ECHOS (§10.2).
+- Un paquet sans rapport affiche son absence avec la cause : run arrêté (`Annule`), run échoué, ou run terminé sans rapport produit par ECHOS ; la fiche garde les autres onglets lisibles.
+- Un paquet corrompu affiche « lecture du paquet impossible : … » et la fenêtre d'analyse donne la même cause au lieu d'un écran blanc.
+- **Fenêtre d'analyse intégrée (lot 8)** : ouverte par **Ouvrir l'analyse** depuis la fiche, elle lit uniquement l'archive `.livexp` ou le dossier local du run — `runs/<run>/data/stream.jsonl` en flux, les journaux du run et le rapport — sans ingestion ni appel à ECHOS. Elle montre la courbe de population publiée (`aliveCount` par instantané, sans interpolation), les instantanés en tableau (tick, population, agents, actions, temps simulé), les événements marquants du flux (issue et cause), le dernier état publié des agents, les causes d'échec/émergence comptées telles quelles (actions du snapshot et événements), le rapport et les journaux (extrait de fin, lignes, troncature ou illisibilité éventuelle). Un flux vide, absent, incomplet ou avec lignes illisibles affiche sa cause ; les données valides restent lues. Une archive `Annule` scellée à l'arrêt reste analysable.
+- L'ancienne fenêtre d'analyse alimentée par l'API REST d'ECHOS (§10.2) reste présente dans l'application jusqu'à la finition (lot 9) ; la fenêtre intégrée du lot 8 n'en dépend pas.
 
 ---
 
@@ -485,10 +486,10 @@ Cette spécification décrit la cible. Le code actuel implémente encore l'ancie
 | Fenêtre « Plan de run » | À faire | 5 |
 | Bibliothèque, fiche Run, barre de pile, Panneau Système | À faire ; l'interface actuelle a neuf écrans | 6 |
 | Exécution des deux déroulements depuis le plan | Fait : `RunBoundedAsync` (headless, archive, annulation) et `StartContinuousAsync` (hôte PRISM + SYNE + viewer, contrôles Play/Pause/arrêt/checkpoint/cadence), préflight avec causes, reprise même identité/archive, lancements réels vérifiés en E2E gaté | 7 |
-| Résultats et analyse dans la fiche Run | Partielle : rapport et fenêtre d'analyse existent, répartis sur Analyse et Rapports | 8 |
+| Résultats et analyse dans la fiche Run | Fait : fiche complète (identité, déroulement, graine, population, pack, tick final, statut, flux, rapport présent ou absent avec cause) ; fenêtre d'analyse intégrée lisant le flux archivé, les journaux et le rapport sans ECHOS (courbe de population, instantanés, événements, agents, causes, journaux) ; archive `Annule` et flux vide/incomplet expliqués | 8 |
 | Finition, accessibilité, recette | À faire | 9 |
 | Détection des composants, ajout d'un dossier, chemins | Existe (écran Configuration, `WorkspaceLayout`) | — |
-| Rapport d'émergence et fenêtre d'analyse | Existent (écrans Analyse et Rapports) | — |
+| Rapport d'émergence et fenêtre d'analyse | Rapport lu depuis le paquet dans la fiche et la fenêtre d'analyse intégrée (lot 8) ; ancienne fenêtre ECHOS encore présente jusqu'au lot 9 | 8 |
 | Journaux de session et de run, export | Existent (écran Logs) | — |
 | Consoles de composant, arrêt ordonné, processus enfants | Existent | — |
 | Packs PRISM : liste et `contentHash` | À faire : pack `content/minimal` codé en dur dans la session viewer | 1 ou 3 |

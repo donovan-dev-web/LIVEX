@@ -249,6 +249,18 @@ internal static class RunFileRead
         };
     }
 
+    internal static double? ReadDouble(JsonElement root, string name)
+    {
+        if (!root.TryGetProperty(name, out var element))
+        {
+            return null;
+        }
+
+        return element.ValueKind == JsonValueKind.Number && element.TryGetDouble(out double value)
+            ? value
+            : null;
+    }
+
     internal static string? ReadString(JsonElement root, string name)
     {
         if (!root.TryGetProperty(name, out var element) || element.ValueKind != JsonValueKind.String)

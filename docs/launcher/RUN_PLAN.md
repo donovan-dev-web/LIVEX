@@ -300,3 +300,70 @@ processus n'est laissé à moitié lancé.
 - **Cohérence** : la barre de pile et le Panneau Système suivent les processus
   réels ; Bibliothèque et fiche sont rafraîchies après lancement, arrêt ou
   reprise.
+
+## 9. Résultats et analyse dans la fiche Run (lot 8)
+
+Une fois un run terminé ou archivé (borné ou continu, y compris `Annule` scellé à
+l'arrêt), la fiche Run se suffit à elle-même : tout ce qu'elle montre vient du
+paquet `.livexp` ou de l'index local de la Bibliothèque.
+
+### 9.1 Ce que montre la fiche
+
+| Élément | Source réelle |
+| :-- | :-- |
+| Nom, run-id, identité | `runs/index.json`, `runs/<run>/run.json`, `runPlan.identity` de `config.resolved.json` |
+| Déroulement et statut | `run.json` (`mode`, `status`, `cause`), `runPlan.execution.kind` |
+| Graine, population, pack, empreinte | `run.json`, `runPlan`, `world.json` ; pack comparé aux packs installés |
+| Tick final | plus grand tick des checkpoints, tick du flux `data/stream.jsonl` ou `ticksPerRun - 1` si `Termine` ; jamais inventé sinon (`—`) |
+| Flux archivé | présence de `runs/<run>/data/stream.jsonl` et sa taille, ou cause d'absence |
+| Rapport d'émergence | `analysis/emergence_report.md` lu depuis le paquet, affiché tel quel |
+| Rapport absent | cause écrite : run arrêté (`Annule`), run échoué, ou paquet sans entrée rapport (ECHOS n'a pas produit de rapport) ; le reste de la fiche reste lisible |
+| Confirmation / checkpoints / journaux | onglets existants (lots 2, 4, 7) |
+
+La nouvelle mise en page de l'onglet Résumé ajoute Nom, Déroulement, Pack,
+Tick final, Flux archivé, Rapport d'émergence, empreinte et date de fin. Le
+bouton **Ouvrir l'analyse** est actif seulement si le run porte au moins un flux,
+un rapport ou un journal ; sinon sa cause est écrite.
+
+### 9.2 Ce que montre la fenêtre d'analyse intégrée
+
+`RunAnalysisReader` lit l'archive `.livexp` (ou le dossier local du run) sans
+nouvelle ingestion et sans dépendance à ECHOS :
+
+- **Flux** : `runs/<run>/data/stream.jsonl` lu ligne à ligne ; comptes des trames,
+  instantanés (`snapshot`), `tick_summary`, événements, premier et dernier tick,
+  version moteur et graine du flux.
+- **Courbe de population** : un point par instantané publié (`aliveCount`), en
+  tick réel, sans interpolation ; au-delà de 2 000 instantanés, échantillonnage
+  déterministe (pas affiché) en conservant premier et dernier points.
+- **Tableau des ticks** : tick, population (`aliveCount`), agents, actions, temps
+  simulé publié.
+- **Événements marquants** : faits publiés du flux (naissances, morts, groupes,
+  saisons, territoires, actions bloquées, changements de plan motivés), avec tick,
+  type, agent, cible, action, issue et cause ; les traces par agent
+  (`decision_made`, `production_engagement`) et messages courants ne saturent pas
+  la liste ; au-delà de 500 événements, la troncature est écrite.
+- **Agents** : dernier état publié par le dernier instantané contenant `agents`
+  (énergie, faim, soif, fatigue, action, intention) et plage de ticks observée.
+- **Causes d'échec et d'émergence** : comptes des faits publiés (actions du
+  snapshot et événements avec cause ou issue bloquée), avec première et dernière
+  occurrence ; aucun libellé n'est déduit.
+- **Rapport et journaux** : rapport lu dans l'archive ou cause d'absence ;
+  journaux du run avec nombre de lignes, taille et extrait de fin (40 dernières
+  lignes par défaut, lecture plafonnée à 2 Mio avec cause de troncature).
+- **États dégradés** : flux absent, vide, incomplet (dernière ligne tronquée),
+  lignes illisibles (comptées et ignorées) ou paquet illisible affichent chacun
+  leur cause ; les trames valides restent présentées, sans écran blanc ni erreur
+  brute.
+
+### 9.3 Limites
+
+- Aucun contrôle visuel de la nouvelle fiche ni de la fenêtre d'analyse n'a été
+  fait sans fenêtre graphique réelle ; la compilation XAML et les tests unitaires
+  couvrent les modèles et ViewModels, pas le rendu.
+- L'échantillonnage de courbe borne l'affichage : la liste des ticks affiche les
+  points conservés, pas l'exhaustivité des instantanés au-delà de la borne.
+- L'analyse ne remplace pas ECHOS pour l'analyse scientifique : elle restitue
+  les faits publiés dans l'archive, sans calcul ni interprétation.
+- L'ancienne fenêtre d'analyse ECHOS reste dans l'application ; sa retrait
+  relève du lot 9.

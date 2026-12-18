@@ -191,6 +191,16 @@ public sealed class LivexPackageReader : IDisposable
     /// <summary>Longueur décompressée déclarée d'une entrée, ou null si elle est absente.</summary>
     public long? TryGetEntryLength(string entryName) => _archive.GetEntry(entryName)?.Length;
 
+    /// <summary>
+    /// Ouvre une entrée du paquet en lecture en flux, ou null si elle est absente.
+    /// Le flux appartient à l'appelant, qui doit le libérer avant ce lecteur.
+    /// </summary>
+    public Stream? OpenEntryStream(string entryName)
+    {
+        var entry = _archive.GetEntry(entryName);
+        return entry is null ? null : entry.Open();
+    }
+
     /// <summary>Liste les fichiers de journal des runs, sans extraire le paquet.</summary>
     public IReadOnlyList<string> ListRunLogEntries() =>
         _archive.Entries
