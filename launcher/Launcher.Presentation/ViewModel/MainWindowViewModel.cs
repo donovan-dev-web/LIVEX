@@ -815,6 +815,12 @@ public sealed class MainWindowViewModel : ObservableObject
         };
     }
 
+    /// <summary>
+    /// Arrêt propre demandé par la fermeture de la fenêtre : même chemin que le
+    /// bouton Arrêter, pour que le run continu laisse le même .livexp scellé.
+    /// </summary>
+    public Task ShutdownAsync() => IsPrismRunning ? StopPrismAsync() : Task.CompletedTask;
+
     private async Task StopPrismAsync()
     {
         if (_prismComponentId is null)

@@ -85,6 +85,43 @@ public sealed partial class MainWindow : Window
 
     private void OnCloseClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => Close();
 
+    private bool _shutdownInProgress;
+    private bool _allowClose;
+
+    protected override async void OnClosing(WindowClosingEventArgs e)
+    {
+        if (!_allowClose && DataContext is MainWindowViewModel { IsPrismRunning: true } viewModel)
+        {
+            // Fermer la fenêtre pendant une session PRISM est un arrêt propre :
+            // on attend l'archivage du run avant de laisser la fenêtre se fermer.
+            e.Cancel = true;
+            if (_shutdownInProgress)
+            {
+                return;
+            }
+
+            _shutdownInProgress = true;
+            try
+            {
+                await viewModel.ShutdownAsync();
+            }
+            catch (Exception exception)
+            {
+                System.Diagnostics.Trace.WriteLine($"arrêt de la session PRISM en échec : {exception.Message}");
+            }
+            finally
+            {
+                _shutdownInProgress = false;
+                _allowClose = true;
+                Close();
+            }
+
+            return;
+        }
+
+        base.OnClosing(e);
+    }
+
     private async void OnOpenPackageClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel viewModel)

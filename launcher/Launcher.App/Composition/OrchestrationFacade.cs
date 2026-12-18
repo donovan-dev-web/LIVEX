@@ -48,6 +48,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     private readonly HashSet<string> _stopping = new(StringComparer.Ordinal);
     private readonly HashSet<string> _starting = new(StringComparer.Ordinal);
     private readonly object _recentLogsGate = new();
+    private ViewerSessionContext? _viewerSession;
     private string? _recentLogsSignature;
     private IReadOnlyList<LogEntryViewModel> _recentLogs = Array.Empty<LogEntryViewModel>();
 
@@ -239,6 +240,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         string? configOverlayJson = null,
         RunPlanAutoSave? autoSave = null)
     {
+        var startedAt = DateTimeOffset.UtcNow;
         if (!double.IsFinite(ticksPerSecond) || ticksPerSecond <= 0)
         {
             return new PrismEngineStart("la cadence PRISM doit être un nombre fini strictement positif", null, null, null);
@@ -264,11 +266,13 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         // ces deux arguments, SYNE ignorait besoins, modules et ressources du plan et
         // retombait sur la graine 1.
         string overlay = string.IsNullOrWhiteSpace(configOverlayJson) ? "{}" : configOverlayJson;
-        string sessionConfigDirectory = Path.Combine(
-            _workspaceRoot,
-            "sessions",
-            $"viewer-{Guid.NewGuid():N}");
-        Directory.CreateDirectory(sessionConfigDirectory);
+        string experimentId = $"VIEWER-{Guid.NewGuid().ToString("N")}";
+        string viewerRunId = "RUN-0001";
+        string analyticalRunId = RunIdentity.For(experimentId, viewerRunId);
+        string runDirectory = Path.Combine(_workspaceRoot, "runs", analyticalRunId);
+        string dataDirectory = Path.Combine(runDirectory, "data");
+        Directory.CreateDirectory(dataDirectory);
+        string sessionConfigDirectory = runDirectory;
         string configurationPath = Path.Combine(sessionConfigDirectory, "launcher-config.json");
         await File.WriteAllTextAsync(configurationPath, overlay, new UTF8Encoding(false)).ConfigureAwait(false);
 
@@ -292,7 +296,15 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
             "--prism-checkpoint-dir", syneCheckpointDirectory,
             "--prism-ticks-per-second",
             ticksPerSecond.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+            "--run-id", analyticalRunId,
+            "--export-stream",
+            "--export-dir", dataDirectory,
         };
+        if (autoSave is { Enabled: true })
+        {
+            syneArguments.Add("--prism-checkpoint-every");
+            syneArguments.Add(autoSave.EveryTicks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        }
         if (!string.IsNullOrWhiteSpace(restoreCheckpointId))
         {
             syneArguments.Add("--prism-restore-checkpoint");
@@ -339,6 +351,49 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
             return await FailAsync(ready).ConfigureAwait(false);
         }
 
+        string? contentHash = await ReadPrismContentHashAsync(host.Control).ConfigureAwait(false);
+        string prismContentDirectory = Path.Combine(host.Installation.Location, "content", "minimal");
+        string? packId = null;
+        string? packVersion = null;
+        byte[]? packManifestBytes = null;
+        string packManifestPath = Path.Combine(prismContentDirectory, "pack.json");
+        if (File.Exists(packManifestPath))
+        {
+            packManifestBytes = await File.ReadAllBytesAsync(packManifestPath).ConfigureAwait(false);
+            try
+            {
+                using var packDocument = JsonDocument.Parse(packManifestBytes);
+                packId = packDocument.RootElement.TryGetProperty("id", out var idElement) ? idElement.GetString() : null;
+                packVersion = packDocument.RootElement.TryGetProperty("version", out var versionElement) ? versionElement.GetString() : null;
+            }
+            catch (JsonException)
+            {
+                // Manifeste de pack illisible : l'archive signale son absence, le run continue.
+            }
+        }
+
+        var session = new ViewerSessionContext(
+            experimentId,
+            viewerRunId,
+            analyticalRunId,
+            runDirectory,
+            dataDirectory,
+            Path.Combine(runDirectory, $"{analyticalRunId}.livexp"),
+            seed,
+            agentCount,
+            ticksPerSecond,
+            restoreCheckpointId,
+            overlay,
+            autoSave,
+            startedAt,
+            contentHash,
+            packId,
+            packVersion,
+            packManifestBytes,
+            host.Installation.Manifest?.Version,
+            host.InstanceId,
+            host.Installation.Location);
+
         var coupledArguments = new List<string>
         {
             "--prism-url", host.Control.ToString().TrimEnd('/'),
@@ -372,6 +427,17 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         {
             return await FailAsync("viewer non enregistré").ConfigureAwait(false);
         }
+
+        session.SyneInstanceId = syne.InstanceId;
+        session.SyneVersion = syne.Installation.Manifest?.Version;
+        session.ViewerInstanceId = viewer.InstanceId;
+        session.ViewerVersion = viewer.Installation.Manifest?.Version;
+        lock (_gate)
+        {
+            _viewerSession = session;
+        }
+        _journal.Info("ViewerRunArchive",
+            $"run continu {analyticalRunId} : archive préparée dans {session.PackagePath}");
 
         string? readStream = _orchestration.Registry.FindByComponent("prism-host") is { } hostInstance
             && hostInstance.Endpoints.TryGetValue("readStream", out var stream)
@@ -548,6 +614,12 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     /// </summary>
     public async Task StopPrismSessionAsync()
     {
+        ViewerSessionContext? session;
+        lock (_gate)
+        {
+            session = _viewerSession;
+        }
+
         foreach (var componentId in new[] { "prism-viewer", "syne", "prism-host" })
         {
             try
@@ -564,6 +636,401 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
                 _journal.Fail("PrismSessionStop", $"{componentId} : arrêt en échec — {exception.Message}");
             }
         }
+
+        // L'archive est écrite après l'arrêt : le flux est fermé et les journaux
+        // sont complets. Un arrêt par bouton ou par fermeture de fenêtre passe
+        // exactement par cette méthode et produit le même paquet scellé.
+        if (session is not null)
+        {
+            try
+            {
+                ArchiveViewerSession(session);
+            }
+            catch (Exception exception)
+            {
+                _journal.Fail("ViewerRunArchive", $"archivage du run continu en échec — {exception.Message}");
+            }
+            finally
+            {
+                lock (_gate)
+                {
+                    if (ReferenceEquals(_viewerSession, session))
+                    {
+                        _viewerSession = null;
+                    }
+                }
+            }
+        }
+    }
+
+    private static async Task<string?> ReadPrismContentHashAsync(Uri controlEndpoint)
+    {
+        try
+        {
+            using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(3) };
+            var uri = new Uri(controlEndpoint, "/control/status");
+            using var response = await client.GetAsync(uri).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                return null;
+            }
+
+            var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            using var document = JsonDocument.Parse(json);
+            return document.RootElement.TryGetProperty("contentHash", out var hash) &&
+                   hash.ValueKind == JsonValueKind.String
+                ? hash.GetString()
+                : null;
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            return null;
+        }
+    }
+
+    private void ArchiveViewerSession(ViewerSessionContext session)
+    {
+        var endedAt = DateTimeOffset.UtcNow;
+        JsonElement? configElement = null;
+        try
+        {
+            using var configDocument = JsonDocument.Parse(session.ConfigOverlayJson);
+            if (configDocument.RootElement.ValueKind == JsonValueKind.Object)
+            {
+                configElement = configDocument.RootElement.Clone();
+            }
+        }
+        catch (JsonException)
+        {
+            // Surcouche déjà validée au démarrage ; une surcouche illisible ne bloque pas l'archive.
+        }
+
+        ExperimentWorld? world = null;
+        if (!string.IsNullOrWhiteSpace(session.ContentHash) && session.ContentHash.Length >= 16)
+        {
+            world = new ExperimentWorld
+            {
+                ContentHash = session.ContentHash.ToLowerInvariant(),
+                Seed = session.Seed,
+                SeedStrategy = PrismWorldSeedStrategy.Fixed,
+                PackId = session.PackId,
+                PackVersion = session.PackVersion,
+            };
+        }
+
+        int ticksPerSecond = (int)Math.Max(1, Math.Round(session.TicksPerSecond));
+        var definition = new ExperimentDefinition
+        {
+            Id = session.ExperimentId,
+            Title = $"Run continu visible — graine {session.Seed}",
+            Profile = WellKnownProfiles.ImmersionV2,
+            Simulation = WellKnownSimulations.Reference,
+            RunCount = 1,
+            Ticks = 0,
+            TicksPerSecond = ticksPerSecond,
+            AgentCount = session.AgentCount,
+            SeedStrategy = SeedStrategy.Derived,
+            BaseSeed = session.Seed,
+            FailurePolicy = FailurePolicy.Continue,
+            Notes = "Run continu visible (session viewer) archivé à l'arrêt propre.",
+            Config = configElement,
+            World = world,
+        };
+
+        var runSpec = new RunSpec
+        {
+            ExperimentId = session.ExperimentId,
+            RunId = session.RunId,
+            Seed = session.Seed,
+            Ticks = 0,
+            TicksPerSecond = ticksPerSecond,
+            AgentCount = session.AgentCount,
+            Simulation = WellKnownSimulations.Reference,
+            Config = configElement,
+            World = world,
+            PrismWorldSeed = session.Seed,
+            Attempt = 1,
+        };
+
+        var autoSave = session.AutoSave ?? new RunPlanAutoSave();
+        var plan = new RunPlan
+        {
+            Identity = new RunPlanIdentity
+            {
+                RunId = session.RunId,
+                Name = definition.Title,
+                Notes = definition.Notes,
+            },
+            Population = new RunPlanPopulation
+            {
+                AgentCount = session.AgentCount,
+                Seed = session.Seed,
+            },
+            Execution = new RunPlanExecution
+            {
+                Kind = RunPlanExecutionKinds.Continuous,
+                RunCount = 1,
+                TicksPerRun = 0,
+                TicksPerSecond = ticksPerSecond,
+                MaxTicksPerSecond = session.TicksPerSecond,
+                RestoreCheckpointId = session.RestoreCheckpointId,
+                AutoSave = autoSave,
+            },
+            ConfigOverlay = configElement,
+        };
+        if (world is not null)
+        {
+            plan.World = new RunPlanWorld
+            {
+                Coupled = true,
+                PackId = world.PackId ?? string.Empty,
+                PackVersion = world.PackVersion ?? string.Empty,
+                ContentHash = world.ContentHash,
+                Seed = session.Seed,
+                SeedStrategy = "fixed",
+            };
+        }
+        else
+        {
+            plan.World.Coupled = false;
+        }
+
+        string configResolved = ContractJson.Serialize(new
+        {
+            schema = 1,
+            campaign = definition,
+            run = new
+            {
+                session.ExperimentId,
+                session.RunId,
+                Attempt = 1,
+                Simulation = WellKnownSimulations.Reference,
+                session.Seed,
+                Ticks = 0,
+                session.AgentCount,
+            },
+            engine = new
+            {
+                component = "syne",
+                profile = WellKnownSimulations.Reference,
+                headless = true,
+                autoStart = false,
+                exportStream = true,
+                prism = world is null
+                    ? null
+                    : new
+                    {
+                        component = "prism-host",
+                        coupled = true,
+                        seed = session.Seed,
+                        baseSeed = session.Seed,
+                        seedStrategy = "fixed",
+                        world.ContentHash,
+                        world.PackId,
+                        world.PackVersion,
+                    },
+                analyticsRunId = session.AnalyticalRunId,
+                configOverlay = RunEngineProfile.ConfigOverlay(runSpec),
+            },
+            runPlan = plan,
+        });
+
+        const string cause = "arrêt propre de la session viewer";
+        string runJson = ContractJson.Serialize(new Dictionary<string, object?>
+        {
+            ["schema"] = PackageConstants.SchemaVersion,
+            ["runId"] = session.RunId,
+            ["experimentId"] = session.ExperimentId,
+            ["analyticsRunId"] = session.AnalyticalRunId,
+            ["status"] = RunStatuses.Annule,
+            ["attempt"] = 1,
+            ["seed"] = session.Seed,
+            ["agentCount"] = session.AgentCount,
+            ["ticksRequested"] = null,
+            ["mode"] = RunPlanExecutionKinds.Continuous,
+            ["simulation"] = WellKnownSimulations.Reference,
+            ["cause"] = cause,
+            ["exitCode"] = 0,
+            ["startedAt"] = FormatUtc(session.StartedAt),
+            ["endedAt"] = FormatUtc(endedAt),
+            ["restoreCheckpointId"] = session.RestoreCheckpointId,
+            ["platform"] = new Dictionary<string, object?>
+            {
+                ["os"] = OperatingSystem.IsWindows() ? "windows" : OperatingSystem.IsMacOS() ? "macos" : "linux",
+                ["arch"] = System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant(),
+                ["dotnet"] = System.Environment.Version.ToString(),
+            },
+        });
+
+        var dataFiles = new Dictionary<string, RunDataFile>(StringComparer.Ordinal);
+        if (Directory.Exists(session.DataDirectory))
+        {
+            foreach (var file in Directory.EnumerateFiles(session.DataDirectory, "*", SearchOption.AllDirectories))
+            {
+                string relative = Path.GetRelativePath(session.RunDirectory, file).Replace('\\', '/');
+                dataFiles[relative] = RunDataFile.FromFile(file);
+            }
+        }
+
+        if (session.PackManifestBytes is { Length: > 0 })
+        {
+            dataFiles["data/pack.json"] = RunDataFile.FromBytes(session.PackManifestBytes);
+        }
+
+        byte[] checkpointIndex = BuildViewerCheckpointIndex(session, endedAt);
+        dataFiles["data/checkpoints.json"] = RunDataFile.FromBytes(checkpointIndex);
+
+        var logFiles = new List<(string Name, byte[] Content)>();
+        CollectViewerLogs(session, logFiles);
+
+        var components = new List<JsonComponentRef>();
+        if (!string.IsNullOrWhiteSpace(session.SyneVersion))
+        {
+            components.Add(new JsonComponentRef { Id = "syne", Version = session.SyneVersion! });
+        }
+        if (!string.IsNullOrWhiteSpace(session.PrismVersion))
+        {
+            components.Add(new JsonComponentRef { Id = "prism-host", Version = session.PrismVersion! });
+        }
+        if (!string.IsNullOrWhiteSpace(session.ViewerVersion))
+        {
+            components.Add(new JsonComponentRef { Id = "prism-viewer", Version = session.ViewerVersion! });
+        }
+
+        string sealedPath = ViewerRunArchive.WriteAndSeal(new ViewerRunArchiveRequest(
+            session.PackagePath,
+            definition,
+            "0.1.0",
+            session.StartedAt,
+            endedAt,
+            session.RunId,
+            session.Seed,
+            runJson,
+            configResolved,
+            dataFiles,
+            logFiles,
+            components,
+            cause));
+        _journal.Info("ViewerRunSealed",
+            $"run continu {session.AnalyticalRunId} scellé : {Path.GetFileName(sealedPath)}");
+    }
+
+    private void CollectViewerLogs(ViewerSessionContext session, List<(string Name, byte[] Content)> logFiles)
+    {
+        (string ComponentId, string? InstanceId)[] components =
+        [
+            ("syne", session.SyneInstanceId),
+            ("prism-host", session.PrismInstanceId),
+            ("prism-viewer", session.ViewerInstanceId),
+        ];
+        foreach (var (componentId, instanceId) in components)
+        {
+            if (string.IsNullOrWhiteSpace(instanceId))
+            {
+                continue;
+            }
+
+            string logsDirectory = Path.Combine(_workspaceRoot, "sessions", instanceId, "logs");
+            foreach (var (name, content) in RunLogArchive.Collect(logsDirectory))
+            {
+                logFiles.Add(($"{componentId}-{name}", content));
+            }
+        }
+    }
+
+    private byte[] BuildViewerCheckpointIndex(ViewerSessionContext session, DateTimeOffset endedAt)
+    {
+        string checkpointRoot = Path.Combine(_workspaceRoot, "checkpoints");
+        string syneDirectory = Path.Combine(checkpointRoot, "syne");
+        var syneCheckpoints = new List<object>();
+        if (Directory.Exists(syneDirectory))
+        {
+            foreach (var pairPath in Directory.EnumerateFiles(syneDirectory, "*.pair.json"))
+            {
+                try
+                {
+                    using var document = JsonDocument.Parse(File.ReadAllText(pairPath));
+                    JsonElement root = document.RootElement;
+                    JsonElement identity = root;
+                    string? ownerRunId = TryGetJsonPropertyIgnoreCase(root, "identity", out var identityElement) &&
+                                         identityElement.ValueKind == JsonValueKind.Object &&
+                                         TryGetJsonPropertyIgnoreCase(identityElement, "runId", out var runIdElement) &&
+                                         runIdElement.ValueKind == JsonValueKind.String
+                        ? runIdElement.GetString()
+                        : null;
+                    if (!string.Equals(ownerRunId, session.AnalyticalRunId, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    string checkpointId = TryGetJsonPropertyIgnoreCase(root, "checkpointId", out var idElement) &&
+                                          idElement.ValueKind == JsonValueKind.String
+                        ? idElement.GetString() ?? Path.GetFileName(pairPath).Replace(".pair.json", string.Empty, StringComparison.Ordinal)
+                        : Path.GetFileName(pairPath).Replace(".pair.json", string.Empty, StringComparison.Ordinal);
+                    var identityInfo = TryGetJsonPropertyIgnoreCase(root, "identity", out var identityValue) &&
+                                       identityValue.ValueKind == JsonValueKind.Object
+                        ? JsonSerializer.Deserialize<Dictionary<string, object?>>(identityValue.GetRawText())
+                        : null;
+                    syneCheckpoints.Add(new Dictionary<string, object?>
+                    {
+                        ["checkpointId"] = checkpointId,
+                        ["tick"] = TryGetJsonPropertyIgnoreCase(root, "tick", out var tickElement) && tickElement.TryGetInt64(out long tick) ? (long?)tick : null,
+                        ["contentHash"] = TryGetJsonPropertyIgnoreCase(root, "contentHash", out var hashElement) ? hashElement.GetString() : null,
+                        ["fingerprint"] = TryGetJsonPropertyIgnoreCase(root, "fingerprint", out var fingerprintElement) ? fingerprintElement.GetString() : null,
+                        ["identity"] = identityInfo,
+                        ["files"] = new[]
+                        {
+                            $"syne/{checkpointId}.syne.json",
+                            $"syne/{checkpointId}.pair.json",
+                        },
+                        ["savedAtUtc"] = File.GetLastWriteTimeUtc(pairPath).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture),
+                    });
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+                {
+                    _journal.Warn("ViewerRunArchive", $"checkpoint illisible ignoré : {Path.GetFileName(pairPath)} — {exception.Message}");
+                }
+            }
+        }
+
+        string prismStore = Path.Combine(checkpointRoot, "prism", "world.sqlite");
+        var index = new Dictionary<string, object?>
+        {
+            ["schema"] = 1,
+            ["runId"] = session.RunId,
+            ["analyticsRunId"] = session.AnalyticalRunId,
+            ["generatedAt"] = FormatUtc(endedAt),
+            ["checkpointDirectory"] = checkpointRoot,
+            ["syne"] = syneCheckpoints,
+            ["prism"] = new Dictionary<string, object?>
+            {
+                ["store"] = "prism/world.sqlite",
+                ["present"] = File.Exists(prismStore),
+            },
+            ["note"] = "Les checkpoints restent hors du paquet ; ce fichier les référence par identifiant, tick et fichiers.",
+        };
+        return System.Text.Encoding.UTF8.GetBytes(ContractJson.Serialize(index) + "\n");
+    }
+
+    private static string FormatUtc(DateTimeOffset moment) =>
+        moment.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static bool TryGetJsonPropertyIgnoreCase(JsonElement element, string name, out JsonElement value)
+    {
+        if (element.ValueKind == JsonValueKind.Object)
+        {
+            foreach (var property in element.EnumerateObject())
+            {
+                if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    value = property.Value;
+                    return true;
+                }
+            }
+        }
+
+        value = default;
+        return false;
     }
 
     private PrismEngineStart BuildStart(string componentId)
@@ -1014,6 +1481,20 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
     public void Dispose()
     {
         _campaigns.Progress -= OnCampaignProgress;
+        // Filet de sécurité : si la fenêtre se ferme sans passer par le ViewModel,
+        // la session viewer est arrêtée et archivée avant de tuer les processus.
+        if (Volatile.Read(ref _viewerSession) is not null)
+        {
+            try
+            {
+                StopPrismSessionAsync().GetAwaiter().GetResult();
+            }
+            catch (Exception exception)
+            {
+                _journal.Warn("Shutdown", $"archivage de la session viewer en échec — {exception.Message}");
+            }
+        }
+
         List<ManagedInstance> managed;
         lock (_gate)
         {
@@ -1159,7 +1640,29 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
 
         if (manifest.Arguments is { Count: > 0 } declaredArguments)
         {
-            arguments.AddRange(declaredArguments);
+            // Une option de session prime sur la valeur par défaut du manifeste :
+            // PRISM refuse un drapeau répété (« Unknown, duplicate, or incomplete
+            // argument »), et --seed doit être celui du plan, pas 12345.
+            var sessionFlags = extraArguments is { Count: > 0 }
+                ? extraArguments.Where(static argument => argument.StartsWith("--", StringComparison.Ordinal))
+                    .ToHashSet(StringComparer.Ordinal)
+                : new HashSet<string>(StringComparer.Ordinal);
+            for (int index = 0; index < declaredArguments.Count; index++)
+            {
+                string declared = declaredArguments[index];
+                if (sessionFlags.Contains(declared))
+                {
+                    if (index + 1 < declaredArguments.Count
+                        && !declaredArguments[index + 1].StartsWith("--", StringComparison.Ordinal))
+                    {
+                        index++;
+                    }
+
+                    continue;
+                }
+
+                arguments.Add(declared);
+            }
         }
 
         // Arguments de session (PRISM gaté, pilotage) : ils complètent le manifeste
@@ -1665,6 +2168,78 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         "prism-viewer" => "#e8b46a",
         _ => "#9aa0aa",
     };
+
+    private sealed class ViewerSessionContext
+    {
+        public ViewerSessionContext(
+            string experimentId,
+            string runId,
+            string analyticalRunId,
+            string runDirectory,
+            string dataDirectory,
+            string packagePath,
+            long seed,
+            int agentCount,
+            double ticksPerSecond,
+            string? restoreCheckpointId,
+            string configOverlayJson,
+            RunPlanAutoSave? autoSave,
+            DateTimeOffset startedAt,
+            string? contentHash,
+            string? packId,
+            string? packVersion,
+            byte[]? packManifestBytes,
+            string? prismVersion,
+            string? prismInstanceId,
+            string prismInstallLocation)
+        {
+            ExperimentId = experimentId;
+            RunId = runId;
+            AnalyticalRunId = analyticalRunId;
+            RunDirectory = runDirectory;
+            DataDirectory = dataDirectory;
+            PackagePath = packagePath;
+            Seed = seed;
+            AgentCount = agentCount;
+            TicksPerSecond = ticksPerSecond;
+            RestoreCheckpointId = restoreCheckpointId;
+            ConfigOverlayJson = configOverlayJson;
+            AutoSave = autoSave;
+            StartedAt = startedAt;
+            ContentHash = contentHash;
+            PackId = packId;
+            PackVersion = packVersion;
+            PackManifestBytes = packManifestBytes;
+            PrismVersion = prismVersion;
+            PrismInstanceId = prismInstanceId;
+            PrismInstallLocation = prismInstallLocation;
+        }
+
+        public string ExperimentId { get; }
+        public string RunId { get; }
+        public string AnalyticalRunId { get; }
+        public string RunDirectory { get; }
+        public string DataDirectory { get; }
+        public string PackagePath { get; }
+        public long Seed { get; }
+        public int AgentCount { get; }
+        public double TicksPerSecond { get; }
+        public string? RestoreCheckpointId { get; }
+        public string ConfigOverlayJson { get; }
+        public RunPlanAutoSave? AutoSave { get; }
+        public DateTimeOffset StartedAt { get; }
+        public string? ContentHash { get; }
+        public string? PackId { get; }
+        public string? PackVersion { get; }
+        public byte[]? PackManifestBytes { get; }
+        public string? PrismVersion { get; }
+        public string? PrismInstanceId { get; }
+        public string PrismInstallLocation { get; }
+        public string? SyneInstanceId { get; set; }
+        public string? SyneVersion { get; set; }
+        public string? ViewerInstanceId { get; set; }
+        public string? ViewerVersion { get; set; }
+    }
 
     private sealed record ManagedInstance(string InstanceId, int ProcessId, Uri Control, ComponentInstallation Installation, DateTimeOffset StartedAt);
 }
