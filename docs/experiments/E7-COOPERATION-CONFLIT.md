@@ -1,8 +1,8 @@
 # E7 — Coopération / conflit
 
-**Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Statut** : profil et protocole préparés. **Répartition d'apparition des deux côtés du mur testée (REV-146, 18 décembre 2026).** **Tests restants, fixtures, seuils numériques, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
 **Références** : REV-20, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse
@@ -23,11 +23,28 @@ celles du contrôle libre, ou aucune structure durable (alliance ou conflit) n'a
 | Surcouche SYNE | `e7-cooperation-conflict.json` | Identique |
 | Isolement | Mur plein (matériau `stone`) sur la colonne `x = 128`, toute la hauteur | Aucun |
 
-**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
-(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
-`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
-protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
-les activant. `Territory` et `Commitment` comptent ici : ils portent l'alliance et le conflit.
+**Pile complète** : toutes les capacités de la référence sont actives, y compris
+`CoPresenceTrust`, `Commitment`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`, `Plans`,
+`Production`, `Salience`, `Season`, `Territory` et `communication.relayEnabled`. La surcouche E7
+n'éteint aucune capacité ; elle fixe `communication.maxSendsPerTick = 2`,
+`maxReceivesPerTick = 2`, `groups.enabled = true`, `groups.minGroupSize = 3` et active l'option
+de campagne `world.shuffleSpawnAssignment = true`. `Territory` et `Commitment` comptent ici : ils
+portent l'alliance et le conflit.
+
+**Sites, dispersion et territoires (décisions de Donovan du 18 décembre 2026).**
+
+- **Un seul site d'apparition PRISM par monde** : `SpawnSiteConfig.Count = 1`, constant moteur ;
+aucun paramètre de pack ne le lit.
+- **La dispersion vient de l'incarnation SYNE** : `PrismWorldGrid.PlanSpawns` choisit les colonnes
+praticables à pas régulier, puis l'option de campagne `world.shuffleSpawnAssignment = true`
+(active dans les surcouches E1 à E7) permute les cases entre agents avec la graine de campagne
+(`--seed`, 7201 à 7205), distincte de la graine fixe du monde (`--prism-seed`, 1701). Avec le mur
+simulé sur `x = 128`, le pack E7 graine 1701 donne **64 330 cases d'apparition valides** hors mur
+et le plan de 100 agents se répartit pour chacune des graines 7201 à 7205 en **52 agents à
+gauche (`x < 128`) et 48 à droite (`x > 128`), 0 sur `x = 128`**. Test :
+`ExperimentSpawnPlanTests.E7SpawnPlan_HasAgentsOnBothSidesOfTheIsolationWall`.
+- **Aucune zone de territoire n'est déclarée** dans le pack ni dans la surcouche ; les territoires
+restent **actifs comme observés** (`world.territories.enabled = true` par défaut, aucune zone).
 
 La perturbation est exogène et déterministe : PRISM pose le mur dans la phase des mises à jour
 planifiées du tick 0, puis retire les blocs du corridor au tick 5 000. Aucun agent ne décide de
@@ -124,13 +141,15 @@ excluent le run au lieu d'être lissés.
   },
   "config": {
     "communication": { "maxSendsPerTick": 2, "maxReceivesPerTick": 2 },
-    "groups": { "enabled": true, "minGroupSize": 3 }
+    "groups": { "enabled": true, "minGroupSize": 3 },
+    "world": { "shuffleSpawnAssignment": true }
   }
 }
 ```
 
 Le contrôle libre reprend la définition avec le `contentHash` et le `packId` du pack
-`livex_e7_cooperation_control`.
+`livex_e7_cooperation_control`. L'option `world.shuffleSpawnAssignment` permute l'affectation
+agent ↔ case à partir de la graine de campagne, sans changer l'ensemble des cases.
 
 ## 8. Données et exports
 
@@ -147,8 +166,11 @@ bras (hors mur). Une divergence est attribuée et archivée.
 ## 10. À faire avant exécution
 
 - [ ] Vérification technique : mur infranchissable et corridor effectivement praticable.
-- [ ] Confirmation que les agents peuvent apparaître des deux côtés du mur (ou consigner la
-  répartition effective et la traiter comme variable observée).
+- [x] Confirmation que les agents peuvent apparaître des deux côtés du mur. **Fait le
+  18 décembre 2026 (REV-146)** : mur simulé sur `x = 128`, plan SYNE de 100 agents, graines de
+  campagne 7201 à 7205 : 52 agents à gauche, 48 à droite, 0 sur la colonne du mur ; test
+  `E7SpawnPlan_HasAgentsOnBothSidesOfTheIsolationWall`. Répartition archivée comme variable
+  observée.
 - [ ] Fixtures synthétiques des métriques croisées et des graphes d'alliance.
 - [ ] Seuils numériques figés avant le premier run.
 - [ ] Campagne et mesures (phase 2, autre agent).
