@@ -97,7 +97,7 @@ dotnet run --project Prism.Viewer/Prism.Viewer.csproj -- \
   --connect ws://127.0.0.1:8132/data/read
 ```
 
-Options utiles : `--record ../tmp/flux.jsonl` enregistre le flux consommé (rejeu avec `--replay`), `--screenshot <fichier>` capture après `--screenshot-frames` images, `--control-port <port>` ouvre le plan de contrôle HTTP décrit ci-dessous.
+Options utiles : `--record ../tmp/flux.jsonl` enregistre le flux consommé (rejeu avec `--replay`), `--screenshot <fichier>` capture après `--screenshot-frames` images, `--control-port <port>` ouvre le plan de contrôle HTTP décrit ci-dessous, `--render-fps <n>` fixe la cadence de rendu (défaut 60, bornes 1 à 1000) sans modifier la cadence des ticks.
 
 **Sans `--autostart` ni pilote, l'hôte ne s'anime pas.** `/control/start` passe l'état à `running`, mais le monde n'avance qu'à chaque `POST /data/tick` (ou à la cadence de `--ticks-per-second`). Le viewer ne modifie jamais le monde : il relaie seulement `play|pause|stop|quit` à l'hôte. Sans pilote, le HUD reste à `TICK: 0` et le monde est figé.
 

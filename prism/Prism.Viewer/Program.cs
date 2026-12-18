@@ -20,6 +20,7 @@ if (options.ShowHelp)
     Console.WriteLine("  --day-length <ticks>   Ticks per in-world day (default: 480)");
     Console.WriteLine("  --season-length <days> Days per season (default: 4)");
     Console.WriteLine("  --ticks-per-second <n> Clock speed, 0 pauses (default: 20)");
+    Console.WriteLine($"  --render-fps <n>  Render cadence, distinct from the tick cadence (default: {ViewerCadence.DefaultRenderFps})");
     Console.WriteLine("  --tick <long>    Starting preview tick (default: 0)");
     Console.WriteLine("  --no-demo-agents Hide the generated agent previews");
     Console.WriteLine("  --connect <url>  Live client of a host read stream (ws://host:port/data/read)");
@@ -134,8 +135,9 @@ windowOptions.API = new GraphicsAPI(
 windowOptions.Size = new Vector2D<int>(1280, 800);
 windowOptions.Title =
     $"PRISM viewer — {mode.ToString().ToLowerInvariant()} — O orbit, F free, WASD move, arrows look";
-windowOptions.FramesPerSecond = 60;
-windowOptions.UpdatesPerSecond = 60;
+// REV-13 : cadence de rendu réglable (--render-fps), distincte de la cadence des ticks.
+windowOptions.FramesPerSecond = options.RenderFps;
+windowOptions.UpdatesPerSecond = options.RenderFps;
 IWindow window;
 try
 {
@@ -221,6 +223,7 @@ internal sealed record ViewerOptions(
     int SeasonLengthDays,
     long StartTick,
     double TicksPerSecond,
+    int RenderFps,
     string? ConnectUrl,
     bool Embedded,
     string? ContentDirectory,
@@ -249,6 +252,7 @@ internal sealed record ViewerOptions(
         var seasonLengthDays = 4;
         long startTick = 0;
         var ticksPerSecond = 20d;
+        var renderFps = ViewerCadence.DefaultRenderFps;
         string? connectUrl = null;
         var embedded = false;
         string? contentDirectory = null;
@@ -306,6 +310,11 @@ internal sealed record ViewerOptions(
                                                    System.Globalization.CultureInfo.InvariantCulture,
                                                    out var parsedTicksPerSecond):
                     ticksPerSecond = parsedTicksPerSecond;
+                    index++;
+                    break;
+                case "--render-fps" when index + 1 < args.Length &&
+                                         int.TryParse(args[index + 1], out var parsedRenderFps):
+                    renderFps = parsedRenderFps;
                     index++;
                     break;
                 case "--no-demo-agents":
@@ -428,6 +437,8 @@ internal sealed record ViewerOptions(
             throw new ArgumentOutOfRangeException(nameof(args), "Ticks per second must be non-negative.");
         }
 
+        renderFps = ViewerCadence.ValidateRenderFps(renderFps);
+
         if (benchmarkFrames < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(args), "Benchmark frames must be non-negative.");
@@ -462,6 +473,7 @@ internal sealed record ViewerOptions(
             seasonLengthDays,
             startTick,
             ticksPerSecond,
+            renderFps,
             connectUrl,
             embedded,
             contentDirectory,
