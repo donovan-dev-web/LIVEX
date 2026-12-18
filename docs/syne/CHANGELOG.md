@@ -1,3 +1,7 @@
+### Added — **tests des mécanismes des expériences E5, E7, E6 et tentative E2 (REV-147, 18 décembre 2026)**
+
+- Tests `ExperimentPerturbationTests` et `ExperimentEconomyTests` dans `Simulation.Console.Tests`, sur les packs réels (`Prism.Host` ajouté en référence de test ; PRISM, ECHOS, Launcher et packs inchangés) : E5 sécheresse unique au tick 10 000 (2 688 blocs d'eau avant, `blocksChanged = 2688`, 0 après, reprise du checkpoint au tick 10 000 sans rejeu, 10 001 ticks en 12,99 s) ; E7 mur tick 0 `fill` 16 384 blocs et corridor tick 5 000 `clear` 4 096 blocs, 12 288 blocs restants, 2 événements exactement, perception et occlusion non touchées (5 002 ticks en 7,24 s) ; E6 surcouche 0.6 / 0.8 / seuil 45, une seule surcouche E6, abondant ×4 par objet (432 unités / 800 poids contre 2 000 de capacité cumulée, 160 piles / 432 unités générées à la graine 1601 contre 40 / 108) ; E2 tentative comportementale : `Trade` évalué 29 fois, jamais retenu, 0 offre, 0 règlement, blocage d'arbitrage consigné dans `docs/experiments/E2-COMMERCE.md` §11. Aucun code de production SYNE modifié ; aucune campagne. Tests Release SYNE : Core 656/656, Console 279/279.
+
 ### Changed — **le récit mémorisé du terrain porte son libellé (REV-99, 13 décembre 2026)** — engineVersion 0.32.0
 
 - Le contenu mémorisé d'une observation de terrain est désormais `type|entité|x.xx|y.yy|conf|libellé`,
