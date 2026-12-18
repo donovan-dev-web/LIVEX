@@ -41,6 +41,15 @@ public sealed partial class CognitionPipeline
 
         foreach (Observation observation in observations)
         {
+            // REV-145 (décision de Donovan du 18 décembre 2026) : le rayon de perception
+            // de PRISM (16 blocs) est un disque 2D qui ignore la composante de marche. En
+            // couplé, `PrismWalkableMap` (déjà construit dans Program.cs, exposé par
+            // `Reachability`) dit si la case observée est dans la composante de l'agent :
+            // une observation de gisement hors composante ne crée pas de croyance, car
+            // `Reachable` l'écarterait de toute façon comme cible. Sans carte
+            // d'atteignabilité (run local), rien n'est écarté.
+            bool outOfComponent = IsNodeOutOfComponent(self, observation);
+
             // Partage d'une perception (REV-02, décisions P1 et P3) : seule une
             // information que l'agent ne détient pas encore a une valeur pour son
             // pair — partager ce qu'il croit déjà n'apprend rien et sature le canal.
@@ -50,6 +59,7 @@ public sealed partial class CognitionPipeline
             // le budget d'envoi commun (aucun second budget).
             bool shareIt = !shared
                 && _options.Communication.ShareObservedFacts
+                && !outOfComponent
                 && WantsToShare(shareFactors, observation)
                 && !BelievesFact(mind, observation, currentTick);
 
@@ -62,6 +72,16 @@ public sealed partial class CognitionPipeline
             }
         }
     }
+
+    /// <summary>
+    /// Un gisement observé hors de la composante de marche de l'agent : même
+    /// prédicat que `Reachable` dans `KnowledgeBuilder.Build`, appliqué ici à
+    /// l'écriture pour ne pas stocker une croyance inutilisable (REV-145).
+    /// </summary>
+    private bool IsNodeOutOfComponent(Entity self, Observation observation) =>
+        observation.EntityType == "node" &&
+        Reachability is not null &&
+        !CanReach(self.Position, observation.Position);
 
     /// <summary>
     /// L'agent croit-il déjà le fait porté par cette observation ? Même prédicat que
@@ -253,16 +273,25 @@ public sealed partial class CognitionPipeline
         }
         else if (observation.EntityType == "node")
         {
-            Fact state = NodeStateFact(observation);
+            // REV-145 : le gisement perçu hors de la composante de marche de l'agent
+            // n'entre pas dans les croyances — `Reachable` l'écartait déjà de toute
+            // cible. Le souvenir d'observation reste écrit comme avant : la mémoire est
+            // bornée et relit ses gisements à travers `Reachable` dans `FillFromMemory`,
+            // donc ne pas l'écrire ne ferait que déplacer les évictions de capacité et
+            // changer les décisions sans raison (constat mesuré sur le run de référence).
+            if (!IsNodeOutOfComponent(self, observation))
+            {
+                Fact state = NodeStateFact(observation);
 
-            // Déduplication par la croyance (O(1), sans état caché : la croyance est
-            // persistée) : un gisement dont l'état est <b>déjà cru et non expiré</b>
-            // n'est pas réécrit en mémoire. Sans cela, un repère statique réobservé à
-            // chaque passage écrit un souvenir par agent et par rotation, remplit la
-            // mémoire et paie une éviction de capacité — pour une information déjà
-            // connue. La croyance, elle, est rafraîchie à chaque passage (confiance, âge).
-            storeInMemory = !(mind.Beliefs.TryGet(state, out Belief? known) && !known.IsExpired(currentTick));
-            mind.Beliefs.ApplyObservation(state, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
+                // Déduplication par la croyance (O(1), sans état caché : la croyance est
+                // persistée) : un gisement dont l'état est <b>déjà cru et non expiré</b>
+                // n'est pas réécrit en mémoire. Sans cela, un repère statique réobservé à
+                // chaque passage écrit un souvenir par agent et par rotation, remplit la
+                // mémoire et paie une éviction de capacité — pour une information déjà
+                // connue. La croyance, elle, est rafraîchie à chaque passage (confiance, âge).
+                storeInMemory = !(mind.Beliefs.TryGet(state, out Belief? known) && !known.IsExpired(currentTick));
+                mind.Beliefs.ApplyObservation(state, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
+            }
         }
         else if (observation.EntityType == "site")
         {
