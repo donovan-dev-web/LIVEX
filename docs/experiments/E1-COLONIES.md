@@ -1,6 +1,6 @@
 # E1 — Colonies
 
-**Statut** : protocole rédigé, **monde PRISM manquant**. **Pack, tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Statut** : protocole rédigé, **pack PRISM `livex_e1_colonies` disponible** (REV-49, 18 décembre 2026, `contentHash` `3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90`). **Fixtures, seuils numériques, packs de contrôle, campagne et mesures : à faire.**
 
 **Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
 **Références** : REV-14, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
@@ -44,9 +44,11 @@ colonies inférées par ECHOS et les groupes du moteur.
 
 - Surcouche SYNE, bras A : `configs/simulation/experiments/e1-colonies-no-group-system.json`.
 - Surcouche SYNE, bras B : `configs/simulation/experiments/e1-colonies-generic-group-system.json`.
-- Pack PRISM : **inexistant**. `livex_e1_colonies` `0.1.0` est à créer sous
-  `prism/content/e1-colonies/`; `contentHash` **à mesurer** après création. Aucun hash n'est cité
-  ici, pour ne pas figer une valeur qui n'existe pas.
+- Pack PRISM : `livex_e1_colonies` `0.1.0`, sous `prism/content/e1-colonies/`, scellé le
+  18 décembre 2026 (REV-49) ; `contentHash` :
+  `3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90` (relu par
+  `prism-host --content-hash`, épinglé par `E1ColoniesPackTests.E1PackIsSealed`). Aucun autre
+  pack n'est touché.
 - Horizon : **10 000 ticks**, cinq graines : `1201` à `1205` (`derived`, `baseSeed = 1201`).
 - Agents : **100**; monde : graine PRISM fixe par campagne (`seed = 1101`, proposition à valider
   par le propriétaire).
@@ -66,8 +68,37 @@ une colonie d'un attroupement unique. Le pack `livex_e1_colonies` doit contenir 
 - **des matériaux de surface** compatibles avec la pousse d'herbe si `updates.enabled = 1` ;
 - **aucun champ de groupe, de colonie ou de chef** : le monde ne code pas la réponse.
 
-Le pack n'est pas créé ici. Sa création, sa compilation et la mesure de son `contentHash`
-précèdent tout run.
+**Le pack est créé (REV-49, 18 décembre 2026).** `prism/content/e1-colonies/` reprend le contenu de
+base du pack minimal (matériaux, objets, recettes — dont `stone_hoe`, `stone_pickaxe`,
+`iron_pickaxe` —, gabarits, effets, croissance, tags) et déclare :
+
+- `world.ponds` : `spacingRegions: 4`, `radius: 2` — mares de 13 colonnes sur une grille de
+  64 blocs (centres distants de 64, au-delà de la portée de perception de 50) ; mesuré 13 à 15
+  mares sur les graines 1101 et 1201 à 1205 ;
+- `initialResources` : 18 champs sur la carte entière `[0, 0, 256, 256]` (aucune aire recentrée
+  sur le site d'apparition) — 128 piles de 8 galettes, 64 piles de 8 blés crus, bois, pierre,
+  charbon, minerai de fer ; 312 piles au total ;
+- `updates` déclaré (`enabled: 1`, `randomTicksPerRegionPerTick: 3`,
+  `grassSpreadChancePermille: 100`), avec `grass` et `dirt` ;
+- aucun champ de colonie, de chef ou de groupe ; aucun outil ni aucune graine dans les piles
+  initiales ; `wheat_seed` vient du minage de l'herbe (`chancePermille: 1000`).
+
+Mesures sur la graine de campagne 1101 (et 1201 à 1205) : toutes les composantes de marche ont
+une eau et une nourriture atteignables ; chaque mare a une pile de nourriture et de l'herbe
+(source de graine) à 64 pas de marche au plus ; au moins 6 secteurs de 64 × 64 portent de la
+nourriture. Tests : `prism/Prism.Content.Tests/E1ColoniesPackTests.cs` (validité, règles du
+monde, outils et graines, loi sur les graines de campagne, distribution, scellement) et
+`WorldComponentResourceLawTests` (graine 23, tous les packs).
+
+**Limites constatées pour Donovan.** (1) Le sélecteur PRISM pose **un seul** site d'apparition
+par monde (`SpawnSiteConfig.Count = 1`, constant du moteur ; aucun paramètre de pack ne le lit) :
+« au moins un site par zone » n'est pas atteint par PRISM ; en run couplé, SYNE répartit ses
+agents sur toutes les colonnes praticables (REV-142), donc le premier tick ne les place pas tous
+au centre, mais le pack ne le garantit pas seul. (2) Le pack PRISM ne porte pas de zones de
+territoire (`world.territories` appartient à la configuration SYNE) : leur placement REV-44
+reste à régler avec les surcouches SYNE, pas ici. (3) Le terrain garde ses reliefs, ses lacs et
+sa mer : les itinéraires entre mares ne sont pas des chemins droits équivalents (aucun test
+dédié).
 
 ### 3.2 La confiance par co-présence fait partie de la configuration complète
 
@@ -169,7 +200,7 @@ corrigé a posteriori.
   "baseSeed": 1201,
   "failurePolicy": "continue",
   "world": {
-    "contentHash": "À MESURER",
+    "contentHash": "3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90",
     "seed": 1101,
     "seedStrategy": "fixed",
     "packId": "livex_e1_colonies",
@@ -204,8 +235,11 @@ généralisation avant confirmation indépendante.
 
 ## 10. À faire avant exécution
 
-- [ ] Créer le pack `livex_e1_colonies` (six zones, sites dispersés, `updates` déclaré), le
-      compiler et mesurer son `contentHash`.
+- [x] Créer le pack `livex_e1_colonies` (six zones, sites dispersés, `updates` déclaré), le
+      compiler et mesurer son `contentHash`. **Fait le 18 décembre 2026 (REV-49)** :
+      `prism/content/e1-colonies/`, `contentHash`
+      `3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90`, tests
+      `E1ColoniesPackTests` (5) et loi des composantes (graine 23) verts en Release.
 - [ ] Porter le bloc `groups.coPresenceTrust` dans les **deux** surcouches (aujourd'hui absent),
       puis vérifier que la confiance franchit `groups.trustThreshold` sous la décroissance en
       vigueur après REV-39.

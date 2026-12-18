@@ -17,9 +17,9 @@ complète.
 
 Cette bibliothèque contient les protocoles **préenregistrables** des expériences prioritaires
 préparées à ce stade : E1 (colonies), E2 (commerce), E3 (hiérarchies), E5 (résilience), E6
-(économie) et E7 (coopération/conflit). E1 attend son pack PRISM à ressources distribuées, qui
-n'existe pas encore; E4 reste différée jusqu'aux mécanismes de population et de transmission
-intergénérationnelle.
+(économie) et E7 (coopération/conflit). E1 dispose de son pack PRISM à ressources distribuées
+`livex_e1_colonies` (`prism/content/e1-colonies/`, REV-49, 18 décembre 2026) ; E4 reste différée
+jusqu'aux mécanismes de population et de transmission intergénérationnelle.
 
 Chaque protocole fixe :
 

@@ -8,6 +8,26 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
+### Added — **pack PRISM de l'expérience E1 — Colonies (REV-49, 18 décembre 2026)**
+
+- **Nouveau pack `prism/content/e1-colonies/`** (`livex_e1_colonies` `0.1.0`, scellé,
+  `contentHash` `3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90`) : contenu de
+  base du pack minimal et ressources distribuées — mares de 13 colonnes sur une grille de
+  64 blocs (`world.ponds` `spacingRegions: 4`, `radius: 2`), 312 piles de nourriture et de
+  matériaux réparties sur la carte entière (`initialResources`, 18 champs `[0, 0, 256, 256]`),
+  `updates` déclaré avec `grass` et `dirt` (REV-04). Outils (`stone_hoe`, `stone_pickaxe`,
+  `iron_pickaxe`) par leurs recettes, jamais dans les piles initiales ; `wheat_seed` obtenue par
+  le minage de l'herbe (`chancePermille: 1000`), aucune graine initiale ; aucun champ de colonie,
+  de chef ou de groupe.
+- **Preuves** : `Prism.Content.Tests/E1ColoniesPackTests` (5 tests : validité et règles du
+  monde, outils et graines, loi de survie du 13 décembre sur les graines de campagne 1101 et
+  1201 à 1205, au moins six zones d'eau séparées de plus de 50 blocs avec nourriture et herbe
+  à 64 pas de marche, scellement du hash) ; `WorldComponentResourceLawTests` couvre désormais
+  neuf packs sur la graine 23. Les huit packs existants et leurs `contentHash` ne bougent pas,
+  ni les trois empreintes de monde du pack minimal.
+- Détail et limites : [`CONTENT_SPEC.md`](CONTENT_SPEC.md) §5.2,
+  [`../experiments/E1-COLONIES.md`](../experiments/E1-COLONIES.md) §3.1.
+
 ### Fixed — **une eau et une nourriture dans chaque composante de marche (REV-142, 18 décembre 2026)**
 
 - **Loi du 13 décembre tenue à la génération.** `ComponentResourceGuarantee` (appelée par

@@ -1,0 +1,43 @@
+{
+  "world": {
+    "size": [256, 256, 64],
+    "regionSize": [16, 16],
+    "stoneOutcrops": { "radius": 12, "minimumDistance": 4 },
+    "ponds": { "spacingRegions": 4, "radius": 2 }
+  },
+  "time": { "dayLengthTicks": 480, "seasonLengthDays": 4 },
+  "perception": { "nearRadius": 16, "midRadiusChunks": 3, "maxObservedPerAgent": 256 },
+  "agent": { "inventorySlots": 12, "moveBudgetPerTick": 1000 },
+  "movement": { "pathSpeedupPermille": 2000 },
+  "growth": { "wheat": { "stageTicks": 150, "jitterTicks": 25 }, "waterRadius": 4 },
+  "tools": { "stonePickaxe": { "durability": 60 }, "ironPickaxe": { "durability": 200 } },
+  "mining": { "baseTicksPerHardness": 10 },
+  "food": {
+    "rawWheat": { "nutrition": 10, "shelfLifeTicks": 600 },
+    "flatbread": { "nutrition": 30, "shelfLifeTicks": 2400 }
+  },
+  "granary": { "decaySlowdownPermille": 500 },
+  "mastery": { "gainPerActionPermille": 5, "maxSpeedupPermille": 500 },
+  "updates": { "enabled": 1, "randomTicksPerRegionPerTick": 3, "grassSpreadChancePermille": 100 },
+  "wear": { "structure": { "decayPerTickPermille": 0 } },
+  "initialResources": [
+    { "id": "e1-food-01", "item": "flatbread", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-food-02", "item": "flatbread", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-food-03", "item": "flatbread", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-food-04", "item": "flatbread", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-food-05", "item": "flatbread", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-food-06", "item": "flatbread", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-food-07", "item": "flatbread", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-food-08", "item": "flatbread", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-wheat-01", "item": "wheat", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-wheat-02", "item": "wheat", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-wheat-03", "item": "wheat", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-wheat-04", "item": "wheat", "quantity": 8, "count": 16, "area": [0, 0, 256, 256] },
+    { "id": "e1-wood-01", "item": "log", "quantity": 8, "count": 24, "area": [0, 0, 256, 256] },
+    { "id": "e1-wood-02", "item": "log", "quantity": 8, "count": 24, "area": [0, 0, 256, 256] },
+    { "id": "e1-stone-01", "item": "stone", "quantity": 8, "count": 24, "area": [0, 0, 256, 256] },
+    { "id": "e1-stone-02", "item": "stone", "quantity": 8, "count": 24, "area": [0, 0, 256, 256] },
+    { "id": "e1-coal-01", "item": "coal", "quantity": 8, "count": 12, "area": [0, 0, 256, 256] },
+    { "id": "e1-iron-01", "item": "iron_ore_chunk", "quantity": 4, "count": 12, "area": [0, 0, 256, 256] }
+  ]
+}

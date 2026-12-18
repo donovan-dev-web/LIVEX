@@ -250,6 +250,30 @@ ou la génération pour l'eau. La densité des ressources et la durée de run de
 décisions de Donovan : les valeurs ci-dessus sont les plus simples qui rendent le run jouable,
 et elles sont **réversibles** (aucun code de SYNE ne les suppose).
 
+### 5.2 Pack de l'expérience E1 — Colonies (REV-49, 18 décembre 2026)
+
+Le pack `prism/content/e1-colonies/` (`livex_e1_colonies` `0.1.0`, scellé, `contentHash`
+`3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90`) reprend le contenu de base
+du pack minimal et ajoute les paramètres de monde de E1 :
+
+- `world.ponds` : `spacingRegions: 4`, `radius: 2` — mares de 13 colonnes sur une grille de
+  64 blocs, donc séparées de plus de 50 blocs ; 13 à 15 mares mesurées sur les graines 1101 et
+  1201 à 1205 ;
+- `initialResources` : 18 champs sur la carte entière `[0, 0, 256, 256]` (aire non recentrée
+  sur le site d'apparition), 312 piles réparties : 128 piles de 8 galettes, 64 piles de 8 blés
+  crus, bois, pierre, charbon, minerai de fer ;
+- `updates` déclaré (`enabled: 1`, `randomTicksPerRegionPerTick: 3`,
+  `grassSpreadChancePermille: 100`) avec `grass` et `dirt` (REV-04) ;
+- aucun outil ni aucune graine dans les `initialResources` : les outils (`stone_hoe`,
+  `stone_pickaxe`, `iron_pickaxe`, etc.) sont des objets du pack avec leurs recettes ; la graine
+  `wheat_seed` vient du minage de `grass` (`chancePermille: 1000`) ;
+- aucun champ de colonie, de chef ou de groupe.
+
+La fiche et les limites (un seul site d'apparition PRISM, zones de territoire non portées par le
+pack) vivent dans [`../experiments/E1-COLONIES.md`](../experiments/E1-COLONIES.md) §3.1 et §3.
+Les packs existants et leurs `contentHash` ne changent pas ; les trois empreintes de monde du pack
+minimal non plus.
+
 ## 6. Règles transversales
 
 | Règle | Contenu | Voir |
@@ -365,4 +389,5 @@ Les valeurs de §7 sont calibrées en phase P12. La liste du contenu minimal peu
 | 10 décembre 2026 | `updates.enabled` entier 0/1 ; refus `updates.required` au démarrage sans groupe `updates` ; refus `updates.materials_missing` pour `enabled: 1` sans `grass`/`dirt` ; phase coupée par `enabled: 0` ; clé `randomTicksPerChunkPerTick` préfixée dans le tableau | REV-04, décisions V1 à V3 |
 | 10 décembre 2026 | Clé renommée `updates.randomTicksPerRegionPerTick` et `enabled: 1` déclaré dans les huit packs ; nouveau `contentHash` par pack | REV-39, décisions V5/V6 de REV-04 |
 | 18 décembre 2026 | Refus `updates.parameter_missing` quand la capacité est active sans `updates.randomTicksPerRegionPerTick` ; `enabled` absent dans un groupe `updates` présent vaut 1 (aligné sur `API_CONTRACTS-2.0.0.md` §3.3) | REV-04, T5 |
+| 18 décembre 2026 | Pack `livex_e1_colonies` livré (§5.2) : mares de 64 blocs, nourriture et matériaux répartis sur la carte entière, outils par recettes, graines par l'herbe, `updates` déclaré ; `contentHash` `3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90`, autres packs inchangés | REV-49 (E1) |
 | 1er novembre 2026 | Création | Refonte V2 |
