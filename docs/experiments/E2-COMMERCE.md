@@ -1,8 +1,8 @@
 # E2 — Commerce
 
-**Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Statut** : profil et protocole préparés. **Tentative comportementale courte effectuée : offre et règlement `Echanger` non produits, blocage consigné (REV-147, 18 décembre 2026).** **Fixtures, seuils numériques, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146, REV-147).
 
 > **Mesure non réalisable en V2** — données absentes côté ECHOS — reportée en V3.
 
@@ -159,11 +159,53 @@ généralisation avant confirmation indépendante.
 
 - [x] Activer explicitement `agents.actions.plans` et `agents.actions.inventory` dans les deux
       surcouches E2 (REV-51) et l'option de permutation `world.shuffleSpawnAssignment`.
-      **Fait le 18 décembre 2026 (REV-146)** : test de configuration vert ; la preuve d'une offre
-      suivie d'un règlement `Echanger` reste à mesurer.
+      **Fait le 18 décembre 2026 (REV-146)** : test de configuration vert.
+- [ ] Preuve comportementale d'une offre suivie d'un règlement `Echanger`.
+      **Tentée le 18 décembre 2026 (REV-147)** : la chaîne n'apparaît pas ; constat chiffré au §11.
+      Aucun code nouveau n'a été ajouté.
 - [ ] Tests et fixtures synthétiques des compteurs d'offres, d'acceptations et de règlements.
 - [ ] Confirmation des champs de métriques sur un run technique court.
 - [ ] Seuils numériques de la règle de décision, figés dans un fichier de préenregistrement.
 - [ ] Pack de contrôle à monde symétrique.
 - [ ] Vérification du calcul de spécialisation et de dépendance mutuelle par ECHOS.
 - [ ] Campagne et mesures (phase 2, autre agent).
+
+## 11. Constat du 18 décembre 2026 (REV-147) : la chaîne offre → règlement n'apparaît pas
+
+Tentative comportementale courte, sans nouveau code : surcouche E2 fusionnée sur la référence,
+`StepCoupled` sur 1 000 ticks, deux agents neutres à 4 blocs (l'un dans le rayon de co-présence de
+l'autre), observation mutuelle `entity` rafraîchie chaque tick, inventaires observés rafraîchis
+chaque tick (agent 1 : 2 `water_bucket` ; agent 2 : 2 `flatbread`), profils d'échange du pack
+(`water_bucket` satisfait la soif, `flatbread` satisfait la faim) ; incompréhension forcée à 0
+pour le test. Aucun run PRISM couplé, aucune campagne.
+
+Résultats mesurés :
+
+- Faim déclenchée au tick 100, faim critique (> 85) au tick 171.
+- Confiance maximale : 0,55 de 1 vers 2 et 0,60 de 2 vers 1 ; au-dessus de 0,5 seulement par
+  fenêtres courtes autour des demandes d'aide (toutes les 120 ticks).
+- Candidat `Trade` évalué 29 fois sur 1 984 décisions ; **0 fois meilleur** ; **0 offre créée**,
+  **0 règlement** (`PendingExchangeSettlements` vide).
+- Trace de délibération, tick 179, agent 1 : `SeekWater = 80,65`, `SeekFood = 63,74`,
+  `Trade = 45,60` (deux candidats `Trade`, un par besoin actif) ; l'agent choisit `SeekWater`.
+  Le meilleur score observé pour `Trade` est 45,602 quand le choix retenu atteint 80,651.
+
+Ce qui bloque, précisément :
+
+1. **L'arbitrage d'utilité** : `Trade` a un bénéfice `max(faim, soif) × 0,54`, un modificateur de
+   personnalité neutre (1,0) et aucune urgence (`BodyNeeds.Drive(Trade) = 0`). En face,
+   `SeekFood`/`SeekWater` ont `besoin × 0,60`, un modificateur `0,5 + greed` (1,5 pour le trait
+   neutre, minimum 1,0 sur la plage par défaut 0,5–1,5) et l'urgence du besoin (jusqu'à +30 en
+   état critique). `Trade` perd donc systématiquement face à la recherche du même besoin ; le
+   candidat existe mais n'est jamais retenu, donc `TryCreateTradeOffer` n'est jamais appelé par la
+   boucle couplée.
+2. **La confiance** : le seuil strict `> 0,5` de `PlanLibrary.HasTrustedPeer` et de
+   `TryCreateTradeOffer` n'est franchi que brièvement autour des demandes d'aide ; la co-présence
+   plafonne à 0,5 exactement. Même sans ce point, le point 1 suffit : les mesures montrent `Trade`
+   présent et perdant.
+
+Ce qui fonctionne déjà, vérifié par les tests existants : `ExchangeNegotiationTests` produit une
+offre puis un règlement quand une décision `Trade` est fabriquée et fournie à `TryCreateTradeOffer`,
+et `PrismExchangeCommandMapperTests` traduit un règlement en commande `Echanger`. Le maillon
+manquant est la **sélection du désir `Trade`** face aux désirs de besoin, pas la négociation ni le
+règlement. Aucun changement de seuil ni de règle n'a été décidé ici (hors périmètre).
