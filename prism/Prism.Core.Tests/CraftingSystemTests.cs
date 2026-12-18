@@ -105,6 +105,53 @@ public sealed class CraftingSystemTests
     }
 
     [Fact]
+    public void TwoAgentsCraftingAtTheSameStationYieldOneWinnerAndFreeTheStationAfterDuration()
+    {
+        // REV-03 T3/T5 : deux agents visent la même station au même tick. Le premier réserve ;
+        // le second échoue avec `station_busy` sans perdre ses entrées ; à l'échéance la station
+        // est libre et le second peut fabriquer.
+        var (world, movement) = CreateWorld(width: 3);
+        var agents = new AgentRegistry();
+        var winner = IncarnateWithInputs(agents, movement, 7, 0);
+        var loser = IncarnateWithInputs(agents, movement, 8, 2);
+        var ledger = new MatterLedger();
+        ledger.SetInitialCount(10, 1);
+        ledger.SetInitialCount(11, 1);
+        var stations = new CraftingStationRegistry();
+        var rules = CreateRules();
+        var station = new BlockCoordinate(1, 0, 5);
+
+        var first = CraftingSystem.Craft(
+            world, winner, stations, rules, ledger, recipeId: 1, station, tick: 20, mastery: 100);
+        var second = CraftingSystem.Craft(
+            world, loser, stations, rules, ledger, recipeId: 1, station, tick: 20, mastery: 100);
+
+        Assert.True(first.Succeeded);
+        Assert.False(second.Succeeded);
+        Assert.Equal("station_busy", second.ErrorCode);
+        Assert.Equal(2, winner.Inventory.Count(12));
+        Assert.Equal(1, loser.Inventory.Count(10));
+        Assert.Equal(1, loser.Inventory.Count(11));
+        Assert.Equal(0, loser.Inventory.Count(12));
+        Assert.Equal(
+            1,
+            Assert.Single(ledger.EnumerateEntries(), entry => entry.ItemTypeId == 10).Destroyed);
+        Assert.Equal(
+            1,
+            Assert.Single(ledger.EnumerateEntries(), entry => entry.ItemTypeId == 11).Destroyed);
+        Assert.Equal(
+            2,
+            Assert.Single(ledger.EnumerateEntries(), entry => entry.ItemTypeId == 12).Created);
+        Assert.True(stations.IsBusy(station, 37));
+        Assert.False(stations.IsBusy(station, 38));
+
+        var retried = CraftingSystem.Craft(
+            world, loser, stations, rules, ledger, recipeId: 1, station, tick: 38, mastery: 100);
+        Assert.True(retried.Succeeded);
+        Assert.Equal(2, loser.Inventory.Count(12));
+    }
+
+    [Fact]
     public void FailedOutputCapacityPreflightDoesNotConsumeInputs()
     {
         var (world, movement) = CreateWorld();
@@ -285,11 +332,31 @@ public sealed class CraftingSystemTests
                 new ActionItemRule(12, 10, 0),
             ]);
 
-    private static (WorldGrid World, MovementGraph Movement) CreateWorld()
+    private static AgentBody IncarnateWithInputs(
+        AgentRegistry agents,
+        MovementGraph movement,
+        ulong agentId,
+        int x)
     {
-        var world = new WorldGrid(2, 1, verticalSize: 16);
-        world.SetSurfaceColumn(0, 0, new SurfaceColumn(4, 1, 0, 0));
-        world.SetSurfaceColumn(1, 0, new SurfaceColumn(4, 1, 0, 0));
+        var agent = agents.Incarnate(
+            agentId,
+            AgentPosition.AtCell(x, 0, 5),
+            new AgentBodyProfile(CarrySlots: 4),
+            movement);
+        Assert.True(agent.Inventory.TryAdd(10, 1, 10, out var remaining));
+        Assert.Equal(0, remaining);
+        Assert.True(agent.Inventory.TryAdd(11, 1, 10, out remaining));
+        Assert.Equal(0, remaining);
+        return agent;
+    }
+
+    private static (WorldGrid World, MovementGraph Movement) CreateWorld(int width = 2)
+    {
+        var world = new WorldGrid(width, 1, verticalSize: 16);
+        for (var x = 0; x < width; x++)
+        {
+            world.SetSurfaceColumn(x, 0, new SurfaceColumn(4, 1, 0, 0));
+        }
         world.SetBlockOverride(
             new BlockCoordinate(1, 0, 5),
             new BlockOverride(20, 0, IsAir: false));

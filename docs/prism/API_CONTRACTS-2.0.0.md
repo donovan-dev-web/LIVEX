@@ -119,12 +119,14 @@ Deux précisions normatives :
 
 Mises à jour aléatoires (D8, état constaté le 2026-12-10) : la capacité est **exigée et en
 place**. La phase est active seulement si le profil déclare `updates.enabled`, un **entier 0 ou
-1** ; toute autre valeur est refusée. Deux refus stables la rendent visible : `updates.required`
+1** ; toute autre valeur est refusée. Trois refus stables la rendent visible : `updates.required`
 au démarrage quand le groupe `updates` est absent, avec un message qui nomme `params.json` et la
-clé ; et `updates.materials_missing` à la compilation quand `enabled: 1` est déclaré sans les
-matériaux `grass` et `dirt`. Une capacité inactive ne doit jamais l'être en silence.
+clé ; `updates.parameter_missing` au démarrage quand la capacité est active (`enabled: 1` ou
+absent) sans `updates.randomTicksPerRegionPerTick` ; et `updates.materials_missing` à la
+compilation quand `enabled: 1` est déclaré sans les matériaux `grass` et `dirt`. Une capacité
+inactive ne doit jamais l'être en silence.
 
-Le drapeau **absent** vaut 1. Depuis REV-39 (10 décembre 2026), les huit packs déclarent
+Le drapeau **absent** (dans un groupe `updates` présent) vaut 1. Depuis REV-39 (10 décembre 2026), les huit packs déclarent
 explicitement `updates.enabled: 1` et la clé `updates.randomTicksPerRegionPerTick` : leur
 `contentHash` change, aucune trajectoire ne change.
 
@@ -135,6 +137,17 @@ la `2.0.0` : l'ordre est déterministe, il n'est pas équitable. Les protocoles 
 donc **randomiser l'ordre d'incarnation et l'attribution des identifiants**, et consigner la
 graine de ce tirage en provenance ; sans cela, un écart entre deux bras peut venir de
 l'identifiant et non du mécanisme étudié.
+
+**Distribution observée de ce biais (mesurée le 18 décembre 2026, REV-03 R2).** Protocole : test
+dédié `ArbitrationIdentifierBiasTests.IdentifierBiasDistributionOnBlockAndStationConflicts`
+(`prism/Prism.Host.Tests`), graine `20261218`, 1 000 conflits à deux agents par cible, phase
+d'arbitrage réelle et systèmes réels `BlockActionSystem.Mine` (bloc) et `CraftingSystem.Craft`
+(station) ; l'attribution des identifiants 1 et 2 aux deux positions et l'ordre d'arrivée des
+commandes sont tirés au hasard à chaque essai. Résultat : sur 1 000 conflits de bloc et 1 000
+conflits de station, l'agent d'identifiant 1 gagne **2 000 / 2 000 (100 %)** et l'agent
+d'identifiant 2 gagne **0 / 2 000 (0 %)**, ni la position ni l'ordre d'arrivée ne changeant
+l'issue. Le biais est donc total en faveur du plus petit identifiant ; la randomisation des
+identifiants en protocole reste la règle pour E1 à E7.
 
 ### 3.4 Ordre SYNE d'un tick
 
@@ -571,7 +584,7 @@ Résumé exécutable, sans décision de conception restante :
 | `Incarner` avec `speedPermille` et `carrySlots` | à corriger (C2) | REV-39 |
 | portée de communication à 50 blocs | à corriger (C3) | REV-39 |
 | `Aller` : `action_started` + une seule complétion | à corriger (D6) | REV-39 |
-| `updates.enabled` obligatoire | à faire (D8, non prioritaire ici) | REV-04 |
+| `updates.enabled` obligatoire, et trois refus stables (`updates.required`, `updates.parameter_missing`, `updates.materials_missing`) | fait (REV-04) | REV-04 |
 | ACL de groupe déclarées inertes | fait dans le texte | REV-01 |
 | recalage unique des empreintes | à faire | REV-39 |
 | arbitrage équitable | hors périmètre de la `2.0.0` | REV-03 |

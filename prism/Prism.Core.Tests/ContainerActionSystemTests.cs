@@ -110,6 +110,41 @@ public sealed class ContainerActionSystemTests
     }
 
     [Fact]
+    public void TwoAgentsDepositingIntoTheSameFullContainerYieldOneWinnerAndConserveInventory()
+    {
+        // REV-03 T4/T5 : deux agents visent la même place d'un conteneur au même tick.
+        // Le premier dépose ; le second échoue avec `capacity_reached` et garde son objet.
+        var (movement, agents) = CreateAgents(3);
+        var winner = Incarnate(agents, movement, 7, 0);
+        var loser = Incarnate(agents, movement, 8, 2);
+        var container = new ContainerInventory(
+            capacitySlots: 1,
+            decayPermillePerTick: 800,
+            new BlockCoordinate(1, 0, 5),
+            AccessPrincipal.ForAgent(winner.AgentId));
+        Assert.True(container.SetAccessList(
+            AccessPrincipal.ForAgent(winner.AgentId),
+            [new ContainerAccessRule(AccessPrincipal.ForAgent(loser.AgentId), ContainerAccessRights.Put)])
+            .Succeeded);
+        Assert.True(winner.Inventory.TryAdd(10, 1, 1, out var remaining));
+        Assert.Equal(0, remaining);
+        Assert.True(loser.Inventory.TryAdd(11, 1, 1, out remaining));
+        Assert.Equal(0, remaining);
+        var rules = CreateRules();
+
+        var first = ContainerActionSystem.Deposit(winner, container, rules, 10, 1);
+        var second = ContainerActionSystem.Deposit(loser, container, rules, 11, 1);
+
+        Assert.True(first.Succeeded);
+        Assert.False(second.Succeeded);
+        Assert.Equal("capacity_reached", second.ErrorCode);
+        Assert.Equal(0, winner.Inventory.Count(10));
+        Assert.Equal(1, loser.Inventory.Count(11));
+        Assert.Equal((ushort)10, container.Snapshot().Single().ItemTypeId);
+        Assert.Equal(1, container.Snapshot().Single().Quantity);
+    }
+
+    [Fact]
     public void DepositAndTakePreserveToolDurability()
     {
         var (movement, agents) = CreateAgents(2);

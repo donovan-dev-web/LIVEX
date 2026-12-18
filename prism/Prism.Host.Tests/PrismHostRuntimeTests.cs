@@ -926,6 +926,105 @@ public sealed class PrismHostRuntimeTests
     }
 
     [Fact]
+    public void PrepareRefusesEnabledUpdatesWithoutRandomTicksPerRegionPerTick()
+    {
+        // REV-04 T5 : une capacité active sans son paramètre est refusée avec un code stable,
+        // en nommant la clé, au lieu de retomber en silence sur zéro tick.
+        foreach (var removeEnabled in new[] { false, true })
+        {
+            var directory = CopyMinimalContent(parameters =>
+            {
+                var updates = parameters["updates"]!.AsObject();
+                updates.Remove("randomTicksPerRegionPerTick");
+                if (removeEnabled)
+                {
+                    updates.Remove("enabled");
+                }
+            });
+            try
+            {
+                var compilation = new ContentPackCompiler().CompileDirectory(directory);
+                Assert.True(compilation.Succeeded, string.Join(Environment.NewLine, compilation.Errors));
+                var runtime = new PrismHostRuntime();
+
+                var exception = Assert.Throws<HostLifecycleException>(() =>
+                    runtime.Prepare(new PrepareWorldRequest(123, compilation.Pack!.ContentHash, directory)));
+
+                Assert.Equal("updates.parameter_missing", exception.ErrorCode);
+                Assert.Contains(
+                    "updates.randomTicksPerRegionPerTick",
+                    exception.Message,
+                    StringComparison.Ordinal);
+            }
+            finally
+            {
+                Directory.Delete(directory, recursive: true);
+            }
+        }
+    }
+
+    [Fact]
+    public void AbsentUpdatesEnabledFlagIsAcceptedAndReadAsActive()
+    {
+        // REV-04 : les documents normatifs priment — un drapeau `enabled` absent dans un groupe
+        // `updates` présent vaut 1. Le niveau actif est prouvé par
+        // `PrepareRefusesEnabledUpdatesWithoutRandomTicksPerRegionPerTick` (drapeau absent +
+        // paramètre absent = refus `updates.parameter_missing`) ; ici, le drapeau absent avec ses
+        // paramètres démarre sans refus et la phase est branchée.
+        var directory = CopyMinimalContent(parameters =>
+            parameters["updates"]!.AsObject().Remove("enabled"));
+        try
+        {
+            var compilation = new ContentPackCompiler().CompileDirectory(directory);
+            Assert.True(compilation.Succeeded, string.Join(Environment.NewLine, compilation.Errors));
+            var runtime = new PrismHostRuntime();
+            runtime.Prepare(new PrepareWorldRequest(123, compilation.Pack!.ContentHash, directory));
+            runtime.Start(new StartWorldRequest());
+
+            runtime.Step(new TickRequest(ProtocolVersion.Current.ToString(), 0, []));
+
+            Assert.NotNull(runtime.WorldSnapshot);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void DisabledUpdatesNeedsNoRandomTicksParameterAndCutsThePhase()
+    {
+        // REV-04 : `enabled: 0` coupe la phase ; le paramètre de ticks par région n'est alors
+        // plus requis (contraste avec le drapeau absent ou à 1, refusé par T5).
+        var directory = CopyMinimalContent(parameters =>
+        {
+            var updates = parameters["updates"]!.AsObject();
+            updates["enabled"] = 0;
+            updates.Remove("randomTicksPerRegionPerTick");
+        });
+        try
+        {
+            var compilation = new ContentPackCompiler().CompileDirectory(directory);
+            Assert.True(compilation.Succeeded, string.Join(Environment.NewLine, compilation.Errors));
+            var runtime = new PrismHostRuntime();
+            runtime.Prepare(new PrepareWorldRequest(123, compilation.Pack!.ContentHash, directory));
+            runtime.Start(new StartWorldRequest());
+            var before = runtime.WorldSnapshot!.Overrides;
+
+            for (var tick = 0; tick < 20; tick++)
+            {
+                runtime.Step(new TickRequest(ProtocolVersion.Current.ToString(), tick, []));
+            }
+
+            Assert.Equal(before, runtime.WorldSnapshot!.Overrides);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void AProfileWithUpdatesDisabledStartsAndAppliesNoRandomUpdate()
     {
         // REV-04 V1 : `enabled: 0` démarre et la phase ne touche à rien. Le cas actif est couvert
@@ -939,18 +1038,14 @@ public sealed class PrismHostRuntimeTests
             var runtime = new PrismHostRuntime();
             runtime.Prepare(new PrepareWorldRequest(123, compilation.Pack!.ContentHash, directory));
             runtime.Start(new StartWorldRequest());
-            ushort[] before = runtime.WorldSnapshot!.SurfaceColumns
-                .Select(static column => column.MaterialId)
-                .ToArray();
+            var before = runtime.WorldSnapshot!.Overrides;
 
-            for (var tick = 0; tick < 5; tick++)
+            for (var tick = 0; tick < 20; tick++)
             {
                 runtime.Step(new TickRequest(ProtocolVersion.Current.ToString(), tick, []));
             }
 
-            ushort[] after = runtime.WorldSnapshot!.SurfaceColumns
-                .Select(static column => column.MaterialId)
-                .ToArray();
+            var after = runtime.WorldSnapshot!.Overrides;
             Assert.Equal(before, after);
         }
         finally

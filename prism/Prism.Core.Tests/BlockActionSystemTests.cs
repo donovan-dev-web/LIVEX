@@ -110,6 +110,56 @@ public sealed class BlockActionSystemTests
     }
 
     [Fact]
+    public void TwoAgentsMiningTheSameBlockYieldOneWinnerAndConserveResources()
+    {
+        // REV-03 T2/T5 : deux agents visent le même bloc au même tick, dans l'ordre canonique.
+        // Le premier (plus petit identifiant) mine ; le second échoue avec `block_already_mined`
+        // et son inventaire comme le ledger restent inchangés pour lui.
+        var (world, movement, registry) = CreateWorld(width: 3);
+        var winner = Incarnate(registry, movement, 7, 0);
+        var loser = Incarnate(registry, movement, 8, 2);
+        var rules = CreateRules(quantity: 3);
+        var ledger = new MatterLedger();
+        var groundItems = new GroundItemStore();
+        var target = new BlockCoordinate(1, 0, 4);
+
+        var first = BlockActionSystem.Mine(
+            world,
+            winner,
+            groundItems,
+            rules,
+            ledger,
+            runSeed: 42,
+            tick: 12,
+            target,
+            targetPerceived: true);
+        var second = BlockActionSystem.Mine(
+            world,
+            loser,
+            groundItems,
+            rules,
+            ledger,
+            runSeed: 42,
+            tick: 12,
+            target,
+            targetPerceived: true);
+
+        Assert.True(first.Succeeded);
+        Assert.False(second.Succeeded);
+        Assert.Equal("block_already_mined", second.ErrorCode);
+        Assert.Equal(3, winner.Inventory.Count(10));
+        Assert.Equal(0, loser.Inventory.Count(10));
+        Assert.Empty(loser.Inventory.Snapshot());
+        Assert.Empty(groundItems.Snapshot());
+        var entry = Assert.Single(ledger.EnumerateEntries());
+        Assert.Equal((ushort)10, entry.ItemTypeId);
+        Assert.Equal(3, entry.Created);
+        Assert.Equal(0, entry.Destroyed);
+        Assert.True(world.TryGetBlockOverride(target, out var mined));
+        Assert.True(mined.IsAir);
+    }
+
+    [Fact]
     public void MiningRejectsOutOfWorldTargetWithoutThrowing()
     {
         var (world, movement, registry) = CreateWorld();
@@ -205,11 +255,14 @@ public sealed class BlockActionSystemTests
             new AgentBodyProfile(CarrySlots: carrySlots),
             movement);
 
-    private static (WorldGrid World, MovementGraph Movement, AgentRegistry Registry) CreateWorld()
+    private static (WorldGrid World, MovementGraph Movement, AgentRegistry Registry) CreateWorld(
+        int width = 2)
     {
-        var world = new WorldGrid(2, 1, verticalSize: 16);
-        world.SetSurfaceColumn(0, 0, new SurfaceColumn(4, 1, 0, 0));
-        world.SetSurfaceColumn(1, 0, new SurfaceColumn(4, 1, 0, 0));
+        var world = new WorldGrid(width, 1, verticalSize: 16);
+        for (var x = 0; x < width; x++)
+        {
+            world.SetSurfaceColumn(x, 0, new SurfaceColumn(4, 1, 0, 0));
+        }
         var movement = new MovementGraph(
             world,
             new MovementRules(new HashSet<ushort> { 1 }, new HashSet<ushort>()));

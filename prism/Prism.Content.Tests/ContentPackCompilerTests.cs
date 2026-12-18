@@ -566,6 +566,64 @@ public sealed class ContentPackCompilerTests
         }
     }
 
+    [Theory]
+    [InlineData("""{"updates":{"enabled":2}}""", "params.value.out_of_range")]
+    [InlineData("""{"updates":{"enabled":true}}""", "params.value.integer.required")]
+    [InlineData("""{"updates":{"enabled":"1"}}""", "params.value.integer.required")]
+    public void RefusesUpdatesEnabledOutsideTheIntegerZeroOneRange(string json, string expectedCode)
+    {
+        // REV-04 T7 : le drapeau est un entier 0/1 strict ; toute autre valeur est refusée.
+        var valid = CreateValidPack();
+        using var document = JsonDocument.Parse(json);
+        var result = _compiler.Compile(valid with { Parameters = document.RootElement.Clone() });
+
+        var error = Assert.Single(result.Errors, item => item.Path == "params.json:updates.enabled");
+        Assert.Equal(expectedCode, error.Code);
+    }
+
+    [Fact]
+    public void PackWithoutUpdatesGroupCompilesAndLeavesTheRefusalToTheHost()
+    {
+        // REV-04 T7 : un pack sans groupe `updates` compile ; c'est le `Prepare` du host qui
+        // le refuse avec `updates.required` (`PrismHostRuntimeTests`).
+        var valid = CreateValidPack();
+        using var document = JsonDocument.Parse("""{"world":{"size":[256,256,64],"regionSize":[16,16]}}""");
+        var result = _compiler.Compile(valid with { Parameters = document.RootElement.Clone() });
+
+        Assert.True(result.Succeeded, string.Join(Environment.NewLine, result.Errors));
+        Assert.DoesNotContain(result.Errors, item => item.Code.StartsWith("updates.", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void EnabledUpdatesWithoutGrassAndDirtMaterialsIsRefusedAtCompilation()
+    {
+        // REV-04 T6 : `enabled: 1` sans les matériaux `grass` et `dirt` est refusé.
+        var valid = CreateValidPack();
+        using var enabled = JsonDocument.Parse("""{"updates":{"enabled":1,"randomTicksPerRegionPerTick":3}}""");
+        var refused = _compiler.Compile(valid with { Parameters = enabled.RootElement.Clone() });
+
+        var error = Assert.Single(refused.Errors, item => item.Code == "updates.materials_missing");
+        Assert.Equal("params.json:updates.enabled", error.Path);
+
+        using var disabled = JsonDocument.Parse("""{"updates":{"enabled":0}}""");
+        var disabledResult = _compiler.Compile(valid with { Parameters = disabled.RootElement.Clone() });
+        Assert.True(disabledResult.Succeeded, string.Join(Environment.NewLine, disabledResult.Errors));
+
+        var withMaterials = valid with
+        {
+            Materials =
+            [
+                .. valid.Materials,
+                new MaterialDefinition("grass", true, 1, 0, [], [], true),
+                new MaterialDefinition("dirt", true, 1, 0, [], [], true),
+            ],
+        };
+        using var enabledWithMaterials = JsonDocument.Parse(
+            """{"updates":{"enabled":1,"randomTicksPerRegionPerTick":3}}""");
+        var accepted = _compiler.Compile(withMaterials with { Parameters = enabledWithMaterials.RootElement.Clone() });
+        Assert.True(accepted.Succeeded, string.Join(Environment.NewLine, accepted.Errors));
+    }
+
     private static ContentPackDefinition CreateValidPack() =>
         new(
             new PackManifest("test_pack", "1.0.0", ContentPackCompiler.SupportedSchemaVersion),

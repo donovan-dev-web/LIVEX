@@ -712,6 +712,7 @@ public sealed class ContentPackCompiler
         }
 
         if (!updates.TryGetProperty("enabled", out var enabledElement) ||
+            enabledElement.ValueKind != JsonValueKind.Number ||
             !enabledElement.TryGetInt32(out var enabled) ||
             enabled != 1)
         {

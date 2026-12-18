@@ -1637,9 +1637,11 @@ public sealed class PrismHostRuntime : IWorldHost
 
     /// <summary>
     /// Reads the random-updates capability. <c>updates.enabled</c> (integer 0 or 1) gates the phase
-    /// when the pack declares it (REV-04 V1) ; a pack that does not declare it keeps its previous
-    /// behaviour, so no existing content pack changes its world. The compiler refuses a flag that is
-    /// not 0 or 1, and a host refuses one it cannot read.
+    /// when the pack declares it (REV-04 V1) ; an absent flag inside a present <c>updates</c> group
+    /// is 1, as the normative documents state. The compiler refuses a flag that is not 0 or 1, and a
+    /// host refuses one it cannot read. An active capability without
+    /// <c>updates.randomTicksPerRegionPerTick</c> is refused with <c>updates.parameter_missing</c>
+    /// (REV-04 V2, T5) instead of silently running with zero ticks.
     /// </summary>
     private static (bool Enabled, int TicksPerRegion) ReadUpdatesSettings(JsonElement? parameters)
     {
@@ -1653,7 +1655,9 @@ public sealed class PrismHostRuntime : IWorldHost
         var enabled = true;
         if (updates.TryGetProperty("enabled", out var flag))
         {
-            if (!flag.TryGetInt32(out var flagValue) || flagValue is not (0 or 1))
+            if (flag.ValueKind != JsonValueKind.Number ||
+                !flag.TryGetInt32(out var flagValue) ||
+                flagValue is not (0 or 1))
             {
                 throw new InvalidOperationException(
                     "Compiled parameter 'updates.enabled' must be the integer 0 or 1.");
@@ -1664,10 +1668,19 @@ public sealed class PrismHostRuntime : IWorldHost
 
         if (!updates.TryGetProperty("randomTicksPerRegionPerTick", out var value))
         {
-            return (enabled, 0);
+            if (enabled)
+            {
+                throw new HostLifecycleException(
+                    "updates.parameter_missing",
+                    "params.json: 'updates.enabled' is 1 but 'updates.randomTicksPerRegionPerTick' is missing.");
+            }
+
+            return (false, 0);
         }
 
-        if (!value.TryGetInt32(out var ticks) || ticks < 0)
+        if (value.ValueKind != JsonValueKind.Number ||
+            !value.TryGetInt32(out var ticks) ||
+            ticks < 0)
         {
             throw new InvalidOperationException(
                 "Compiled parameter 'updates.randomTicksPerRegionPerTick' must be a non-negative integer.");
