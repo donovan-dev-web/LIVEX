@@ -729,7 +729,7 @@ public sealed partial class CognitionPipeline
 
             Feasibility verdict = Verdict(goal);
             AgriProbe.EmitFeasibility(currentTick, entityId, goal.Kind, verdict.DelayTicks, verdict.HorizonTicks);
-            scores.Add(UtilityEvaluator.Evaluate(
+            UtilityScore score = UtilityEvaluator.Evaluate(
                 goal.Kind,
                 mind.Needs,
                 factors,
@@ -739,7 +739,12 @@ public sealed partial class CognitionPipeline
                 currentIntention,
                 benefitOverride: Override(goal.Kind),
                 knowledgeConfidence: Epistemic(goal.Kind),
-                feasibility: verdict));
+                feasibility: verdict);
+            scores.Add(score);
+            ScoreProbe.Emit(
+                currentTick, entityId, goal, verdict, score, currentIntention, currentIntention,
+                Override(goal.Kind) ?? UtilityEvaluator.BenefitOf(goal.Kind, mind.Needs, actions),
+                Epistemic(goal.Kind), mind.Needs, actions, self);
         }
 
         // Engagements (D5) : chaque engagement actif ajoute un candidat d'aide
