@@ -1,0 +1,34 @@
+<!-- SPDX-FileCopyrightText: 2026 Donovan Chartrain -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+
+<!-- Jetons du thème sombre or/graphite (USER_INTERFACE.md §8). -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="LivexBgPageColor">#07090d</Color>
+    <Color x:Key="LivexBgPeakColor">#141821</Color>
+    <Color x:Key="LivexPanelColor">#0d1016</Color>
+    <Color x:Key="LivexPanelBottomColor">#0a0d12</Color>
+    <Color x:Key="LivexBorderColor">#262b34</Color>
+    <Color x:Key="LivexBorderInnerColor">#1a1e26</Color>
+    <Color x:Key="LivexGoldColor">#e0a25a</Color>
+    <Color x:Key="LivexGoldDeepColor">#c98a3f</Color>
+    <Color x:Key="LivexTextColor">#e8e6e1</Color>
+    <Color x:Key="LivexMutedColor">#9aa0aa</Color>
+    <Color x:Key="LivexGreenColor">#2ecc71</Color>
+    <Color x:Key="LivexBlueColor">#2d9bf0</Color>
+    <Color x:Key="LivexOrangeColor">#f0902d</Color>
+    <Color x:Key="LivexRedColor">#e05d5d</Color>
+
+    <SolidColorBrush x:Key="LivexBgPageBrush" Color="{StaticResource LivexBgPageColor}"/>
+    <SolidColorBrush x:Key="LivexBgPeakBrush" Color="{StaticResource LivexBgPeakColor}"/>
+    <SolidColorBrush x:Key="LivexPanelBrush" Color="{StaticResource LivexPanelColor}"/>
+    <SolidColorBrush x:Key="LivexPanelBottomBrush" Color="{StaticResource LivexPanelBottomColor}"/>
+    <SolidColorBrush x:Key="LivexBorderBrush" Color="{StaticResource LivexBorderColor}"/>
+    <SolidColorBrush x:Key="LivexBorderInnerBrush" Color="{StaticResource LivexBorderInnerColor}"/>
+    <SolidColorBrush x:Key="LivexGoldBrush" Color="{StaticResource LivexGoldColor}"/>
+    <SolidColorBrush x:Key="LivexGoldDeepBrush" Color="{StaticResource LivexGoldDeepColor}"/>
+    <SolidColorBrush x:Key="LivexTextBrush" Color="{StaticResource LivexTextColor}"/>
+    <SolidColorBrush x:Key="LivexMutedBrush" Color="{StaticResource LivexMutedColor}"/>
+    <SolidColorBrush x:Key="LivexOrangeBrush" Color="{StaticResource LivexOrangeColor}"/>
+    <SolidColorBrush x:Key="LivexRedBrush" Color="{StaticResource LivexRedColor}"/>
+</ResourceDictionary>

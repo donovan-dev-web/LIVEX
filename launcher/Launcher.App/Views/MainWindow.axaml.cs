@@ -9,6 +9,8 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform.Storage;
 using Avalonia.VisualTree;
+using Launcher.Application.RunLibrary;
+using Launcher.Infrastructure;
 using Launcher.Presentation.ViewModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -19,10 +21,35 @@ namespace Launcher.App.Views;
 /// <summary>Fenêtre principale du Launcher (grille 1536 × 1024, trois colonnes).</summary>
 public sealed partial class MainWindow : Window
 {
+    private RunPlanWindow? _runPlanWindow;
+
     /// <summary>Initialise la fenêtre. Toute la logique de vue vit dans le ViewModel.</summary>
     public MainWindow()
     {
         InitializeComponent();
+    }
+
+    /// <summary>Ouvre la fenêtre « Plan de run » (lot 5) sur un plan neuf, sans toucher aux runs.</summary>
+    private void OnOpenRunPlanClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (_runPlanWindow is { IsVisible: true })
+        {
+            _runPlanWindow.Activate();
+            return;
+        }
+
+        var store = new RunPlanDraftStore(WorkspaceLayout.WorkspaceRoot());
+        var viewModel = new RunPlanWindowViewModel(store);
+        var window = new RunPlanWindow(viewModel);
+        window.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_runPlanWindow, window))
+            {
+                _runPlanWindow = null;
+            }
+        };
+        _runPlanWindow = window;
+        window.Show(this);
     }
 
     private void OnTitleBarPointerPressed(object? sender, PointerPressedEventArgs e)

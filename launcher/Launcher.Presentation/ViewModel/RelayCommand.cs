@@ -9,6 +9,39 @@ using System.Windows.Input;
 
 namespace Launcher.Presentation.ViewModel;
 
+/// <summary>Commande relais sans paramètre.</summary>
+public sealed class RelayCommand : ICommand
+{
+    private readonly Action _execute;
+    private readonly Func<bool>? _canExecute;
+
+    /// <summary>Initialise la commande avec son action et sa condition facultative.</summary>
+    public RelayCommand(Action execute, Func<bool>? canExecute = null)
+    {
+        _execute = execute;
+        _canExecute = canExecute;
+    }
+
+    /// <inheritdoc />
+    public event EventHandler? CanExecuteChanged
+    {
+        add { CommandManager.RequerySuggested += value; }
+        remove { CommandManager.RequerySuggested -= value; }
+    }
+
+    /// <inheritdoc />
+    public bool CanExecute(object? parameter) => _canExecute?.Invoke() ?? true;
+
+    /// <inheritdoc />
+    public void Execute(object? parameter)
+    {
+        if (CanExecute(parameter))
+        {
+            _execute();
+        }
+    }
+}
+
 /// <summary>Commande relais typée, suffisante pour la navigation et les actions de carte.</summary>
 public sealed class RelayCommand<T> : ICommand
 {

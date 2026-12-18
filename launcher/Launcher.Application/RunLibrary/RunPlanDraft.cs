@@ -309,7 +309,7 @@ public sealed class RunPlanDraft
         _lockedCauses["world.packId"] = $"champ verrouillé « pack » — pack d'origine {origin.PackId} {origin.PackVersion}.";
         _lockedCauses["world.packVersion"] = $"champ verrouillé « pack » — pack d'origine {origin.PackId} {origin.PackVersion}.";
         _lockedCauses["world.contentHash"] = $"champ verrouillé « pack » — empreinte d'origine {origin.ContentHash ?? "inconnue"}.";
-        _lockedCauses["resume.originCheckpointId"] = $"checkpoint d'origine de la reprise : {checkpointId}.";
+        _lockedCauses["resume.originCheckpointId"] = $"champ verrouillé « reprise » — checkpoint d'origine de la reprise : {checkpointId}.";
         Refresh();
         return [];
     }
