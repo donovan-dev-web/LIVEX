@@ -5,5 +5,8 @@
   },
   "groups": {
     "enabled": true
+  },
+  "world": {
+    "shuffleSpawnAssignment": true
   }
 }
