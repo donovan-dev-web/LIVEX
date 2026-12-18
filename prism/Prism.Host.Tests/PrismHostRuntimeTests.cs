@@ -807,8 +807,10 @@ public sealed class PrismHostRuntimeTests
             runtime.Prepare(new PrepareWorldRequest(123, compilation.Pack!.ContentHash, directory));
 
             var initialItems = runtime.WorldSnapshot!.GroundItems!;
-            Assert.Equal(8, initialItems.Length);
-            Assert.Equal(8, initialItems.Select(item => item.Position).Distinct().Count());
+            // 18 décembre 2026 (REV-142) : 8 piles déclarées + 1 pile de garantie posée dans
+            // la composante de marche qui n'avait aucune nourriture (loi du 13 décembre).
+            Assert.Equal(9, initialItems.Length);
+            Assert.Equal(9, initialItems.Select(item => item.Position).Distinct().Count());
             Assert.All(initialItems, item =>
             {
                 Assert.Equal(compilation.Pack.Registries.Items.GetId("flatbread"), item.Stack.ItemTypeId);

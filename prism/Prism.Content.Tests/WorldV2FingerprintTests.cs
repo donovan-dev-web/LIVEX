@@ -22,9 +22,15 @@ public sealed class WorldV2FingerprintTests
     // dans les zones habitables ; 611, 585 et 676 cellules d'eau pour les trois graines. Le
     // pack change donc l'empreinte par construction. Anciennes valeurs (REV-77) :
     // 13 022 077 028 325 251 179 / 16 024 789 307 129 025 158 / 49 827 160 773 889 158.
-    private const ulong Seed12345Hash = 9_821_255_460_518_593_637UL;
-    private const ulong Seed424242Hash = 12_513_332_674_605_027_051UL;
-    private const ulong Seed999Hash = 6_452_583_147_341_294_330UL;
+    // 18 décembre 2026 (REV-142, loi du 13 décembre) : chaque composante de marche praticable
+    // reçoit au moins un accès à l'eau et une nourriture atteignables. La couronne de bordure
+    // (rocheuse, isolée, 6 000 cases, sans mare) gagne une mare d'une colonne et les petites
+    // composantes sans nourriture une pile d'un objet comestible ; le `contentHash` du pack
+    // ne change pas. Mesuré deux fois, Release Windows x64. Anciennes valeurs (REV-79) :
+    // 9 821 255 460 518 593 637 / 12 513 332 674 605 027 051 / 6 452 583 147 341 294 330.
+    private const ulong Seed12345Hash = 1_609_441_484_941_450_332UL;
+    private const ulong Seed424242Hash = 16_542_610_147_175_108_735UL;
+    private const ulong Seed999Hash = 14_775_798_478_994_139_528UL;
 
     [Fact]
     public void MinimalPackGeneratesWorldGenVersion2()

@@ -8,6 +8,17 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
+### Fixed — **une eau et une nourriture dans chaque composante de marche (REV-142, 18 décembre 2026)**
+
+- **Loi du 13 décembre tenue à la génération.** `ComponentResourceGuarantee` (appelée par
+  `WorldGenerator.Generate` après les piles initiales) étiquette les composantes de marche avec la
+  règle de pas du monde, pose une mare d'une colonne (hors point d'articulation, avec case
+  d'approche à portée de boisson) dans toute composante sans eau buvable, et une pile d'un objet
+  comestible dans toute composante sans nourriture. La couronne de bordure (6 000 cases) et les
+  petites composantes, peuplables par un client mais hors mares et hors sites d'apparition, ne
+  violent plus la loi. Aucun paramètre de pack ni `contentHash` modifié ; trois empreintes de
+  monde recalées. Détail : [`WORLD_GENERATION.md`](WORLD_GENERATION.md) §3.3.
+
 ### Added — **la berge est un contact (REV-89, 13 décembre 2026)**
 
 - **Loi du monde, pas consigne d'agent.** Quand la cible d'une marche n'est pas atteignable — une

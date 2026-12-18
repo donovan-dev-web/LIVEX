@@ -2,7 +2,7 @@
 
 **Composant** : PRISM
 **Statut** : [STABLE — GÉNÉRATION V2 LIVRÉE ; APPARITION, JOUABILITÉ ET MONDES DORÉS OUVERTS]
-**Dernière mise à jour** : 8 novembre 2026
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : [`DATA_MODEL.md`](DATA_MODEL.md), [`DETERMINISM.md`](DETERMINISM.md), [`adr/ADR-007-determinisme-entier-flux-hasard.md`](adr/ADR-007-determinisme-entier-flux-hasard.md), [`adr/ADR-011-modele-25d.md`](adr/ADR-011-modele-25d.md)
 **Source Monographie** : —
 
@@ -109,6 +109,40 @@ la preuve d'acceptation est `Prism.Content.Tests/ShorelineAgricultureAcceptanceT
 récolte du blé sur la côte générée. Toute modification de cette règle incrémente `worldGenVersion`
 et recale les empreintes de mondes dorés dans la même passe.
 
+### 3.3 Loi du 13 décembre — une eau et une nourriture par composante (REV-142, 18 décembre 2026)
+
+**Ce qui manquait.** Les mares (REV-79) ne sont posées que sur un disque sec en plaine ou forêt,
+aux centres d'une grille de 32 cellules ; le sélecteur de sites d'apparition (couche 7) n'exige
+l'eau, le bois, la pierre, le charbon, le fer et la terre labourable que pour ses propres sites,
+tous en plaine. Or un client peut incarner un agent sur **n'importe quelle colonne praticable** de
+l'instantané : SYNE répartit ses agents à pas régulier sur toutes les colonnes de surface dont
+les deux blocs au-dessus sont libres. La **couronne de bordure** — 6 cellules de large, rocheuse,
+haute, isolée du reste par la falaise — et les petites composantes n'étaient donc couvertes par
+aucune des deux garanties. Mesuré sur la graine 23 : les huit packs livrés avaient la composante
+0 (6 000 cases, z 57) sans aucun site d'eau, et cinq packs une composante de 39 cases sans
+nourriture.
+
+**L'étape ajoutée (`ComponentResourceGuarantee`, dans `WorldGenerator.Generate`, après les
+ressources initiales).** Déterministe, sans tirage ni nouveau paramètre de pack :
+
+1. les composantes de marche sont étiquetées par `ComponentLabels` avec la règle de pas du monde
+   (montée 1, descente 3, matériaux solides et eau du pack) ;
+2. une composante sans **site d'eau** (bloc d'eau en surcharge avec une case d'approche praticable
+   à ±1 niveau, même règle que les sources buvables) reçoit une mare d'**une colonne** : surface
+   creusée de deux blocs, eau en surcharge aux deux blocs remontés, zone `Shore`. La colonne est
+   choisie en ordre canonique parmi les cases de la composante : libre de surcharge à partir de
+   `surfaceZ − 1`, hors site d'apparition et hors pile, avec une case voisine de la composante à
+   portée de soif, et **jamais un point d'articulation** (retirer la case ne coupe pas la
+   composante) ;
+3. une composante sans **pile de nourriture** reçoit une pile d'un objet comestible (tag `edible`) :
+   le premier champ `initialResources` comestible par identifiant, sinon le premier objet
+   comestible du pack (4 unités au plus).
+
+Le `contentHash` d'aucun pack ne change (aucune clé de `params.json` touchée) ; les empreintes de
+monde changent par construction (mare et pile supplémentaires) et sont recalées dans la même
+passe — voir [`TESTING.md`](TESTING.md) §3.3 et [`DETERMINISM.md`](DETERMINISM.md). Le test
+`Prism.Content.Tests/WorldComponentResourceLawTests` vérifie la loi sur les huit packs, graine 23.
+
 ## 4. Contrôles de jouabilité
 
 Après génération, un contrôle déterministe vérifie :
@@ -139,6 +173,7 @@ Les valeurs de bruit (fréquences, seuils) se fixent par itération visuelle dan
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 18 décembre 2026 | **Loi du 13 décembre (REV-142)** : étape `ComponentResourceGuarantee` après les piles initiales — chaque composante de marche praticable reçoit au moins un accès à l'eau et une nourriture atteignables. Huit packs, graine 23 : composante de bordure 0 (6 000 cases) sans eau → 1 mare ; composantes sans nourriture → 1 pile. `contentHash` inchangé, trois empreintes de monde recalées. | Défaut de génération constaté en REV-141 (mesa sans eau) : les mares et les sites d'apparition ne couvraient pas la couronne de bordure ni les petites composantes où un client peut incarner un agent |
 | 5 décembre 2026 | Ajout des ressources initiales configurables, déterministes, persistées et prises en compte par l'audit de conservation | Préparation technique des mondes E1/E2; aucune campagne exécutée |
 | 3 novembre 2026 | Planchers globaux de ressources documentés comme vérifiés avant la recherche (`world.resources.below_floor`) | Audit de cohérence avec le code |
 | 2 novembre 2026 | Bruit entier, relief, zones/strates, filons, nappes statiques et placement d'arbres implémentés ; apparition, jouabilité, mondes dorés et viewer restent à faire | PRISM-030/035 |

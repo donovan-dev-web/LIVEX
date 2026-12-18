@@ -47,6 +47,7 @@ public static class WorldGenerationConfigCompiler
         var spawnResources = TryCreateSpawnResources(pack, waterMaterialId);
         var spawnConfig = spawnResources is null ? null : new SpawnSiteConfig();
         var initialResources = ReadInitialResources(pack, width, height);
+        var componentResources = ReadComponentResources(pack, initialResources);
         var stoneOutcrops = ReadStoneOutcrops(pack.Parameters);
         var ponds = ReadPonds(pack.Parameters);
         return new WorldGenerationConfig(
@@ -72,7 +73,54 @@ public static class WorldGenerationConfigCompiler
             ContentHash: pack.ContentHash,
             InitialResources: initialResources,
             StoneOutcrops: stoneOutcrops,
-            Ponds: ponds);
+            Ponds: ponds,
+            ComponentResources: componentResources);
+    }
+
+    /// <summary>
+    /// Nourriture de la loi du 13 décembre (REV-142) : premier champ `initialResources` dont
+    /// l'objet est comestible (tag `edible`), par identifiant croissant ; à défaut, le premier
+    /// objet comestible du pack, pose de 4 unités au plus. Déterministe, sans nouveau paramètre.
+    /// </summary>
+    private static ComponentResourceGuaranteeConfig? ReadComponentResources(
+        CompiledContentPack pack,
+        IReadOnlyList<InitialGroundResourceDefinition> initialResources)
+    {
+        var edibleIds = pack.Items
+            .Where(static item => item.Tags.Contains("edible", StringComparer.Ordinal))
+            .Select(static item => item.Id)
+            .ToHashSet(StringComparer.Ordinal);
+        if (edibleIds.Count == 0)
+        {
+            return null;
+        }
+
+        foreach (var resource in initialResources.OrderBy(static resource => resource.Id, StringComparer.Ordinal))
+        {
+            if (pack.Registries.Items.TryGetKey(resource.ItemTypeId, out var itemKey) &&
+                itemKey is not null &&
+                edibleIds.Contains(itemKey))
+            {
+                return new ComponentResourceGuaranteeConfig(
+                    resource.ItemTypeId,
+                    resource.MaxStackSize,
+                    resource.Quantity,
+                    resource.ShelfLifeTicks);
+            }
+        }
+
+        var fallback = pack.Items.FirstOrDefault(item => edibleIds.Contains(item.Id));
+        if (fallback is null ||
+            !pack.Registries.Items.TryGetId(fallback.Id, out var fallbackId))
+        {
+            return null;
+        }
+
+        return new ComponentResourceGuaranteeConfig(
+            fallbackId,
+            fallback.MaxStack,
+            Math.Min(fallback.MaxStack, 4),
+            fallback.ShelfLifeTicks);
     }
 
     /// <summary>

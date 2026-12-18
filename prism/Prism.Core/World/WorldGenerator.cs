@@ -20,7 +20,8 @@ public sealed record WorldGenerationConfig(
     string ContentHash = "",
     IReadOnlyList<InitialGroundResourceDefinition>? InitialResources = null,
     StoneOutcropConfig? StoneOutcrops = null,
-    PondConfig? Ponds = null);
+    PondConfig? Ponds = null,
+    ComponentResourceGuaranteeConfig? ComponentResources = null);
 
 public sealed record InitialGroundResourceDefinition(
     string Id,
@@ -143,7 +144,23 @@ public static class WorldGenerator
                 surface.Grid,
                 seed,
                 config.InitialResources ?? [],
-                spawnSites);
+                spawnSites).ToList();
+
+            // REV-142 (loi du 13 décembre) : chaque composante de marche praticable reçoit
+            // au moins un accès à l'eau et une nourriture atteignables. La couronne de
+            // bordure et les petites composantes échappaient aux mares et aux sites
+            // d'apparition.
+            if (config.ComponentResources is not null && config.SpawnResources is not null)
+            {
+                var guarantee = ComponentResourceGuarantee.Apply(
+                    surface.Grid,
+                    surface.Zones,
+                    config.SpawnResources,
+                    config.ComponentResources,
+                    spawnSites,
+                    initialGroundItems);
+                pondBlocksPlaced += guarantee.PondBlocksPlaced;
+            }
             var metadataHash = WorldGridHasher.ComputeWorldHash(
                 surface.Grid,
                 config.WorldGenVersion,
@@ -165,7 +182,7 @@ public static class WorldGenerator
                 spawnSites,
                 config.ContentHash,
                 metadataHash,
-                initialGroundItems,
+                initialGroundItems.ToArray(),
                 stoneBlocksPlaced,
                 pondBlocksPlaced);
         }
