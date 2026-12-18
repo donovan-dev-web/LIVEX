@@ -28,9 +28,16 @@ public sealed class WorldV2FingerprintTests
     // composantes sans nourriture une pile d'un objet comestible ; le `contentHash` du pack
     // ne change pas. Mesuré deux fois, Release Windows x64. Anciennes valeurs (REV-79) :
     // 9 821 255 460 518 593 637 / 12 513 332 674 605 027 051 / 6 452 583 147 341 294 330.
-    private const ulong Seed12345Hash = 1_609_441_484_941_450_332UL;
-    private const ulong Seed424242Hash = 16_542_610_147_175_108_735UL;
-    private const ulong Seed999Hash = 14_775_798_478_994_139_528UL;
+    // 18 décembre 2026 (décision de Donovan du 18 décembre, issue de REV-144) : la mare
+    // garantie est posée au centre de graphe de la composante et répétée pour que toute la
+    // composante soit à 64 pas de marche au plus d'une case d'approche ; la nourriture
+    // garantie est posée à 64 pas au plus d'une approche d'eau. La couronne de bordure
+    // passe d'une mare à huit et les empreintes de monde sont recalées une fois ; le
+    // `contentHash` du pack ne change pas. Anciennes valeurs (REV-142) :
+    // 1 609 441 484 941 450 332 / 16 542 610 147 175 108 735 / 14 775 798 478 994 139 528.
+    private const ulong Seed12345Hash = 6_687_859_431_950_343_370UL;
+    private const ulong Seed424242Hash = 3_793_211_542_493_685_483UL;
+    private const ulong Seed999Hash = 15_843_328_827_675_763_657UL;
 
     [Fact]
     public void MinimalPackGeneratesWorldGenVersion2()
