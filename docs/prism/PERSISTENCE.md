@@ -2,7 +2,7 @@
 
 **Composant** : PRISM
 **Statut** : [IMPLÉMENTATION EN COURS — CHECKPOINT HOST/WORLD GÉNÉRÉ (SOCLE)]
-**Dernière mise à jour** : 3 novembre 2026
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : [`DATA_MODEL.md`](DATA_MODEL.md), [`DETERMINISM.md`](DETERMINISM.md), `../syne/PERSISTENCE.md`
 **Source Monographie** : Annexe G (schéma SQLite)
 
@@ -80,6 +80,16 @@ Le Launcher expose une demande manuelle `POST /api/control/checkpoint` au SYNE c
 
 Ce snapshot persiste les colonnes, surcharges, zones, strates, arbres et sites d'apparition. Les phases de cycle de vie et de construction du host capturent les agents (profil, position et emplacements d'inventaire), objets au sol et prochain ID, règles de déplacement, sites de chantier, progression, ACL et gabarits compilés ; les contributions modifient la grille partagée et l'empreinte est recalculée avant publication et sauvegarde. Le cycle de vie capture aussi les ordres de déplacement `Aller` en cours (chemin, prochaine étape, cible et commande d'origine). Le ledger, les réservations de stations, la roue temporelle et l'état des actions différées sont checkpointés ; les structures autres que les chantiers et l'état du RNG ne le sont pas encore. Les anciens checkpoints sans état des phases optionnelles restaurent ces systèmes à vide ; le format de cycle de vie accepte encore la version 1 sans ordres de déplacement. Un test de reprise compare un run continu et un run restauré au milieu d'un déplacement : résultats de tick sérialisés, empreinte du monde et entités sont identiques. La sauvegarde automatique reste synchrone et non couplée à SYNE. Depuis le lot 2, la reprise couplée SYNE↔PRISM persiste aussi l'état du pont (production, write-back, inventaires, mémoires) dans le snapshot SYNE schéma 3 et restaure les positions du monde depuis les `PreviousObservations` ; la preuve réelle arrêt/redémarrage est dans `docs/launcher/REV-12-PREUVE.md`.
 
+## 7. Flux continu exporté (`stream.jsonl`) — volume mesuré et projection
+
+Depuis le lot 3 (18 décembre 2026), un run continu exporte son flux SYNE au fil de l'eau dans `data/stream.jsonl` (`BatchStreamFile` : une ligne JSON par trame, sans filtre ni reformulation) et le Launcher scelle un `.livexp` à l'arrêt propre. `BatchStreamFile` ouvre le fichier en `FileMode.Create` et écrit toutes les trames dans ce seul fichier : **il n'y a ni rotation ni plafond de taille**.
+
+**Mesuré (lot 3, 18 décembre 2026, 2 agents, pack minimal)** : 407 lignes pour 69 ticks, soit **17 466 736 octets**, environ **250 Ko par tick**.
+
+**Projeté (arithmétique linéaire, non mesuré)** : à ce débit, 200 ticks feraient environ 50 Mo ; au-delà de 10 000 ticks, plusieurs Go. L'archive `.livexp` devient donc lourde pour un run continu long.
+
+**Point V3** : à traiter avec la refonte complète du flux de données et de l'ingestion ECHOS — rotation ou plafond du flux, format plus compact. Aucun correctif n'est apporté en V2.
+
 ## Points restés ouverts dans ce document
 
 Compression : Deflate vs Brotli à trancher par mesure (B5).
@@ -89,6 +99,7 @@ Reprise SYNE↔PRISM : preuve réelle arrêt/redémarrage sur 20 ticks document�
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 18 décembre 2026 | **Flux continu `stream.jsonl` : volume mesuré et projection** (lot 3 : 407 lignes, 69 ticks, 17 466 736 octets, ≈ 250 Ko/tick à 2 agents, pack minimal ; ni rotation ni plafond) ; point V3 consigné | Consigne du propriétaire du 18 décembre 2026 ; mesure du lot 3 |
 | 3 novembre 2026 | Ledger, roue temporelle et actions différées confirmés checkpointés ; RNG et structures hors chantiers explicitement non persistés | Audit de cohérence avec le code |
 | 3 novembre 2026 | Ordres de déplacement `Aller` checkpointés ; preuve de reprise identique (tick, empreinte, entités) sur un run interrompu en cours de marche | PRISM-050/076 |
 | 2 novembre 2026 | État des chantiers/gabarits raccordé au checkpoint du host ; cadence automatique, rotation, delta régional et empreinte recalculée | PRISM-075/076/091 |

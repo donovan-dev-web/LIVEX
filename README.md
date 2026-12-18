@@ -93,7 +93,7 @@ La boucle couplée est reproductible : **R2** (50 agents × 5 000 ticks) redonne
 
 <div align="center">
 
-<img src="docs/assets/architecture.svg" alt="Architecture runtime de LIVEX 2.0 : SYNE échange avec l’hôte PRISM V2 par le contrat 1.0.0 ; l’hôte publie un flux de lecture vers l’ingestion ECHOS et le viewer ; le Launcher orchestre les processus en modes Hôte et Viewer." width="100%" />
+<img src="docs/assets/architecture.svg" alt="Architecture runtime de LIVEX 2.0 : SYNE échange avec l’hôte PRISM V2 par le contrat 1.2.0 ; l’hôte publie un flux de lecture vers l’ingestion ECHOS et le viewer ; le Launcher orchestre les processus en modes Hôte et Viewer." width="100%" />
 
 </div>
 

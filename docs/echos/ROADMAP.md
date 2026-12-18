@@ -64,6 +64,14 @@ Aucun de ces flux ne demande un calcul nouveau pendant la V2 : il suffit de ne p
 de ne pas les rendre silencieux. Un flux retiré pendant la V2 rend la V3 aveugle sur la question
 qu'il portait.
 
+**Point V3 — flux continu lourd.** Depuis le lot 3 (18 décembre 2026), un run continu exporte
+`data/stream.jsonl` au fil de l'eau et produit un `.livexp` à l'arrêt propre. Mesure réelle
+(2 agents, pack minimal) : 407 lignes pour 69 ticks, 17 466 736 octets, soit environ 250 Ko par
+tick, sans rotation ni plafond de taille. Projection arithmétique non mesurée : à 200 ticks,
+environ 50 Mo ; au-delà de 10 000 ticks, plusieurs Go, et une archive lourde. À traiter avec la
+refonte complète du flux de données et de l'ingestion ECHOS : rotation ou plafond du flux, format
+plus compact. Aucun correctif en V2.
+
 ## 3. Jalons de validation
 
 | Jalon | Critère |
@@ -76,7 +84,7 @@ qu'il portait.
 
 ## 4. Dépendances externes
 
-- SYNE : WebSocket :5180 (snapshot/event), HTTP :5181 (contrôle), schéma SQLite Annexe G. Version moteur : **0.19.0** sur la branche V2 (release V1 : **0.17.0**, calibration B1, ADR-016).
+- SYNE : WebSocket :5180 (snapshot/event), HTTP :5181 (contrôle), schéma SQLite Annexe G. Version moteur : **0.32.0** sur la branche V2 (release V1 : **0.17.0**, calibration B1, ADR-016).
 - PRISM V2 : ECHOS ingère séparément le flux de lecture du host et le rejoue en métriques propres à PRISM (jamais en métriques SYNE inventées) ; l'orchestration supervisée de la pile reste portée par le Launcher. ECHOS n'est pas l'interface graphique de PRISM.
 
 ## 5. Limites assumées (cf. `LIMITATIONS.md`)
