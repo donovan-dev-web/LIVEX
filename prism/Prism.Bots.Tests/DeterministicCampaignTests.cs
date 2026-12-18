@@ -80,13 +80,18 @@ public sealed class DeterministicCampaignTests
     // connexité) déplace encore les trois `random` jusqu'aux valeurs ci-dessous. `greedy`
     // (3 graines) et `planner` (graines 1 et 3) ne bougent pas. Mesurées sur deux exécutions
     // identiques, Release Windows x64 ; causes et historique dans `DETERMINISM.md` et `TESTING.md`.
+    // 18 décembre 2026 (REV-142 suite, décision du 18 décembre) : les mares garanties sont
+    // réparties dans la composante de bordure (8 mares au lieu d'une à (0,0)). Un seul cas de
+    // bots change : `random` graine 2 (ancienne valeur 46f6b6d83296b737), dont le site
+    // d'apparition (8,229) est proche de la nouvelle mare (0,247) ; la perception 2D finit par
+    // voir cette eau de bordure. Les huit autres empreintes ne bougent pas. Mesuré deux fois.
     [InlineData(1UL, "random", "98a5144e303a773d")]
     // 9 novembre 2026 : le graphe de déplacement accepte la cellule d'un trou miné (PRISM-102),
     // une station se pose sur le sol de la colonne voisine et le bot outils ne perd plus la
     // chaîne sur `path_not_found`. Greedy et planner bougent, donc leurs empreintes bougent.
     [InlineData(1UL, "greedy", "77a4cbdb9196ac4e")]
     [InlineData(1UL, "planner", "674e6bc387d6fe30")]
-    [InlineData(2UL, "random", "46f6b6d83296b737")]
+    [InlineData(2UL, "random", "76daccc187271d6f")]
     [InlineData(2UL, "greedy", "19e76a0785130115")]
     [InlineData(2UL, "planner", "329acfe3fd6016c2")]
     [InlineData(3UL, "random", "48448921cb9e262d")]
