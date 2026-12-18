@@ -596,6 +596,145 @@ public sealed class PrismProductionExecutive
     public string? StationItem(ulong agentId) =>
         _runs.TryGetValue(agentId, out ProductionRun? run) ? run.StationItem : null;
 
+    /// <summary>
+    /// Capture l'état de l'exécutif au checkpoint : plans en cours (étapes, index,
+    /// commande en vol, échecs, prospection) et compteurs de bilan. Sans les plans,
+    /// une reprise réémet une commande déjà en vol ou reconstruit un plan différent.
+    /// </summary>
+    public ProductionExecutiveState CaptureState()
+    {
+        var state = new ProductionExecutiveState
+        {
+            CompletedRuns = CompletedRuns,
+            AbandonedRuns = AbandonedRuns,
+            UnsupportedGoals = UnsupportedGoals.ToList(),
+            StationMissingRefusals = StationMissingRefusals,
+            StaleFailures = StaleFailures,
+            GatherMissOffApproach = GatherMissOffApproach,
+            GatherMissUnperceived = GatherMissUnperceived,
+            CraftsCompleted = CraftsCompleted,
+            CompletedGoals = CompletedGoals.ToList(),
+            GathersCompleted = GathersCompleted
+                .Select(static pair => new BridgeCarriedKeyEntry { Item = pair.Key, Quantity = pair.Value })
+                .ToList(),
+        };
+        foreach ((ulong agentId, ProductionRun run) in _runs.OrderBy(static pair => pair.Key))
+        {
+            state.Runs.Add(new ProductionRunState
+            {
+                AgentId = agentId,
+                Goal = run.Goal,
+                Truncated = run.Plan.Truncated,
+                Steps = run.Plan.Steps.Select(static step => step switch
+                {
+                    GatherStep gather => new ProductionStepState
+                    {
+                        Kind = "gather",
+                        Item = gather.Item,
+                        Quantity = gather.Quantity,
+                    },
+                    CraftStep craft => new ProductionStepState
+                    {
+                        Kind = "craft",
+                        RecipeId = craft.RecipeId,
+                        OutputItem = craft.OutputItem,
+                        OutputQuantity = craft.OutputQuantity,
+                        Station = craft.Station,
+                    },
+                    PlaceStep place => new ProductionStepState
+                    {
+                        Kind = "place",
+                        StationItem = place.StationItem,
+                    },
+                    _ => throw new InvalidOperationException(
+                        $"Étape de production inconnue : {step.GetType().Name}."),
+                }).ToList(),
+                Index = run.Index,
+                PendingCommandId = run.PendingCommandId,
+                IssuedTick = run.IssuedTick,
+                LastReason = run.LastReason,
+                Failures = run.Failures,
+                RetryAtTick = run.RetryAtTick,
+                StationPlaced = run.StationPlaced,
+                StationItem = run.StationItem,
+                SearchItem = run.SearchItem,
+                LastStallTrace = run.LastStallTrace,
+                SearchUntilTick = run.SearchUntilTick,
+                StepGathered = run.StepGathered,
+            });
+        }
+
+        return state;
+    }
+
+    /// <summary>Restaure l'état capturé par <see cref="CaptureState"/> dans un exécutif neuf.</summary>
+    public void RestoreState(ProductionExecutiveState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        _runs.Clear();
+        foreach (ProductionRunState runState in state.Runs.OrderBy(static run => run.AgentId))
+        {
+            if (runState.AgentId == 0 || string.IsNullOrWhiteSpace(runState.Goal))
+            {
+                throw new InvalidDataException("Plan de production restauré invalide (agent ou objectif absent).");
+            }
+
+            var steps = new List<ProductionStep>(runState.Steps.Count);
+            foreach (ProductionStepState step in runState.Steps)
+            {
+                steps.Add(step.Kind switch
+                {
+                    "gather" => new GatherStep(
+                        step.Item ?? throw new InvalidDataException("Étape « gather » sans objet."),
+                        step.Quantity),
+                    "craft" => new CraftStep(
+                        step.RecipeId ?? throw new InvalidDataException("Étape « craft » sans recette."),
+                        step.OutputItem ?? throw new InvalidDataException("Étape « craft » sans sortie."),
+                        step.OutputQuantity,
+                        step.Station),
+                    "place" => new PlaceStep(
+                        step.StationItem ?? throw new InvalidDataException("Étape « place » sans station.")),
+                    _ => throw new InvalidDataException($"Étape de production restaurée inconnue : « {step.Kind} »."),
+                });
+            }
+
+            var run = new ProductionRun(runState.Goal, new ProductionPlan(runState.Goal, steps, runState.Truncated))
+            {
+                Index = runState.Index,
+                PendingCommandId = runState.PendingCommandId,
+                IssuedTick = runState.IssuedTick,
+                LastReason = runState.LastReason,
+                Failures = runState.Failures,
+                RetryAtTick = runState.RetryAtTick,
+                StationPlaced = runState.StationPlaced,
+                StationItem = runState.StationItem,
+                SearchItem = runState.SearchItem,
+                LastStallTrace = runState.LastStallTrace,
+                SearchUntilTick = runState.SearchUntilTick,
+                StepGathered = runState.StepGathered,
+            };
+            _runs[runState.AgentId] = run;
+        }
+
+        CompletedRuns = state.CompletedRuns;
+        AbandonedRuns = state.AbandonedRuns;
+        UnsupportedGoals.Clear();
+        UnsupportedGoals.UnionWith(state.UnsupportedGoals);
+        StationMissingRefusals = state.StationMissingRefusals;
+        StaleFailures = state.StaleFailures;
+        GatherMissOffApproach = state.GatherMissOffApproach;
+        GatherMissUnperceived = state.GatherMissUnperceived;
+        GathersCompleted.Clear();
+        foreach (BridgeCarriedKeyEntry entry in state.GathersCompleted)
+        {
+            GathersCompleted[entry.Item] = entry.Quantity;
+        }
+
+        CraftsCompleted = state.CraftsCompleted;
+        CompletedGoals.Clear();
+        CompletedGoals.UnionWith(state.CompletedGoals);
+    }
+
     private sealed class ProductionRun
     {
         public ProductionRun(string goal, ProductionPlan plan)

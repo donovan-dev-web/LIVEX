@@ -6,6 +6,7 @@
 // Rôle : Tests du découpage du snapshot (SYNE-220 étape 3a) : capture de cognition seule, refus du
 //        chemin local, et format des snapshots complets inchangé.
 
+using Simulation.Core.Cognition;
 using Simulation.Core.Configuration;
 using Simulation.Core.Entities;
 using Simulation.Core.Loop;
@@ -121,6 +122,26 @@ public sealed class CognitionOnlySnapshotTests
         Assert.Equal(
             positionsBefore,
             target.World.Entities.Select(entity => (entity.Id.Value, entity.Position.X, entity.Position.Y)).ToArray());
+    }
+
+    [Fact]
+    public void RestoreCognition_KeepsProductionGoalAndDecisionEntityId()
+    {
+        SimulationLoop source = Build();
+        source.AdvanceOneTick();
+        ulong entityId = source.World.Entities[0].Id.Value;
+        source.Cognition.MindOf(entityId).ProductionGoal = "stone_pickaxe";
+        SimulationSnapshot snapshot = SimulationSnapshotCodec.CaptureCognition(source);
+        MindSnapshotDto captured = Assert.Single(snapshot.Minds);
+        Assert.Equal("stone_pickaxe", captured.ProductionGoal);
+
+        SimulationLoop target = Build();
+        SimulationSnapshotRestorer.RestoreCognition(target, snapshot);
+
+        MindState restored = target.Cognition.MindOf(entityId);
+        Assert.Equal("stone_pickaxe", restored.ProductionGoal);
+        Assert.NotNull(restored.LastDecisionRecord);
+        Assert.Equal(entityId, restored.LastDecisionRecord!.EntityId);
     }
 
     [Fact]

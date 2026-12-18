@@ -241,6 +241,44 @@ public static class Program
         return (options, agents, seed);
     }
 
+    /// <summary>Lit l'identité du pack PRISM (id, version) dans son <c>pack.json</c>, si lisible.</summary>
+    private static (string? Id, string? Version) ReadPackIdentity(string? contentDirectory)
+    {
+        if (string.IsNullOrWhiteSpace(contentDirectory))
+        {
+            return (null, null);
+        }
+
+        string path = Path.Combine(contentDirectory, "pack.json");
+        if (!File.Exists(path))
+        {
+            return (null, null);
+        }
+
+        try
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(path));
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return (null, null);
+            }
+
+            string? id = document.RootElement.TryGetProperty("id", out JsonElement idElement) &&
+                         idElement.ValueKind == JsonValueKind.String
+                ? idElement.GetString()
+                : null;
+            string? version = document.RootElement.TryGetProperty("version", out JsonElement versionElement) &&
+                              versionElement.ValueKind == JsonValueKind.String
+                ? versionElement.GetString()
+                : null;
+            return (id, version);
+        }
+        catch (JsonException)
+        {
+            return (null, null);
+        }
+    }
+
     private static SimulationOptions ApplyCliOverrides(SimulationOptions options, CliOptions cli)
     {
         if (cli.WorldSize is { } size)
@@ -498,6 +536,9 @@ public static class Program
         // Cadence partagée avec la surface de contrôle (REV-13) : la boucle la
         // relit à chaque tick, un réglage à chaud s'applique à la frontière suivante.
         var pace = new CoupledPace(cli.PrismTicksPerSecond ?? 0);
+        // Point de reprise couplé (SYNE-225) : répertoire des snapshots SYNE.
+        string checkpointDirectory = cli.PrismCheckpointDir ?? CoupledCheckpointStore.DefaultDirectory;
+        var checkpointStatus = new CoupledCheckpointStatusTracker();
 
         // Lancé par le Launcher, SYNE reçoit --control-port : on expose la santé et
         // l'arrêt sur ce port, sans exposer les commandes de contrôle locales (le
@@ -518,7 +559,9 @@ public static class Program
                     initiallyReady: !cli.PrismStandby,
                     healthOnly: true,
                     coupledCheckpointRequests: manualCheckpointRequests.Writer,
-                    coupledPace: pace);
+                    coupledPace: pace,
+                    coupledCheckpointDirectory: checkpointDirectory,
+                    coupledCheckpointStatus: checkpointStatus);
                 controlServer.Start();
                 _ = Task.Run(async () =>
                 {
@@ -550,9 +593,49 @@ public static class Program
         bool restoredFromCheckpoint = false;
         if (!string.IsNullOrWhiteSpace(cli.PrismRestoreCheckpoint))
         {
+            // Contrôle des champs verrouillés AVANT toute restauration (décision 10).
+            CoupledManifestLoad manifestLoad =
+                CoupledCheckpointStore.InspectManifest(checkpointDirectory, cli.PrismRestoreCheckpoint!);
+            if (!manifestLoad.Succeeded)
+            {
+                System.Console.Error.WriteLine($"SYNE — reprise couplée refusée : {manifestLoad.Error}");
+                return 2;
+            }
+
+            CoupledCheckpointManifest manifest = manifestLoad.Manifest!;
             string restoreContentHash = prismContentHash ??
                 (await client.GetStatusAsync().ConfigureAwait(false)).ContentHash ??
                 throw new InvalidOperationException("PRISM n'a fourni aucun contentHash pour valider la reprise.");
+            if (!string.Equals(manifest.ContentHash, restoreContentHash, StringComparison.Ordinal))
+            {
+                System.Console.Error.WriteLine(
+                    "SYNE — reprise couplée refusée — pack modifié : " +
+                    $"pack attendu {manifest.Identity?.PackId ?? "inconnu"} {manifest.Identity?.PackVersion ?? "?"}, " +
+                    $"empreinte attendue {manifest.ContentHash}, empreinte trouvée {restoreContentHash}.");
+                return 2;
+            }
+
+            if (manifest.Identity is { } lockedIdentity)
+            {
+                if (cli.PrismSeed is { } requestedSeed && requestedSeed != lockedIdentity.Seed)
+                {
+                    System.Console.Error.WriteLine(
+                        "SYNE — reprise couplée refusée — champ verrouillé « graine » : " +
+                        $"attendu {lockedIdentity.Seed}, reçu {requestedSeed}.");
+                    return 2;
+                }
+
+                SimulationOptions preOptions = ResolveOptions(cli);
+                int requestedAgents = cli.PrismAgents ?? preOptions.Agents.InitialCount;
+                if (requestedAgents != lockedIdentity.Agents)
+                {
+                    System.Console.Error.WriteLine(
+                        "SYNE — reprise couplée refusée — champ verrouillé « population » : " +
+                        $"attendu {lockedIdentity.Agents} agent(s), reçu {requestedAgents}.");
+                    return 2;
+                }
+            }
+
             prismContentHash = restoreContentHash;
             var restored = await client.RestoreCheckpointAsync(
                 cli.PrismRestoreCheckpoint!,
@@ -595,10 +678,8 @@ public static class Program
             }
         }
 
-        // Point de reprise couplé (SYNE-225) : répertoire des snapshots SYNE.
-        string checkpointDirectory = cli.PrismCheckpointDir ?? CoupledCheckpointStore.DefaultDirectory;
-
         SimulationLoop? loop = null;
+        CoupledCheckpointLoad? restoredCheckpointLoad = null;
         IReadOnlyList<ObservationEnvelope> restoredPreviousObservations = [];
         Dictionary<ulong, Entity>? entitiesById = null;
         PrismWorldSynchronizer? synchronizer = null;
@@ -791,12 +872,30 @@ public static class Program
                 return 2;
             }
 
+            if (load.Checkpoint!.BridgeState is null)
+            {
+                System.Console.Error.WriteLine(
+                    "SYNE — reprise couplée refusée : checkpoint sans état de pont (format ancien non reprisable bit-à-bit).");
+                return 2;
+            }
+
             Simulation.Core.Persistence.SimulationSnapshot restored =
-                Simulation.Core.Persistence.SimulationSnapshotCodec.FromJson(load.Checkpoint!.SnapshotJson);
-            Simulation.Core.Persistence.SimulationSnapshotRestorer.RestoreCognition(
-                loop,
-                restored,
-                expectedContentHash);
+                Simulation.Core.Persistence.SimulationSnapshotCodec.FromJson(load.Checkpoint.SnapshotJson);
+            try
+            {
+                Simulation.Core.Persistence.SimulationSnapshotRestorer.RestoreCognition(
+                    loop,
+                    restored,
+                    expectedContentHash);
+            }
+            catch (InvalidOperationException exception)
+            {
+                System.Console.Error.WriteLine(
+                    $"SYNE — reprise couplée refusée — champ verrouillé ou configuration différente du checkpoint : {exception.Message}");
+                return 2;
+            }
+
+            restoredCheckpointLoad = load;
             restoredPreviousObservations = load.Checkpoint.PreviousObservations!;
             entitiesById = loop.World.Entities.ToDictionary(e => e.Id.Value);
             System.Console.WriteLine(
@@ -806,51 +905,76 @@ public static class Program
         // Le checkpoint PRISM et le snapshot SYNE sont écrits au même identifiant
         // et au même tick ; le snapshot SYNE est validé avant toute reprise — un
         // désalignement est refusé plutôt que corrigé en silence.
-        Func<string, long, IReadOnlyList<ObservationEnvelope>, CancellationToken, Task> saveCheckpoint =
-            async (id, tick, observations, ct) =>
+        async Task SaveCheckpointAsync(
+            string id,
+            long tick,
+            IReadOnlyList<ObservationEnvelope> observations,
+            string origin,
+            CancellationToken ct)
         {
-            if (loop is null)
+            checkpointStatus.MarkRunning(origin, id, tick);
+            try
             {
-                throw new InvalidOperationException(
-                    "Impossible de créer un checkpoint couplé avant l'initialisation de la cognition SYNE.");
-            }
+                if (loop is null)
+                {
+                    throw new InvalidOperationException(
+                        "Impossible de créer un checkpoint couplé avant l'initialisation de la cognition SYNE.");
+                }
 
-            CoupledCheckpointStore.EnsureCheckpointIdAvailable(checkpointDirectory, id);
-            PrismClientStatus status = await client.GetStatusAsync(ct).ConfigureAwait(false);
-            if (status.LastCompletedTick != tick)
+                CoupledCheckpointStore.EnsureCheckpointIdAvailable(checkpointDirectory, id);
+                PrismClientStatus status = await client.GetStatusAsync(ct).ConfigureAwait(false);
+                if (status.LastCompletedTick != tick)
+                {
+                    throw new InvalidOperationException(
+                        $"Le checkpoint SYNE demande le tick {tick}, mais PRISM est au tick {status.LastCompletedTick}.");
+                }
+
+                string contentHash = status.ContentHash ??
+                    throw new InvalidOperationException("PRISM n'a fourni aucun contentHash pour le checkpoint.");
+                if (prismContentHash is not null &&
+                    !string.Equals(prismContentHash, contentHash, StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException(
+                        "Le contentHash PRISM a changé depuis l'initialisation de la simulation.");
+                }
+
+                prismContentHash = contentHash;
+                PrismClientStatus prismCheckpoint = await client.SaveCheckpointAsync(id, ct).ConfigureAwait(false);
+                if (prismCheckpoint.LastCompletedTick != tick ||
+                    !string.Equals(prismCheckpoint.ContentHash, contentHash, StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException(
+                        "PRISM a confirmé un checkpoint dont le tick ou le contentHash ne correspond pas à SYNE.");
+                }
+
+                (string? packId, string? packVersion) = ReadPackIdentity(cli.PrismContentDir);
+                var identity = new CoupledCheckpointIdentity(
+                    cli.RunId,
+                    coupledSeed,
+                    agents,
+                    packId,
+                    packVersion,
+                    origin);
+                CoupledBridgeSnapshot bridgeState = CaptureBridgeState();
+                string path = CoupledCheckpointStore.Save(
+                    checkpointDirectory,
+                    id,
+                    tick,
+                    loop,
+                    contentHash,
+                    observations,
+                    bridgeState,
+                    identity);
+                CoupledCheckpointStore.Commit(checkpointDirectory, id, tick, contentHash, identity);
+                checkpointStatus.MarkSucceeded(origin, id, tick);
+                System.Console.WriteLine($"SYNE — snapshot couplé : {path} (tick {tick})");
+            }
+            catch (Exception exception)
             {
-                throw new InvalidOperationException(
-                    $"Le checkpoint SYNE demande le tick {tick}, mais PRISM est au tick {status.LastCompletedTick}.");
+                checkpointStatus.MarkFailed(origin, id, tick, exception.Message);
+                throw;
             }
-
-            string contentHash = status.ContentHash ??
-                throw new InvalidOperationException("PRISM n'a fourni aucun contentHash pour le checkpoint.");
-            if (prismContentHash is not null &&
-                !string.Equals(prismContentHash, contentHash, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException(
-                    "Le contentHash PRISM a changé depuis l'initialisation de la simulation.");
-            }
-
-            prismContentHash = contentHash;
-            PrismClientStatus prismCheckpoint = await client.SaveCheckpointAsync(id, ct).ConfigureAwait(false);
-            if (prismCheckpoint.LastCompletedTick != tick ||
-                !string.Equals(prismCheckpoint.ContentHash, contentHash, StringComparison.Ordinal))
-            {
-                throw new InvalidOperationException(
-                    "PRISM a confirmé un checkpoint dont le tick ou le contentHash ne correspond pas à SYNE.");
-            }
-
-            string path = CoupledCheckpointStore.Save(
-                checkpointDirectory,
-                id,
-                tick,
-                loop,
-                contentHash,
-                observations);
-            CoupledCheckpointStore.Commit(checkpointDirectory, id, tick, contentHash);
-            System.Console.WriteLine($"SYNE — snapshot couplé : {path} (tick {tick})");
-        };
+        }
 
         // Position SYNE → case PRISM d'approche. Le cheminement PRISM est un A* en 2D
         // (`StartMoveOrder` ne contrôle que x/y), mais l'indice d'acquisition
@@ -1251,12 +1375,297 @@ public static class Program
             cells[(cell.X, cell.Y, cell.Z)] = tick + ApproachCooldownTicks;
         }
 
+        // État du pont couplé sauvegardé avec le checkpoint (REV-12) : sans lui,
+        // une reprise redemande les commandes en vol et diverge du run continu.
+        CoupledBridgeSnapshot CaptureBridgeState()
+        {
+            var snapshot = new CoupledBridgeSnapshot { Schema = 1 };
+            snapshot.CarriedByKey = carriedByKey
+                .OrderBy(static pair => pair.Key)
+                .Select(static pair => new BridgeCarriedKeys
+                {
+                    AgentId = pair.Key,
+                    Entries = pair.Value
+                        .OrderBy(static entry => entry.Key, StringComparer.Ordinal)
+                        .Select(static entry => new BridgeCarriedKeyEntry
+                        {
+                            Item = entry.Key,
+                            Quantity = entry.Value,
+                        })
+                        .ToList(),
+                })
+                .ToList();
+            snapshot.CarriedItems = carriedItems
+                .OrderBy(static pair => pair.Key)
+                .Select(static pair => new BridgeCarriedItems
+                {
+                    AgentId = pair.Key,
+                    ItemTypeIds = pair.Value.ToList(),
+                })
+                .ToList();
+            snapshot.SelfFeet = selfFeet
+                .OrderBy(static pair => pair.Key)
+                .Select(static pair => new BridgeAgentCell
+                {
+                    AgentId = pair.Key,
+                    Cell = CoupledBridgeMapping.ToCell(pair.Value),
+                })
+                .ToList();
+            snapshot.RecentCells = recentCells
+                .OrderBy(static pair => pair.Key)
+                .Select(static pair => new BridgeAgentCells
+                {
+                    AgentId = pair.Key,
+                    Cells = pair.Value.Select(CoupledBridgeMapping.ToCell).ToList(),
+                })
+                .ToList();
+            snapshot.StationCells = stationCells
+                .OrderBy(static pair => pair.Key)
+                .Select(static pair => new BridgeAgentCell
+                {
+                    AgentId = pair.Key,
+                    Cell = CoupledBridgeMapping.ToCell(pair.Value),
+                })
+                .ToList();
+            snapshot.PlacementBlacklist = placementBlacklist
+                .OrderBy(static pair => pair.Key)
+                .Select(static pair => new BridgePlacementBlacklist
+                {
+                    AgentId = pair.Key,
+                    Cells = pair.Value.OrderBy(static cell => cell.X)
+                        .ThenBy(static cell => cell.Y)
+                        .ThenBy(static cell => cell.Z)
+                        .Select(CoupledBridgeMapping.ToCell)
+                        .ToList(),
+                })
+                .ToList();
+            snapshot.PendingProduction = pendingProduction
+                .OrderBy(static pair => pair.Key, StringComparer.Ordinal)
+                .Select(static pair => new BridgePendingProduction
+                {
+                    CommandId = pair.Key,
+                    AgentId = pair.Value.AgentId,
+                    Command = CoupledBridgeMapping.ToCommand(pair.Value.Command),
+                    Cell = CoupledBridgeMapping.ToCell(pair.Value.Cell),
+                })
+                .ToList();
+            snapshot.ExchangeCommandsInFlight = exchangeCommandsInFlight
+                .OrderBy(static id => id, StringComparer.Ordinal)
+                .ToList();
+            snapshot.PinnedSearch = pinnedSearch
+                .OrderBy(static pair => pair.Key.AgentId)
+                .ThenBy(static pair => pair.Key.Item, StringComparer.Ordinal)
+                .Select(static pair => new BridgePinnedSearch
+                {
+                    AgentId = pair.Key.AgentId,
+                    Item = pair.Key.Item,
+                    Cell = CoupledBridgeMapping.ToCell(pair.Value),
+                })
+                .ToList();
+            snapshot.LastCommands = lastCommands
+                .OrderBy(static pair => pair.Key.AgentId)
+                .ThenBy(static pair => pair.Key.Kind, StringComparer.Ordinal)
+                .Select(static pair => new BridgeLastCommand
+                {
+                    AgentId = pair.Key.AgentId,
+                    Kind = pair.Key.Kind,
+                    Payload = pair.Value.Payload,
+                    Tick = pair.Value.Tick,
+                })
+                .ToList();
+            snapshot.PendingMacro = pendingMacro
+                .OrderBy(static pair => pair.Key)
+                .Select(static pair => new BridgePendingMacro
+                {
+                    AgentId = pair.Key,
+                    CommandId = pair.Value.CommandId,
+                    Label = pair.Value.Label,
+                    Hint = pair.Value.Hint is { } hint ? CoupledBridgeMapping.ToCell(hint) : null,
+                })
+                .ToList();
+            snapshot.PendingMove = pendingMove
+                .OrderBy(static pair => pair.Key)
+                .Select(static pair => new BridgePendingMove
+                {
+                    AgentId = pair.Key,
+                    CommandId = pair.Value.CommandId,
+                    IssuedTick = pair.Value.IssuedTick,
+                    Payload = pair.Value.Payload,
+                })
+                .ToList();
+            snapshot.PendingConsumption = pendingConsumption
+                .OrderBy(static pair => pair.Key, StringComparer.Ordinal)
+                .Select(static pair => new BridgePendingConsumption
+                {
+                    CommandId = pair.Key,
+                    AgentId = pair.Value.AgentId,
+                    Kind = (int)pair.Value.Kind,
+                })
+                .ToList();
+            snapshot.FailureMemory = failureMemory.CaptureState();
+            snapshot.ApproachCooldown = approachCooldown
+                .OrderBy(static pair => pair.Key)
+                .SelectMany(static pair => pair.Value
+                    .OrderBy(static cell => cell.Key.X)
+                    .ThenBy(static cell => cell.Key.Y)
+                    .ThenBy(static cell => cell.Key.Z)
+                    .Select(cell => new BridgeApproachCooldown
+                    {
+                        AgentId = pair.Key,
+                        Cell = new BridgeCell { X = cell.Key.X, Y = cell.Key.Y, Z = cell.Key.Z },
+                        UntilTick = cell.Value,
+                    }))
+                .ToList();
+            snapshot.SeedProbes = seedProbes
+                .OrderBy(static pair => pair.Key, StringComparer.Ordinal)
+                .Select(static pair => new BridgeSeedProbe
+                {
+                    CommandId = pair.Key,
+                    AgentId = pair.Value.Agent,
+                    Carried = pair.Value.Carried,
+                })
+                .ToList();
+            snapshot.Production = production?.CaptureState();
+            return snapshot;
+        }
+
+        void RestoreBridgeState(CoupledBridgeSnapshot snapshot)
+        {
+            if (snapshot.Schema != 1)
+            {
+                throw new InvalidDataException(
+                    $"État de pont restauré de schéma {snapshot.Schema} inconnu (attendu : 1).");
+            }
+
+            carriedByKey.Clear();
+            foreach (BridgeCarriedKeys entry in snapshot.CarriedByKey)
+            {
+                carriedByKey[entry.AgentId] = entry.Entries.ToDictionary(
+                    static item => item.Item,
+                    static item => item.Quantity,
+                    StringComparer.Ordinal);
+            }
+
+            carriedItems.Clear();
+            foreach (BridgeCarriedItems entry in snapshot.CarriedItems)
+            {
+                carriedItems[entry.AgentId] = entry.ItemTypeIds.ToList();
+            }
+
+            selfFeet.Clear();
+            foreach (BridgeAgentCell entry in snapshot.SelfFeet)
+            {
+                selfFeet[entry.AgentId] = CoupledBridgeMapping.FromCell(entry.Cell);
+            }
+
+            recentCells.Clear();
+            foreach (BridgeAgentCells entry in snapshot.RecentCells)
+            {
+                recentCells[entry.AgentId] = entry.Cells.Select(CoupledBridgeMapping.FromCell).ToList();
+            }
+
+            stationCells.Clear();
+            foreach (BridgeAgentCell entry in snapshot.StationCells)
+            {
+                stationCells[entry.AgentId] = CoupledBridgeMapping.FromCell(entry.Cell);
+            }
+
+            placementBlacklist.Clear();
+            foreach (BridgePlacementBlacklist entry in snapshot.PlacementBlacklist)
+            {
+                placementBlacklist[entry.AgentId] = entry.Cells
+                    .Select(CoupledBridgeMapping.FromCell)
+                    .ToHashSet();
+            }
+
+            pendingProduction.Clear();
+            foreach (BridgePendingProduction entry in snapshot.PendingProduction)
+            {
+                pendingProduction[entry.CommandId] = (
+                    entry.AgentId,
+                    CoupledBridgeMapping.FromCommand(entry.Command),
+                    CoupledBridgeMapping.FromCell(entry.Cell));
+            }
+
+            exchangeCommandsInFlight.Clear();
+            foreach (string id in snapshot.ExchangeCommandsInFlight)
+            {
+                exchangeCommandsInFlight.Add(id);
+            }
+
+            pinnedSearch.Clear();
+            foreach (BridgePinnedSearch entry in snapshot.PinnedSearch)
+            {
+                pinnedSearch[(entry.AgentId, entry.Item)] = CoupledBridgeMapping.FromCell(entry.Cell);
+            }
+
+            lastCommands.Clear();
+            foreach (BridgeLastCommand entry in snapshot.LastCommands)
+            {
+                lastCommands[(entry.AgentId, entry.Kind)] = (entry.Payload, entry.Tick);
+            }
+
+            pendingMacro.Clear();
+            foreach (BridgePendingMacro entry in snapshot.PendingMacro)
+            {
+                pendingMacro[entry.AgentId] = (
+                    entry.CommandId,
+                    entry.Label,
+                    entry.Hint is { } hint ? CoupledBridgeMapping.FromCell(hint) : null);
+            }
+
+            pendingMove.Clear();
+            foreach (BridgePendingMove entry in snapshot.PendingMove)
+            {
+                pendingMove[entry.AgentId] = (entry.CommandId, entry.IssuedTick, entry.Payload);
+            }
+
+            pendingConsumption.Clear();
+            foreach (BridgePendingConsumption entry in snapshot.PendingConsumption)
+            {
+                pendingConsumption[entry.CommandId] = (entry.AgentId, (DesireKind)entry.Kind);
+            }
+
+            failureMemory.RestoreState(snapshot.FailureMemory ?? new FailureMemoryState());
+
+            approachCooldown.Clear();
+            foreach (BridgeApproachCooldown entry in snapshot.ApproachCooldown)
+            {
+                if (!approachCooldown.TryGetValue(entry.AgentId, out var cells))
+                {
+                    cells = [];
+                    approachCooldown[entry.AgentId] = cells;
+                }
+
+                cells[(entry.Cell.X, entry.Cell.Y, entry.Cell.Z)] = entry.UntilTick;
+            }
+
+            seedProbes.Clear();
+            foreach (BridgeSeedProbe entry in snapshot.SeedProbes)
+            {
+                seedProbes[entry.CommandId] = (entry.AgentId, entry.Carried);
+            }
+
+            if (production is not null)
+            {
+                production.RestoreState(snapshot.Production ?? new ProductionExecutiveState());
+            }
+        }
+
         if (cli.PrismStandby)
         {
             controlServer?.MarkReady();
             System.Console.WriteLine("SYNE — pile chargée, en attente du démarrage demandé par le viewer...");
             await WaitForHostRunningAsync(client, CancellationToken.None);
             System.Console.WriteLine("SYNE — démarrage demandé : pilotage du run.");
+        }
+
+        if (restoredCheckpointLoad is { Checkpoint.BridgeState: { } restoredBridgeState })
+        {
+            RestoreBridgeState(restoredBridgeState);
+            // Aligne le monde SYNE sur les positions du dernier tick achevé avant
+            // la première décision reprise (le snapshot cognitif ne porte pas le monde).
+            synchronizer?.Apply(restoredPreviousObservations);
         }
 
         // Observabilité (REV-02, décision P4) : un run couplé publie son flux SYNE —
@@ -1742,7 +2151,7 @@ public static class Program
                     loop.Cognition.ApplyExternalObservations(entity, obs, (ulong)tick);
                 }
             },
-            saveCheckpointAsync: saveCheckpoint,
+            saveCheckpointAsync: SaveCheckpointAsync,
             onEnvelope: (envelope, tick) =>
             {
                 // Monde externe puis mémoire spatiale (SYNE-220 étape 2, SYNE-221) :

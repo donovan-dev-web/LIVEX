@@ -38,6 +38,9 @@ public class ControlServerWireTests : IAsyncLifetime
         private readonly Channel<string> _requests;
         private readonly ControlServer _server;
         private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(5) };
+        private readonly string _checkpointDirectory =
+            Path.Combine(Path.GetTempPath(), "livex-wire-checkpoints", Guid.NewGuid().ToString("N"));
+        private readonly Simulation.Console.Integration.CoupledCheckpointStatusTracker _status = new();
 
         public CoupledCheckpointControlTests()
         {
@@ -47,7 +50,9 @@ public class ControlServerWireTests : IAsyncLifetime
                 _port,
                 sessionToken: SessionToken,
                 healthOnly: true,
-                coupledCheckpointRequests: _requests.Writer);
+                coupledCheckpointRequests: _requests.Writer,
+                coupledCheckpointDirectory: _checkpointDirectory,
+                coupledCheckpointStatus: _status);
         }
 
         public Task InitializeAsync()
@@ -60,6 +65,40 @@ public class ControlServerWireTests : IAsyncLifetime
         {
             _http.Dispose();
             await _server.DisposeAsync();
+            if (Directory.Exists(_checkpointDirectory))
+            {
+                Directory.Delete(_checkpointDirectory, recursive: true);
+            }
+        }
+
+        [Fact]
+        public async Task CheckpointsListReportsRealStatusAndRequiresToken()
+        {
+            using var unauthorized = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"http://127.0.0.1:{_port}/api/control/checkpoints");
+            using var unauthorizedResponse = await _http.SendAsync(unauthorized);
+            Assert.Equal(System.Net.HttpStatusCode.Unauthorized, unauthorizedResponse.StatusCode);
+
+            using var post = Authenticated("""{"checkpointId":"manual-1"}""");
+            using var postResponse = await _http.SendAsync(post);
+            Assert.Equal(System.Net.HttpStatusCode.Accepted, postResponse.StatusCode);
+            string postBody = await postResponse.Content.ReadAsStringAsync();
+            Assert.Contains("\"state\":\"queued\"", postBody, StringComparison.Ordinal);
+            Assert.Contains("/api/control/checkpoints", postBody, StringComparison.Ordinal);
+            Assert.Equal("queued", _status.Manual.State);
+
+            using var get = new HttpRequestMessage(
+                HttpMethod.Get,
+                $"http://127.0.0.1:{_port}/api/control/checkpoints");
+            get.Headers.Authorization =
+                new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", SessionToken);
+            using var response = await _http.SendAsync(get);
+            Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+            string body = await response.Content.ReadAsStringAsync();
+            Assert.Contains("livex.syne.checkpoints.v1", body, StringComparison.Ordinal);
+            Assert.Contains("\"state\":\"queued\"", body, StringComparison.Ordinal);
+            Assert.Contains("\"checkpoints\":[]", body, StringComparison.Ordinal);
         }
 
         [Fact]

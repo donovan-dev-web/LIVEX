@@ -116,6 +116,56 @@ public sealed class PrismCommandFailureMemory
         return true;
     }
 
+    /// <summary>Capture l'état de la mémoire pour un checkpoint couplé (REV-12).</summary>
+    public FailureMemoryState CaptureState()
+    {
+        var state = new FailureMemoryState
+        {
+            RetryAfterTicks = _retryAfterTicks,
+            FailureCount = _failureCount,
+            Entries = _failedAt
+                .OrderBy(static pair => pair.Key.AgentId)
+                .ThenBy(static pair => pair.Key.Kind, StringComparer.Ordinal)
+                .ThenBy(static pair => pair.Key.Payload, StringComparer.Ordinal)
+                .Select(static pair => new BridgeFailureMemoryEntry
+                {
+                    AgentId = pair.Key.AgentId,
+                    Kind = pair.Key.Kind,
+                    Payload = pair.Key.Payload,
+                    FailedAtTick = pair.Value,
+                })
+                .ToList(),
+            CountsByReason = _countsByReason
+                .OrderBy(static pair => pair.Key, StringComparer.Ordinal)
+                .Select(static pair => new BridgeCarriedKeyEntry
+                {
+                    Item = pair.Key,
+                    Quantity = pair.Value,
+                })
+                .ToList(),
+        };
+        return state;
+    }
+
+    /// <summary>Restaure l'état d'une mémoire capturée par <see cref="CaptureState"/>.</summary>
+    public void RestoreState(FailureMemoryState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        _failedAt.Clear();
+        foreach (BridgeFailureMemoryEntry entry in state.Entries)
+        {
+            _failedAt[(entry.AgentId, entry.Kind, entry.Payload)] = entry.FailedAtTick;
+        }
+
+        _countsByReason.Clear();
+        foreach (BridgeCarriedKeyEntry entry in state.CountsByReason)
+        {
+            _countsByReason[entry.Item] = entry.Quantity;
+        }
+
+        _failureCount = state.FailureCount;
+    }
+
     /// <summary>Description lisible pour le journal de fin de run.</summary>
     public string Describe()
     {

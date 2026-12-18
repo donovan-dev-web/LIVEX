@@ -61,6 +61,33 @@ public sealed partial class ControlServer : IAsyncDisposable
             return (200, ToJson(OkJson("shutdown")));
         }
 
+        if (_healthOnly && path == "/api/control/checkpoints" && method == "GET")
+        {
+            if (!IsAuthorized(request))
+            {
+                return (401, ToJson(ErrorJson("unauthorized", "Un jeton de session valide est requis.")));
+            }
+
+            if (_coupledCheckpointDirectory is null)
+            {
+                return (404, ToJson(ErrorJson("not_found", "La liste des checkpoints n'est pas disponible.")));
+            }
+
+            IReadOnlyList<CoupledCheckpointSummary> checkpoints =
+                CoupledCheckpointStore.List(_coupledCheckpointDirectory);
+            string? latest = checkpoints.FirstOrDefault(static entry => entry.Complete)?.CheckpointId;
+            var status = _coupledCheckpointStatus;
+            return (200, ToJson(new
+            {
+                schema = "livex.syne.checkpoints.v1",
+                checkpointDirectory = _coupledCheckpointDirectory,
+                latest,
+                checkpoints,
+                saveStatus = status?.Manual,
+                lastAutomaticSave = status?.Automatic,
+            }));
+        }
+
         if (_healthOnly && path == "/api/control/checkpoint" && method == "POST")
         {
             if (!IsAuthorized(request))
@@ -96,7 +123,14 @@ public sealed partial class ControlServer : IAsyncDisposable
                 return (429, ToJson(ErrorJson("checkpoint_queue_full", "La file de sauvegarde est pleine.")));
             }
 
-            return (202, ToJson(new { ok = true, state = "queued", checkpointId }));
+            _coupledCheckpointStatus?.MarkQueued(checkpointId);
+            return (202, ToJson(new
+            {
+                ok = true,
+                state = "queued",
+                checkpointId,
+                statusUrl = "/api/control/checkpoints",
+            }));
         }
 
         if (_healthOnly && path == "/api/control/speed" && method == "POST")

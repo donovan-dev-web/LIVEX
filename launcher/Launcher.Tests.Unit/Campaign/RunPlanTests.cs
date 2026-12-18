@@ -140,6 +140,102 @@ public sealed class RunPlanTests
     }
 
     [Fact]
+    public void Auto_save_bounds_match_host_limits_and_keep_defaults()
+    {
+        var defaults = new RunPlanAutoSave();
+        Assert.True(defaults.Enabled);
+        Assert.Equal(500, defaults.EveryTicks);
+        Assert.Equal(3, defaults.Retain);
+        Assert.True(defaults.CheckpointOnStop);
+
+        RunPlan plan = ValidPlan();
+        plan.Execution.Kind = RunPlanExecutionKinds.Continuous;
+        plan.Execution.AutoSave.EveryTicks = 0;
+        plan.Execution.AutoSave.Retain = 0;
+        IReadOnlyList<string> errors = plan.Validate();
+        Assert.Contains(errors, error => error.Contains("autoSave.everyTicks", StringComparison.Ordinal));
+        Assert.Contains(errors, error => error.Contains("autoSave.retain", StringComparison.Ordinal));
+
+        plan.Execution.AutoSave.EveryTicks = 10_000_001;
+        plan.Execution.AutoSave.Retain = 1_001;
+        errors = plan.Validate();
+        Assert.Contains(errors, error => error.Contains("autoSave.everyTicks", StringComparison.Ordinal));
+        Assert.Contains(errors, error => error.Contains("autoSave.retain", StringComparison.Ordinal));
+
+        plan.Execution.AutoSave.EveryTicks = 250;
+        plan.Execution.AutoSave.Retain = 5;
+        plan.Execution.AutoSave.Enabled = false;
+        plan.Execution.AutoSave.CheckpointOnStop = false;
+        Assert.Empty(plan.Validate());
+        Assert.Equal(
+            ["--checkpoint-enabled", "false", "--checkpoint-interval", "250", "--checkpoint-retain", "5", "--checkpoint-on-stop", "false"],
+            plan.Execution.AutoSave.ToHostArguments());
+    }
+
+    [Fact]
+    public void Resume_keeps_identity_and_refuses_locked_fields_with_causes()
+    {
+        RunPlan plan = ValidPlan();
+        var origin = new RunPlanCheckpointIdentity(
+            "RUN-0001",
+            "Récolte de pierre — graine 42",
+            AgentCount: 50,
+            Seed: 42,
+            WorldSeed: 42,
+            Coupled: true,
+            PackId: "livex_minimal",
+            PackVersion: "0.1.0",
+            ContentHash: plan.World.ContentHash);
+
+        Assert.Empty(plan.TryEnterResume(origin, "manual-17"));
+        Assert.Equal("RUN-0001", plan.Identity.RunId);
+        Assert.Equal("Récolte de pierre — graine 42", plan.Identity.Name);
+        Assert.True(plan.Resume!.Active);
+        Assert.Equal("manual-17", plan.Resume.OriginCheckpointId);
+        Assert.Equal("RUN-0001", plan.Resume.OriginRunId);
+        Assert.NotNull(plan.Resume.OriginName);
+        Assert.Empty(plan.Validate());
+
+        RunPlan seedChanged = ValidPlan();
+        seedChanged.Identity.RunId = "RUN-0001";
+        seedChanged.Population.Seed = 43;
+        IReadOnlyList<string> seedErrors = seedChanged.TryEnterResume(origin, "manual-17");
+        Assert.Contains(seedErrors, error => error.Contains("champ verrouillé « graine »", StringComparison.Ordinal));
+        Assert.Null(seedChanged.Resume);
+
+        RunPlan worldChanged = ValidPlan();
+        worldChanged.World.Seed = 43;
+        Assert.Contains(
+            worldChanged.ValidateLockedFields(origin),
+            error => error.Contains("champ verrouillé « monde »", StringComparison.Ordinal));
+
+        RunPlan packChanged = ValidPlan();
+        packChanged.World.PackVersion = "0.2.0";
+        Assert.Contains(
+            packChanged.ValidateLockedFields(origin),
+            error => error.Contains("champ verrouillé « pack »", StringComparison.Ordinal));
+
+        RunPlan hashChanged = ValidPlan();
+        hashChanged.World.ContentHash = "DIFFERENT";
+        Assert.Contains(
+            hashChanged.ValidateLockedFields(origin),
+            error => error.Contains("pack modifié", StringComparison.Ordinal));
+
+        RunPlan populationChanged = ValidPlan();
+        populationChanged.Population.AgentCount = 12;
+        Assert.Contains(
+            populationChanged.ValidateLockedFields(origin),
+            error => error.Contains("champ verrouillé « population »", StringComparison.Ordinal));
+
+        RunPlan identityChanged = ValidPlan();
+        identityChanged.Identity.RunId = "RUN-0002";
+        identityChanged.Identity.Name = "Autre nom";
+        IReadOnlyList<string> identityErrors = identityChanged.ValidateLockedFields(origin);
+        Assert.Contains(identityErrors, error => error.Contains("identity.runId", StringComparison.Ordinal));
+        Assert.Contains(identityErrors, error => error.Contains("identity.name", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void Engine_overlay_carries_plan_fields_and_keeps_advanced_keys()
     {
         RunPlan plan = ValidPlan();

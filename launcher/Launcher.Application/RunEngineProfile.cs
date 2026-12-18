@@ -197,6 +197,7 @@ public static class RunEngineProfile
         {
             Identity = new RunPlanIdentity
             {
+                RunId = spec.RunId,
                 Name = string.IsNullOrWhiteSpace(definition.Title) ? definition.Id : definition.Title,
                 Notes = definition.Notes,
             },

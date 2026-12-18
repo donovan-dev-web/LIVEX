@@ -134,7 +134,7 @@ public sealed class PrismCoupledRunnerTests
             Task.FromResult(new TickResult(ProtocolVersion.Current.ToString(), request.Tick, [], []));
         var runner = new PrismCoupledRunner(
             step,
-            saveCheckpointAsync: (id, tick, observations, _) =>
+            saveCheckpointAsync: (id, tick, observations, _, _) =>
             {
                 saved.Add((id, tick));
                 Assert.Empty(observations);

@@ -1898,7 +1898,11 @@ public interface IOrchestrationFacade
         double ticksPerSecond,
         int agentCount,
         long seed,
-        string? configOverlayJson = null);
+        string? configOverlayJson = null,
+        RunPlanAutoSave? autoSave = null);
+
+    /// <summary>Lit la liste fiable des checkpoints couplés et le statut réel de sauvegarde.</summary>
+    Task<RunCheckpointListResult> ListPrismCheckpointsAsync();
 
     /// <summary>Relaye Play/Pause/Stop/Quit au viewer (qui pilote l'hôte).</summary>
     Task<string?> PrismRunControlAsync(string action);

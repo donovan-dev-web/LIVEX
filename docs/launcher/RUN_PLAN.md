@@ -108,15 +108,40 @@ Catalogue machine : `RunPlanFields.All` (`Launcher.Protocol.Model.RunPlanFields`
 | `execution.seedStrategy` | Déroulement | Stratégie de graines | enum | `derived` | `derived`, `explicit`, `derivedHashed`, `random` | non |
 | `execution.explicitSeeds` | Déroulement | Graines explicites | list | `null` | au moins `runCount` si `explicit` | non |
 | `execution.maxTicksPerSecond` | Déroulement | Cadence maximale | number | `1.0` | `]0, 1000]` t/s | oui |
+| `identity.runId` | Identité et sortie | Run-id | string | `null` | conservé à la reprise (lecture seule) | non |
 | `execution.restoreCheckpointId` | Déroulement | Reprise (checkpoint) | string | `null` | identifiant `[A-Za-z0-9][A-Za-z0-9._-]{0,127}` | oui |
+| `resume.active` | Déroulement | Reprise active | boolean | `false` | — | non |
+| `resume.originCheckpointId` | Déroulement | Checkpoint d'origine | string | `null` | requis si `resume.active` | non |
+| `resume.originRunId` / `resume.originName` | Déroulement | Identité d'origine | string | `null` | lecture seule | non |
 | `execution.autoSave.enabled` | Déroulement | Sauvegarde automatique | boolean | `true` | — | oui |
-| `execution.autoSave.everyTicks` | Déroulement | Intervalle de sauvegarde | integer | `500` | `>= 1` ticks | non |
-| `execution.autoSave.retain` | Déroulement | Checkpoints conservés | integer | `3` | `>= 0` | non |
+| `execution.autoSave.everyTicks` | Déroulement | Intervalle de sauvegarde | integer | `500` | `[1, 10 000 000]` ticks | non |
+| `execution.autoSave.retain` | Déroulement | Checkpoints conservés | integer | `3` | `[1, 1 000]` | non |
 | `execution.autoSave.checkpointOnStop` | Déroulement | Checkpoint à l'arrêt | boolean | `true` | — | non |
 | `outputs.archiveFormat` | Sorties | Format d'archive | enum | `livexp` | `livexp` (lecture seule) | non |
 | `outputs.emergenceReport` | Sorties | Rapport d'émergence ECHOS | boolean | `true` | — | non |
 | `outputs.runLogs` | Sorties | Journaux du run | boolean | `true` | — | non |
 | `configOverlay` | Avancé | Surcouche SYNE (JSON) | object | `null` | objet JSON | non |
+
+### 3.0 Identité et reprise (décision 10)
+
+Un run qui reprend garde la **même identité** : `identity.runId`, `identity.name`,
+son dossier de run et son `.livexp`. `RunPlan.TryEnterResume(origin, checkpointId)`
+refuse les champs verrouillés modifiés et rend les causes, sans jamais créer un
+nouveau run :
+
+| Champ verrouillé | Champs comparés | Cause rendue |
+| :-- | :-- | :-- |
+| graine | `population.seed` | `population.seed : champ verrouillé « graine » — …` |
+| monde | `world.coupled`, `world.seed` | `world.seed : champ verrouillé « monde » — …` |
+| pack | `world.packId`, `world.packVersion`, `world.contentHash` | `world.contentHash : pack modifié — pack attendu …, empreinte attendue …, empreinte trouvée …` |
+| population | `population.agents` | `population.agents : champ verrouillé « population » — …` |
+| identité | `identity.runId`, `identity.name` | `identity.runId : champ verrouillé « identité » — …` |
+
+Quand la reprise est acceptée, le plan porte `resume = { active: true,
+originCheckpointId, originRunId, originName }`. Côté moteur, SYNE relit le
+manifeste du checkpoint **avant** restauration et refuse avec la même cause écrite
+(graine explicite différente, population différente, pack modifié, configuration
+différente), code de sortie 2.
 
 ### 3.1 Validation
 
@@ -212,6 +237,20 @@ Arguments associés au plan (rappel) :
 | `world.seed` | `--prism-seed` (SYNE), `--seed` (hôte PRISM) |
 | `world.packId` / `world.packVersion` | sélection du dossier de pack ; `--prism-content-hash` porte `world.contentHash` |
 | `execution.kind = bounded` | `--headless`, `--max-ticks` / `--prism-ticks`, `--ticks`, `simulation.maxTicks`, `simulation.ticksPerSecond`, `--prism-ticks-per-second` |
+| `execution.autoSave.*` | `--checkpoint-enabled`, `--checkpoint-interval`, `--checkpoint-retain`, `--checkpoint-on-stop` (hôte PRISM, `ToHostArguments()`) |
+
+### 5.1 Liste et statut des checkpoints (lot 2)
+
+`GET /api/control/checkpoints` (Bearer) sur SYNE couplé renvoie
+`livex.syne.checkpoints.v1` : `latest` (plus grand tick complet),
+`checkpoints[]` (`checkpointId`, `tick`, `savedAtUtc`, `sizeBytes`,
+`fingerprint`, `contentHash`, `runId`, `seed`, `agents`, `packId`,
+`packVersion`, `origin`, `complete`, `error`), `saveStatus` (dernière sauvegarde
+manuelle : `idle`/`queued`/`running`/`succeeded`/`failed` + `error`),
+`lastAutomaticSave`. Un snapshot orphelin est listé `complete: false` et n'est
+jamais `latest`. Le Launcher lit cette route par
+`OrchestrationFacade.ListPrismCheckpointsAsync()` ; le `POST /api/control/checkpoint`
+202 renvoie `state: queued` et `statusUrl: /api/control/checkpoints`.
 | `execution.kind = continuous` | `--prism-standby`, `--prism-restore-checkpoint`, `--prism-ticks-per-second`, options de sauvegarde PRISM (lot 2) |
 
 ## 6. Archive

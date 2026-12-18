@@ -23,7 +23,7 @@ public sealed class PrismCoupledRunner
     private readonly Func<TickRequest, CancellationToken, Task<TickResult>> _stepAsync;
     private readonly Func<long, IReadOnlyList<ObservationEnvelope>, IReadOnlyList<CommandEnvelope>> _decide;
     private readonly Action<ulong, IReadOnlyList<Observation>, long>? _onObservations;
-    private readonly Func<string, long, IReadOnlyList<ObservationEnvelope>, CancellationToken, Task>? _saveCheckpointAsync;
+    private readonly Func<string, long, IReadOnlyList<ObservationEnvelope>, string, CancellationToken, Task>? _saveCheckpointAsync;
     private readonly Func<string, long, CancellationToken, Task>? _restoreCheckpointAsync;
     private readonly Action<ObservationEnvelope, long>? _onEnvelope;
     private readonly Func<long, CancellationToken, Task>? _onTickApplied;
@@ -41,7 +41,7 @@ public sealed class PrismCoupledRunner
         Func<TickRequest, CancellationToken, Task<TickResult>> stepAsync,
         Func<long, IReadOnlyList<ObservationEnvelope>, IReadOnlyList<CommandEnvelope>>? decide = null,
         Action<ulong, IReadOnlyList<Observation>, long>? onObservations = null,
-        Func<string, long, IReadOnlyList<ObservationEnvelope>, CancellationToken, Task>? saveCheckpointAsync = null,
+        Func<string, long, IReadOnlyList<ObservationEnvelope>, string, CancellationToken, Task>? saveCheckpointAsync = null,
         Func<string, long, CancellationToken, Task>? restoreCheckpointAsync = null,
         Action<ObservationEnvelope, long>? onEnvelope = null,
         Func<long, CancellationToken, Task>? onTickApplied = null,
@@ -218,7 +218,12 @@ public sealed class PrismCoupledRunner
                 string id = string.IsNullOrWhiteSpace(checkpointId)
                     ? $"coupled-{tick}"
                     : $"{checkpointId}-{tick}";
-                await _saveCheckpointAsync!(id, tick, tickResult.Observations, cancellationToken).ConfigureAwait(false);
+                await _saveCheckpointAsync!(
+                    id,
+                    tick,
+                    tickResult.Observations,
+                    CoupledCheckpointOrigins.Automatic,
+                    cancellationToken).ConfigureAwait(false);
                 result.LastCheckpointId = id;
                 result.LastCheckpointTick = tick;
             }
@@ -230,7 +235,12 @@ public sealed class PrismCoupledRunner
                     throw new InvalidOperationException("La sauvegarde couplée n'est pas configurée.");
                 }
 
-                await _saveCheckpointAsync(requestedId, tick, tickResult.Observations, cancellationToken).ConfigureAwait(false);
+                await _saveCheckpointAsync(
+                    requestedId,
+                    tick,
+                    tickResult.Observations,
+                    CoupledCheckpointOrigins.Manual,
+                    cancellationToken).ConfigureAwait(false);
                 result.LastCheckpointId = requestedId;
                 result.LastCheckpointTick = tick;
             }

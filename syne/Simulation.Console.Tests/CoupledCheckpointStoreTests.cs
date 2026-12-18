@@ -291,6 +291,149 @@ public sealed class CoupledCheckpointStoreTests : IDisposable
     }
 
     [Fact]
+    public void SaveThenLoadPreservesBridgeStateAndIdentity()
+    {
+        (SimulationLoop loop, Entity entity) = Build();
+        var bridge = new CoupledBridgeSnapshot
+        {
+            Schema = 1,
+            LastCommands =
+            [
+                new BridgeLastCommand { AgentId = entity.Id.Value, Kind = "Aller", Payload = "p", Tick = 12 },
+            ],
+            PendingProduction =
+            [
+                new BridgePendingProduction
+                {
+                    CommandId = "cmd-1",
+                    AgentId = entity.Id.Value,
+                    Command = new BridgeProductionCommand { Kind = "gather", Item = "stone", Quantity = 2 },
+                    Cell = new BridgeCell { X = 3, Y = 4, Z = 5 },
+                },
+            ],
+            FailureMemory = new FailureMemoryState
+            {
+                FailureCount = 2,
+                Entries =
+                [
+                    new BridgeFailureMemoryEntry
+                    {
+                        AgentId = entity.Id.Value,
+                        Kind = "Aller",
+                        Payload = "payload-a",
+                        FailedAtTick = 9,
+                    },
+                ],
+                CountsByReason = [new BridgeCarriedKeyEntry { Item = "source_not_found", Quantity = 2 }],
+            },
+        };
+        var identity = new CoupledCheckpointIdentity("RUN-0001", 77, 2, "livex_minimal", "0.1.0", "manual");
+        string path = CoupledCheckpointStore.Save(
+            _directory,
+            "bridge-1",
+            tick: 5,
+            loop,
+            TestContentHash,
+            bridgeState: bridge,
+            identity: identity);
+        CoupledCheckpointStore.Commit(_directory, "bridge-1", tick: 5, TestContentHash, identity);
+
+        CoupledCheckpointLoad load = CoupledCheckpointStore.Load(
+            _directory, "bridge-1", expectedTick: 5, expectedContentHash: TestContentHash);
+
+        Assert.True(load.Succeeded, load.Error);
+        CoupledBridgeSnapshot restored = load.Checkpoint!.BridgeState!;
+        Assert.Equal(bridge.PendingProduction[0].CommandId, Assert.Single(restored.PendingProduction).CommandId);
+        Assert.Equal("stone", restored.PendingProduction[0].Command.Item);
+        Assert.Equal(2, restored.FailureMemory!.FailureCount);
+        Assert.Equal("RUN-0001", load.Checkpoint.Identity!.RunId);
+        Assert.Equal((ulong)77, load.Checkpoint.Identity.Seed);
+        CoupledManifestLoad manifest = CoupledCheckpointStore.InspectManifest(_directory, "bridge-1");
+        Assert.True(manifest.Succeeded, manifest.Error);
+        Assert.Equal(identity, manifest.Manifest!.Identity);
+    }
+
+    [Fact]
+    public void ListReturnsReliableSummariesSortedByTickWithLatestComplete()
+    {
+        (SimulationLoop loop, Entity entity) = Build();
+        var identity = new CoupledCheckpointIdentity("RUN-0001", 77, 2, "livex_minimal", "0.1.0", "automatic");
+        CoupledCheckpointStore.Save(_directory, "older", 10, loop, TestContentHash, identity: identity);
+        CoupledCheckpointStore.Commit(_directory, "older", 10, TestContentHash, identity);
+        CoupledCheckpointStore.Save(_directory, "newer", 20, loop, TestContentHash, identity: identity);
+        CoupledCheckpointStore.Commit(_directory, "newer", 20, TestContentHash, identity);
+        // Snapshot orphelin (sans manifeste) : listé mais incomplet, jamais « latest ».
+        CoupledCheckpointStore.Save(_directory, "orphan", 30, loop, TestContentHash);
+
+        IReadOnlyList<CoupledCheckpointSummary> list = CoupledCheckpointStore.List(_directory);
+
+        Assert.Equal(3, list.Count);
+        CoupledCheckpointSummary orphan = list.Single(entry => entry.CheckpointId == "orphan");
+        Assert.False(orphan.Complete);
+        Assert.Null(orphan.Tick);
+        Assert.Contains("manifeste", orphan.Error!, StringComparison.Ordinal);
+        Assert.NotEqual("orphan", list.First(entry => entry.Complete).CheckpointId);
+        CoupledCheckpointSummary newer = list.Single(entry => entry.CheckpointId == "newer");
+        Assert.True(newer.Complete);
+        Assert.Equal(20, newer.Tick);
+        Assert.NotNull(newer.SizeBytes);
+        Assert.True(newer.SizeBytes > 0);
+        Assert.False(string.IsNullOrWhiteSpace(newer.SavedAtUtc));
+        Assert.Equal("RUN-0001", newer.RunId);
+        Assert.Equal("automatic", newer.Origin);
+        Assert.Equal("newer", list.First(entry => entry.Complete).CheckpointId);
+    }
+
+    [Fact]
+    public void ListReturnsEmptyForMissingDirectory()
+    {
+        Assert.Empty(CoupledCheckpointStore.List(Path.Combine(_directory, "absent")));
+    }
+
+    [Fact]
+    public void StatusTrackerReportsQueuedRunningSucceededAndFailed()
+    {
+        var tracker = new CoupledCheckpointStatusTracker();
+        Assert.Equal("idle", tracker.Manual.State);
+
+        tracker.MarkQueued("manual-1");
+        Assert.Equal("queued", tracker.Manual.State);
+        Assert.Equal("manual-1", tracker.Manual.CheckpointId);
+
+        tracker.MarkRunning(CoupledCheckpointOrigins.Manual, "manual-1", 12);
+        Assert.Equal("running", tracker.Manual.State);
+        Assert.Equal(12, tracker.Manual.Tick);
+
+        tracker.MarkSucceeded(CoupledCheckpointOrigins.Manual, "manual-1", 12);
+        Assert.Equal("succeeded", tracker.Manual.State);
+        Assert.Null(tracker.Manual.Error);
+
+        tracker.MarkFailed(CoupledCheckpointOrigins.Manual, "manual-2", 13, "disque plein");
+        Assert.Equal("failed", tracker.Manual.State);
+        Assert.Equal("disque plein", tracker.Manual.Error);
+
+        tracker.MarkFailed(CoupledCheckpointOrigins.Automatic, "auto-1", 20, "PRISM indisponible");
+        Assert.Equal("failed", tracker.Automatic.State);
+        Assert.Equal("failed", tracker.Manual.State);
+        Assert.Equal("disque plein", tracker.Manual.Error);
+        Assert.Equal("PRISM indisponible", tracker.Automatic.Error);
+    }
+
+    [Fact]
+    public void FailureMemoryCaptureRestoresEntriesAndCounters()
+    {
+        var memory = new PrismCommandFailureMemory();
+        memory.Record(1, "Aller", "payload-a", "path_not_found", 10);
+        memory.Record(2, "Aller", "payload-b", "source_not_found", 11);
+        FailureMemoryState state = memory.CaptureState();
+
+        var restored = new PrismCommandFailureMemory();
+        restored.RestoreState(state);
+
+        Assert.Equal(memory.Describe(), restored.Describe());
+    }
+
+    [Fact]
     public void SaveDoesNotLeaveATemporaryFileBehind()
     {
         (SimulationLoop loop, _) = Build();

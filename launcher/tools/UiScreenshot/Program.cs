@@ -765,8 +765,13 @@ public sealed class StubFacade : IOrchestrationFacade
         double ticksPerSecond,
         int agentCount,
         long seed,
-        string? configOverlayJson = null) =>
+        string? configOverlayJson = null,
+        RunPlanAutoSave? autoSave = null) =>
         Task.FromResult(new PrismEngineStart("session viewer non démarrée dans la maquette", null, null, null));
+
+    /// <inheritdoc />
+    public Task<RunCheckpointListResult> ListPrismCheckpointsAsync() =>
+        Task.FromResult(new RunCheckpointListResult(new RunCheckpointList(), null));
 
     /// <inheritdoc />
     public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);

@@ -42,6 +42,41 @@ public sealed class WorldCheckpointStoreTests
     }
 
     [Fact]
+    public void DisabledPeriodicCheckpointsSkipCadenceButKeepStopCheckpoint()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), $"prism-no-auto-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var store = new WorldCheckpointStore(Path.Combine(directory, "world.sqlite"));
+            var runtime = new PrismHostRuntime(
+                checkpointStore: store,
+                automaticCheckpointIntervalTicks: 1,
+                automaticCheckpointsToKeep: 2,
+                checkpointOnStop: true,
+                automaticCheckpointingEnabled: false);
+            runtime.Prepare(new PrepareWorldRequest(123, "content-hash"));
+            runtime.Start(new StartWorldRequest());
+            for (var tick = 0; tick <= 2; tick++)
+            {
+                _ = runtime.Step(new TickRequest(ProtocolVersion.Current.ToString(), tick, []));
+            }
+
+            runtime.Stop();
+
+            Assert.Throws<KeyNotFoundException>(
+                () => store.Load("auto:content-hash:123:0", "content-hash"));
+            Assert.Throws<KeyNotFoundException>(
+                () => store.Load("auto:content-hash:123:1", "content-hash"));
+            Assert.Equal(2, store.Load("auto:content-hash:123:2", "content-hash").Tick);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void RestoredRunReplaysPreviouslyAppliedCommandWithoutRepeatingHandler()
     {
         var directory = Path.Combine(Path.GetTempPath(), $"prism-checkpoint-{Guid.NewGuid():N}");

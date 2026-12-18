@@ -215,7 +215,7 @@ public static class SimulationSnapshotRestorer
     /// crue (avec âge et confiance), scores décomposés, candidats rejetés, faits
     /// justificatifs et résultat d'exécution.
     /// </summary>
-    private static DecisionRecord RestoreDecision(DecisionSnapshotDto dto)
+    private static DecisionRecord RestoreDecision(DecisionSnapshotDto dto, ulong entityId)
     {
         var scores = dto.Scores
             .Select(score => new UtilityScore(
@@ -250,7 +250,7 @@ public static class SimulationSnapshotRestorer
 
         return new DecisionRecord(
             dto.Tick,
-            EntityId: 0,
+            EntityId: entityId,
             Deliberated: dto.State is (int)DecisionState.New,
             Interrupted: dto.State is (int)DecisionState.Interrupted,
             (DesireKind)dto.Chosen,
@@ -294,6 +294,7 @@ public static class SimulationSnapshotRestorer
         var mind = new MindState(options)
         {
             Intention = dto.Intention is { } intention ? RestoreGoal(intention) : null,
+            ProductionGoal = dto.ProductionGoal,
         };
 
         var memory = new List<MemoryEntry>(dto.Memory.Entries.Count);
@@ -446,7 +447,7 @@ public static class SimulationSnapshotRestorer
             // Continuation de l'EXPLICATION (D-18) : trace complète restaurée —
             // état, cible crue, scores décomposés, candidats rejetés, faits
             // justificatifs et résultat. Le snapshot d'état ne suffisait pas.
-            mind.RestoreDecisionRecord(RestoreDecision(decisionDto));
+            mind.RestoreDecisionRecord(RestoreDecision(decisionDto, dto.EntityId));
         }
 
         return mind;

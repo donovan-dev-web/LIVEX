@@ -40,6 +40,8 @@ public sealed partial class ControlServer : IAsyncDisposable
     private readonly bool _healthOnly;
     private readonly ChannelWriter<string>? _coupledCheckpointRequests;
     private readonly CoupledPace? _coupledPace;
+    private readonly string? _coupledCheckpointDirectory;
+    private readonly CoupledCheckpointStatusTracker? _coupledCheckpointStatus;
     private readonly TaskCompletionSource _shutdownRequested = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private bool _running;
     private volatile bool _ready;
@@ -53,7 +55,9 @@ public sealed partial class ControlServer : IAsyncDisposable
         bool initiallyReady = true,
         bool healthOnly = false,
         ChannelWriter<string>? coupledCheckpointRequests = null,
-        CoupledPace? coupledPace = null)
+        CoupledPace? coupledPace = null,
+        string? coupledCheckpointDirectory = null,
+        CoupledCheckpointStatusTracker? coupledCheckpointStatus = null)
     {
         _listener.Prefixes.Add($"http://127.0.0.1:{port}/");
         Port = port;
@@ -64,6 +68,8 @@ public sealed partial class ControlServer : IAsyncDisposable
         _healthOnly = healthOnly;
         _coupledCheckpointRequests = coupledCheckpointRequests;
         _coupledPace = coupledPace;
+        _coupledCheckpointDirectory = coupledCheckpointDirectory;
+        _coupledCheckpointStatus = coupledCheckpointStatus;
         _ready = initiallyReady;
     }
 

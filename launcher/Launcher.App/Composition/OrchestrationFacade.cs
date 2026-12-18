@@ -236,7 +236,8 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         double ticksPerSecond,
         int agentCount,
         long seed,
-        string? configOverlayJson = null)
+        string? configOverlayJson = null,
+        RunPlanAutoSave? autoSave = null)
     {
         if (!double.IsFinite(ticksPerSecond) || ticksPerSecond <= 0)
         {
@@ -277,6 +278,10 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
             "--seed", seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
             "--checkpoint-dir", prismCheckpointDirectory,
         };
+        if (autoSave is not null)
+        {
+            hostArguments.AddRange(autoSave.ToHostArguments());
+        }
         var syneArguments = new List<string>
         {
             "--prism-agents", agentCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -493,6 +498,46 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
             return exception.Message;
+        }
+    }
+
+    /// <summary>
+    /// Lit la liste fiable des checkpoints couplés et le statut réel de sauvegarde
+    /// auprès de SYNE (lot 2). Lecture seule.
+    /// </summary>
+    public async Task<RunCheckpointListResult> ListPrismCheckpointsAsync()
+    {
+        if (!TryGetManaged("syne", out var syne))
+        {
+            return new RunCheckpointListResult(null, "SYNE couplé n'est pas démarré");
+        }
+
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(syne.Control, "/api/control/checkpoints"));
+        request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _sessionToken);
+        try
+        {
+            using var response = await client.SendAsync(request).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+            {
+                var detail = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+                return new RunCheckpointListResult(
+                    null,
+                    $"lecture des checkpoints refusée (HTTP {(int)response.StatusCode}) : {detail}");
+            }
+
+            var json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            RunCheckpointList? list = JsonSerializer.Deserialize<RunCheckpointList>(json, ContractJson.Options);
+            if (list is null)
+            {
+                return new RunCheckpointListResult(null, "réponse de checkpoints illisible");
+            }
+
+            return new RunCheckpointListResult(list, null);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException)
+        {
+            return new RunCheckpointListResult(null, exception.Message);
         }
     }
 

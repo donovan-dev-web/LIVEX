@@ -106,9 +106,11 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
         double ticksPerSecond,
         int agentCount,
         long seed,
-        string? configOverlayJson = null)
+        string? configOverlayJson = null,
+        RunPlanAutoSave? autoSave = null)
     {
         ViewerConfigOverlay = configOverlayJson;
+        ViewerAutoSave = autoSave;
         PrismStartCalls++;
         RestoreCheckpointId = restoreCheckpointId;
         PrismTicksPerSecond = ticksPerSecond;
@@ -119,6 +121,12 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
 
     /// <summary>Population transmise au mode viewer par le formulaire d'expérience.</summary>
     public int? PrismAgentCount { get; private set; }
+
+    /// <summary>Réglage de sauvegarde automatique transmis au mode viewer.</summary>
+    public RunPlanAutoSave? ViewerAutoSave { get; private set; }
+
+    public Task<RunCheckpointListResult> ListPrismCheckpointsAsync() =>
+        Task.FromResult(new RunCheckpointListResult(new RunCheckpointList(), null));
 
     /// <summary>Graine transmise au mode viewer par le formulaire d'expérience.</summary>
     public long? PrismSeed { get; private set; }

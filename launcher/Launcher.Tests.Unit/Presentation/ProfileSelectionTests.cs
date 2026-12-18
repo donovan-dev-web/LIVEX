@@ -217,8 +217,12 @@ public sealed class ProfileSelectionTests
             double ticksPerSecond,
             int agentCount,
             long seed,
-            string? configOverlayJson = null) =>
+            string? configOverlayJson = null,
+            RunPlanAutoSave? autoSave = null) =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
+
+        public Task<RunCheckpointListResult> ListPrismCheckpointsAsync() =>
+            Task.FromResult(new RunCheckpointListResult(new RunCheckpointList(), null));
 
         public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
 

@@ -433,6 +433,10 @@ if (args.Length == 1 && args[0] is "--help" or "-h")
     Console.WriteLine("  --read-port <1-65535>     Optional read-stream WebSocket port");
     Console.WriteLine("  --work-dir <path>         Instance data and checkpoint directory");
     Console.WriteLine("  --checkpoint-dir <path>   Stable checkpoint store (defaults to --work-dir)");
+    Console.WriteLine("  --checkpoint-enabled <bool>  Enable periodic automatic checkpoints (default: true)");
+    Console.WriteLine("  --checkpoint-interval <n>    Ticks between automatic checkpoints, 1..10000000 (default: 500)");
+    Console.WriteLine("  --checkpoint-retain <n>      Automatic checkpoints kept per run, 1..1000 (default: 3)");
+    Console.WriteLine("  --checkpoint-on-stop <bool>  Save a checkpoint when the host stops (default: true; env PRISM_CHECKPOINT_ON_STOP=0 also disables)");
     Console.WriteLine("  --instance-id <id>        Supervised instance identifier");
     Console.WriteLine("  --log-dir <path>          Component log directory");
     Console.WriteLine("  --correlation-id <id>     Operation correlation identifier");
@@ -455,7 +459,9 @@ for (var index = 0; index < args.Length; index++)
     }
 
     if (args[index] is not ("--control-port" or "--read-port" or "--work-dir" or "--checkpoint-dir" or "--instance-id"
-            or "--log-dir" or "--correlation-id" or "--content" or "--seed" or "--ticks-per-second")
+            or "--log-dir" or "--correlation-id" or "--content" or "--seed" or "--ticks-per-second"
+            or "--checkpoint-enabled" or "--checkpoint-interval" or "--checkpoint-retain"
+            or "--checkpoint-on-stop")
         || index + 1 >= args.Length ||
         !values.TryAdd(args[index], args[index + 1]))
     {
@@ -539,9 +545,81 @@ if (values.TryGetValue("--correlation-id", out var correlationId))
 // désactiver avec PRISM_CHECKPOINT_ON_STOP=0. Défaut inchangé.
 bool checkpointOnStop = Environment.GetEnvironmentVariable("PRISM_CHECKPOINT_ON_STOP") != "0";
 
+static bool TryParseSwitch(string value, out bool result)
+{
+    switch (value.Trim().ToLowerInvariant())
+    {
+        case "1":
+        case "true":
+        case "on":
+        case "yes":
+            result = true;
+            return true;
+        case "0":
+        case "false":
+        case "off":
+        case "no":
+            result = false;
+            return true;
+        default:
+            result = false;
+            return false;
+    }
+}
+
+bool automaticCheckpointingEnabled = true;
+if (values.TryGetValue("--checkpoint-enabled", out var checkpointEnabledValue))
+{
+    if (!TryParseSwitch(checkpointEnabledValue, out automaticCheckpointingEnabled))
+    {
+        Console.Error.WriteLine("A valid boolean is required for --checkpoint-enabled (true/false).");
+        Environment.ExitCode = 2;
+        return;
+    }
+}
+
+long automaticCheckpointIntervalTicks = 500;
+if (values.TryGetValue("--checkpoint-interval", out var checkpointIntervalValue))
+{
+    if (!long.TryParse(checkpointIntervalValue, System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out automaticCheckpointIntervalTicks)
+        || automaticCheckpointIntervalTicks is < 1 or > 10_000_000)
+    {
+        Console.Error.WriteLine("A valid --checkpoint-interval in 1..10000000 is required.");
+        Environment.ExitCode = 2;
+        return;
+    }
+}
+
+int automaticCheckpointsToKeep = 3;
+if (values.TryGetValue("--checkpoint-retain", out var checkpointRetainValue))
+{
+    if (!int.TryParse(checkpointRetainValue, System.Globalization.NumberStyles.Integer,
+            System.Globalization.CultureInfo.InvariantCulture, out automaticCheckpointsToKeep)
+        || automaticCheckpointsToKeep is < 1 or > 1000)
+    {
+        Console.Error.WriteLine("A valid --checkpoint-retain in 1..1000 is required.");
+        Environment.ExitCode = 2;
+        return;
+    }
+}
+
+if (values.TryGetValue("--checkpoint-on-stop", out var checkpointOnStopValue))
+{
+    if (!TryParseSwitch(checkpointOnStopValue, out checkpointOnStop))
+    {
+        Console.Error.WriteLine("A valid boolean is required for --checkpoint-on-stop (true/false).");
+        Environment.ExitCode = 2;
+        return;
+    }
+}
+
 var runtime = new PrismHostRuntime(
     checkpointStore: checkpointStore,
-    checkpointOnStop: checkpointOnStop);
+    automaticCheckpointIntervalTicks: automaticCheckpointIntervalTicks,
+    automaticCheckpointsToKeep: automaticCheckpointsToKeep,
+    checkpointOnStop: checkpointOnStop,
+    automaticCheckpointingEnabled: automaticCheckpointingEnabled);
 
 // Lancement autonome (Launcher, démonstration) : le pack est compilé ici, donc le
 // contentHash ne peut pas diverger de celui du dossier. Sans --autostart, le host

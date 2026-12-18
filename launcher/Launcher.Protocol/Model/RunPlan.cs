@@ -37,6 +37,15 @@ public sealed class RunPlan : ISchemaVersioned
     [JsonPropertyName("identity")]
     public RunPlanIdentity Identity { get; set; } = new();
 
+    /// <summary>
+    /// Reprise d'un run depuis un checkpoint (décision 10) : absente pour un run
+    /// neuf, renseignée quand le plan poursuit un run existant. Une reprise garde
+    /// le run-id, le nom, le dossier et le .livexp d'origine.
+    /// </summary>
+    [JsonPropertyName("resume")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RunPlanResume? Resume { get; set; }
+
     [JsonPropertyName("population")]
     public RunPlanPopulation Population { get; set; } = new();
 
@@ -73,6 +82,11 @@ public sealed class RunPlan : ISchemaVersioned
         if (string.IsNullOrWhiteSpace(Identity.Name))
         {
             errors.Add("identity.name : le nom du run ne doit pas être vide.");
+        }
+
+        if (Resume is { Active: true } resume && string.IsNullOrWhiteSpace(resume.OriginCheckpointId))
+        {
+            errors.Add("resume.originCheckpointId : une reprise exige le checkpoint d'origine.");
         }
 
         if (Population.AgentCount < 1 || Population.AgentCount > 100_000)
@@ -200,15 +214,117 @@ public sealed class RunPlan : ISchemaVersioned
                 $"execution.maxTicksPerSecond : doit être un nombre fini dans ]0, 1000] (reçu : {Execution.MaxTicksPerSecond.ToString(CultureInfo.InvariantCulture)}).");
         }
 
-        if (Execution.AutoSave.EveryTicks < 1)
+        if (Execution.AutoSave.EveryTicks < 1 || Execution.AutoSave.EveryTicks > 10_000_000)
         {
-            errors.Add($"execution.autoSave.everyTicks : doit être >= 1 (reçu : {Execution.AutoSave.EveryTicks}).");
+            errors.Add($"execution.autoSave.everyTicks : doit être dans [1, 10000000] (reçu : {Execution.AutoSave.EveryTicks}).");
         }
 
-        if (Execution.AutoSave.Retain < 0)
+        if (Execution.AutoSave.Retain < 1 || Execution.AutoSave.Retain > 1_000)
         {
-            errors.Add($"execution.autoSave.retain : doit être >= 0 (reçu : {Execution.AutoSave.Retain}).");
+            errors.Add($"execution.autoSave.retain : doit être dans [1, 1000] (reçu : {Execution.AutoSave.Retain}).");
         }
+    }
+
+    /// <summary>
+    /// Vérifie les champs verrouillés d'une reprise contre l'identité du checkpoint
+    /// d'origine : graine, pack, monde et population. Chaque écart est nommé avec
+    /// sa cause ; aucun champ n'est corrigé en silence.
+    /// </summary>
+    public IReadOnlyList<string> ValidateLockedFields(RunPlanCheckpointIdentity origin)
+    {
+        ArgumentNullException.ThrowIfNull(origin);
+        var errors = new List<string>();
+        if (Population.Seed != origin.Seed)
+        {
+            errors.Add(
+                $"population.seed : champ verrouillé « graine » — valeur du checkpoint d'origine {origin.Seed}, " +
+                $"valeur demandée {Population.Seed} ; une reprise garde l'identité du run d'origine.");
+        }
+
+        if (World.Coupled != origin.Coupled)
+        {
+            errors.Add(
+                $"world.coupled : champ verrouillé « monde » — couplage du checkpoint d'origine " +
+                $"{origin.Coupled}, valeur demandée {World.Coupled}.");
+        }
+
+        if (World.Seed != origin.WorldSeed)
+        {
+            errors.Add(
+                $"world.seed : champ verrouillé « monde » — graine du monde du checkpoint d'origine " +
+                $"{origin.WorldSeed}, valeur demandée {World.Seed}.");
+        }
+
+        if (!string.Equals(World.PackId, origin.PackId, StringComparison.Ordinal)
+            || !string.Equals(World.PackVersion, origin.PackVersion, StringComparison.Ordinal))
+        {
+            errors.Add(
+                $"world.packId : champ verrouillé « pack » — pack du checkpoint d'origine " +
+                $"{origin.PackId} {origin.PackVersion}, pack demandé {World.PackId} {World.PackVersion}.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(origin.ContentHash)
+            && !string.IsNullOrWhiteSpace(World.ContentHash)
+            && !string.Equals(World.ContentHash, origin.ContentHash, StringComparison.OrdinalIgnoreCase))
+        {
+            errors.Add(
+                $"world.contentHash : champ verrouillé « pack » — pack modifié : pack attendu " +
+                $"{origin.PackId} {origin.PackVersion}, empreinte attendue {origin.ContentHash}, " +
+                $"empreinte trouvée {World.ContentHash}.");
+        }
+
+        if (Population.AgentCount != origin.AgentCount)
+        {
+            errors.Add(
+                $"population.agents : champ verrouillé « population » — population du checkpoint d'origine " +
+                $"{origin.AgentCount}, valeur demandée {Population.AgentCount}.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(origin.RunId)
+            && !string.IsNullOrWhiteSpace(Identity.RunId)
+            && !string.Equals(Identity.RunId, origin.RunId, StringComparison.Ordinal))
+        {
+            errors.Add(
+                $"identity.runId : champ verrouillé « identité » — run-id d'origine {origin.RunId}, " +
+                $"run-id demandé {Identity.RunId} ; une reprise ne crée pas un nouveau run.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(origin.Name)
+            && !string.Equals(Identity.Name, origin.Name, StringComparison.Ordinal))
+        {
+            errors.Add(
+                $"identity.name : champ verrouillé « identité » — nom d'origine « {origin.Name} », " +
+                $"nom demandé « {Identity.Name} » ; une reprise garde l'identité du run d'origine.");
+        }
+
+        return errors;
+    }
+
+    /// <summary>
+    /// Fait entrer le plan en reprise : refuse les champs verrouillés modifiés
+    /// (retourne les causes) ou conserve l'identité d'origine et marque le
+    /// checkpoint d'origine. Ne crée jamais un nouveau run.
+    /// </summary>
+    public IReadOnlyList<string> TryEnterResume(RunPlanCheckpointIdentity origin, string checkpointId)
+    {
+        ArgumentNullException.ThrowIfNull(origin);
+        ArgumentException.ThrowIfNullOrWhiteSpace(checkpointId);
+        IReadOnlyList<string> errors = ValidateLockedFields(origin);
+        if (errors.Count > 0)
+        {
+            return errors;
+        }
+
+        Identity.RunId = origin.RunId;
+        Identity.Name = origin.Name;
+        Resume = new RunPlanResume
+        {
+            Active = true,
+            OriginCheckpointId = checkpointId,
+            OriginRunId = origin.RunId,
+            OriginName = origin.Name,
+        };
+        return [];
     }
 
     /// <summary>
@@ -267,6 +383,11 @@ public sealed class RunPlan : ISchemaVersioned
 /// <summary>Identité et sortie documentaire du run.</summary>
 public sealed class RunPlanIdentity
 {
+    /// <summary>Run-id stable du run ; conservé tel quel à travers une reprise.</summary>
+    [JsonPropertyName("runId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? RunId { get; set; }
+
     [JsonPropertyName("name")]
     public string Name { get; set; } = string.Empty;
 
@@ -274,6 +395,37 @@ public sealed class RunPlanIdentity
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Notes { get; set; }
 }
+
+/// <summary>Marqueur de reprise : le run poursuit son identité depuis un checkpoint.</summary>
+public sealed class RunPlanResume
+{
+    [JsonPropertyName("active")]
+    public bool Active { get; set; }
+
+    [JsonPropertyName("originCheckpointId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginCheckpointId { get; set; }
+
+    [JsonPropertyName("originRunId")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginRunId { get; set; }
+
+    [JsonPropertyName("originName")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginName { get; set; }
+}
+
+/// <summary>Identité verrouillée lue dans le manifeste d'un checkpoint (reprise).</summary>
+public sealed record RunPlanCheckpointIdentity(
+    string RunId,
+    string Name,
+    int AgentCount,
+    long Seed,
+    long WorldSeed,
+    bool Coupled,
+    string PackId,
+    string PackVersion,
+    string? ContentHash = null);
 
 /// <summary>Population initiale du run et graine SYNE.</summary>
 public sealed class RunPlanPopulation
@@ -366,6 +518,19 @@ public sealed class RunPlanAutoSave
 
     [JsonPropertyName("checkpointOnStop")]
     public bool CheckpointOnStop { get; set; } = true;
+
+    /// <summary>
+    /// Arguments de l'hôte PRISM correspondant au réglage (défauts 500 ticks,
+    /// 3 conservés, checkpoint à l'arrêt : conservés). Bornes : everyTicks
+    /// [1, 10 000 000], retain [1, 1 000] (voir docs/prism/PERSISTENCE.md).
+    /// </summary>
+    public IReadOnlyList<string> ToHostArguments() =>
+    [
+        "--checkpoint-enabled", Enabled ? "true" : "false",
+        "--checkpoint-interval", EveryTicks.ToString(CultureInfo.InvariantCulture),
+        "--checkpoint-retain", Retain.ToString(CultureInfo.InvariantCulture),
+        "--checkpoint-on-stop", CheckpointOnStop ? "true" : "false",
+    ];
 }
 
 /// <summary>Sorties archivistiques d'un run.</summary>
@@ -412,6 +577,7 @@ public static class RunPlanFields
     /// <summary>Tous les champs du plan, dans l'ordre d'affichage.</summary>
     public static IReadOnlyList<RunPlanFieldDescriptor> All { get; } =
     [
+        new("identity.runId", "Identité et sortie", "Run-id", "string", null, Essential: false, ReadOnly: true),
         new("identity.name", "Identité et sortie", "Nom", "string", string.Empty, Essential: true),
         new("identity.notes", "Identité et sortie", "Notes", "string", null, Essential: true),
         new("outputs.archiveDirectory", "Identité et sortie", "Dossier d'archive", "path", null, Essential: true, ReadOnly: true),
@@ -432,9 +598,10 @@ public static class RunPlanFields
         new("execution.seedStrategy", "Déroulement", "Stratégie de graines", "enum:derived,explicit,derivedHashed,random", "derived", Essential: false),
         new("execution.maxTicksPerSecond", "Déroulement", "Cadence maximale", "number", 1.0, "0 exclu", "1000", "t/s", Essential: true),
         new("execution.restoreCheckpointId", "Déroulement", "Reprise (checkpoint)", "string", null, Essential: true),
+        new("resume.originCheckpointId", "Déroulement", "Checkpoint d'origine (reprise)", "string", null, Essential: false, ReadOnly: true),
         new("execution.autoSave.enabled", "Déroulement", "Sauvegarde automatique", "boolean", true, Essential: true),
-        new("execution.autoSave.everyTicks", "Déroulement", "Intervalle de sauvegarde", "integer", 500, "1", null, "ticks", Essential: false),
-        new("execution.autoSave.retain", "Déroulement", "Checkpoints conservés", "integer", 3, "0", null, Essential: false),
+        new("execution.autoSave.everyTicks", "Déroulement", "Intervalle de sauvegarde", "integer", 500, "1", "10000000", "ticks", Essential: false),
+        new("execution.autoSave.retain", "Déroulement", "Checkpoints conservés", "integer", 3, "1", "1000", Essential: false),
         new("execution.autoSave.checkpointOnStop", "Déroulement", "Checkpoint à l'arrêt", "boolean", true, Essential: false),
         new("outputs.archiveFormat", "Sorties", "Format d'archive", "enum:livexp", "livexp", Essential: false, ReadOnly: true),
         new("outputs.emergenceReport", "Sorties", "Rapport d'émergence ECHOS", "boolean", true, Essential: false),

@@ -33,7 +33,22 @@ public sealed record CoupledCheckpointFile(
     ulong SnapshotHash,
     string SnapshotJson,
     ObservationEnvelope[]? PreviousObservations = null,
-    ulong PreviousObservationsHash = 0);
+    ulong PreviousObservationsHash = 0,
+    CoupledBridgeSnapshot? BridgeState = null,
+    CoupledCheckpointIdentity? Identity = null);
+
+/// <summary>
+/// Identité verrouillée d'un checkpoint couplé (REV-12, décision 9/10) : la graine,
+/// la population et le pack sont figés à la sauvegarde ; une reprise qui demande une
+/// autre valeur est refusée avec la cause écrite, avant toute restauration.
+/// </summary>
+public sealed record CoupledCheckpointIdentity(
+    string? RunId,
+    ulong Seed,
+    int Agents,
+    string? PackId,
+    string? PackVersion,
+    string? Origin = null);
 
 public sealed record CoupledCheckpointManifest(
     int Schema,
@@ -42,7 +57,31 @@ public sealed record CoupledCheckpointManifest(
     string ContentHash,
     string Fingerprint,
     ulong SnapshotHash,
-    ulong PreviousObservationsHash);
+    ulong PreviousObservationsHash,
+    CoupledCheckpointIdentity? Identity = null);
+
+/// <summary>Résultat de lecture d'un manifeste seul (sans charger le snapshot).</summary>
+public sealed record CoupledManifestLoad(CoupledCheckpointManifest? Manifest, string Path, string? Error)
+{
+    public bool Succeeded => Manifest is not null;
+}
+
+/// <summary>Résumé d'un checkpoint couplé pour la liste exposée au Launcher.</summary>
+public sealed record CoupledCheckpointSummary(
+    string CheckpointId,
+    long? Tick,
+    string? SavedAtUtc,
+    long? SizeBytes,
+    string? Fingerprint,
+    string? ContentHash,
+    string? RunId,
+    ulong? Seed,
+    int? Agents,
+    string? PackId,
+    string? PackVersion,
+    string? Origin,
+    bool Complete,
+    string? Error);
 
 /// <summary>Résultat d'un chargement : le checkpoint et son chemin, ou l'erreur motivée.</summary>
 public sealed record CoupledCheckpointLoad(CoupledCheckpointFile? Checkpoint, string Path, string? Error)
@@ -63,8 +102,8 @@ public sealed record CoupledCheckpointLoad(CoupledCheckpointFile? Checkpoint, st
 /// </remarks>
 public static class CoupledCheckpointStore
 {
-    /// <summary>Version du format d'enveloppe.</summary>
-    public const int Schema = 2;
+    /// <summary>Version du format d'enveloppe (3 : état de pont et identité de reprise).</summary>
+    public const int Schema = 3;
 
     private static readonly JsonSerializerOptions SerializerOptions = new()
     {
@@ -141,7 +180,9 @@ public static class CoupledCheckpointStore
         long tick,
         SimulationLoop loop,
         string contentHash,
-        IReadOnlyList<ObservationEnvelope>? previousObservations = null)
+        IReadOnlyList<ObservationEnvelope>? previousObservations = null,
+        CoupledBridgeSnapshot? bridgeState = null,
+        CoupledCheckpointIdentity? identity = null)
     {
         ArgumentNullException.ThrowIfNull(loop);
         ArgumentOutOfRangeException.ThrowIfNegative(tick);
@@ -164,7 +205,9 @@ public static class CoupledCheckpointStore
             SimulationSnapshotCodec.Hash(snapshot),
             SimulationSnapshotCodec.ToJson(snapshot),
             observations,
-            HashObservations(observations));
+            HashObservations(observations),
+            bridgeState,
+            identity);
 
         EnsureCheckpointIdAvailable(directory, checkpointId);
         string path = PathFor(directory, checkpointId);
@@ -200,7 +243,8 @@ public static class CoupledCheckpointStore
         string directory,
         string checkpointId,
         long tick,
-        string contentHash)
+        string contentHash,
+        CoupledCheckpointIdentity? identity = null)
     {
         CoupledCheckpointLoad validated = LoadCore(
             directory,
@@ -222,7 +266,8 @@ public static class CoupledCheckpointStore
             contentHash,
             file.Fingerprint,
             file.SnapshotHash,
-            file.PreviousObservationsHash);
+            file.PreviousObservationsHash,
+            identity ?? file.Identity);
         string path = ManifestPathFor(directory, checkpointId);
         string temporary = string.Concat(path, ".tmp");
         File.WriteAllText(temporary, JsonSerializer.Serialize(manifest, SerializerOptions));
@@ -287,6 +332,14 @@ public static class CoupledCheckpointStore
                 null,
                 path,
                 $"format de snapshot {file.Schema} inconnu (attendu : {Schema})");
+        }
+
+        if (file.BridgeState is { } bridgeState && bridgeState.Schema != 1)
+        {
+            return new CoupledCheckpointLoad(
+                null,
+                path,
+                $"format d'état de pont {bridgeState.Schema} inconnu (attendu : 1)");
         }
 
         if (file.Tick != expectedTick)
@@ -369,7 +422,8 @@ public static class CoupledCheckpointStore
                 !string.Equals(manifest.ContentHash, expectedContentHash, StringComparison.Ordinal) ||
                 !string.Equals(manifest.Fingerprint, file.Fingerprint, StringComparison.Ordinal) ||
                 manifest.SnapshotHash != file.SnapshotHash ||
-                manifest.PreviousObservationsHash != file.PreviousObservationsHash)
+                manifest.PreviousObservationsHash != file.PreviousObservationsHash ||
+                !IdentityMatches(manifest.Identity, file.Identity))
             {
                 return new CoupledCheckpointLoad(
                     null,
@@ -381,7 +435,162 @@ public static class CoupledCheckpointStore
         return new CoupledCheckpointLoad(file, path, null);
     }
 
-    private const int ManifestSchema = 1;
+    private const int ManifestSchema = 2;
+
+    /// <summary>Lit le manifeste d'un checkpoint sans charger le snapshot (contrôle des champs verrouillés).</summary>
+    public static CoupledManifestLoad InspectManifest(string directory, string checkpointId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+        ValidateCheckpointId(checkpointId);
+        string path = ManifestPathFor(directory, checkpointId);
+        if (!File.Exists(path))
+        {
+            return new CoupledManifestLoad(
+                null,
+                path,
+                $"manifeste de checkpoint couplé absent ({path}) — reprise refusée");
+        }
+
+        try
+        {
+            CoupledCheckpointManifest? manifest = JsonSerializer.Deserialize<CoupledCheckpointManifest>(
+                File.ReadAllText(path),
+                SerializerOptions);
+            if (manifest is null || manifest.Schema is not (1 or ManifestSchema))
+            {
+                return new CoupledManifestLoad(null, path, "manifeste de checkpoint illisible ou version inconnue");
+            }
+
+            if (!string.Equals(manifest.CheckpointId, checkpointId, StringComparison.Ordinal))
+            {
+                return new CoupledManifestLoad(null, path, "manifeste d'un autre checkpoint");
+            }
+
+            return new CoupledManifestLoad(manifest, path, null);
+        }
+        catch (JsonException exception)
+        {
+            return new CoupledManifestLoad(null, path, $"manifeste de checkpoint illisible : {exception.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Liste les checkpoints couplés d'un répertoire : manifestes complets et fichiers
+    /// SYNE orphelins (paire incomplète, non reprisable). Le plus récent est celui de
+    /// plus grand tick. Lecture seule, aucun fichier n'est modifié.
+    /// </summary>
+    public static IReadOnlyList<CoupledCheckpointSummary> List(string directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory) || !Directory.Exists(directory))
+        {
+            return [];
+        }
+
+        const string manifestSuffix = ".pair.json";
+        const string snapshotSuffix = ".syne.json";
+        var summaries = new List<CoupledCheckpointSummary>();
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string manifestPath in Directory.EnumerateFiles(directory, "*.pair.json"))
+        {
+            string fileName = Path.GetFileName(manifestPath);
+            string checkpointId = fileName[..^manifestSuffix.Length];
+            seen.Add(checkpointId);
+            DateTime modifiedUtc = File.GetLastWriteTimeUtc(manifestPath);
+            long? sizeBytes = null;
+            string snapshotPath = PathFor(directory, checkpointId);
+            if (File.Exists(snapshotPath))
+            {
+                sizeBytes = new FileInfo(snapshotPath).Length;
+                DateTime snapshotUtc = File.GetLastWriteTimeUtc(snapshotPath);
+                if (snapshotUtc > modifiedUtc)
+                {
+                    modifiedUtc = snapshotUtc;
+                }
+            }
+
+            CoupledManifestLoad load = InspectManifest(directory, checkpointId);
+            if (!load.Succeeded)
+            {
+                summaries.Add(new CoupledCheckpointSummary(
+                    checkpointId, null, FormatUtc(modifiedUtc), sizeBytes, null, null, null, null, null,
+                    null, null, null, false, load.Error));
+                continue;
+            }
+
+            CoupledCheckpointManifest manifest = load.Manifest!;
+            string? error = File.Exists(snapshotPath) ? null : "snapshot SYNE absent — paire incomplète";
+            summaries.Add(new CoupledCheckpointSummary(
+                checkpointId,
+                manifest.Tick,
+                FormatUtc(modifiedUtc),
+                sizeBytes,
+                manifest.Fingerprint,
+                manifest.ContentHash,
+                manifest.Identity?.RunId,
+                manifest.Identity?.Seed,
+                manifest.Identity?.Agents,
+                manifest.Identity?.PackId,
+                manifest.Identity?.PackVersion,
+                manifest.Identity?.Origin,
+                error is null,
+                error));
+        }
+
+        foreach (string snapshotPath in Directory.EnumerateFiles(directory, "*.syne.json"))
+        {
+            string fileName = Path.GetFileName(snapshotPath);
+            string checkpointId = fileName[..^snapshotSuffix.Length];
+            if (!seen.Add(checkpointId))
+            {
+                continue;
+            }
+
+            summaries.Add(new CoupledCheckpointSummary(
+                checkpointId,
+                null,
+                FormatUtc(File.GetLastWriteTimeUtc(snapshotPath)),
+                new FileInfo(snapshotPath).Length,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
+                "manifeste de checkpoint absent — paire incomplète"));
+        }
+
+        return summaries
+            .OrderByDescending(static summary => summary.Tick ?? long.MinValue)
+            .ThenByDescending(static summary => summary.SavedAtUtc, StringComparer.Ordinal)
+            .ThenBy(static summary => summary.CheckpointId, StringComparer.Ordinal)
+            .ToArray();
+    }
+
+    private static string FormatUtc(DateTime value) =>
+        new DateTimeOffset(DateTime.SpecifyKind(value, DateTimeKind.Utc)).ToString("O", CultureInfo.InvariantCulture);
+
+    private static bool IdentityMatches(CoupledCheckpointIdentity? manifest, CoupledCheckpointIdentity? file)
+    {
+        if (manifest is null && file is null)
+        {
+            return true;
+        }
+
+        if (manifest is null || file is null)
+        {
+            return false;
+        }
+
+        return string.Equals(manifest.RunId, file.RunId, StringComparison.Ordinal) &&
+               manifest.Seed == file.Seed &&
+               manifest.Agents == file.Agents &&
+               string.Equals(manifest.PackId, file.PackId, StringComparison.Ordinal) &&
+               string.Equals(manifest.PackVersion, file.PackVersion, StringComparison.Ordinal) &&
+               string.Equals(manifest.Origin, file.Origin, StringComparison.Ordinal);
+    }
 
     private static ulong HashObservations(IReadOnlyList<ObservationEnvelope> observations)
     {

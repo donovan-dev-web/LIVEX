@@ -164,7 +164,11 @@ public sealed record MindSnapshotDto(
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     IReadOnlyList<SpatialChunkSnapshotDto>? SpatialChunks = null,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    ExchangeSnapshotDto? Exchanges = null);
+    ExchangeSnapshotDto? Exchanges = null,
+    // Objectif de production courant (SYNE-223) : sans lui, la cible d'une
+    // intention Produce reconstruite après reprise perd son objet.
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    string? ProductionGoal = null);
 
 /// <summary>
 /// Trace décisionnelle persistée : état (nouvelle / maintenue / interruptive /

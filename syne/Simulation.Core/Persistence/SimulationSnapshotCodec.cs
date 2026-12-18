@@ -341,7 +341,8 @@ public static class SimulationSnapshotCodec
             triggeredDtos,
             CaptureDecision(mind),
             spatialChunks,
-            exchangesDto);
+            exchangesDto,
+            mind.ProductionGoal);
     }
 
     private static ExchangeOfferSnapshotDto CaptureExchangeOffer(ExchangeOffer offer) =>

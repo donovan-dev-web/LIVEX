@@ -187,6 +187,7 @@ public sealed class PrismHostRuntime : IWorldHost
     private readonly int _automaticCheckpointsToKeep;
     private readonly long _checksumIntervalTicks;
     private readonly bool _checkpointOnStop;
+    private readonly bool _automaticCheckpointingEnabled;
     private WorldGenerationResult? _generatedWorld;
     private CompiledContentPack? _compiledPack;
     private StructureConstructionSystem? _construction;
@@ -213,7 +214,8 @@ public sealed class PrismHostRuntime : IWorldHost
         long automaticCheckpointIntervalTicks = 500,
         int automaticCheckpointsToKeep = 3,
         bool checkpointOnStop = true,
-        long checksumIntervalTicks = 100)
+        long checksumIntervalTicks = 100,
+        bool automaticCheckpointingEnabled = true)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(automaticCheckpointIntervalTicks);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(automaticCheckpointsToKeep);
@@ -225,6 +227,7 @@ public sealed class PrismHostRuntime : IWorldHost
         _automaticCheckpointsToKeep = automaticCheckpointsToKeep;
         _checksumIntervalTicks = checksumIntervalTicks;
         _checkpointOnStop = checkpointOnStop;
+        _automaticCheckpointingEnabled = automaticCheckpointingEnabled;
     }
 
     public PrismHostStatus Status
@@ -621,7 +624,8 @@ public sealed class PrismHostRuntime : IWorldHost
                 TrackCommandFailures(result);
                 long sideStarted = RuntimeTickProfiling ? System.Diagnostics.Stopwatch.GetTimestamp() : 0;
                 bool checkpointed = false;
-                if (result.Tick % _automaticCheckpointIntervalTicks ==
+                if (_automaticCheckpointingEnabled &&
+                    result.Tick % _automaticCheckpointIntervalTicks ==
                     _automaticCheckpointIntervalTicks - 1)
                 {
                     SaveAutomaticCheckpoint();
