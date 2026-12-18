@@ -109,7 +109,7 @@ la preuve d'acceptation est `Prism.Content.Tests/ShorelineAgricultureAcceptanceT
 récolte du blé sur la côte générée. Toute modification de cette règle incrémente `worldGenVersion`
 et recale les empreintes de mondes dorés dans la même passe.
 
-### 3.3 Loi du 13 décembre — une eau et une nourriture par composante (REV-142, 18 décembre 2026)
+### 3.3 Loi du 13 décembre — une eau et une nourriture par composante, eau répartie à 64 pas (REV-142, décision du 18 décembre 2026)
 
 **Ce qui manquait.** Les mares (REV-79) ne sont posées que sur un disque sec en plaine ou forêt,
 aux centres d'une grille de 32 cellules ; le sélecteur de sites d'apparition (couche 7) n'exige
@@ -118,30 +118,55 @@ tous en plaine. Or un client peut incarner un agent sur **n'importe quelle colon
 l'instantané : SYNE répartit ses agents à pas régulier sur toutes les colonnes de surface dont
 les deux blocs au-dessus sont libres. La **couronne de bordure** — 6 cellules de large, rocheuse,
 haute, isolée du reste par la falaise — et les petites composantes n'étaient donc couvertes par
-aucune des deux garanties. Mesuré sur la graine 23 : les huit packs livrés avaient la composante
-0 (6 000 cases, z 57) sans aucun site d'eau, et cinq packs une composante de 39 cases sans
-nourriture.
+aucune des deux garanties. La première correction (REV-142) posait une seule mare sur la
+première colonne libre en ordre canonique — `(0,0)` pour la mesa — et la nourriture sans lien avec
+elle : mesuré en REV-144, sur la graine 23, les agents de la mesa ne s'approchaient jamais à 16
+blocs de la mare (minima 92,0 / 172,1 / 280,9 blocs pour a5, a9, a12). La décision de Donovan du
+18 décembre 2026 remplace ce placement par une loi de répartition, uniforme pour tous les packs :
 
-**L'étape ajoutée (`ComponentResourceGuarantee`, dans `WorldGenerator.Generate`, après les
-ressources initiales).** Déterministe, sans tirage ni nouveau paramètre de pack :
+1. **Eau garantie.** Dans toute composante sans eau buvable, le graphe de marche est construit avec
+   la règle de pas du monde (`ComponentLabels` / `MovementGraph.CanStep`, coins compris). Le
+   **centre de graphe** est la colonne qui minimise la distance de marche maximale (en nombre de
+   pas) à toutes les cases praticables de la composante ; à égalité, l'ordre canonique décide. La
+   première mare garantie est posée sur la meilleure colonne éligible (centre si elle est éligible,
+   sinon colonne éligible de plus petite excentricité, toujours dans l'ordre canonique) : surface
+   creusée de deux blocs, eau en surcharge aux deux blocs remontés, zone `Shore`, hors site
+   d'apparition et hors pile, sans surcharge à partir de `surfaceZ − 1`, avec une case voisine à
+   portée de boisson, et **jamais un point d'articulation** (retirer la case, coins compris, ne
+   coupe pas la composante).
+   Si la composante dépasse **64 pas de marche** depuis ce point, des mares garanties sont ajoutées
+   de proche en proche : à chaque tour, la case praticable active la plus éloignée des cases
+   d'approche des mares déjà posées (ordre canonique à égalité) qui est éligible et hors point
+   d'articulation reçoit une mare, jusqu'à ce que toute la composante soit à **64 pas de marche au
+   plus** d'une case d'approche d'une mare garantie. Chaque mare est une colonne d'eau d'une case
+   (deux blocs d'eau) et ne retire jamais une case d'approche déjà retenue.
+2. **Nourriture garantie.** Dans toute composante sans nourriture, la pile garantie est posée sur
+   une case praticable libre de la même composante, à **64 pas de marche au plus** de la case
+   d'approche d'une mare garantie (ou, si la composante avait déjà de l'eau, d'une case d'approche
+   de cette eau). L'objet est le premier champ `initialResources` comestible par identifiant,
+   sinon le premier objet comestible du pack (4 unités au plus). Rien n'est ajouté quand la
+   composante a déjà de la nourriture.
 
-1. les composantes de marche sont étiquetées par `ComponentLabels` avec la règle de pas du monde
-   (montée 1, descente 3, matériaux solides et eau du pack) ;
-2. une composante sans **site d'eau** (bloc d'eau en surcharge avec une case d'approche praticable
-   à ±1 niveau, même règle que les sources buvables) reçoit une mare d'**une colonne** : surface
-   creusée de deux blocs, eau en surcharge aux deux blocs remontés, zone `Shore`. La colonne est
-   choisie en ordre canonique parmi les cases de la composante : libre de surcharge à partir de
-   `surfaceZ − 1`, hors site d'apparition et hors pile, avec une case voisine de la composante à
-   portée de soif, et **jamais un point d'articulation** (retirer la case ne coupe pas la
-   composante) ;
-3. une composante sans **pile de nourriture** reçoit une pile d'un objet comestible (tag `edible`) :
-   le premier champ `initialResources` comestible par identifiant, sinon le premier objet
-   comestible du pack (4 unités au plus).
+Tout est déterministe : ordre canonique des colonnes (lignes puis colonnes), files FIFO, égalités
+par indice canonique, aucun tirage, aucune horloge, aucun tri non stable. Le `contentHash` d'aucun
+pack ne change (aucune clé de `params.json` touchée) ; les empreintes de monde changent par
+construction et sont recalées dans la même passe — voir [`TESTING.md`](TESTING.md) §3.3 et
+[`DETERMINISM.md`](DETERMINISM.md).
 
-Le `contentHash` d'aucun pack ne change (aucune clé de `params.json` touchée) ; les empreintes de
-monde changent par construction (mare et pile supplémentaires) et sont recalées dans la même
-passe — voir [`TESTING.md`](TESTING.md) §3.3 et [`DETERMINISM.md`](DETERMINISM.md). Le test
-`Prism.Content.Tests/WorldComponentResourceLawTests` vérifie la loi sur les huit packs, graine 23.
+**Mesure graine 23, pack minimal, mesa (composante 0).** Avant garantie : 6 000 cases ; mare
+unique de REV-142 en `(0,0)`, approche `(1,0)`. Après : 5 992 cases, **8 mares garanties** en
+`(0,123)`, `(0,247)`, `(10,0)`, `(123,250)`, `(131,0)`, `(247,255)`, `(250,127)`, `(255,0)`,
+23 cases d'approche, distance de marche maximale à une approche **63** (≤ 64). Distances de marche
+minimales depuis les positions de départ des quatre agents de la mesa jusqu'à une approche d'eau
+(avant, ancienne approche `(1,0)` → après) : a1 `(1,0)` 0 → **8**, a5 `(3,92)` 92 → **30**,
+a9 `(5,172)` 172 → **48**, a12 `(255,236)` 480 → **18**. Les 4 piles de nourriture de la
+composante restent inchangées (règle « ne rien ajouter si la composante a déjà de la nourriture ») :
+`(252,170)`, `(254,74)`, `(255,244)`, `(255,248)`, distances de marche minimales depuis a1 / a5 /
+a9 / a12 318 / 401 / 328 / 8 (avant et après). Les neuf packs (huit existants + `e1-colonies`)
+ont **0 défaut** eau/nourriture sur la graine 23. Le test `Prism.Content.Tests/WorldComponentResourceLawTests`
+vérifie la loi sur les neuf packs et ses cas limites (composante ≤ 64 pas, > 64 pas, sans eau avec
+nourriture, sans nourriture avec eau, déterminisme bit à bit, eau garantie à nourriture garantie
+≤ 64 pas).
 
 ## 4. Contrôles de jouabilité
 
@@ -173,6 +198,7 @@ Les valeurs de bruit (fréquences, seuils) se fixent par itération visuelle dan
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 18 décembre 2026 | **Loi du 13 décembre, répartition décidée le 18 décembre (REV-142 suite, REV-144)** : `ComponentResourceGuarantee` pose la mare garantie au centre de graphe de la composante (distance de marche maximale minimale), puis une mare de plus toutes les fois qu'une partie dépasse 64 pas de marche d'une case d'approche, toujours hors point d'articulation et avec case d'approche à portée de boisson ; la nourriture garantie est posée à 64 pas de marche au plus d'une approche d'eau garantie (ou de l'eau existante). Graine 23, pack minimal, mesa : 1 → 8 mares garanties, distance maximale à une approche 63, a1/a5/a9/a12 à 8/30/48/18 pas d'une approche (0/92/172/480 avant) ; 4 piles inchangées. `contentHash` des neuf packs inchangé ; trois empreintes de monde recalées. | Décision de Donovan du 18 décembre 2026 (constat REV-144 : une mare unique au bord est ne sert pas une composante de 6 000 cases) |
 | 18 décembre 2026 | **Loi du 13 décembre (REV-142)** : étape `ComponentResourceGuarantee` après les piles initiales — chaque composante de marche praticable reçoit au moins un accès à l'eau et une nourriture atteignables. Huit packs, graine 23 : composante de bordure 0 (6 000 cases) sans eau → 1 mare ; composantes sans nourriture → 1 pile. `contentHash` inchangé, trois empreintes de monde recalées. | Défaut de génération constaté en REV-141 (mesa sans eau) : les mares et les sites d'apparition ne couvraient pas la couronne de bordure ni les petites composantes où un client peut incarner un agent |
 | 5 décembre 2026 | Ajout des ressources initiales configurables, déterministes, persistées et prises en compte par l'audit de conservation | Préparation technique des mondes E1/E2; aucune campagne exécutée |
 | 3 novembre 2026 | Planchers globaux de ressources documentés comme vérifiés avant la recherche (`world.resources.below_floor`) | Audit de cohérence avec le code |
