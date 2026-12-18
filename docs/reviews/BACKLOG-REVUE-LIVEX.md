@@ -1,7 +1,7 @@
 # Backlog proposé — alignement et validation LIVEX
 
 **Statut** : propositions issues de la revue; aucun ticket GitHub n’a été créé.
-**Dernière mise à jour** : 10 décembre 2026.
+**Dernière mise à jour** : 18 décembre 2026.
 **Identifiants** : alias locaux `REV-*`, à remplacer par les identifiants du dépôt après vérification des doublons.
 **Référence d’ordre** : [roadmap d’alignement](ROADMAP-ALIGNEMENT-LIVEX.md).
 **Phase 1 — réalisation** : tous les critères de code, d’intégration, de profil et de préparation ci-dessous; les campagnes scientifiques sont exclues.
@@ -265,6 +265,15 @@ Vérifications techniques du correctif (build publié le 5 décembre 2026) :
 - `dotnet test launcher\Launcher.Tests.Unit\Launcher.Tests.Unit.csproj --no-restore --nologo --filter "FullyQualifiedName~ProfileSelectionTests|FullyQualifiedName~ReportProvenanceTests"` — réussi, 31 tests.
 - `dotnet publish launcher\Launcher.App\Launcher.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=false -o D:\LIVEX-e2e\core\launcher` — code de sortie 0.
 - `D:\LIVEX-e2e\core\launcher\livex-launcher.exe --check` — 5 composants détectés, 5 valides, aucun conflit de ports.
+
+## G6 — constats de recette (18 décembre 2026)
+
+Qualification de G6-08 et G6-09 après l'audit UI/UX et la validation de la refonte par Donovan le 18/12/2026. Spécification : [`../launcher/USER_INTERFACE.md`](../launcher/USER_INTERFACE.md). Décisions et lots : [`../launcher/DECISIONS-INTERFACE-2026-12-18.md`](../launcher/DECISIONS-INTERFACE-2026-12-18.md). Audit : [`AUDIT-UI-UX-LAUNCHER-2026-12-18.md`](AUDIT-UI-UX-LAUNCHER-2026-12-18.md).
+
+| ID | Sujet | État | Couvert par la refonte | Reste ouvert au code | Lot |
+|---|---|---|---|---|---|
+| **G6-08** | Passe d'audit UI/UX et design pour un vrai produit V2 | **Qualifié le 18/12/2026** : audit livré (22 constats : 3 bloquants, 12 gênants, 7 cosmétiques ; 8 priorités S7) et spécification d'interface réécrite | L'audit est déposé dans `docs/reviews/AUDIT-UI-UX-LAUNCHER-2026-12-18.md`. La cible d'interface est décrite dans `docs/launcher/USER_INTERFACE.md` (une seule action « Nouveau run », Bibliothèque, fiche Run, tiroir Panneau Système, fenêtre « Plan de run », barre de pile, charte conservée). Les 8 priorités S7 sont reprises par les lots de la refonte. | Aucune ligne de code d'interface n'est modifiée par le lot 0. Les constats restent ouverts tant que les lots 4 à 9 ne sont pas livrés : orientation et états vides, mode par défaut, protection du double-clic, erreurs visibles, sortie du viewer, fermeture avec confirmation, statuts séparés, cadence unique, code mort, textes jargon, version en pied. | 0 (fait) ; 4 à 9 |
+| **G6-09** | Parcours utilisateur et problème de fond du Launcher | **Qualifié le 18/12/2026** : parcours cible validé par Donovan | Réponse aux trois questions de §10.2 : ce que l'utilisateur fait au lancement (Bibliothèque et bouton « Nouveau run ») ; ce que la configuration par défaut implique (plan de run : déroulement, population, graine, pack, monde, avec configuration résolue consultable) ; cohérence entre la carte PRISM, le sélecteur Hôte/Viewer et la pile (supprimés : le déroulement est un réglage du plan, la pile est suivie par la barre de pile et le Panneau Système). | Le parcours cible n'existe pas encore dans le code : les neuf écrans, les quatre modes et les profils du ViewModel restent en place jusqu'aux lots 6 et 7. Les manques moteur qui conditionnent le parcours (archive d'un run continu, `--config` et `--prism-seed` en continu, `--validate-config`, contrat « plan de run », preuve REV-12, liste des checkpoints, options de sauvegarde PRISM, liste des packs, identité de run en reprise, champs verrouillés) sont listés dans `DECISIONS-INTERFACE-2026-12-18.md` §2. | 0 (fait) ; 1 à 9 |
 
 ## Liens aux travaux existants
 

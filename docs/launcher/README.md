@@ -3,7 +3,7 @@
 **Composant** : LIVEX (Launcher)
 **Statut** : [RELEASE V1 DISPONIBLE — SESSION PRISM V2 OPÉRATIONNELLE (MODES HÔTE/VIEWER)]
 **Version cible** : 0.1.0
-**Dernière mise à jour** : 15 novembre 2026
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : `../syne`, `../echos`, `../prism`, `../COMMUNICATION.md`, `../../VERSIONING.md`
 **Source Monographie** : —
 
@@ -66,10 +66,13 @@ sont des participants, pas des dépendances.
 
 | Fichier | Rôle |
 | :-- | :-- |
-| `maquettes/livex-launcher.html` | **Source de vérité** — prototype interactif, référence de composition et de comportement |
+| `USER_INTERFACE.md` | **Référence de la cible** (18 décembre 2026) — architecture, vues, règles, charte conservée |
+| `DECISIONS-INTERFACE-2026-12-18.md` | Décisions validées par Donovan le 18/12/2026 et lots 0 à 9 |
+| `maquettes/livex-launcher.html` | Prototype historique de l'ancienne structure (neuf écrans) ; repère de charte uniquement |
 
-L'interface se lit dans deux documents : `USER_INTERFACE.md` pour ce qu'elle
-permet, `USER_INTERFACE.md` §6 pour ce à quoi elle ressemble et à quelle position.
+L'interface se lit dans `USER_INTERFACE.md` : ce qu'elle permet, ses vues et sa charte.
+Le code actuel implémente encore l'ancienne structure ; le §12 de `USER_INTERFACE.md`
+donne l'état de réalisation et le lot correspondant.
 
 ## Documentation du composant
 
@@ -84,8 +87,8 @@ permet, `USER_INTERFACE.md` §6 pour ce à quoi elle ressemble et à quelle posi
 | `EXPERIMENTS.md` | Campagnes, runs, planification, échecs, reprise |
 | `OBSERVABILITY.md` | **Six niveaux L0 à L5**, états, agrégation, catalogue de métriques, santé, journaux, alertes |
 | `NETWORK.md` | **Cartographie des flux** (contrôle, données directes, restitution), **adaptateur de protocole**, plan contrôle/données, **espace d'adressage interne LIVEX**, topologies T0-T3, registre, Node Agent, Gateway (forme de sortie), sécurité |
-| `USER_INTERFACE.md` | Design fonctionnel, navigation, principes, accessibilité |
-| `USER_INTERFACE.md` §6 | **Spécification pixel** — grille, positions, couleurs, typographie |
+| `USER_INTERFACE.md` | Design fonctionnel, vues, principes, charte, accessibilité, état de réalisation |
+| `DECISIONS-INTERFACE-2026-12-18.md` | Décisions d'interface validées et manques moteur |
 | `PACKAGING.md` | Installation, premier démarrage, détection |
 | `TESTING.md` | Stratégie, niveaux, matrice de tests |
 | `ROADMAP.md` | Phases, jalons, portes de passage |

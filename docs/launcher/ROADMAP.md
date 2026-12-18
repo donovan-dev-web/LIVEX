@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (Launcher)
 **Statut** : [ROADMAP ACTIF — L0–L4 LIVRÉS, L5 LIVRÉ NON FRANCHI, L6/L7 OUVERTS]
-**Dernière mise à jour** : 5 décembre 2026
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : `../governance/ROADMAP.md` (racine), `VISION.md`, `adr`
 **Source Monographie** : —
 
@@ -22,6 +22,12 @@
   découvrables par manifeste et la session V2 est opérationnelle (modes
   Hôte/Viewer, run gaté jusqu'au Play, contrôles relayés à l'hôte). Le cycle de
   paquet `.livexp` et l'archivage du flux restent à intégrer.
+- **Refonte d'interface (18 décembre 2026)** : la cible d'interface est
+  `USER_INTERFACE.md` (une seule action « Nouveau run », Bibliothèque, fiche Run,
+  tiroir Panneau Système, fenêtre « Plan de run », barre de pile). Les décisions
+  et les lots 0 à 9 sont dans `DECISIONS-INTERFACE-2026-12-18.md`. Les mentions
+  des quatre modes et des neuf écrans ci-dessous décrivent l'état antérieur et
+  sont remplacées par cette cible.
 
 ## 2. Position dans la feuille de route du projet
 
@@ -147,11 +153,10 @@ démarrer SYNE, ECHOS ni PRISM.
 
 ### 6.5 L4 — Interface d'orchestration
 
-- Sélecteur des quatre modes de lancement : Console, Standard, Développement et Personnaliser.
-- Navigation par neuf écrans : Accueil, Expériences, Campagnes, Analyse, Rapports, Configuration, Logs, Monitoring et Documentation.
-- Cycle de vie des composants depuis les cartes et profils configurables.
+- **Remplacé le 18 décembre 2026** : la cible n'est plus un sélecteur de quatre modes ni neuf écrans. Voir `USER_INTERFACE.md` et `DECISIONS-INTERFACE-2026-12-18.md` : une seule action « Nouveau run », un plan de run avec déroulement borné ou continu, une Bibliothèque, une fiche Run, un tiroir Panneau Système, une barre de pile.
+- Cycle de vie des composants depuis le Panneau Système (pile, packs, installation, chemins).
 - Rapport Markdown fidèle à ECHOS et documentation embarquée dans le même lecteur.
-- Suivi d'état, causes, ressources locales et progression de campagne.
+- Suivi d'état, causes, ressources locales et progression de run.
 
 Le socle Avalonia et les parcours principaux sont implémentés. L'écran Logs
 permet d'ouvrir un paquet, de consulter/exporter les journaux stdout/stderr de
@@ -217,9 +222,17 @@ un arrange). Le détail et les preuves sont dans le `CHANGELOG.md` et le
 6. Rejouer les suites Launcher et le parcours réel après chaque republication du bundle ;
    les tests ciblés du 5 décembre ne valent que pour le build publié ce jour-là.
 
+### 6.10 Refonte de l'interface (18 décembre 2026)
+
+La refonte validée par Donovan le 18/12/2026 est découpée en lots 0 à 9, décrits dans
+`DECISIONS-INTERFACE-2026-12-18.md` §3 : spécification datée (lot 0, fait), contrat de
+configuration moteur, reprise sûre (REV-12), archivage d'un run continu, modèle de plan,
+fenêtre « Plan de run », coquille Bibliothèque / fiche Run / Panneau Système, exécution des
+deux déroulements, résultats et analyse, finition et recette. Chaque lot porte sa vérification.
+
 ## 7. Définition de terminé pour V1
 
-- [ ] Tous les écrans V1 et les quatre modes sont documentés et testés selon leur contrat.
+- [ ] Les vues et les deux déroulements de `USER_INTERFACE.md` (18 décembre 2026) sont documentés et testés selon leur contrat ; la ligne « quatre modes » est remplacée par la refonte.
 - [x] Les journaux globaux, de session et de processus par run sont consultables et exportables depuis l'interface.
 - [x] La configuration permet d'ajouter des installations valides et de choisir explicitement l'installation/version active d'un composant.
 - [ ] La configuration permet de choisir les variantes UI/headless lorsque les composants les déclarent dans leurs manifestes.
@@ -249,7 +262,7 @@ Ces éléments sont conçus et annoncés, et volontairement absents de la V0.1.
 | **Signature des paquets** | `PACKAGE_FORMAT.md` §11 | Autorité de signature définie |
 | **Installation par composant** | `PACKAGING.md` §12 | Modèle de sécurité |
 | **macOS** | `ARCHITECTURE.md` §7 | Besoin fonctionnel |
-| **Thème sombre** | `USER_INTERFACE.md` §11 | Décision d'interface |
+| ~~**Thème sombre**~~ | `USER_INTERFACE.md` §8 | **Retiré le 18/12/2026** : la charte sombre or/graphite est conservée (décision 11). |
 | **Seconde langue** | `USER_INTERFACE.md` §11 | Besoin d'utilisateur |
 
 ## 9. Dépendances externes

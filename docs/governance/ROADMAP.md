@@ -175,6 +175,7 @@ Les lots de cette section suivent la convention `S1`, `S2`… déjà employée ;
 - **Migre** : les constats deviennent des tickets après validation du propriétaire ; l'analyse éclaire le lot S3.
 - **Tests** : aucun ; chaque constat cite l'écran, la preuve et la date.
 - **Critère** : rapport daté et relu, avec une liste de propositions priorisée ; aucune ligne d'interface modifiée par ce lot. L'analyse est **lancée avant l'implémentation de S3**.
+- **État au 18 décembre 2026** : rapport déposé dans `docs/reviews/AUDIT-UI-UX-LAUNCHER-2026-12-18.md` (22 constats, 8 priorités). La refonte validée par Donovan le 18/12/2026 remplace la cible « un module PRISM, deux modes de démarrage » de S3 par une action unique « Nouveau run » et deux déroulements réglés dans le plan (`docs/launcher/USER_INTERFACE.md`, `docs/launcher/DECISIONS-INTERFACE-2026-12-18.md`). Lots 1 à 9 ouverts.
 
 ### 8.3 Décisions prises (9 décembre 2026)
 
@@ -254,8 +255,8 @@ Chaque lot renvoie au relevé détaillé, qui nomme la page, la phrase fautive e
 | **G6-05** | Viewer incomplet : pas d'eau, terrain non mis à jour après minage ou dépôt de blocs. | Bloquant | Corrigé le 12 décembre 2026 | ›§10.1, audit axes 1 et 2 |
 | **G6-06** | À l'arrêt d'une simulation, tout plante et le Launcher se ferme. | Bloquant | Corrigé le 12 décembre 2026 | §10.1, `ViewerControlServer`, `OrchestrationFacade` |
 | **G6-07** | Le viewer n'a pas d'icône dans la barre des tâches alors que l'icône existe dans le dépôt. | Modéré | Corrigé le 12 décembre 2026 | §10.1, `Prism.Viewer.csproj` |
-| **G6-08** | Une passe d'audit UI/UX et design pour un vrai produit V2. | À ouvrir | Lot ouvert, hors correction de recette | Lot S7 (§8.2) ; rapport à produire |
-| **G6-09** | Parcours utilisateur et problème de fond du Launcher. | À qualifier en début de phase | À ouvrir après G6-08 | §10.2 ; lot S7 (§8.2) |
+| **G6-08** | Une passe d'audit UI/UX et design pour un vrai produit V2. | Qualifié le 18/12/2026 | Audit livré et spécification réécrite ; reste ouvert au code (lots 4 à 9) | Lot S7 (§8.2) ; rapport : `docs/reviews/AUDIT-UI-UX-LAUNCHER-2026-12-18.md` ; cible : `docs/launcher/USER_INTERFACE.md` |
+| **G6-09** | Parcours utilisateur et problème de fond du Launcher. | Qualifié le 18/12/2026 | Parcours cible validé par Donovan le 18/12/2026 ; reste ouvert au code (lots 1 à 9) | §10.2 ; `docs/launcher/DECISIONS-INTERFACE-2026-12-18.md` |
 
 **Détail des corrections** : [rapport de correction G6](../reviews/REV-71-RECETTE-G6-CORRECTIONS-2026-12-12.md).
 
@@ -273,8 +274,11 @@ l'audit UI/UX corrigera peut-être déjà une partie des défauts de parcours.
 - la cohérence entre la carte PRISM de l'accueil, le sélecteur *Hôte* / *Hôte + viewer* de
   l'écran PRISM, et ce qui se passe une fois la pile lancée.
 
-**Gravité** : à qualifier en début de phase. **État** : à ouvrir après G6-08. Aucune ligne de code,
-ni d'interface, n'est modifiée par la seule inscription de ce point.
+**Gravité** : à qualifier en début de phase. **État** : qualifié le 18 décembre 2026. Les trois questions
+ont leur réponse dans `docs/launcher/USER_INTERFACE.md` et `docs/launcher/DECISIONS-INTERFACE-2026-12-18.md`
+(validé par Donovan le 18/12/2026) : une seule action « Nouveau run », un plan de run avec déroulement
+borné ou continu, une Bibliothèque, une fiche Run, un tiroir Panneau Système et une barre de pile.
+Aucune ligne de code n'est modifiée par le lot 0 ; la refonte est découpée en lots 1 à 9.
 
 ### 10.1 Ce que la correction a changé, et ce qu'elle n'a pas changé
 

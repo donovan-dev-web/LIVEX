@@ -2,7 +2,7 @@
 
 **Composant** : LIVEX (général)
 **Statut** : index de journal
-**Dernière mise à jour** : 12 décembre 2026
+**Dernière mise à jour** : 18 décembre 2026
 
 Ce dossier est un **journal de travail**, pas une documentation de référence. Les documents datent une mesure, une décision ou un correctif. Ils ne font pas foi pour l'état courant : le [statut transversal](../governance/LIVEX-CURRENT-STATUS.md) et le [plan de mise à jour](../governance/PLAN-MAJ-DOCUMENTATION-2026-12-12.md) font foi.
 
@@ -14,6 +14,7 @@ Les identifiants `REV-*` sont des alias locaux. Aucun ticket GitHub n'a été cr
 | :-- | :-- | :-- |
 | Mesures attendues avant de conclure | [`REV-MESURES-EN-ATTENTE-2026-12-12.md`](REV-MESURES-EN-ATTENTE-2026-12-12.md) | ouvert |
 | Audit documentation / code | [`AUDIT-DOC-CODE-2026-12-12.md`](AUDIT-DOC-CODE-2026-12-12.md) | 66 écarts consignés, correction par lots en cours |
+| Audit UI/UX du Launcher (G6-08) | [`AUDIT-UI-UX-LAUNCHER-2026-12-18.md`](AUDIT-UI-UX-LAUNCHER-2026-12-18.md) | 22 constats ; repris par la refonte validée le 18/12/2026 |
 | Backlog de revue | [`BACKLOG-REVUE-LIVEX.md`](BACKLOG-REVUE-LIVEX.md) | propositions, aucun ticket GitHub créé |
 
 **Cette page ne fait pas foi.** Une revue date une observation ; elle ne fixe ni l'état d'un composant, ni le statut d'une porte. Pour cela : [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md) et [`../governance/PORTES-G0-G8.md`](../governance/PORTES-G0-G8.md). Une revue n'est jamais recopiée dans une page de référence : la page de référence cite le fait, la revue garde la trace.

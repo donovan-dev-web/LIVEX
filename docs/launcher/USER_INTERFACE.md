@@ -1,258 +1,353 @@
-# USER_INTERFACE.md — Interface du Launcher : fonction, écrans et pixels
+# USER_INTERFACE.md — Interface du Launcher : fonction, écrans et repères visuels
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT]
-**Non livré, d'où ce statut** : métriques détaillées des flux non exposées ; variantes UI/headless non publiées par les manifestes ; exécutables Windows non empaquetés ; écrans Monitoring et Documentation sans spécification pixel ; composition interne des écrans autres que l'accueil non écrite ; comportement sous 1280 px non spécifié.
-
+**Statut** : [DRAFT — spécification de la refonte d'interface, lot 0]
 **Version cible** : 0.1.0
-**Dernière mise à jour** : 12 décembre 2026
-**Dépend de** : `VISION.md`, `COMPONENTS.md`, `ARCHITECTURE.md`, `OBSERVABILITY.md`, `EXPERIMENTS.md`
-**Source Monographie** : —
+**Dernière mise à jour** : 18 décembre 2026
+**Dépend de** : `VISION.md`, `COMPONENTS.md`, `ARCHITECTURE.md`, `OBSERVABILITY.md`, `EXPERIMENTS.md`, `PACKAGE_FORMAT.md`
+**Décisions** : [`DECISIONS-INTERFACE-2026-12-18.md`](DECISIONS-INTERFACE-2026-12-18.md) — validées par Donovan le 18/12/2026.
+**Audit d'origine** : [`../reviews/AUDIT-UI-UX-LAUNCHER-2026-12-18.md`](../reviews/AUDIT-UI-UX-LAUNCHER-2026-12-18.md).
 
-Ce document dit à la fois ce que l'interface permet et à quoi elle ressemble. La référence de production pour tout ce qui est visible est le prototype `maquettes/livex-launcher.html`.
+Ce document décrit l'interface cible du Launcher. Il remplace la description des neuf écrans et des quatre modes de lancement. Le code actuel ne l'implémente pas encore : le §12 dit ce qui existe aujourd'hui et ce qui relève des lots suivants.
 
 ---
 
-## 1. Écran par écran : ce qui existe, ce qui manque
+## 1. Objet et règles
 
-Neuf écrans, quatre modes de lancement. Le mode ne change pas d'écran : il change les composants demandés.
+Le Launcher est le point d'entrée unique de LIVEX. Il orchestre, archive et restitue les travaux conduits avec SYNE, ECHOS et PRISM. Il ne calcule ni résultat scientifique, ni rendu, ni comportement d'agent.
 
-| Écran | Ce qui existe | Ce qui manque |
-| :-- | :-- | :-- |
-| **Accueil** | État des composants, actions démarrer/arrêter, section COMPOSANTS à trois cartes, tableau des expériences récentes. Spécifié au pixel (§7) | Rien de connu sur cette vue |
-| **Expériences** | Liste des paquets `.livexp` connus et ouverture | Composition interne non écrite ; pas de spécification pixel |
-| **Campagnes** | Paramètres (titre, simulation, runs, horizon, agents, graine), progression, annulation, reprise | Composition interne non écrite ; pas de spécification pixel |
-| **Analyse** | Rapport d'émergence `analysis/emergence_report.md` du paquet ouvert, s'il existe | Composition interne non écrite ; pas de spécification pixel |
-| **Rapports** | Même rapport, export Markdown du contenu original | Composition interne non écrite ; pas de spécification pixel |
-| **Configuration** | Mode, profils, sélection de composants, installations et versions actives, ajout d'un dossier de composant à manifeste valide | Composition interne non écrite ; pas de spécification pixel |
-| **Logs** | Journal de session, ouverture du dossier, export NDJSON, journaux de run d'un paquet | Composition interne non écrite ; pas de spécification pixel |
-| **Monitoring** | Santé, PID, version, ressources locales échantillonnées | Métriques détaillées des flux non exposées ; pas de spécification pixel |
-| **Documentation** | Documents Markdown distribués, rendus par le lecteur commun | Pas de spécification pixel |
-
-La maquette historique montre sept entrées. Monitoring et Documentation ont été ajoutés pour le périmètre V1 : ils n'ont pas de coordonnées dans l'image.
-
-### 1.1 Lecture d'ensemble
-
-Ce qui est livré et stable : la structure de fenêtre (topbar, sidebar, contenu, colonne d'état, footer), les modes de lancement, le lecteur Markdown, les consoles de composant, la fenêtre d'analyse, la détection et la sélection des composants.
-
-Ce qui manque pour lever `[DRAFT]` : les métriques de flux, les variantes UI/headless dans les manifestes, les exécutables Windows empaquetés, et la spécification pixel des huit écrans hors accueil.
-
-## 2. Ce que l'interface doit et ne doit pas faire
+### 1.1 Ce que l'interface doit faire
 
 | Elle doit | Elle ne doit pas |
 | :-- | :-- |
-| Montrer ce qui tourne, ce qui manque, ce qui est cassé | Calculer des résultats scientifiques |
-| Permettre de démarrer et arrêter | Remplacer l'interface d'ECHOS, qui n'existe plus |
-| Permettre de créer et suivre une campagne | Analyser une campagne |
-| Donner accès aux journaux et aux diagnostics | Servir d'explorateur de fichiers |
-| Rester lisible en un coup d'œil | Recomposer la pile à chaque session |
+| Montrer ce qui tourne, ce qui manque, ce qui est cassé, avec la cause | Calculer des résultats scientifiques |
+| Permettre de régler un run sans écrire de JSON | Remplacer l'interface d'ECHOS, qui n'existe plus |
+| Lancer un run, le suivre, l'arrêter proprement | Analyser un run ou produire un rapport |
+| Retrouver un résultat, un rapport, un checkpoint | Servir d'explorateur de fichiers |
+| Rendre chaque run reproductible et observable | Recomposer la pile à chaque session |
 
-## 3. Organisation générale
+### 1.2 Règles du projet qui s'imposent à l'interface
 
-Trois zones toujours visibles : sidebar à gauche, contenu au centre, colonne d'état à droite.
+- **Déterminisme bit à bit et reproductibilité** : même graine, même pack (`contentHash`), même configuration résolue donnent le même résultat. La configuration résolue et les graines sont archivées avec le run.
+- **Tout est observable et analysable** : chaque run laisse une trace lisible et analysable. ECHOS fait autorité sur l'analyse (`adr/ADR-003-analyse-propriete-de-echos.md`).
+- **Les agents sont des agents SYNE dans un monde PRISM** : le monde physique appartient à PRISM, la cognition à SYNE. Le couplage est le mode normal ; un run sans PRISM reste un mode de compatibilité signalé.
+- **Composants remplaçables** : chaque composant est détecté par son manifeste ; l'état réel est affiché.
+- **Le Launcher ne calcule rien** : il demande, présente et archive.
 
-```text
-┌───────────────┬────────────────────────────────┬──────────────┐
-│  LIVEX        │  UN MONDE VIRTUEL   Mode [Std] │              │
-│  ▌Accueil     │  Hero                          │ État système │
-│   Expériences │  COMPOSANTS  ┌────┬────┬────┐  │ Ressources   │
-│   Campagnes   │              │SYNE│ECHOS│PRISM│ │ Logs récents │
-│   Analyse     │  Expériences └────┴────┴────┘  │              │
-│   Rapports    │  ┌──────────────────────────┐  │              │
-│   Configuration│ │ tableau                  │  │              │
-│   Logs        │  └──────────────────────────┘  │              │
-│   Monitoring  │                                │              │
-│   Documentation│                               │              │
-└───────────────┴────────────────────────────────┴──────────────┘
-  LIVEX Launcher │ v0.3.0 │ Mode:Standard      ● Système prêt
-```
+### 1.3 Ce qui n'est pas une règle
 
-| Zone | Rôle | Persistance |
-| :-- | :-- | :-- |
-| Barre de titre | Identité, mode, état global | Non |
-| Sidebar | Navigation, identité en pied | Non |
-| Contenu | Vue sélectionnée | Non |
-| Colonne d'état | État du système, ressources, journaux | Non |
-| Footer | Version, mode, disponibilité | Non |
+Le découpage en neuf écrans, les quatre modes de lancement (Console, Standard, Développement, Personnaliser), les profils, la colonne d'état permanente, le hero sur chaque écran et la séparation « Hôte / Viewer » présentée comme deux modes sont des héritages d'interface. Ils disparaissent. Les décisions correspondantes sont dans `DECISIONS-INTERFACE-2026-12-18.md`.
 
-La colonne d'état est toujours visible : l'état de la pile ne demande jamais une navigation.
+---
 
-### 3.1 Les trois rôles
+## 2. Structure générale
 
-La pile affiche trois rôles : SYNE, ECHOS, PRISM. SYNE n'a qu'une variante, le moteur réel : l'état du système lui consacre une seule ligne.
+L'interface tourne autour d'un seul objet : **le run**. Un run porte un plan (les réglages), un déroulement, des traces, un résultat et, pour un run continu, des checkpoints.
 
-La maquette ne comporte ni barre de composants ni barre de campagne dédiées : ces informations sont portées par la colonne d'état et par la section COMPOSANTS du contenu.
-
-## 4. Modes de lancement
-
-`Standard` est la valeur par défaut.
-
-| Mode | Profil demandé | Comportement et limites |
-| :-- | :-- | :-- |
-| **Console** | Expérience (`syne` + `echos`) | Runs sans PRISM. La campagne tourne en arrière-plan de l'interface. Le scénario batch `reference` est sélectionné par défaut ; le pipeline de données vers ECHOS reste à valider. Adaptateur headless ECHOS disponible sous Linux. |
-| **Standard** | Simulation seule par défaut | SYNE réel. Démarrage manuel des composants ou choix d'un profil. |
-| **Développement** | `syne` + `echos` | Démarre le moteur réel et ECHOS avec les services Linux déclarés par manifeste. Une campagne développeur reste soumise aux portes d'intégration de SYNE. |
-| **Personnaliser** | Sélection explicite | Sélection des rôles par composant ; SYNE est une seule option. Les installations valides restent détectables et sélectionnables dans Configuration. |
-
-Les manifestes réels du dépôt sont des adaptateurs Linux ; les exécutables Windows ne sont pas empaquetés. Le bouton « Ajouter un dossier de composant » inspecte `component.json`, refuse un manifeste invalide, une exécution absente ou un type inconnu, puis enregistre le dossier dans `~/.livex/components.registry`. L'installation active est mémorisée dans `~/.livex/active-components.json`.
-
-La résolution affiche les composants manquants et refuse un profil non satisfaisable. L'intégration bout en bout est vérifiée avec les stubs du Launcher : cela ne prouve pas que SYNE ou ECHOS réels respectent le contrat. Voir `INTEGRATION_CONTRACT.md` et `ISSUES.md`.
-
-### 4.1 Campagnes et rapports
-
-Une campagne configure son titre, sa simulation, son nombre de runs, son horizon en ticks, son nombre initial d'agents et sa graine de base. Les graines sont dérivées de façon reproductible. Le Launcher affiche la progression, permet l'annulation et propose la reprise d'un paquet récupérable.
-
-Le lecteur Markdown montre sans recalcul `analysis/emergence_report.md`. L'export écrit le Markdown original. L'absence de rapport est signalée.
-
-| Règle du lecteur | Comportement |
-| :-- | :-- |
-| Technologie unique | Un seul composant de rendu sert le rapport et la documentation : `Markdown.Avalonia` |
-| Source unique | Le lecteur affiche le fichier écrit par ECHOS |
-| Fidélité | Toute présentation ajoutée est signalée comme telle |
-| Navigation | Découpage par sections du rapport, de « Expérience » à « Reproductibilité » |
-| Provenance | Chaque section affiche son horodatage et la version d'ECHOS |
-| Absence | Jamais remplacée par une approximation locale |
-| Documentation | Rendue par le même lecteur, sans interprétation ; ne remplace jamais un rapport |
-
-Le Launcher ne calcule rien de scientifique, mais il sait afficher un résultat : `adr/ADR-003-analyse-propriete-de-echos.md`. ECHOS est un moteur sans interface (`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`).
-
-### 4.2 PRISM et le verrou d'immersion
-
-Le Launcher n'héberge aucun rendu 3D : le viewer ouvre sa propre fenêtre, sans console. L'écran PRISM propose deux modes, figés pendant une session.
-
-| Mode | Chaîne démarrée | Démarrage du run |
-| :-- | :-- | :-- |
-| **Hôte** | `prism-host` seul, monde préparé, horloge locale 20 ticks/s | immédiat |
-| **Viewer** | `prism-host --prepare` → `syne --prism-standby` → `prism-viewer` | bouton **Play** |
-
-En mode Viewer, le Launcher attend la readiness de l'hôte puis de SYNE avant d'ouvrir le viewer ; la pile reste au tick `-1` jusqu'à **Play**. Les boutons envoient `/control/play`, `/control/pause`, `/control/stop`, `/control/quit` au viewer, qui relaie à l'hôte — l'hôte reste l'autorité du monde. **Stop** termine le run et laisse le viewer ouvert ; **Arrêter** arrête viewer, SYNE puis hôte. Le profil `immersion-v2` a été retiré au profit de ces deux modes.
-
-## 5. Mise en page de la zone de contenu
-
-Le gabarit est le même pour toutes les vues : seule la zone centrale change.
+Trois zones fixes et deux fenêtres :
 
 ```text
-┌────────────────────────────────────────────────────────────┐
-│  Bandeau — titre de la vue, actions à droite                │
-├────────────────────────────────────────────────────────────┤
-│   Contenu principal (liste, panneau, tableau, formulaire)   │
-├────────────────────────────────────────────────────────────┤
-│  Action primaire                    Actions contextuelles  │
-└────────────────────────────────────────────────────────────┘
+┌ LIVEX  Launcher        [ + Nouveau run ]          ● Pile prête ▾   ─ □ × ┐
+│                                                                          │
+│  VUE PRINCIPALE : Bibliothèque  ou  fiche Run                            │
+│                                                                          │
+│                                                                          │
+├──────────────────────────────────────────────────────────────────────────┤
+│ Barre de pile :  SYNE ●   PRISM ●   ECHOS ●   Viewer ●   [ Système ▴ ]  │
+└──────────────────────────────────────────────────────────────────────────┘
+   Tiroir Panneau Système (s'ouvre depuis la barre de pile, sans quitter la vue)
+   Fenêtre « Plan de run » (s'ouvre par « Nouveau run »)
+   Fenêtre externe du viewer PRISM (rendu du monde)
 ```
 
-| Zone | Rôle | Règle |
-| :-- | :-- | :-- |
-| En-tête de vue | Titre et actions principales | Toujours présent |
-| Contenu | Liste ou panneau principal | Occupe l'espace restant |
-| Panneau de détail | Détail de la sélection | Masquable |
-| Actions contextuelles | Actions sur la sélection | Cohérentes avec la sélection |
-
-Sans sélection, le panneau de détail propose un contenu d'attente, jamais un vide. L'accueil empile deux panneaux dans ce gabarit : COMPOSANTS, puis dernières expériences. C'est le seul écran dont la composition est écrite.
-
-### 5.1 Vues spécifiées par leur contenu
-
-**Liste de composants.**
-
-| Colonne | Contenu | Tri |
-| :-- | :-- | :-- |
-| Composant | Nom et type | Par type |
-| Version | Version déclarée | Non trié |
-| État | Pastille et libellé | Par gravité |
-| Cause | Cause principale | Non trié |
-| Uptime | Durée depuis le démarrage | Non trié |
-| Actions | Démarrer, arrêter, suspendre | — |
-
-La cause est toujours visible pour un état autre qu'**Inactif**. Une ligne en erreur sans cause lisible est un défaut de la vue.
-
-**Liste de campagnes.**
-
-| Colonne | Contenu |
+| Élément | Rôle |
 | :-- | :-- |
-| Campagne | Identifiant et titre |
-| Paquet | Vivant, scellé, récupérable |
-| Progression | Runs terminés sur total |
-| Durée | Écoulée, estimation |
-| État | En cours, terminée, interrompue, échouée |
+| **Barre supérieure** | Marque, bouton unique **Nouveau run**, état global de la pile avec cause, commandes de fenêtre. |
+| **Bibliothèque** | Vue d'ouverture. Tous les runs, dans tous les états. |
+| **Fiche Run** | Détail d'un run : suivi, commandes, résultat, rapport, configuration, checkpoints, journaux. |
+| **Barre de pile** | Toujours visible en bas : quatre pastilles (SYNE, PRISM, ECHOS, Viewer), chacune avec libellé et couleur. Un clic ouvre le Panneau Système. |
+| **Panneau Système** | Tiroir : pile, packs PRISM, installation et chemins, journal de session, documentation. |
+| **Plan de run** | Fenêtre de configuration d'un run, avant lancement ou enregistrée comme plan. |
+| **Viewer PRISM** | Fenêtre externe existante. Le Launcher ne l'héberge pas. |
 
-Une campagne dont le paquet est scellé n'offre ni reprise, ni réexécution.
+Il n'y a plus de barre latérale de navigation, ni de colonne d'état permanente à droite. L'état de la pile reste visible par la barre de pile.
 
-**Vue de progression.**
+### 2.1 Les deux déroulements
+
+Un run a l'un des deux déroulements suivants. Le déroulement est un réglage du plan, pas un produit distinct.
+
+| Déroulement | Nature | Sortie | Commandes de suivi |
+| :-- | :-- | :-- | :-- |
+| **Borné · headless** | N runs × T ticks, sans viewer, sans intervention | Un paquet `.livexp` scellé, un rapport d'émergence ECHOS | Annuler |
+| **Continu · visible** | Session sans durée fixe, avec le viewer PRISM ouvert | Un paquet `.livexp` scellé à l'arrêt du run, des checkpoints | Play, Pause, Arrêter le run, Arrêter la session, Enregistrer un checkpoint, Reprendre |
+
+Un run borné n'ouvre jamais le viewer. Un run continu exige le viewer. Les deux déroulements partagent les mêmes réglages de population, de monde, de cognition et de ressources.
+
+### 2.2 Action unique « Nouveau run »
+
+Un seul bouton primaire lance la création d'un run : **Nouveau run**, dans la barre supérieure et dans la Bibliothèque. Il ouvre la fenêtre « Plan de run ». Le choix du déroulement se fait dans cette fenêtre.
+
+---
+
+## 3. Fenêtre « Plan de run »
+
+Fenêtre modale d'environ 920 × 720, ouverte par **Nouveau run** ou par **Réutiliser ce plan** depuis une fiche Run. Un plan peut être enregistré sans être lancé, puis rechargé.
+
+```text
+┌ Plan de run ───────────────────────────────────────────────────────────────┐
+│ Nom : [ Récolte de pierre — graine 42        ]                             │
+│ Déroulement :  ( ● Borné · headless )   ( ○ Continu · visible )            │
+│                                                                           │
+│ [ Rechercher un paramètre… ]                             Essentiel | Tout │
+│                                                                           │
+│ ▾ Identité et sortie                                                      │
+│     Nom · Notes · dossier d'archive (lecture seule)                       │
+│ ▸ Population             agents, graine, traits                            │
+│ ▸ Déroulement            runs, ticks/run, cadence  (ou cadence maximale,  │
+│                          reprise, sauvegarde automatique)                 │
+│ ▸ Monde                  pack PRISM (id, version, empreinte), graine du   │
+│                          monde, scénario SYNE, paramètres du pack (lecture)│
+│ ▸ Cognition et société   modules actifs, désirs et objectifs, besoins,    │
+│                          communication, groupes, reproduction, saisons    │
+│ ▸ Ressources             eau, nourriture, bois, minerai, gisements,       │
+│                          régénération                                      │
+│ ▸ Avancé                 chaque clé SYNE réelle, en clair                 │
+│                                                                           │
+│ ✓ Valide · 50 agents · 1 000 ticks · 10 t/s · pack livex_minimal 0.1.0    │
+│   graine 42 · configuration résolue consultable                           │
+│                                                                           │
+│ [ Annuler ]  [ Enregistrer le plan ]  [ Voir la config résolue ]  [ Lancer ] │
+└───────────────────────────────────────────────────────────────────────────┘
+```
+
+### 3.1 Niveaux d'affichage
+
+| Niveau | Contenu |
+| :-- | :-- |
+| **Essentiel** | Identité (nom, notes) ; Déroulement ; Population (agents, graine) ; Monde (pack PRISM, graine du monde, couplage PRISM) ; Borné (runs, ticks par run, cadence) ou Continu (cadence maximale, reprise, sauvegarde). |
+| **Tout** | Toutes les sections dépliées, y compris les clés avancées du moteur. |
+
+Un champ de recherche filtre les paramètres par nom ou par clé. Aucune clé du moteur n'est réservée au JSON : chaque paramètre exposé par SYNE ou PRISM est atteignable dans le formulaire.
+
+### 3.2 Sections et clés réelles
+
+| Section | Contenu | Clés ou arguments réels |
+| :-- | :-- | :-- |
+| **Identité et sortie** | Nom, notes, dossier d'archive (lecture seule) | `ExperimentDefinition.Title`, `Notes` ; racine des paquets |
+| **Population** | Agents, graine, traits | `agents.initialCount`, `random.seed`, `agents.traits`, `agents.traitRanges` ; `--prism-agents`, `--seed`, `--prism-seed` |
+| **Déroulement** | Borné : runs, ticks par run, cadence, politique d'échec, stratégie de graines. Continu : cadence maximale, reprise (nouveau monde ou checkpoint), sauvegarde automatique | `ExperimentDefinition.RunCount`, `Ticks`, `TicksPerSecond`, `FailurePolicy`, `MaxRetries`, `SeedStrategy`, `ExplicitSeeds` ; `simulation.ticksPerSecond`, `simulation.maxTicks` ; `--prism-ticks-per-second`, `--prism-restore-checkpoint` |
+| **Monde** | Pack PRISM (identifiant, version, empreinte), graine du monde, couplage PRISM, scénario SYNE, paramètres du pack en lecture seule | `pack.json` (`id`, `version`), `contentHash`, `world.seed`, `world.seedStrategy`, `world.packId`, `world.packVersion` ; `--simulation reference`, `--prism-content-dir` ; `params.json` du pack |
+| **Cognition et société** | Modules actifs, désirs et objectifs, besoins, actions, communication, groupes, reproduction, saisons, territoires | `agents.knowledge.enabled`, `agents.planner.enabled`, `agents.actions.plans.enabled`, `agents.actions.inventory.enabled`, `agents.actions.salience.enabled`, `agents.actions.commitments.enabled`, `agents.desires.instrumental.enabled`, `agents.desires.production.enabled`, `agents.desires.production.goals`, `agents.needs.*`, `agents.actions.*`, `communication.*`, `groups.*`, `reproduction.*`, `world.seasons.*`, `world.territories.*` ; `--disable`, `--production`, `--no-production` |
+| **Ressources** | Eau, nourriture, bois, minerai, gisements, régénération | `resources.localized`, `resources.nodesPerType`, `resources.nodeInitialAmount`, `resources.nodeCapacity`, `resources.nodeRegenerationRate`, `resources.interactionRadius`, `resources.food.*`, `resources.water.*`, `resources.wood.*`, `resources.mineral.*` |
+| **Avancé** | Chaque clé SYNE réelle, en clair ; cadence et sauvegarde PRISM | `simulation.*`, `random.*`, `world.metersPerUnit`, `world.externalWorld`, `agents.perception.*`, `agents.memory.*`, `agents.beliefs.*`, `agents.trust.*`, `agents.pathfinding.*`, `agents.life.*`, `agents.inheritance.*`, `agents.deliberation.*`, `agents.interruption.*` ; options de l'hôte PRISM |
+
+Les paramètres du monde PRISM (`params.json` : `world.size`, `regionSize`, `time.dayLengthTicks`, `seasonLengthDays`, `growth`, `mining`, `food`, `updates.*`, `initialResources`) sont **scellés dans l'empreinte du pack**. Ils s'affichent en lecture seule avec la mention correspondante. Changer le monde demande un autre pack, pas une surcouche par run.
+
+### 3.3 Validation et configuration résolue
+
+- La validation se fait au fil de la saisie, avec les mêmes règles que `SimulationOptionsValidator` (commande de validation SYNE, lot 1).
+- Chaque erreur nomme le champ, la règle et la valeur fautive.
+- Un bouton désactivé affiche toujours sa cause à côté.
+- **Voir la config résolue** montre la configuration complète qui sera transmise au moteur (surcouche SYNE, arguments, monde PRISM). Elle est consultable, jamais obligatoire à éditer.
+- Le plan est enregistré dans l'espace de travail et peut être rechargé par **Nouveau run**.
+
+### 3.4 Reprise d'un checkpoint
+
+Quand le déroulement est **Continu** et que la reprise est choisie :
+
+- Les champs qui viennent du checkpoint sont **verrouillés** et affichent leur valeur d'origine : population, graine, monde (pack, empreinte, graine du monde). Le moteur utilise le snapshot ; l'interface ne laisse pas croire qu'un autre réglage serait appliqué.
+- Si le pack installé ne correspond plus au pack du checkpoint (identifiant, version ou `contentHash`), le lancement est **refusé** avec la cause écrite : pack attendu, empreinte attendue, empreinte trouvée. Aucune conversion n'est proposée.
+- La reprise n'est proposée que lorsque la preuve de reprise bit-à-bit est close (REV-12, lot 2). D'ici là, les checkpoints sont listés et la reprise est indisponible avec sa cause.
+
+---
+
+## 4. Bibliothèque (vue d'ouverture)
+
+```text
+┌ LIVEX  Launcher        [ + Nouveau run ]          ● Pile prête ▾   ─ □ × ┐
+│                                                                          │
+│ Runs        Tout | En cours | Terminés | Récupérables | Checkpoints      │
+│ ──────────────────────────────────────────────────────────────────────── │
+│ ● EN COURS  Récolte de pierre — graine 42       Continu · tick 1 248    │
+│             50 agents · livex_minimal · Ouvrir la fiche                 │
+│ ──────────────────────────────────────────────────────────────────────── │
+│ ✔ TERMINÉ   E1 groupes génériques — run 3      Borné · 2 000 ticks     │
+│             50 agents · rapport disponible · empreinte 0x6b93…          │
+│ ──────────────────────────────────────────────────────────────────────── │
+│ ⏸ INTERROMPU  Test viewer 1                    Continu · 3 checkpoints │
+│             50 agents · [ Reprendre depuis sim-02 ]                     │
+│                                                                          │
+│ Barre de pile :  SYNE ●   PRISM ●   ECHOS ●   Viewer ●   [ Système ▴ ]  │
+└──────────────────────────────────────────────────────────────────────────┘
+```
 
 | Élément | Contenu |
 | :-- | :-- |
-| Progression globale | Runs terminés sur total, avec barre |
-| Run en cours | Numéro, graine, horizon de ticks |
-| Progression du run | Barre sur le tick courant |
-| Durée | Écoulée, estimation de fin |
-| Compteurs | Terminés, échoués, restants |
-| Journal de campagne | Événements récents, en lecture |
+| **Ligne de run** | Nom, état (libellé et couleur), déroulement, durée ou tick courant, agents, pack, empreinte ou dernier checkpoint, date. |
+| **Filtres** | Tout, En cours, Terminés, Récupérables, Checkpoints. |
+| **États** | En cours, En pause, Terminé, Interrompu, Récupérable, Échoué. Un état n'est jamais signalé par la couleur seule. |
+| **Récupérable** | Paquet interrompu ou checkpoint abandonné. La ligne propose **Reprendre**. |
+| **Clic sur une ligne** | Ouvre la fiche Run dans la même fenêtre. |
+| **Checkpoints** | Le filtre remonte tous les checkpoints connus, avec leur run et leur date. |
 
-L'estimation de fin est annoncée comme une estimation. Voir `EXPERIMENTS.md` §8.
+### 4.1 États vides et cas limites
 
-## 6. Spécification pixel de l'accueil
+| Situation | Rendu attendu |
+| :-- | :-- |
+| Aucun run | Explication en une phrase et bouton **Nouveau run**. |
+| Aucun composant installé | Bandeau avec la cause et la marche à suivre : Panneau Système → Installation → Ajouter un dossier de composant, ou `livex-launcher --check`. |
+| Composant absent | Ligne présente dans le Panneau Système, état **Absent**, emplacement attendu, cause. |
+| Paquet corrompu | Ligne présente avec l'état **Illisible** et la cause ; aucune ouverture partielle. |
+| Run en cours | Ligne en tête de liste et pastille dans la barre de pile. |
+| ECHOS absent | Le rapport n'est pas produit ; la cause est écrite dans l'onglet Rapport. |
 
-### 6.1 Grille
+---
+
+## 5. Fiche Run
 
 ```text
-1536 × 1024
-┌────────────────────────────────────────────────────────────┐ y=0
-│  TOPBAR                                        85 px       │
-├────────────┬──────────────────────────┬────────────────────┤ y=85
-│  SIDEBAR   │  MAIN                    │  COLONNE DROITE    │
-│  224 px    │  924 px                  │  322 px            │
-├────────────┴──────────────────────────┴────────────────────┤ y=976
-│  FOOTER                                         48 px      │
-└────────────────────────────────────────────────────────────┘ y=1024
+┌ ← Bibliothèque     Récolte de pierre — graine 42     [ … ]  ( ⋯ )        │
+│ Continu · En cours · tick 1 248 · 50 agents · 0,1333 tick/s · 00:14:22  │
+│  [ ⏸ Pause ] [ ▶ Play ] [ ⏹ Arrêter le run ] [ ⏹ Arrêter la session ]   │
+│  Checkpoint : [ sim-03 ] [ Enregistrer ]   Cadence : [ 0.1333 ] [ OK ]  │
+│                                                                          │
+│  [ Résumé ]  [ Rapport ]  [ Configuration ]  [ Checkpoints ]  [ Journaux]│
+└──────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Axe | Valeur |
+### 5.1 En-tête et commandes
+
+- **En-tête** : nom, déroulement, état, tick ou progression, agents, cadence, durée écoulée.
+- **Run borné** : progression (run k/n, tick), bouton **Annuler**. Pas de Pause ni de Checkpoint.
+- **Run continu** : **Play**, **Pause**, **Arrêter le run**, **Arrêter la session**, champ de cadence à chaud, champ d'identifiant de checkpoint et **Enregistrer**.
+- **Portées d'arrêt** : **Arrêter le run** termine le run et scelle ses traces ; **Arrêter la session** arrête le viewer, puis SYNE, puis l'hôte PRISM. Les deux actions sont libellées et regroupées par portée.
+- **Fermeture du viewer** : si la fenêtre du viewer est fermée pendant un run, l'état est mis à jour et la cause est affichée ; la session ne reste pas dans un état « en cours » sans issue.
+- **Pendant un démarrage ou un arrêt** : les commandes concernées sont désactivées et l'attente est affichée. Un second clic ne produit pas de faux échec.
+
+### 5.2 Onglets
+
+| Onglet | Contenu |
 | :-- | :-- |
-| Colonnes | 222 px / 1fr / 321 px |
-| Gouttière | 17 px |
-| Padding gauche | 16 px |
-| Padding droit | 19 px |
-| Padding bas | 14 px |
-| Rangées | 85 px / 1fr / 48 px |
+| **Résumé** | Déroulement, plan (nom, graine, agents, pack, empreinte), durée, état du paquet (scellé ou ouvert), disponibilité du rapport ou cause d'absence. Actions : **Ouvrir le dossier**, **Exporter**, **Ouvrir la fenêtre d'analyse** (si un flux ou un rapport existe). |
+| **Rapport** | Rendu Markdown de `analysis/emergence_report.md` produit par ECHOS, avec provenance (version d'ECHOS, horodatage). Export Markdown du contenu original. Jamais d'approximation locale. |
+| **Configuration** | Plan tel qu'exécuté et configuration résolue. Bouton **Réutiliser ce plan** (rouvre le Plan de run prérempli). |
+| **Checkpoints** | Liste des checkpoints du run : identifiant, tick, date, type (manuel, automatique, arrêt), empreinte. Bouton **Reprendre** par ligne, avec les règles du §3.4. |
+| **Journaux** | Journal du run et journaux des composants, avec export. |
 
-Vérification : `16 + 222 + 17 + 924 + 17 + 321 + 19 = 1536`.
+### 5.3 Rapport et fenêtre d'analyse
 
-| Zone | x | y | largeur | hauteur |
-| :-- | :-- | :-- | :-- | :-- |
-| Topbar | 0 | 0 | 1536 | 85 |
-| Sidebar | 16 | 85 | 222 | 877 |
-| Main | 255 | 85 | 924 | 877 |
-| Colonne droite | 1196 | 85 | 321 | 877 |
-| Footer | 0 | 976 | 1536 | 48 |
+- Le rapport est lu depuis le paquet, sans recalcul.
+- Un paquet sans rapport affiche « rapport d'émergence non encore produit » avec la cause (ECHOS absent, run sans tick terminé, etc.).
+- Un paquet corrompu affiche « lecture du paquet impossible : … ».
+- La fenêtre d'analyse native reste une fenêtre séparée, en lecture seule, alimentée par l'API REST d'ECHOS (§10.2).
 
-Le hero remonte de 22 px dans la topbar (`margin-top: -22px`) et occupe y=63 à y=268.
+---
 
-### 6.2 Jetons de couleur
+## 6. Panneau Système (tiroir)
+
+Ouvert depuis la barre de pile ou l'état global de la barre supérieure. Il ne remplace jamais la vue en cours.
+
+```text
+┌ Système ─────────────────────────────────────────────── ✕ ┐
+│ PILE                                                      │
+│  SYNE  0.x  ● Prêt  PID 1234  [ Journal ] [ Arrêter ]     │
+│  PRISM 0.x  ● Prêt  PID 1235  [ Journal ] [ Arrêter ]     │
+│  ECHOS 0.x  ○ Absent — cause : installation non trouvée   │
+│  Viewer     ● Ouvert                                     │
+│  [ Démarrer la pile ]  [ Tout arrêter ]                   │
+│                                                           │
+│ PACKS PRISM                                               │
+│  livex_minimal 0.1.0 · empreinte ab12… · [ Détails ]      │
+│                                                           │
+│ INSTALLATION                                              │
+│  Composants détectés, ajouter un dossier de composant,   │
+│  chemins : données, paquets, workspace, checkpoints       │
+│  (lecture seule, [ Ouvrir le dossier ])                   │
+│                                                           │
+│ JOURNAL DE SESSION  [ Ouvrir ] [ Exporter ]               │
+│ DOCUMENTATION       [ Ouvrir ]                            │
+└───────────────────────────────────────────────────────────┘
+```
+
+| Bloc | Contenu |
+| :-- | :-- |
+| **Pile** | Quatre rôles : SYNE, PRISM, ECHOS, Viewer. Pour chacun : version, état, PID, cause si l'état n'est pas « Prêt », bouton Journal, bouton Arrêter. Démarrage et arrêt de composants isolés pour le diagnostic. |
+| **Packs PRISM** | Packs installés : identifiant, version, `contentHash`, détail des paramètres du pack en lecture seule. |
+| **Installation** | Composants détectés, ajout d'un dossier de composant (inspection de `component.json`), chemins de données en lecture seule avec **Ouvrir le dossier**. |
+| **Journal de session** | Dernières entrées, ouverture du dossier, export NDJSON. |
+| **Documentation** | Documents Markdown embarqués, rendus par le lecteur commun. |
+
+Les erreurs d'installation et de journal sont affichées dans leur propre bloc, jamais dans un statut partagé.
+
+---
+
+## 7. Règles transverses
+
+### 7.1 Chemins fixes
+
+Les chemins sont posés par l'installateur et ne se choisissent pas par run :
+
+| Chemin | Origine |
+| :-- | :-- |
+| Racine des données | `LIVEX_DATA`, puis `.livex-install.json`, puis défaut de la plateforme (`WorkspaceLayout.UserDataRoot`) |
+| Espace de travail | `WorkspaceRoot()` |
+| Paquets `.livexp` | `<racine des données>/packages` |
+| Checkpoints | `<espace de travail>/checkpoints/prism` et `<espace de travail>/checkpoints/syne` |
+| Journaux | Dossier de journaux de l'installation |
+
+Ils sont affichés dans le Panneau Système, avec **Ouvrir le dossier**. Un export se fait par copie d'un fichier.
+
+### 7.2 Sauvegarde et reprise
+
+| Règle | Comportement |
+| :-- | :-- |
+| Sauvegarde manuelle | Champ d'identifiant de checkpoint + **Enregistrer** dans la fiche Run. L'identifiant est immuable. |
+| Sauvegarde automatique | Par défaut toutes les 500 ticks, 3 checkpoints conservés, checkpoint à l'arrêt. Intervalle et rétention réglables dans le plan, section Avancé. |
+| Statut de sauvegarde | L'interface affiche le résultat réel (écrit ou échoué avec la cause), pas seulement la demande. |
+| Reprise | Depuis l'onglet Checkpoints ou la Bibliothèque. Redémarre la session sur le checkpoint. Refusée si le pack ou son empreinte a changé, avec cause écrite. |
+| Preuve | La reprise n'est activée qu'une fois la preuve bit-à-bit après arrêt complet et redémarrage close (REV-12). |
+
+### 7.3 Fermeture et instance unique
+
+- Fermer la fenêtre principale pendant un run ou une session demande confirmation et annule proprement le run en cours (paquet marqué récupérable).
+- Un second lancement du Launcher affiche un message visible ou ramène la fenêtre existante au premier plan.
+- La version affichée en pied vient de l'assemblage, jamais d'une valeur codée en dur.
+
+### 7.4 Erreurs et causes
+
+- Chaque bouton désactivé porte sa cause à portée de main.
+- Chaque état autre que « Prêt » ou « Terminé » porte une cause lisible.
+- Un échec de démarrage affiche la cause et l'étape en cours ; les composants déjà démarrés sont arrêtés dans l'ordre inverse.
+- Aucun changement d'état ne se signale par la couleur seule.
+
+---
+
+## 8. Charte visuelle conservée
+
+La charte sombre or/graphite est conservée (décision 11 du 18/12/2026). La structure est refaite ; les jetons ci-dessous restent la référence.
+
+### 8.1 Jetons de couleur
 
 | Rôle | Valeur | Usage |
 | :-- | :-- | :-- |
 | Fond de page, bord | `#07090d` | Fond le plus éloigné |
 | Fond de page, pic | `#141821` | Centre du dégradé, en haut |
-| Fond de page, médian mesuré | `#071017` | Référence de la canvas |
 | Panneau | `#0d1016` | Fond des cartes |
 | Panneau, bas | `#0a0d12` | Bas des dégradés |
 | Bordure | `#262b34` | Contours 1 px |
 | Bordure interne | `#1a1e26` | Séparateurs de tableau |
-| Bordure interne, logs | `#1c2028` | Séparateurs de journal |
 | Or | `#e0a25a` | Accent, titres d'état |
 | Or, dégradé | `#c98a3f` | Bouton primaire |
 | Texte | `#e8e6e1` | Corps |
 | Texte atténué | `#9aa0aa` | Libellés secondaires |
-| Vert | `#2ecc71` | Démarré, « Système prêt » |
+| Vert | `#2ecc71` | Démarré, prêt |
 | Bleu | `#2d9bf0` | En cours, journal |
 | Bleu, jauge | `#2d8fe6` → `#5cc4ff` | Remplissage des jauges |
-| Violet | `#a04cf0` | Carte ECHOS |
-| Cyan | `#1fa8e8` | Carte SYNE |
-| Orange | `#f0902d` | Carte PRISM |
+| Violet | `#a04cf0` | ECHOS |
+| Cyan | `#1fa8e8` | SYNE |
+| Orange | `#f0902d` | PRISM |
 
-Les couleurs de texte viennent du prototype ; les kaléidoscopes de mesure sont bruités par le grain. Le PNG est plus sombre et plus saturé que le CSS, et il gagne.
-
-### 6.3 Typographie
+### 8.2 Typographie
 
 | Usage | Police | Taille | Graisse | Interlettrage |
 | :-- | :-- | :-- | :-- | :-- |
@@ -264,85 +359,37 @@ Les couleurs de texte viennent du prototype ; les kaléidoscopes de mesure sont 
 | Corps | Inter | 12.5 px | 400 | — |
 | Corps atténué | Inter | 12 px | 400 | — |
 | Petit | Inter | 11.5 px | 400 | — |
-| Navigation | Inter | 14.5 px | 400 | — |
 
 Les interlettrages larges des capitales sont la signature de l'image : ne pas les resserrer.
 
-### 6.4 Rayons, bordures, espacements
+### 8.3 Rayons, bordures, espacements
 
 | Élément | Rayon | Bordure |
 | :-- | :-- | :-- |
 | Grand panneau | 12 px | 1 px `#262b34` |
-| Hero | 0 en haut-gauche, 12 en bas-droite | — |
 | Carte de composant | 6 px | 1.5 px, couleur du composant |
 | Bouton | 6 px | 1 px `#3a3f4a` |
-| Sélecteur de mode | 8 px | 1 px `#262b34` |
 | Pastille d'état | 5 à 14 px | 1 px, teinte à 25 % |
 | Tableau | 8 px | 1 px `#262b34` |
 | Jauge | 3 px | — |
 
-Gouttière 17 px, entre blocs du main 15 px, marge interne de panneau 16 px.
+Gouttière 17 px, marge interne de panneau 16 px.
 
-### 6.5 Zones de l'accueil
-
-| Zone | Bornes | Détail |
-| :-- | :-- | :-- |
-| Topbar | 0 → 1536, 85 px | Logo 34,14 en 62 × 56 ; « LIVEX » 121,22 ; « LAUNCHER » 119,54 ; séparateur ~279 ; cluster de droite ancré à 1517 |
-| Sidebar | 16,85, 222 × 877 | Fond `#0d1016` → `#0a0c11` ; entrées de 51 px, gap icône 22 px, icône 26 × 26 ; pied ancré en bas, padding `0 20px 20px` |
-| Hero | 255,63 → 1179,268 | 205 px de haut ; filet or x=279 ; « LIVEX » 319,125 ; deux phrases ancrées à 12 px du bas |
-| Section COMPOSANTS | 255,282 → 1179,623 | Cartes SYNE 268/292, ECHOS 580/288, PRISM 887/280 ; gouttière 19 px ; pastille d'état à y=527 (26 px) ; boutons à y=577 (38 px) |
-| Dernières expériences | 255,634 → 1179,962 | Tableau 270 → 1161 ; ligne de 33 px ; colonnes Nom 288/225, Date 514/193, Durée 707/152, Statut 859/200, Actions 1075 |
-| Colonne droite | 1196, 321 | État du système 85→342 ; Ressources 357→553 ; Logs récents 568→960, seul panneau élastique ; gouttière 14 px |
-| Footer | 0,976, 1536 × 48 | « LIVEX Launcher » 30,991 ; version 131,990 ; mode 190,991 ; « Système prêt » ancré à 1445 |
-
-**Entrée de navigation sélectionnée** — trois signes cumulés, jamais la couleur seule : fond dégradé `#4a3822` → `#2a2119` à 80 %, filet gauche or de 3 px, texte blanc.
-
-**Pastille d'état** — capsule de 26 px, rayon 14 px, pastille intérieure de 9 px : démarre en `rgba(30,60,45,.6)` avec texte vert et bordure verte à 25 % ; arrêté en gris translucide avec texte `#9da6b0`.
-
-**Jauge de ressource** — 6 px de haut, rayon 3 px, fond `#2a2e37`, remplissage `#2d8fe6` → `#5cc4ff`, transition de largeur 0.8 s. Valeurs de la maquette : RAM 42 %, CPU 28 %, stockage 31 %.
-
-### 6.6 États et interactions
-
-| État | Déclencheur | Rendu attendu |
-| :-- | :-- | :-- |
-| Composant démarré | Cycle de vie | Pastille verte, bouton « Arrêter », PID affiché |
-| Composant arrêté | Cycle de vie | Pastille grise, bouton « Démarrer », PID masqué |
-| Démarrage refusé | Mode ne permettant pas PRISM | Entrée WARN avec la cause |
-| Navigation | Clic sur une entrée | Une seule sélection, filet or à gauche |
-| Jauges | Échantillonnage | Largeur animée sur 0.8 s, valeur textuelle mise à jour |
-| Expérience en cours | Campagne active | Pastille bleue « En cours » |
-| Système indisponible | Perte d'un composant | Pastille du footer au rouge, cause affichée |
-
-Aucun changement d'état ne se signale par la couleur seule.
-
-## 7. Principes visuels
+### 8.4 Principes visuels
 
 | Principe | Application |
 | :-- | :-- |
-| L'état est visible en permanence | Colonne d'état et section COMPOSANTS toujours présentes |
+| L'état est visible en permanence | Barre de pile en bas et état global dans la barre supérieure |
 | Une couleur par état | Vert, ambre, orange, rouge, gris, toujours avec un libellé |
 | La couleur ne suffit jamais | Chaque état porte un texte |
 | Densité d'outil | Information dense, sans espace superflu |
-| Hiérarchie en trois niveaux | En-tête de vue, contenu, détail |
 | Le décor ne porte jamais d'information | Halos, ombres et dégradés sont ambiants |
-| Action destructive explicitée | Suppression, annulation et réinitialisation sont distinguées |
-| Locus du verrouillage | Un cadenas avec son motif, à l'entrée du mode |
+| Action destructive explicitée | Arrêter le run, Arrêter la session, Annuler et Supprimer sont distingués |
+| Pas de mensonge visuel | Une valeur absente s'affiche « — » ; un rapport absent n'est jamais approximé |
 
-L'interface n'a aucun rendu temps réel : elle affiche des états et des progressions échantillonnées.
+L'interface n'a aucun rendu temps réel : elle affiche des états et des progressions échantillonnées. Les coordonnées pixel de la nouvelle structure (Bibliothèque, fiche Run, tiroir, fenêtre de configuration) sont à fixer au lot 6, avec contrôle visuel à 1280 × 720 et à l'échelle Windows.
 
-Deux formulations historiques ont été révisées après mesure de la maquette : les dégradés sont admis comme traitement de fond, jamais comme signal ; l'animation des jauges est une transition de valeur, pas une animation permanente.
-
-## 8. États vides et cas limites
-
-| Situation | Rendu attendu |
-| :-- | :-- |
-| Aucun composant installé | Explication et emplacement de recherche, pas une liste vide |
-| Composant absent | Ligne présente, état **Absent**, emplacement attendu |
-| Aucun profil enregistré | Profil par défaut proposé, liste des profils disponibles |
-| Aucune campagne | Explication du mode, création en action principale |
-| Paquet corrompu | Erreur de lecture explicite, aucune ouverture partielle |
-| Campagne en cours | Bandeau persistant indiquant un paquet vivant |
-| Composant en incidence | Bandeau d'alerte avec cause et action, non bloquant |
+---
 
 ## 9. Accessibilité
 
@@ -357,6 +404,8 @@ Deux formulations historiques ont été révisées après mesure de la maquette 
 | Focus visible | Indicateur permanent sur le contrôle actif |
 | Ordre de tabulation | Suit l'ordre visuel, sans piège de focus |
 
+---
+
 ## 10. Fenêtres natives
 
 Le Launcher est multi-fenêtre : consoles de composant et fenêtre d'analyse partagent sa composition et son cycle de vie (`adr/ADR-007-consoles-et-fenetre-analyse-natives.md`).
@@ -365,22 +414,22 @@ Le Launcher est multi-fenêtre : consoles de composant et fenêtre d'analyse par
 
 | Règle | Comportement |
 | :-- | :-- |
-| Ouverture automatique | Chaque composant démarré ouvre sa console |
-| Ouverture à la demande | Bouton « Console » sur la carte et dans Monitoring ; inactif si le composant est arrêté |
+| Ouverture automatique | Chaque composant démarré ouvre sa console, sauf le viewer |
+| Ouverture à la demande | Bouton Journal dans le Panneau Système ; inactif si le composant est arrêté, avec la cause |
 | Une fenêtre par instance | Rouvrir ramène au premier plan, sans doublon |
 | Flux direct | Lecture toutes les 250 ms ; `stderr` en rouge, `stdout` en clair |
 | Pause sans perte | La pause gèle l'affichage, pas la collecte |
 | Filtres | Canaux `stdout` / `stderr` indépendants |
 | Bornes | 5 000 lignes affichées, 2 000 par relevé, 20 000 conservées par instance |
 | Aucune interprétation | Horodatage, canal, texte |
-| Journaux | Bouton « Journaux » vers le dossier persistant de l'instance |
-| Fermeture | Fermer la fenêtre principale arrête tout |
+| Journaux | Bouton vers le dossier persistant de l'instance |
+| Fermeture | Fermer la fenêtre principale arrête tout, après confirmation si un run tourne |
 
 ### 10.2 Fenêtre d'analyse
 
 | Règle | Comportement |
 | :-- | :-- |
-| Déclencheur | Bouton dédié ; fenêtre indépendante, réductible, redimensionnable |
+| Déclencheur | Bouton dans l'onglet Résumé ou Rapport ; fenêtre indépendante, réductible, redimensionnable |
 | Source unique | API REST d'ECHOS sondée chaque seconde ; aucune donnée produite localement |
 | Sous-écrans | Viabilité, Comportements, Statistiques exactes, Comparer, Relations et groupes, Monde observé, Entités, Chaîne causale |
 | Parcours | « Viabilité » par défaut : la survie du run avant toute courbe |
@@ -399,8 +448,10 @@ Le Launcher est multi-fenêtre : consoles de composant et fenêtre d'analyse par
 | Provenance | Chaque valeur vient d'un champ de la réponse ; aucun calcul local (ADR-003) |
 | Lacunes | Trous de série et ticks manquants affichés ; « non mesuré » n'est jamais rendu `0` |
 | Absence explicite | ECHOS injoignable : l'état est affiché, jamais une approximation |
-| Pilotage | Aucun : la fenêtre lit, elle ne commande pas |
+| Lecture seule | La fenêtre lit, elle ne commande pas |
 | Vue web | Aucune webview, aucun navigateur embarqué, aucun secret en URL |
+
+---
 
 ## 11. Localisation
 
@@ -414,49 +465,56 @@ Le Launcher est multi-fenêtre : consoles de composant et fenêtre d'analyse par
 
 Aucune infrastructure de traduction n'est prévue en V0.1. Les chaînes sont centralisées pour qu'une deuxième langue s'ajoute sans refonte.
 
-## 12. Écarts entre le PNG et le prototype HTML
+---
 
-Mesurés en rendant `maquettes/livex-launcher.html` à 1536 × 1024 dans Chrome headless, puis en comparant pixel à pixel.
+## 12. État de réalisation
 
-| Écart | PNG | Prototype | Traitement |
-| :-- | :-- | :-- | :-- |
-| Hauteur du hero | 205 px | 185 px | PNG |
-| Fond médian de la canvas | `#071017` | `#0d0f15` | PNG, plus sombre |
-| Texture | Grain présent | Absente | PNG |
-| Dégradé du footer | Ambre marqué | Presque neutre | PNG |
+Cette spécification décrit la cible. Le code actuel implémente encore l'ancienne interface (neuf écrans, quatre modes dans le ViewModel, surcouche JSON seule, pas de plan de run). Le tableau ci-dessous dit ce qui existe et ce qui reste à faire, avec le lot correspondant.
 
-Le prototype est fidèle sur la structure — trois colonnes, gouttières, 85/48 px, hauteurs de panneaux — et faux sur le rendu. **Le PNG fait foi, pas le CSS.**
+| Élément de la cible | État au 18 décembre 2026 | Lot |
+| :-- | :-- | :-- |
+| Spécification datée et décisions | Fait (ce document et `DECISIONS-INTERFACE-2026-12-18.md`) | 0 |
+| Validation d'un plan avant lancement (`--validate-config`) | À faire côté SYNE | 1 |
+| Surcouche `--config` et `--prism-seed` en mode continu | À faire : la session viewer ne transmet ni l'un ni l'autre à SYNE | 1 |
+| Contrat « plan de run » | À faire | 1 |
+| Preuve de reprise bit-à-bit (REV-12) | Ouverte | 2 |
+| Liste des checkpoints et statut fiable de sauvegarde | À faire | 2 |
+| Options de sauvegarde automatique PRISM (intervalle, rétention) | En dur (500 ticks, 3 conservés) | 2 |
+| Archive `.livexp` d'un run continu | À faire : la session viewer n'archive rien aujourd'hui | 3 |
+| Modèle de plan et service de configuration | À faire | 4 |
+| Fenêtre « Plan de run » | À faire | 5 |
+| Bibliothèque, fiche Run, barre de pile, Panneau Système | À faire ; l'interface actuelle a neuf écrans | 6 |
+| Exécution des deux déroulements depuis le plan | Partielle : campagnes bornées et session viewer existent, mais pas depuis un plan unifié | 7 |
+| Résultats et analyse dans la fiche Run | Partielle : rapport et fenêtre d'analyse existent, répartis sur Analyse et Rapports | 8 |
+| Finition, accessibilité, recette | À faire | 9 |
+| Détection des composants, ajout d'un dossier, chemins | Existe (écran Configuration, `WorkspaceLayout`) | — |
+| Rapport d'émergence et fenêtre d'analyse | Existent (écrans Analyse et Rapports) | — |
+| Journaux de session et de run, export | Existent (écran Logs) | — |
+| Consoles de composant, arrêt ordonné, processus enfants | Existent | — |
+| Packs PRISM : liste et `contentHash` | À faire : pack `content/minimal` codé en dur dans la session viewer | 1 ou 3 |
 
-### 12.1 Ordre de reproduction
-
-1. Grille et gouttières.
-2. Bornes des zones : topbar 85, footer 48, corps 877.
-3. Débordement du hero : 22 px vers le haut, arrondi asymétrique.
-4. Palette : le fond en dégradé radial avant tout le reste.
-5. Interlettrages des capitales Montserrat.
-6. Pastilles et jauges : l'information d'état, jamais la décoration.
-7. Grain, en dernier, et seulement s'il ne dégrade aucune lisibilité.
+---
 
 ## 13. Points restés ouverts
 
-- **Écrans non spécifiés.** Huit écrans sur neuf n'ont pas de coordonnées pixel. Monitoring et Documentation n'en ont aucune dans la maquette historique.
-- **Panneau de mesures.** Forme et visibilité par défaut non tranchées. Voir `OBSERVABILITY.md` §10.
-- **Journaux.** La navigation unifiée vers les journaux `stdout`/`stderr` de chaque run reste à spécifier.
-- **Échelle de densité.** Aucun budget de lignes par vue n'est fixé.
-- **Accessibilité et adaptativité.** Les exigences du §9 restent à vérifier sur l'application rendue.
-- **Grain de fond.** Origine non établie : rendu, compression ou ajout en production. À décider s'il fait partie de l'identité visuelle.
-- **Dégradé du footer.** Plus ambré dans le PNG que dans le prototype ; valeur cible non tranchée.
-- **Redimensionnement.** Les largeurs fixes (222, 321, 134) supposent un seul gabarit ; le comportement sous 1280 px n'est pas spécifié.
-- **Référence de production.** Le rendu du prototype ne correspond pas au PNG sur le fond, le hero et le grain : le PNG est retenu ici.
+- **Coordonnées pixel de la nouvelle structure** : à fixer au lot 6, avec contrôle visuel à 1280 × 720 et à l'échelle Windows.
+- **Durée réelle de démarrage d'une session continue** : l'attente de disponibilité de SYNE est fixée à 3 minutes dans le code ; le rendu de l'attente est à valider au lot 7.
+- **Comportement à la fermeture du viewer pendant un run** : la règle est écrite (§5.1) ; le choix entre arrêt de la pile et message avec bouton Arrêter reste à confirmer au lot 7.
+- **Sortie d'un run continu** : le principe (paquet `.livexp` scellé à l'arrêt) est décidé ; le format exact du flux archivé et le délai d'ingestion ECHOS restent à mesurer au lot 3.
+- **Grain de fond et dégradé du footer** : hérités de la maquette historique ; à trancher lors de la passe visuelle.
+- **Référence de production visuelle** : la maquette `maquettes/livex-launcher.html` décrit l'ancienne structure ; elle reste un repère de charte, pas de disposition.
+
+---
 
 ## 14. Références
 
-- `VISION.md` — finalité, non-objectifs, égalité des modes
-- `COMPONENTS.md` — états, causes, profils
+- `DECISIONS-INTERFACE-2026-12-18.md` — décisions validées et manques moteur
+- `../reviews/AUDIT-UI-UX-LAUNCHER-2026-12-18.md` — audit G6-08 (22 constats)
+- `VISION.md` — finalité, non-objectifs
+- `COMPONENTS.md` — états, causes, composants
 - `OBSERVABILITY.md` — compte-rendus, alertes, métriques, niveaux L0 à L5
-- `EXPERIMENTS.md` — campagnes, progression
+- `EXPERIMENTS.md` — campagnes, runs, progression
+- `PACKAGE_FORMAT.md` — format `.livexp`
 - `INTEGRATION_CONTRACT.md` — contrat d'intégration des composants
-- `adr/ADR-002-modes-analyse-et-immersion-de-poids-egal.md`
 - `adr/ADR-003-analyse-propriete-de-echos.md`
 - `adr/ADR-007-consoles-et-fenetre-analyse-natives.md`
-- `maquettes/livex-launcher.html` — prototype, autoritaire pour la composition et le comportement
