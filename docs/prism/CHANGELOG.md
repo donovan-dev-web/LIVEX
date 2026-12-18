@@ -8,6 +8,19 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
+### Fixed — **commande du run couplé de référence et empreinte `full.json` recalée (18 décembre 2026)**
+
+- **Documentation seule, aucun code, test ni pack.** `TESTING.md` §3.3 et `DETERMINISM.md` §4
+  nomment la commande exacte du run couplé de référence (scénario `full.json`, `prism-host` +
+  `Simulation.Console.dll`, pack minimal `contentHash`
+  `4C73929B3CD15459F935F36ACEC4A89531C38B8CD4BA1B810291CF2A9299DDB6`, graine 7, 100 agents,
+  500 ticks, sans `--production`, deux exécutions identiques) et recalent l'empreinte documentée
+  à **`9f92a3a5bf692e39`** (arbre courant, REV-145 compris ; 49 450 décisions, 9 470 commandes).
+  L'autre scénario couplé G5 (config par défaut, sans partage, `--production
+  stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`) est nommé avec son empreinte
+  **`3b9be7371b73c000`**, inchangée par REV-145. Les mentions de l'ancienne valeur sont retirées
+  de `CHANGELOG.md`, `DETERMINISM.md`, `TESTING.md` et `ISSUES.md`.
+
 ### Added — **pack PRISM de l'expérience E1 — Colonies (REV-49, 18 décembre 2026)**
 
 - **Nouveau pack `prism/content/e1-colonies/`** (`livex_e1_colonies` `0.1.0`, scellé,
@@ -55,8 +68,9 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
   (site d'apparition `(8,229)` proche de la mare `(0,247)`) et R1 réduite `9caa1ae9ceb79bb8` →
   **`fc292f0405b7b5bf`** (agent outils à `(247,131)`, voit `(250,127)` à 5 blocs) ; les huit
   autres dorées (random graines 1 et 3, trois `greedy`, trois `planner`) et l'audit de matière
-  restent inchangés. Empreinte couplée de référence (graine 7, 100 agents, 500 ticks, deux
-  exécutions identiques) : `c6b35eeb37ee0a71` → **`f6ce180d393d4fac`**. Tests :
+  restent inchangés. Empreinte couplée de référence (scénario `full.json`, graine 7, 100 agents, 500 ticks, deux
+  exécutions identiques ; valeur de l'arbre courant avec REV-145 comprise) : `c6b35eeb37ee0a71`
+  → **`9f92a3a5bf692e39`** (scénario G5 de REV-145 : `3b9be7371b73c000`, inchangé). Tests :
   `WorldComponentResourceLawTests` gagne quatre cas limites plus la loi sur les neuf packs.
   Détail : [`WORLD_GENERATION.md`](WORLD_GENERATION.md) §3.3.
 
