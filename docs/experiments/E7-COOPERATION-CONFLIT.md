@@ -1,8 +1,8 @@
 # E7 — Coopération / conflit
 
-**Statut** : profil et protocole préparés. **Répartition d'apparition des deux côtés du mur testée (REV-146, 18 décembre 2026).** **Tests restants, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Statut** : profil et protocole préparés. **Répartition d'apparition des deux côtés du mur testée (REV-146, 18 décembre 2026). Application unique du mur et du corridor testée (REV-147, 18 décembre 2026).** **Fixtures, seuils numériques, occlusion du mur, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146, REV-147).
 **Références** : REV-20, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse
@@ -165,7 +165,12 @@ bras (hors mur). Une divergence est attribuée et archivée.
 
 ## 10. À faire avant exécution
 
-- [ ] Vérification technique : mur infranchissable et corridor effectivement praticable.
+- [x] Application unique des perturbations mur (tick 0) et corridor (tick 5 000), sans double
+  application ni rejet silencieux. **Fait le 18 décembre 2026 (REV-147)** :
+  `ExperimentPerturbationTests.E7WallAndCorridor_ApplyOnceWithExpectedTicksParametersAndBlocks` ;
+  voir §11. La perception et l'occlusion du mur ne sont pas touchées.
+- [ ] Vérification technique : mur infranchissable et corridor effectivement praticable (occlusion
+  du mur en attente de décision).
 - [x] Confirmation que les agents peuvent apparaître des deux côtés du mur. **Fait le
   18 décembre 2026 (REV-146)** : mur simulé sur `x = 128`, plan SYNE de 100 agents, graines de
   campagne 7201 à 7205 : 52 agents à gauche, 48 à droite, 0 sur la colonne du mur ; test
@@ -180,3 +185,30 @@ bras (hors mur). Une divergence est attribuée et archivée.
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
 | 10 décembre 2026 | Définition du contact : rayon de perception, jamais le partage de case ; corridor d'une case de large inchangé (§4) | décision du propriétaire du 10 décembre 2026 (REV-03 R6) |
+| 18 décembre 2026 | Application unique du mur (tick 0) et du corridor (tick 5 000) vérifiée sur le pack réel (§11) ; perception et occlusion non touchées | REV-147, lot B des expériences |
+
+## 11. Vérifications du 18 décembre 2026 (REV-147)
+
+Test `ExperimentPerturbationTests.E7WallAndCorridor_ApplyOnceWithExpectedTicksParametersAndBlocks`
+(`syne/Simulation.Console.Tests`), pack réel `prism/content/e7-cooperation-conflict/`, graine monde
+1701, de 0 à 5 001 ticks :
+
+- **Règles compilées** : `isolation-wall` tick 0, `fill`, `stone`, `x = 128`, `y = 0..255`,
+  `z = 0..63` ; `corridor-opening` tick 5 000, `clear`, `stone`, `x = 128`, `y = 96..159`,
+  `z = 0..63`. La surcouche `e7-cooperation-conflict.json` porte bien `maxSendsPerTick = 2`,
+  `maxReceivesPerTick = 2`, `groups.enabled = true`, `minGroupSize = 3`,
+  `shuffleSpawnAssignment = true`.
+- **Tick 0** : un événement `perturbation_applied` id `isolation-wall`, `mode = fill`,
+  `blocksChanged = 16384` (1 × 256 × 64) ; l'instantané porte 16 384 blocs de pierre sur `x = 128`.
+- **Ticks 1 à 4 999** : aucun autre événement ; à 4 999 le mur est intact (16 384 blocs, dont les
+  4 096 du futur corridor).
+- **Tick 5 000** : un événement `perturbation_applied` id `corridor-opening`, `mode = clear`,
+  `blocksChanged = 4096` (1 × 64 × 64) ; il reste 12 288 blocs de pierre sur `x = 128`, et 0 dans
+  le corridor.
+- **Tick 5 001** : aucun nouvel événement ; total sur la boucle : exactement 2 événements, un par
+  perturbation, aux ticks attendus.
+- **Durée** : 5 002 ticks en 7,24 s (test complet 10 s).
+
+Aucune règle de perception ni d'occlusion du mur n'a été modifiée. Le test vérifie l'application des
+blocs et des événements, pas le caractère infranchissable du mur pour les agents (voir §10). Aucun
+test PRISM existant ne couvrait les perturbations avant ce test.
