@@ -1,8 +1,8 @@
 # E5 — Résilience
 
-**Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Statut** : profil et protocole préparés. **Application unique de la sécheresse, reprise et absence de source résiduelle testées (REV-147, 18 décembre 2026).** **Fixtures, seuils numériques, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146, REV-147).
 **Références** : REV-18, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse
@@ -141,8 +141,30 @@ Toute divergence antérieure est un défaut à documenter, pas un résultat.
 
 ## 10. À faire avant exécution
 
-- [ ] Test technique de l'application unique de la perturbation (tick, idempotence après reprise).
+- [x] Test technique de l'application unique de la perturbation (tick, idempotence après reprise).
+      **Fait le 18 décembre 2026 (REV-147)** : `ExperimentPerturbationTests.E5Drought_AppliesOnceAtTick10000LeavesNoWaterAndDoesNotReplayAfterCheckpointRestore`.
 - [ ] Fixtures synthétiques des métriques de mortalité, déplacement et réorganisation.
 - [ ] Seuils numériques figés avant le premier run.
-- [ ] Confirmation que le retrait de l'eau ne laisse aucune source résiduelle non voulue.
+- [x] Confirmation que le retrait de l'eau ne laisse aucune source résiduelle non voulue.
+      **Fait le 18 décembre 2026 (REV-147)** : 2 688 blocs d'eau avant, 0 après la sécheresse ; voir §11.
 - [ ] Campagne et mesures (phase 2, autre agent).
+
+## 11. Vérifications du 18 décembre 2026 (REV-147)
+
+Test `ExperimentPerturbationTests.E5Drought_AppliesOnceAtTick10000LeavesNoWaterAndDoesNotReplayAfterCheckpointRestore`
+(`syne/Simulation.Console.Tests`), sur le pack réel `prism/content/e5-resilience/`, graine monde 1501,
+sans agent couplé, de 0 à 10 002 ticks :
+
+- **Avant la sécheresse** : 2 688 surcharges de blocs `water` dans l'instantané (eau générée).
+- **Tick 10 000** : un seul événement `perturbation_applied` sur toute la boucle, id `drought`,
+  `mode = clear`, `blocksChanged = 2688` (égal au nombre de blocs d'eau retirés). Aucun événement
+  avant (tick 9 999 vérifié).
+- **Après retrait** : 0 surcharge `water` dans l'instantané ; aucune source résiduelle.
+- **Reprise** : checkpoint enregistré au tick 10 000 dans `WorldCheckpointStore`, restauré dans un
+  nouveau `PrismHostRuntime` ; ticks 10 001 et 10 002 rejoués sans aucun nouvel événement
+  `perturbation_applied` et avec 0 surcharge `water`. La perturbation ne se rejoue pas.
+- **Durée** : 10 001 ticks exécutés en 12,99 s (test complet 26 s avec génération et reprise).
+
+Limite : la vérification porte sur le monde PRISM seul et son checkpoint, sans agents SYNE ni
+campagne ; elle prouve l'application unique et l'idempotence après reprise, pas l'effet sur la
+mortalité. Aucun test PRISM existant ne couvrait les perturbations avant ce test.
