@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 using System.Text.Json;
+using Simulation.Core.Prng;
 using Simulation.Core.World;
 
 namespace Simulation.Console.Integration;
@@ -209,9 +210,12 @@ public sealed class PrismWorldGrid
     /// <summary>
     /// Choisit <paramref name="count"/> cases réparties sur le monde, en ordre
     /// canonique et sans hasard : deux runs sur le même instantané produisent la
-    /// même affectation agent ↔ case.
+    /// même affectation agent ↔ case. Quand <paramref name="shuffleAssignment"/>
+    /// est vrai (option de campagne, REV-146), les cases choisies sont permutées
+    /// entre agents par xoshiro256** initialisé avec <paramref name="shuffleSeed"/> :
+    /// mêmes cases, affectation modifiée, déterministe pour une même graine.
     /// </summary>
-    public IReadOnlyList<PrismSpawnCell> PlanSpawns(int count)
+    public IReadOnlyList<PrismSpawnCell> PlanSpawns(int count, bool shuffleAssignment = false, ulong shuffleSeed = 0)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(count);
         if (count == 0)
@@ -232,6 +236,17 @@ public sealed class PrismWorldGrid
         for (int i = 0; i < count; i++)
         {
             plan[i] = _spawnCells[Math.Min(i * stride, _spawnCells.Count - 1)];
+        }
+
+        if (shuffleAssignment)
+        {
+            Xoshiro256StarStar rng = Xoshiro256StarStar.Create(shuffleSeed);
+            for (int i = plan.Length - 1; i > 0; i--)
+            {
+                rng = rng.NextUInt64(out ulong draw);
+                int j = (int)(draw % (ulong)(i + 1));
+                (plan[i], plan[j]) = (plan[j], plan[i]);
+            }
         }
 
         return plan;
