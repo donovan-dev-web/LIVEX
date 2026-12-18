@@ -52,10 +52,12 @@ public sealed class ProductionSettings
 
     /// <summary>
     /// Bénéfice d'utilité de l'objectif, du même ordre que les désirs
-    /// instrumentaux (plafond 60) : assez haut pour l'emporter sur l'exploration
-    /// oisive, assez bas pour ne jamais primer une faim installée.
+    /// instrumentaux (plafond 60). Calibré à 110 (REV-134/REV-135, décision de
+    /// Donovan) pour que `Produce` (0,51 × 110 = 56,1 aligné) passe devant
+    /// l'exploration oisive ; les besoins critiques priment par leur urgence
+    /// (REV-135).
     /// </summary>
-    public double Benefit { get; set; } = 45.0;
+    public double Benefit { get; set; } = 110.0;
 
     /// <summary>
     /// Borne de nœuds du graphe de recettes déplié. Une recette cyclique ou un
