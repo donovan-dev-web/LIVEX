@@ -52,14 +52,21 @@ Chaque protocole fixe :
 
 | Expérience | Surcouche SYNE | Pack PRISM (`packId`, version) | Horizon | Graines de base | Mesure réalisable en V2 |
 | :-- | :-- | :-- | --: | :-- | :-- |
-| E1 — Colonies | `configs/simulation/experiments/e1-colonies-no-group-system.json` (bras B : `e1-colonies-generic-group-system.json`) | `livex_e1_colonies` 0.1.0 (**à créer**) | 10 000 | 1201–1205 | bloqué — pack `livex_e1_colonies` absent |
+| E1 — Colonies | `configs/simulation/experiments/e1-colonies-no-group-system.json` (bras B : `e1-colonies-generic-group-system.json`) | `livex_e1_colonies` 0.1.0 (REV-49) | 10 000 | 1201–1205 | bloqué — fixtures d'inférence, seuils et packs de contrôle |
 | E2 — Commerce | `configs/simulation/experiments/e2-trade-specialized.json` (ablation : `e2-trade-no-communication.json`) | `livex_e2_trade` 0.1.0 | 50 000 | 4201–4205 | non — données absentes côté ECHOS, reportée en V3 |
 | E3 — Hiérarchies | `configs/simulation/experiments/e3-identical-initial-traits.json` | `livex_minimal` 0.1.0 | 10 000 | 3201–3205 | non — données absentes côté ECHOS, reportée en V3 |
 | E5 — Résilience | `configs/simulation/experiments/e5-resilience.json` | `livex_e5_resilience` 0.1.0 (contrôle : `livex_e5_resilience_control`) | 50 000 | 5201–5205 | bloqué — pack présent, seuils, tests et fixtures non figés |
 | E6 — Économie | `configs/simulation/experiments/e6-economy-scarce.json` | `livex_e6_economy` 0.1.0 (contrôle : `livex_e6_economy_abundant`) | 50 000 | 6201–6205 | bloqué — pack présent, seuils, tests et fixtures non figés |
-| E7 — Coopération/conflit | `configs/simulation/experiments/e7-cooperation-conflict.json` | `livex_e7_cooperation` 0.1.0 (contrôle : `livex_e7_cooperation_control`) | 10 000 | 7201–7205 | bloqué — pack présent, seuils, tests et fixtures non figés |
+| E7 — Coopération/conflit | `configs/simulation/experiments/e7-cooperation-conflict.json` | `livex_e7_cooperation` 0.1.0 (contrôle : `livex_e7_cooperation_control`) | 10 000 | 7201–7205 | bloqué — seuils, fixtures et vérification technique mur/corridor |
 
 La colonne « Mesure réalisable en V2 » prend trois valeurs : **oui** (les données existent côté ECHOS), **non** (ECHOS n'ingère pas les données ; mesure reportée en V3) et **bloqué** (un prérequis manque : pack, seuils, tests ou fixtures). Aucun protocole n'est à **oui** à ce jour.
+
+**Surcouches (REV-146, 18 décembre 2026).** Les huit surcouches E1 à E7 tournent sur la pile
+complète et activent toutes `world.shuffleSpawnAssignment = true` (permutation des places
+d'apparition tirée de la graine de campagne, absente par défaut dans le moteur). E1 (les deux
+bras) et E3 déclarent `groups.coPresenceTrust` à `enabled = true`, `radius = 6.0`,
+`bonusPerTick = 0.08`, `ceiling = 0.5` ; E2 active explicitement `agents.actions.plans` et
+`agents.actions.inventory` (REV-51).
 
 Les packs PRISM vivent sous `prism/content/<dossier>/`. Le Launcher les sélectionne par
 `world.packId` et `world.packVersion` sous le répertoire `content/` de l'installation de
