@@ -130,7 +130,11 @@ public sealed class PrismCoupledRunner
                 : TimeSpan.Zero;
             long tickStarted = tickInterval > TimeSpan.Zero ? Stopwatch.GetTimestamp() : 0;
             long tick = startTick + i;
-            cancellationToken.ThrowIfCancellationRequested();
+            if (cancellationToken.IsCancellationRequested)
+            {
+                result.Stopped = true;
+                break;
+            }
 
             _profile?.BeginDecide(tick);
             var commands = _decide(tick, previousObservations);
@@ -143,6 +147,11 @@ public sealed class PrismCoupledRunner
                 tickResult = await _stepAsync(
                     new TickRequest(ProtocolVersion.Current.ToString(), tick, commands),
                     cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                result.Stopped = true;
+                break;
             }
             catch (Exception exception)
             {
@@ -250,8 +259,38 @@ public sealed class PrismCoupledRunner
                 var remaining = tickInterval - Stopwatch.GetElapsedTime(tickStarted);
                 if (remaining > TimeSpan.Zero)
                 {
-                    await Task.Delay(remaining, cancellationToken).ConfigureAwait(false);
+                    try
+                    {
+                        await Task.Delay(remaining, cancellationToken).ConfigureAwait(false);
+                    }
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+                    {
+                        result.Stopped = true;
+                        break;
+                    }
                 }
+            }
+        }
+
+        // Arrêt propre demandé : un dernier checkpoint au tick achevé garde un point de reprise.
+        if (result.Stopped && result.TicksCompleted > 0 && _saveCheckpointAsync is not null)
+        {
+            long tick = startTick + result.TicksCompleted - 1;
+            string id = $"stop-{tick}";
+            try
+            {
+                await _saveCheckpointAsync(
+                    id,
+                    tick,
+                    previousObservations,
+                    CoupledCheckpointOrigins.Automatic,
+                    CancellationToken.None).ConfigureAwait(false);
+                result.LastCheckpointId = id;
+                result.LastCheckpointTick = tick;
+            }
+            catch (Exception exception)
+            {
+                result.StopCheckpointError = exception.Message;
             }
         }
 
@@ -336,6 +375,12 @@ public sealed class PrismCoupledRunResult
 
     /// <summary>Tick associé au dernier checkpoint sauvegardé (le cas échéant).</summary>
     public long? LastCheckpointTick { get; set; }
+
+    /// <summary>Vrai si la boucle s'est arrêtée sur une annulation coopérative (arrêt propre).</summary>
+    public bool Stopped { get; set; }
+
+    /// <summary>Cause d'échec du checkpoint d'arrêt, sans faire échouer l'arrêt propre.</summary>
+    public string? StopCheckpointError { get; set; }
 
     /// <summary>Relevé de profilage du run (nul hors <c>SYNE_COUPLED_PROFILE</c>).</summary>
     public PrismCoupledProfile? Profile { get; set; }

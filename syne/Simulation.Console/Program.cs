@@ -539,6 +539,15 @@ public static class Program
         // Point de reprise couplé (SYNE-225) : répertoire des snapshots SYNE.
         string checkpointDirectory = cli.PrismCheckpointDir ?? CoupledCheckpointStore.DefaultDirectory;
         var checkpointStatus = new CoupledCheckpointStatusTracker();
+        using var shutdown = new CancellationTokenSource();
+        if (cli.ExportStream && string.IsNullOrWhiteSpace(cli.ExportDirectory))
+        {
+            throw new ArgumentException("--export-stream exige --export-dir.");
+        }
+
+        await using BatchStreamFile? coupledStream = cli.ExportStream
+            ? new BatchStreamFile(Path.Combine(cli.ExportDirectory!, BatchStreamFile.DefaultFileName))
+            : null;
 
         // Lancé par le Launcher, SYNE reçoit --control-port : on expose la santé et
         // l'arrêt sur ce port, sans exposer les commandes de contrôle locales (le
@@ -567,7 +576,7 @@ public static class Program
                 {
                     await controlServer.ShutdownRequested;
                     System.Console.WriteLine("SYNE couplé : arrêt demandé par le Launcher.");
-                    Environment.Exit(0);
+                    shutdown.Cancel();
                 });
             }
             catch (Exception exception) when (exception is System.Net.HttpListenerException or InvalidOperationException)
@@ -1656,7 +1665,15 @@ public static class Program
         {
             controlServer?.MarkReady();
             System.Console.WriteLine("SYNE — pile chargée, en attente du démarrage demandé par le viewer...");
-            await WaitForHostRunningAsync(client, CancellationToken.None);
+            try
+            {
+                await WaitForHostRunningAsync(client, shutdown.Token);
+            }
+            catch (OperationCanceledException) when (shutdown.IsCancellationRequested)
+            {
+                System.Console.WriteLine("SYNE couplé : arrêt propre avant démarrage du run.");
+                return 0;
+            }
             System.Console.WriteLine("SYNE — démarrage demandé : pilotage du run.");
         }
 
@@ -1683,16 +1700,6 @@ public static class Program
                 coupledObservability = new Observability.ObservabilityServer(
                     cli.ObservePort ?? Observability.ObservabilityServer.DefaultPort);
                 coupledObservability.Start();
-                coupledEmitter = new Observability.ObservabilityTickEmitter(
-                    loop,
-                    loop.Options.Random.Seed,
-                    coupledObservability);
-                // REV-46 : la trace des engagements de production est branchée sur
-                // l'émetteur — lecture seule, l'exécutif n'est pas modifié.
-                if (production is { } engagementSource)
-                {
-                    coupledEmitter.AttachProductionEngagements(engagementSource);
-                }
                 System.Console.WriteLine(
                     $"SYNE — observabilité couplée : ws://127.0.0.1:{coupledObservability.Port}/");
             }
@@ -1701,9 +1708,38 @@ public static class Program
                 // L'observabilité est un service rendu, jamais une condition du run :
                 // un port occupé est signalé et le couplage continue sans elle.
                 coupledObservability = null;
-                coupledEmitter = null;
                 System.Console.Error.WriteLine(
                     $"SYNE couplé : observabilité indisponible : {exception.Message}");
+            }
+
+            Observability.IObservabilitySink? coupledSink = coupledObservability;
+            if (coupledObservability is not null && coupledStream is not null)
+            {
+                coupledSink = new Observability.CompositeObservabilitySink(coupledObservability, coupledStream);
+            }
+            else if (coupledSink is null && coupledStream is not null)
+            {
+                coupledSink = coupledStream;
+            }
+
+            if (coupledSink is not null)
+            {
+                coupledEmitter = new Observability.ObservabilityTickEmitter(
+                    loop,
+                    loop.Options.Random.Seed,
+                    coupledSink,
+                    cli.RunId);
+                // REV-46 : la trace des engagements de production est branchée sur
+                // l'émetteur — lecture seule, l'exécutif n'est pas modifié.
+                if (production is { } engagementSource)
+                {
+                    coupledEmitter.AttachProductionEngagements(engagementSource);
+                }
+                if (coupledStream is not null)
+                {
+                    System.Console.WriteLine(
+                        $"SYNE — flux couplé exporté : {coupledStream.Path}");
+                }
             }
         }
 
@@ -2625,7 +2661,16 @@ public static class Program
             checkpointId: cli.PrismCheckpointId,
             checkpointEvery: cli.PrismCheckpointEvery ?? 0,
             ticksPerSecond: pace.TicksPerSecond,
-            initialObservations: restoredPreviousObservations);
+            initialObservations: restoredPreviousObservations,
+            cancellationToken: shutdown.Token);
+        if (run.Stopped)
+        {
+            System.Console.WriteLine($"SYNE couplé : arrêt propre demandé, {run.TicksCompleted} tick(s) achevé(s).");
+        }
+        if (run.StopCheckpointError is not null)
+        {
+            System.Console.Error.WriteLine($"SYNE — checkpoint d'arrêt non écrit : {run.StopCheckpointError}");
+        }
         run.Profile?.Report(System.Console.Out);
         if (run.Profile is not null)
         {
@@ -2653,6 +2698,12 @@ public static class Program
             System.Console.WriteLine(
                 $"SYNE — observabilité couplée arrêtée : {coupledEmitter?.TicksEmitted ?? 0} tick(s) diffusé(s).");
             await coupledObservability.DisposeAsync().ConfigureAwait(false);
+        }
+        if (coupledStream is not null)
+        {
+            await coupledStream.DisposeAsync().ConfigureAwait(false);
+            System.Console.WriteLine(
+                $"SYNE — flux couplé exporté : {coupledStream.Path} ({coupledStream.FramesWritten} trame(s)).");
         }
 
         if (run.LastCheckpointId is not null)

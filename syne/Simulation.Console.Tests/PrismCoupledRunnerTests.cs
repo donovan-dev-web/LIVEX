@@ -386,4 +386,38 @@ public sealed class PrismCoupledRunnerTests
         Assert.Equal("path_not_found", failure.Reason);
         Assert.Contains("\"x\":5", failure.Payload, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task StopPropreSauvegardeUnCheckpointAuDernierTickAcheve()
+    {
+        using var cts = new CancellationTokenSource();
+        var checkpoints = new List<(string Id, long Tick)>();
+        Func<TickRequest, CancellationToken, Task<TickResult>> step = (request, _) =>
+        {
+            if (request.Tick == 7)
+            {
+                cts.Cancel();
+            }
+
+            return Task.FromResult(new TickResult(ProtocolVersion.Current.ToString(), request.Tick, [], []));
+        };
+        Func<string, long, IReadOnlyList<ObservationEnvelope>, string, CancellationToken, Task> save =
+            (id, tick, _, _, _) =>
+            {
+                checkpoints.Add((id, tick));
+                return Task.CompletedTask;
+            };
+
+        var runner = new PrismCoupledRunner(step, saveCheckpointAsync: save);
+        var run = await runner.RunAsync(10, startTick: 5, cancellationToken: cts.Token);
+
+        Assert.True(run.Succeeded);
+        Assert.True(run.Stopped);
+        Assert.Equal(3, run.TicksCompleted);
+        var checkpoint = Assert.Single(checkpoints);
+        Assert.Equal("stop-7", checkpoint.Id);
+        Assert.Equal(7, checkpoint.Tick);
+        Assert.Equal("stop-7", run.LastCheckpointId);
+        Assert.Equal(7, run.LastCheckpointTick);
+    }
 }

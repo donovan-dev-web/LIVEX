@@ -709,6 +709,23 @@ var app = PrismHostServer.Build(
 // couplé (SYNE envoie /data/tick), laisser 0 pour ne pas doubler les pas.
 using var clockCancellation = new CancellationTokenSource();
 app.Lifetime.ApplicationStopping.Register(clockCancellation.Cancel);
+app.Lifetime.ApplicationStopping.Register(() =>
+{
+    // Arrêt propre de l'hôte (fermeture du Launcher ou fin de session) : le
+    // checkpoint d'arrêt par défaut est écrit s'il n'a pas déjà été pris.
+    try
+    {
+        runtime.Stop();
+    }
+    catch (HostLifecycleException)
+    {
+        // Hôte déjà arrêté (Stop du viewer) ou jamais démarré : rien à sauvegarder.
+    }
+    catch (Exception exception) when (exception is InvalidOperationException or IOException)
+    {
+        Console.Error.WriteLine($"prism-host : checkpoint d'arrêt non écrit : {exception.Message}");
+    }
+});
 if (ticksPerSecond > 0)
 {
     var interval = TimeSpan.FromSeconds(1d / ticksPerSecond);
