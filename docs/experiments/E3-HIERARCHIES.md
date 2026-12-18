@@ -2,7 +2,7 @@
 
 **Statut** : protocole rédigé. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
 
 > **Mesure non réalisable en V2** — données absentes côté ECHOS — reportée en V3.
 
@@ -29,12 +29,15 @@ précèdent pas les décisions des autres plus souvent qu'un agent tiré au hasa
 | Traits | Neutres et identiques : `bravery`, `curiosity`, `sociability`, `greed`, `pessimism`, `aggression`, `strength`, `speed` |
 | Communication | Active, valeurs par défaut du profil |
 | Groupes | Actifs (`groups.enabled = true`) |
+| Confiance par co-présence | `groups.coPresenceTrust` : `enabled = true`, `radius = 6.0`, `bonusPerTick = 0.08`, `ceiling = 0.5` (REV-146) |
+| Permutation d'apparition | `world.shuffleSpawnAssignment = true` (graine de campagne) |
 
-**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
-(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
-`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
-protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
-les activant. `CoPresenceTrust` compte ici : il crée des liens sans message.
+**Pile complète (REV-146, 18 décembre 2026)** : toutes les capacités de la référence sont actives
+(`CoPresenceTrust`, `Commitment`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`, `Plans`,
+`Production`, `Salience`, `Season`, `Territory`, `communication.relayEnabled`). La surcouche E3
+n'éteint aucune capacité ; elle fixe les huit traits à `1.0`, déclare `groups.coPresenceTrust`
+(6.0 / 0.08 / 0.5, décision du 18 décembre 2026) et active `world.shuffleSpawnAssignment`.
+`CoPresenceTrust` compte ici : il crée des liens sans message.
 
 Variables dépendantes : centralité de degré, centralité d'intermédiation, part d'influence,
 concentration de l'influence (Gini), accord entre le `leaderId` du moteur et l'agent le plus
@@ -110,7 +113,9 @@ invalide, et le run exclu.
 ## 5. Contrôles et ablations
 
 1. **Contrôle d'identité initiale** : vérifier au premier tick que les huit traits de tous les
-   agents valent `1.0` et que les inventaires sont identiques. Un écart invalide le run.
+   agents valent `1.0` et que les inventaires sont identiques. Un écart invalide le run. Test
+   automatique : `SimulationFactoryInitialTraitsTests.E3Overlay_GivesEveryAgentTheSameInitialTraitsAndStartingInventory`
+   (100 agents, graine 3201, huit traits à `1.0`, inventaire vide et capacité identiques).
 2. **Contrôle de permutation** : recalculer `influence_share` sur au moins 1 000 permutations des
    identités d'agents. La valeur observée doit sortir de cette distribution.
 3. **Contrôle de hasard** : comparer `influence_share` à celle d'un appariement aléatoire de
@@ -150,7 +155,11 @@ rapporté comme tel, jamais corrigé a posteriori.
     "packVersion": "0.1.0"
   },
   "config": {
-    "groups": { "enabled": true }
+    "groups": {
+      "enabled": true,
+      "coPresenceTrust": { "enabled": true, "radius": 6.0, "bonusPerTick": 0.08, "ceiling": 0.5 }
+    },
+    "world": { "shuffleSpawnAssignment": true }
   }
 }
 ```
@@ -172,6 +181,9 @@ indépendante.
 
 ## 10. À faire avant exécution
 
+- [x] Déclarer `groups.coPresenceTrust` (6.0 / 0.08 / 0.5) et `world.shuffleSpawnAssignment` dans
+      la surcouche E3 ; test de contrôle d'identité initiale (traits à `1.0`, inventaires
+      identiques) ajouté le 18 décembre 2026 (REV-146).
 - [ ] Tests et fixtures synthétiques de la centralité et de l'influence (graphe connu, résultat
       attendu).
 - [ ] Implémenter le test de permutation et figer sa graine d'analyse.
