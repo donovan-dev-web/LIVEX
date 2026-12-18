@@ -266,3 +266,37 @@ document reste déterministe pour un même run.
 couplé, 50 agents, graine SYNE 42, monde `livex_minimal` 0.1.0 graine 42, 1 run
 de 2 500 ticks à 10 t/s, sauvegarde automatique par défaut, rapport ECHOS
 demandé, surcouche SYNE limitée à deux besoins.
+
+## 8. Lancement réel depuis le plan (lot 7)
+
+La fenêtre « Plan de run » émet une `RunPlanLaunchRequest` ; la coquille
+(`LauncherShellViewModel.AcceptLaunchRequestAsync`) la confie à
+`OrchestrationFacade.RunBoundedAsync` ou `StartContinuousAsync`. Avant tout
+démarrage, le préflight refuse avec une cause lisible : plan invalide
+(`RunPlan.Validate()`), composant absent (`syne`, `prism-host` si couplé,
+`prism-viewer` si continu), pack absent/invalide/modifié (via
+`prism-host --list-packs`, empreinte comparée à `world.contentHash`), surcouche
+refusée par `syne --validate-config <temp> --simulation reference`. Aucun
+processus n'est laissé à moitié lancé.
+
+- **Borné headless** : conversion du plan en `ExperimentDefinition`
+  (`RunPlanExecutionMapper.ToExperimentDefinition`) avec un identifiant de
+  campagne unique `RUN-<horodatage>-<suffixe>`, exécution réelle par
+  `CampaignRunner` + `ProcessRunExecutor` (SYNE + hôte PRISM, sans viewer),
+  progression relayée (`tick N/T`), annulation par `StopBoundedAsync` (paquet
+  récupérable), puis archive `.livexp` scellée dans la Bibliothèque.
+- **Continu visible** : hôte PRISM `--prepare` (`--seed world.seed`,
+  `--content <pack>`, sauvegarde du plan), SYNE `--prism-standby`
+  (`--seed population.seed`, `--prism-seed world.seed`, `--config`, cadence
+  `maxTicksPerSecond`), puis viewer. La fiche du run expose Play/Pause
+  (relais viewer → hôte PRISM), Arrêter le run, Arrêter la session, checkpoint
+  manuel, cadence à chaud, avec la cause de chaque bouton indisponible.
+- **Reprise** : depuis la fiche Run ou la Bibliothèque, activée seulement si
+  REV-12 est clos, le run est arrêté et récupérable, un checkpoint est
+  disponible, le pack n'a pas changé et graine/population/pack sont connus
+  (sinon cause par ligne). Le plan de reprise conserve `analyticalRunId`,
+  `experimentId` et `RUN-0001` : même dossier `workspace/runs/<id>`, même
+  archive `.livexp` (scellée dans un temporaire puis remplacée atomiquement).
+- **Cohérence** : la barre de pile et le Panneau Système suivent les processus
+  réels ; Bibliothèque et fiche sont rafraîchies après lancement, arrêt ou
+  reprise.

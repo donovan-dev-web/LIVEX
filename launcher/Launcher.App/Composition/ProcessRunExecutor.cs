@@ -156,6 +156,7 @@ public sealed class ProcessRunExecutor : IRunExecutor
                 // ECHOS l'enregistre sous cette clé.
                 "--run-id", analyticalRunId,
                 "--export-stream",
+                "--export-dir", dataDirectory,
                 CorrelationHeaders.CorrelationIdArgument, correlationId,
             };
             if (spec.World is { } campaignWorld && prismHost is not null)

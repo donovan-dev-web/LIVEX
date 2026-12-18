@@ -233,15 +233,412 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
     /// La population et la graine viennent de la configuration de l'expérience : le mode
     /// viewer ne fixe plus « 12 agents » (G6-03).
     /// </summary>
-    public async Task<PrismEngineStart> StartPrismViewerSessionAsync(
+    public Task<PrismEngineStart> StartPrismViewerSessionAsync(
         string? restoreCheckpointId,
         double ticksPerSecond,
         int agentCount,
         long seed,
         string? configOverlayJson = null,
-        RunPlanAutoSave? autoSave = null)
+        RunPlanAutoSave? autoSave = null) =>
+        StartViewerSessionCoreAsync(new ViewerSessionLaunch(
+            Plan: null,
+            TicksPerSecond: ticksPerSecond,
+            AgentCount: agentCount,
+            Seed: seed,
+            WorldSeed: seed,
+            RestoreCheckpointId: restoreCheckpointId,
+            ConfigOverlayJson: string.IsNullOrWhiteSpace(configOverlayJson) ? "{}" : configOverlayJson!,
+            AutoSave: autoSave,
+            Name: null,
+            Notes: null,
+            RunPlanJson: null,
+            ContentDirectory: null,
+            Pack: null,
+            ExperimentId: null,
+            AnalyticalRunId: null,
+            RunId: null,
+            StartedAt: null));
+
+    /// <summary>Lance un run borné headless depuis un plan : préflight, conversion, exécution réelle, archive.</summary>
+    public async Task<ShellBoundedRunResult> RunBoundedAsync(
+        string planJson,
+        string overlayJson,
+        Action<string>? progress,
+        CancellationToken cancellationToken)
     {
-        var startedAt = DateTimeOffset.UtcNow;
+        (RunPlan? plan, PrismPackEntry? pack, string? error) = await PreparePlanLaunchAsync(planJson, overlayJson, continuous: false, cancellationToken).ConfigureAwait(false);
+        if (error is not null || plan is null)
+        {
+            return new ShellBoundedRunResult(false, false, error, null, null);
+        }
+
+        try
+        {
+            string experimentId = RunPlanExecutionMapper.NewExperimentId();
+            ExperimentDefinition definition = RunPlanExecutionMapper.ToExperimentDefinition(plan, experimentId, pack?.ContentHash);
+            IReadOnlyList<string> definitionErrors = definition.Validate();
+            if (definitionErrors.Count > 0)
+            {
+                return new ShellBoundedRunResult(false, false, "définition bornée refusée : " + string.Join(" ; ", definitionErrors), null, null);
+            }
+
+            string packagePath = _campaigns.CreateCampaign(definition);
+            string runName = string.IsNullOrWhiteSpace(plan.Identity.Name) ? "Sans nom" : plan.Identity.Name;
+            void OnProgress(object? sender, CampaignProgress update)
+            {
+                RunTickProgress? tick = update.CurrentRunProgress;
+                if (tick is null || tick.Tick <= 0)
+                {
+                    return;
+                }
+
+                string text = tick.MaxTicks > 0
+                    ? $"Run borné « {runName} » — run {update.CurrentRunId} · tick {tick.Tick}/{tick.MaxTicks}"
+                    : $"Run borné « {runName} » — run {update.CurrentRunId} · tick {tick.Tick}";
+                progress?.Invoke(text);
+            }
+
+            _campaigns.Progress += OnProgress;
+            try
+            {
+                await _campaigns.ExecuteAsync(packagePath, definition, cancellationToken).ConfigureAwait(false);
+                long? ticksReached = plan.Execution.RunCount * plan.Execution.TicksPerRun;
+                return new ShellBoundedRunResult(true, false, null, packagePath, ticksReached);
+            }
+            catch (OperationCanceledException)
+            {
+                return new ShellBoundedRunResult(false, true, "arrêt demandé en cours de run", packagePath, null);
+            }
+            catch (CampaignStoppedException exception)
+            {
+                return new ShellBoundedRunResult(false, false, exception.Message, exception.PackagePath, null);
+            }
+            finally
+            {
+                _campaigns.Progress -= OnProgress;
+            }
+        }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException or ArgumentException or InvalidDataException or CorruptedPackageException)
+        {
+            return new ShellBoundedRunResult(false, false, exception.Message, null, null);
+        }
+    }
+
+    /// <summary>Démarre un run continu visible depuis un plan (hôte PRISM, SYNE, viewer), avec reprise sur même identité.</summary>
+    public async Task<ShellContinuousStartResult> StartContinuousAsync(
+        string planJson,
+        string overlayJson,
+        CancellationToken cancellationToken)
+    {
+        (RunPlan? plan, PrismPackEntry? pack, string? error) = await PreparePlanLaunchAsync(planJson, overlayJson, continuous: true, cancellationToken).ConfigureAwait(false);
+        if (error is not null || plan is null)
+        {
+            return new ShellContinuousStartResult(false, error, null, null);
+        }
+
+        if (!plan.World.Coupled)
+        {
+            return new ShellContinuousStartResult(false, "run continu refusé : le déroulement visible exige le couplage PRISM (monde couplé)", null, null);
+        }
+
+        string overlay = string.IsNullOrWhiteSpace(overlayJson) ? ContractJson.Serialize(plan.EngineConfigOverlay()) : overlayJson;
+        string? existingAnalyticalRunId = null;
+        string? experimentId = null;
+        DateTimeOffset? originalStartedAt = null;
+        if (plan.Resume is { Active: true } resume)
+        {
+            existingAnalyticalRunId = !string.IsNullOrWhiteSpace(resume.OriginRunId) ? resume.OriginRunId : plan.Identity.RunId;
+            if (string.IsNullOrWhiteSpace(existingAnalyticalRunId))
+            {
+                return new ShellContinuousStartResult(false, "reprise refusée : identité d'origine absente du plan", null, null);
+            }
+
+            string existingPackage = Path.Combine(_workspaceRoot, "runs", existingAnalyticalRunId!, $"{existingAnalyticalRunId}.livexp");
+            experimentId = ParseExperimentId(existingAnalyticalRunId!) ?? ReadExistingString(existingPackage, "runs/RUN-0001/run.json", "experimentId");
+            if (string.IsNullOrWhiteSpace(experimentId))
+            {
+                return new ShellContinuousStartResult(false, $"reprise refusée : identité d'origine illisible ({existingAnalyticalRunId})", null, null);
+            }
+
+            originalStartedAt = ReadExistingStartedAt(existingPackage);
+        }
+
+        string? restoreCheckpointId = !string.IsNullOrWhiteSpace(plan.Execution.RestoreCheckpointId)
+            ? plan.Execution.RestoreCheckpointId
+            : plan.Resume is { Active: true, OriginCheckpointId: { Length: > 0 } originCheckpoint } ? originCheckpoint : null;
+        var started = await StartViewerSessionCoreAsync(new ViewerSessionLaunch(
+            Plan: plan,
+            TicksPerSecond: plan.Execution.MaxTicksPerSecond,
+            AgentCount: plan.Population.AgentCount,
+            Seed: plan.Population.Seed,
+            WorldSeed: plan.World.Seed,
+            RestoreCheckpointId: restoreCheckpointId,
+            ConfigOverlayJson: overlay,
+            AutoSave: plan.Execution.AutoSave,
+            Name: plan.Identity.Name,
+            Notes: plan.Identity.Notes,
+            RunPlanJson: planJson,
+            ContentDirectory: pack?.Directory,
+            Pack: pack,
+            ExperimentId: experimentId,
+            AnalyticalRunId: existingAnalyticalRunId,
+            RunId: "RUN-0001",
+            StartedAt: originalStartedAt)).ConfigureAwait(false);
+        if (started.Error is not null)
+        {
+            return new ShellContinuousStartResult(false, started.Error, null, null);
+        }
+
+        string? analyticalRunId;
+        string? packagePath;
+        lock (_gate)
+        {
+            analyticalRunId = _viewerSession?.AnalyticalRunId;
+            packagePath = _viewerSession?.PackagePath;
+        }
+
+        return new ShellContinuousStartResult(true, null, analyticalRunId, packagePath);
+    }
+
+    /// <summary>Préflight commun : plan valide, composants présents, pack valide et non modifié, surcouche acceptée par SYNE.</summary>
+    private async Task<(RunPlan? Plan, PrismPackEntry? Pack, string? Error)> PreparePlanLaunchAsync(
+        string planJson,
+        string overlayJson,
+        bool continuous,
+        CancellationToken cancellationToken)
+    {
+        RunPlan plan;
+        try
+        {
+            plan = ContractJson.DeserializeWithSchema<RunPlan>(planJson, PackageConstants.SchemaVersion, "runPlan");
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidDataException or IOException or InvalidOperationException or ArgumentException or SchemaNotSupportedException)
+        {
+            return (null, null, $"plan invalide : {exception.Message}");
+        }
+
+        IReadOnlyList<string> planErrors = plan.Validate();
+        if (planErrors.Count > 0)
+        {
+            return (null, null, "plan refusé : " + string.Join(" ; ", planErrors));
+        }
+
+        if (_orchestration.Registry.GetActiveInstallation("syne") is not { ManifestValid: true } syneInstallation)
+        {
+            return (null, null, "composant « syne » non détecté ou inutilisable : rien à lancer (Panneau Système → Installation, ou livex-launcher --check)");
+        }
+
+        if (continuous && _orchestration.Registry.GetActiveInstallation("prism-viewer") is not { ManifestValid: true })
+        {
+            return (null, null, "composant « prism-viewer » non détecté ou inutilisable : un run continu exige le viewer");
+        }
+
+        PrismPackEntry? pack = null;
+        if (plan.World.Coupled)
+        {
+            if (_orchestration.Registry.GetActiveInstallation("prism-host") is not { ManifestValid: true })
+            {
+                return (null, null, "composant « prism-host » non détecté ou inutilisable : le run couplé exige l'hôte PRISM");
+            }
+
+            string? packsJson = await ReadListPacksJsonAsync(cancellationToken).ConfigureAwait(false);
+            if (string.IsNullOrWhiteSpace(packsJson))
+            {
+                return (null, null, "packs PRISM indisponibles : prism-host --list-packs n'a rien renvoyé");
+            }
+
+            PrismPackCatalog catalog;
+            try
+            {
+                catalog = PrismPackCatalogReader.Parse(packsJson!);
+            }
+            catch (Exception exception) when (exception is JsonException or InvalidDataException)
+            {
+                return (null, null, $"packs PRISM illisibles : {exception.Message}");
+            }
+
+            pack = catalog.Packs.FirstOrDefault(item => string.Equals(item.Id, plan.World.PackId, StringComparison.Ordinal)
+                && (string.IsNullOrWhiteSpace(plan.World.PackVersion) || string.Equals(item.Version, plan.World.PackVersion, StringComparison.Ordinal)));
+            if (pack is null)
+            {
+                return (null, null, $"pack absent — pack « {plan.World.PackId} » version « {(string.IsNullOrWhiteSpace(plan.World.PackVersion) ? "?" : plan.World.PackVersion)} » n'est pas installé.");
+            }
+
+            if (!pack.Valid)
+            {
+                string detail = pack.Errors.Count == 0
+                    ? "pack invalide"
+                    : string.Join(" ; ", pack.Errors.Select(item => $"{item.Code}{(string.IsNullOrWhiteSpace(item.Path) ? string.Empty : " " + item.Path)} : {item.Message}"));
+                return (null, null, $"pack invalide — pack {pack.Id} {pack.Version} : {detail}");
+            }
+
+            if (string.IsNullOrWhiteSpace(pack.ContentHash) || pack.ContentHash.Length < 16)
+            {
+                return (null, null, $"pack invalide — pack {pack.Id} {pack.Version} : empreinte absente");
+            }
+
+            if (!string.IsNullOrWhiteSpace(plan.World.ContentHash) && !string.Equals(plan.World.ContentHash, pack.ContentHash, StringComparison.OrdinalIgnoreCase))
+            {
+                return (null, null, $"pack modifié — pack {pack.Id} {pack.Version}, empreinte attendue {plan.World.ContentHash}, empreinte trouvée {pack.ContentHash}.");
+            }
+
+            if (string.IsNullOrWhiteSpace(pack.Directory) || !Directory.Exists(pack.Directory))
+            {
+                return (null, null, $"pack invalide — répertoire du pack introuvable : {(string.IsNullOrWhiteSpace(pack.Directory) ? "(absent)" : pack.Directory)}");
+            }
+        }
+
+        string overlay = string.IsNullOrWhiteSpace(overlayJson) ? ContractJson.Serialize(plan.EngineConfigOverlay()) : overlayJson;
+        string? configError = await ValidateSyneConfigAsync(overlay, syneInstallation!, cancellationToken).ConfigureAwait(false);
+        if (configError is not null)
+        {
+            return (null, null, configError);
+        }
+
+        return (plan, pack, null);
+    }
+
+    /// <summary>Valide la surcouche de configuration par le vrai binaire SYNE avant tout démarrage.</summary>
+    private async Task<string?> ValidateSyneConfigAsync(string overlayJson, ComponentInstallation installation, CancellationToken cancellationToken)
+    {
+        string configPath = Path.Combine(Path.GetTempPath(), $"livex-validate-{Guid.NewGuid():N}.json");
+        try
+        {
+            await File.WriteAllTextAsync(configPath, overlayJson, new UTF8Encoding(false), cancellationToken).ConfigureAwait(false);
+            string executable = ResolveExecutable(installation);
+            var start = new ProcessStartInfo
+            {
+                UseShellExecute = false,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true,
+                CreateNoWindow = true,
+                WorkingDirectory = installation.Location,
+            };
+            if (string.Equals(Path.GetExtension(executable), ".dll", StringComparison.OrdinalIgnoreCase))
+            {
+                start.FileName = "dotnet";
+                start.ArgumentList.Add(executable);
+            }
+            else
+            {
+                start.FileName = executable;
+            }
+
+            start.ArgumentList.Add("--validate-config");
+            start.ArgumentList.Add(configPath);
+            start.ArgumentList.Add("--simulation");
+            start.ArgumentList.Add(WellKnownSimulations.Reference);
+            start.Environment["LIVEX_INSTALL_ROOT"] = installation.Location;
+            using var process = new Process { StartInfo = start };
+            if (!process.Start())
+            {
+                return "validation de la configuration SYNE impossible : processus non démarré";
+            }
+
+            Task<string> outTask = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
+            Task<string> errTask = process.StandardError.ReadToEndAsync(CancellationToken.None);
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(30));
+            try
+            {
+                await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
+            {
+                try
+                {
+                    process.Kill(entireProcessTree: true);
+                }
+                catch (InvalidOperationException)
+                {
+                }
+
+                return "validation de la configuration SYNE : délai dépassé (30 s)";
+            }
+
+            string stderr = (await errTask.ConfigureAwait(false)).Trim();
+            string stdout = (await outTask.ConfigureAwait(false)).Trim();
+            if (process.ExitCode == 0)
+            {
+                return null;
+            }
+
+            string raw = stderr.Length > 0 ? stderr : stdout;
+            string detail = string.Join(" ; ", raw.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+            return $"config refusée par SYNE : {(detail.Length > 0 ? detail : $"code {process.ExitCode}")}";
+        }
+        catch (Exception exception) when (exception is IOException or InvalidOperationException or System.ComponentModel.Win32Exception or UnauthorizedAccessException)
+        {
+            return $"validation de la configuration SYNE impossible : {exception.Message}";
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(configPath))
+                {
+                    File.Delete(configPath);
+                }
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+    }
+
+    private static string? ParseExperimentId(string analyticalRunId)
+    {
+        const string suffix = "-RUN-0001";
+        return analyticalRunId.EndsWith(suffix, StringComparison.Ordinal) && analyticalRunId.Length > suffix.Length
+            ? analyticalRunId[..^suffix.Length]
+            : null;
+    }
+
+    private static string? ReadExistingString(string packagePath, string entryPath, string propertyName)
+    {
+        if (!File.Exists(packagePath))
+        {
+            return null;
+        }
+
+        try
+        {
+            using var reader = new LivexPackageReader(packagePath);
+            byte[]? bytes = reader.ReadEntry(entryPath);
+            if (bytes is null)
+            {
+                return null;
+            }
+
+            using var document = JsonDocument.Parse(bytes);
+            return document.RootElement.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString()
+                : null;
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or InvalidDataException or InvalidOperationException)
+        {
+            return null;
+        }
+    }
+
+    private static DateTimeOffset? ReadExistingStartedAt(string packagePath)
+    {
+        string? raw = ReadExistingString(packagePath, "runs/RUN-0001/run.json", "startedAt");
+        return !string.IsNullOrWhiteSpace(raw) && DateTimeOffset.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AssumeUniversal, out DateTimeOffset startedAt)
+            ? startedAt
+            : null;
+    }
+
+    private async Task<PrismEngineStart> StartViewerSessionCoreAsync(ViewerSessionLaunch launch)
+    {
+        var startedAt = launch.StartedAt ?? DateTimeOffset.UtcNow;
+        string? restoreCheckpointId = launch.RestoreCheckpointId;
+        double ticksPerSecond = launch.TicksPerSecond;
+        int agentCount = launch.AgentCount;
+        long seed = launch.Seed;
+        long worldSeed = launch.WorldSeed;
+        string? configOverlayJson = launch.ConfigOverlayJson;
+        RunPlanAutoSave? autoSave = launch.AutoSave;
         if (!double.IsFinite(ticksPerSecond) || ticksPerSecond <= 0)
         {
             return new PrismEngineStart("la cadence PRISM doit être un nombre fini strictement positif", null, null, null);
@@ -257,6 +654,11 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             return new PrismEngineStart("la graine PRISM doit être un entier positif ou nul", null, null, null);
         }
 
+        if (worldSeed < 0)
+        {
+            return new PrismEngineStart("la graine du monde PRISM doit être un entier positif ou nul", null, null, null);
+        }
+
         string checkpointRoot = Path.Combine(_workspaceRoot, "checkpoints");
         string prismCheckpointDirectory = Path.Combine(checkpointRoot, "prism");
         string syneCheckpointDirectory = Path.Combine(checkpointRoot, "syne");
@@ -267,9 +669,9 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
         // ces deux arguments, SYNE ignorait besoins, modules et ressources du plan et
         // retombait sur la graine 1.
         string overlay = string.IsNullOrWhiteSpace(configOverlayJson) ? "{}" : configOverlayJson;
-        string experimentId = $"VIEWER-{Guid.NewGuid().ToString("N")}";
-        string viewerRunId = "RUN-0001";
-        string analyticalRunId = RunIdentity.For(experimentId, viewerRunId);
+        string experimentId = string.IsNullOrWhiteSpace(launch.ExperimentId) ? $"VIEWER-{Guid.NewGuid().ToString("N")}" : launch.ExperimentId!;
+        string viewerRunId = string.IsNullOrWhiteSpace(launch.RunId) ? "RUN-0001" : launch.RunId!;
+        string analyticalRunId = string.IsNullOrWhiteSpace(launch.AnalyticalRunId) ? RunIdentity.For(experimentId, viewerRunId) : launch.AnalyticalRunId!;
         string runDirectory = Path.Combine(_workspaceRoot, "runs", analyticalRunId);
         string dataDirectory = Path.Combine(runDirectory, "data");
         Directory.CreateDirectory(dataDirectory);
@@ -277,39 +679,61 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
         string configurationPath = Path.Combine(sessionConfigDirectory, "launcher-config.json");
         await File.WriteAllTextAsync(configurationPath, overlay, new UTF8Encoding(false)).ConfigureAwait(false);
 
-        var hostArguments = new List<string>
+        List<string> hostArguments;
+        List<string> syneArguments;
+        if (launch.Plan is not null)
         {
-            "--prepare",
-            "--seed", seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            "--checkpoint-dir", prismCheckpointDirectory,
-        };
-        if (autoSave is not null)
-        {
-            hostArguments.AddRange(autoSave.ToHostArguments());
+            hostArguments = RunPlanExecutionMapper.BuildContinuousHostArguments(launch.Plan, prismCheckpointDirectory, launch.ContentDirectory).ToList();
+            syneArguments = RunPlanExecutionMapper.BuildContinuousSyneArguments(
+                launch.Plan,
+                configurationPath,
+                analyticalRunId,
+                prismUrl: string.Empty,
+                prismContentDirectory: null,
+                syneCheckpointDirectory,
+                dataDirectory).ToList();
+            if (string.IsNullOrWhiteSpace(restoreCheckpointId) && !string.IsNullOrWhiteSpace(launch.RestoreCheckpointId))
+            {
+                syneArguments.Add("--prism-restore-checkpoint");
+                syneArguments.Add(launch.RestoreCheckpointId!);
+            }
         }
-        var syneArguments = new List<string>
+        else
         {
-            "--prism-agents", agentCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            "--prism-seed", seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
-            "--config", configurationPath,
-            "--prism-content-dir",
-            "--prism-standby",
-            "--prism-checkpoint-dir", syneCheckpointDirectory,
-            "--prism-ticks-per-second",
-            ticksPerSecond.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
-            "--run-id", analyticalRunId,
-            "--export-stream",
-            "--export-dir", dataDirectory,
-        };
-        if (autoSave is { Enabled: true })
-        {
-            syneArguments.Add("--prism-checkpoint-every");
-            syneArguments.Add(autoSave.EveryTicks.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        }
-        if (!string.IsNullOrWhiteSpace(restoreCheckpointId))
-        {
-            syneArguments.Add("--prism-restore-checkpoint");
-            syneArguments.Add(restoreCheckpointId);
+            hostArguments = new List<string>
+            {
+                "--prepare",
+                "--seed", seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                "--checkpoint-dir", prismCheckpointDirectory,
+            };
+            if (autoSave is not null)
+            {
+                hostArguments.AddRange(autoSave.ToHostArguments());
+            }
+
+            syneArguments = new List<string>
+            {
+                "--prism-agents", agentCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                "--prism-seed", seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                "--config", configurationPath,
+                "--prism-standby",
+                "--prism-checkpoint-dir", syneCheckpointDirectory,
+                "--prism-ticks-per-second",
+                ticksPerSecond.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+                "--run-id", analyticalRunId,
+                "--export-stream",
+                "--export-dir", dataDirectory,
+            };
+            if (autoSave is { Enabled: true })
+            {
+                syneArguments.Add("--prism-checkpoint-every");
+                syneArguments.Add(autoSave.EveryTicks.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            }
+            if (!string.IsNullOrWhiteSpace(restoreCheckpointId))
+            {
+                syneArguments.Add("--prism-restore-checkpoint");
+                syneArguments.Add(restoreCheckpointId);
+            }
         }
 
         var started = new List<string>();
@@ -353,9 +777,11 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
         }
 
         string? contentHash = await ReadPrismContentHashAsync(host.Control).ConfigureAwait(false);
-        string prismContentDirectory = Path.Combine(host.Installation.Location, "content", "minimal");
-        string? packId = null;
-        string? packVersion = null;
+        string prismContentDirectory = !string.IsNullOrWhiteSpace(launch.ContentDirectory)
+            ? launch.ContentDirectory!
+            : Path.Combine(host.Installation.Location, "content", "minimal");
+        string? packId = launch.Pack?.Id;
+        string? packVersion = launch.Pack?.Version;
         byte[]? packManifestBytes = null;
         string packManifestPath = Path.Combine(prismContentDirectory, "pack.json");
         if (File.Exists(packManifestPath))
@@ -371,6 +797,11 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             {
                 // Manifeste de pack illisible : l'archive signale son absence, le run continue.
             }
+        }
+
+        if (string.IsNullOrWhiteSpace(contentHash))
+        {
+            contentHash = launch.Pack?.ContentHash;
         }
 
         var session = new ViewerSessionContext(
@@ -393,14 +824,19 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             packManifestBytes,
             host.Installation.Manifest?.Version,
             host.InstanceId,
-            host.Installation.Location);
+            host.Installation.Location,
+            worldSeed,
+            launch.Name,
+            launch.Notes,
+            launch.RunPlanJson,
+            launch.Plan is not null);
 
         var coupledArguments = new List<string>
         {
             "--prism-url", host.Control.ToString().TrimEnd('/'),
-            "--prism-content-dir", Path.Combine(host.Installation.Location, "content", "minimal"),
+            "--prism-content-dir", prismContentDirectory,
         };
-        coupledArguments.AddRange(syneArguments.Where(static argument => argument is not "--prism-content-dir"));
+        coupledArguments.AddRange(syneArguments);
         error = await StartOneAsync("syne", coupledArguments).ConfigureAwait(false);
         if (error is not null)
         {
@@ -712,7 +1148,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             world = new ExperimentWorld
             {
                 ContentHash = session.ContentHash.ToLowerInvariant(),
-                Seed = session.Seed,
+                Seed = session.WorldSeed,
                 SeedStrategy = PrismWorldSeedStrategy.Fixed,
                 PackId = session.PackId,
                 PackVersion = session.PackVersion,
@@ -720,10 +1156,12 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
         }
 
         int ticksPerSecond = (int)Math.Max(1, Math.Round(session.TicksPerSecond));
+        string title = string.IsNullOrWhiteSpace(session.Name) ? $"Run continu visible — graine {session.Seed}" : session.Name!;
+        string notes = string.IsNullOrWhiteSpace(session.Notes) ? "Run continu visible (session viewer) archivé à l'arrêt propre." : session.Notes!;
         var definition = new ExperimentDefinition
         {
             Id = session.ExperimentId,
-            Title = $"Run continu visible — graine {session.Seed}",
+            Title = title,
             Profile = WellKnownProfiles.ImmersionV2,
             Simulation = WellKnownSimulations.Reference,
             RunCount = 1,
@@ -733,7 +1171,7 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             SeedStrategy = SeedStrategy.Derived,
             BaseSeed = session.Seed,
             FailurePolicy = FailurePolicy.Continue,
-            Notes = "Run continu visible (session viewer) archivé à l'arrêt propre.",
+            Notes = notes,
             Config = configElement,
             World = world,
         };
@@ -749,51 +1187,89 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             Simulation = WellKnownSimulations.Reference,
             Config = configElement,
             World = world,
-            PrismWorldSeed = session.Seed,
+            PrismWorldSeed = session.WorldSeed,
             Attempt = 1,
         };
 
         var autoSave = session.AutoSave ?? new RunPlanAutoSave();
-        var plan = new RunPlan
+        RunPlan? plan = null;
+        if (!string.IsNullOrWhiteSpace(session.RunPlanJson))
         {
-            Identity = new RunPlanIdentity
+            try
             {
-                RunId = session.RunId,
-                Name = definition.Title,
-                Notes = definition.Notes,
-            },
-            Population = new RunPlanPopulation
+                plan = ContractJson.DeserializeWithSchema<RunPlan>(session.RunPlanJson!, PackageConstants.SchemaVersion, "runPlan");
+            }
+            catch (Exception exception) when (exception is JsonException or InvalidDataException or IOException or InvalidOperationException or ArgumentException or SchemaNotSupportedException)
             {
-                AgentCount = session.AgentCount,
-                Seed = session.Seed,
-            },
-            Execution = new RunPlanExecution
-            {
-                Kind = RunPlanExecutionKinds.Continuous,
-                RunCount = 1,
-                TicksPerRun = 0,
-                TicksPerSecond = ticksPerSecond,
-                MaxTicksPerSecond = session.TicksPerSecond,
-                RestoreCheckpointId = session.RestoreCheckpointId,
-                AutoSave = autoSave,
-            },
-            ConfigOverlay = configElement,
-        };
-        if (world is not null)
+                plan = null;
+            }
+        }
+
+        if (plan is not null)
         {
-            plan.World = new RunPlanWorld
+            if (string.IsNullOrWhiteSpace(plan.Identity.Name))
             {
-                Coupled = true,
-                PackId = world.PackId ?? string.Empty,
-                PackVersion = world.PackVersion ?? string.Empty,
-                ContentHash = world.ContentHash,
-                Seed = session.Seed,
-                SeedStrategy = "fixed",
-            };
+                plan.Identity.Name = title;
+            }
+
+            if (string.IsNullOrWhiteSpace(plan.Identity.RunId))
+            {
+                plan.Identity.RunId = session.RunId;
+            }
+
+            if (plan.Execution.AutoSave is null)
+            {
+                plan.Execution.AutoSave = autoSave;
+            }
+
+            if (string.IsNullOrWhiteSpace(plan.Execution.RestoreCheckpointId) && !string.IsNullOrWhiteSpace(session.RestoreCheckpointId))
+            {
+                plan.Execution.RestoreCheckpointId = session.RestoreCheckpointId;
+            }
         }
         else
         {
-            plan.World.Coupled = false;
+            plan = new RunPlan
+            {
+                Identity = new RunPlanIdentity
+                {
+                    RunId = session.RunId,
+                    Name = title,
+                    Notes = notes,
+                },
+                Population = new RunPlanPopulation
+                {
+                    AgentCount = session.AgentCount,
+                    Seed = session.Seed,
+                },
+                Execution = new RunPlanExecution
+                {
+                    Kind = RunPlanExecutionKinds.Continuous,
+                    RunCount = 1,
+                    TicksPerRun = 0,
+                    TicksPerSecond = ticksPerSecond,
+                    MaxTicksPerSecond = session.TicksPerSecond,
+                    RestoreCheckpointId = session.RestoreCheckpointId,
+                    AutoSave = autoSave,
+                },
+                ConfigOverlay = configElement,
+            };
+            if (world is not null)
+            {
+                plan.World = new RunPlanWorld
+                {
+                    Coupled = true,
+                    PackId = world.PackId ?? string.Empty,
+                    PackVersion = world.PackVersion ?? string.Empty,
+                    ContentHash = world.ContentHash,
+                    Seed = session.WorldSeed,
+                    SeedStrategy = "fixed",
+                };
+            }
+            else
+            {
+                plan.World.Coupled = false;
+            }
         }
 
         string configResolved = ContractJson.Serialize(new
@@ -823,8 +1299,8 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
                     {
                         component = "prism-host",
                         coupled = true,
-                        seed = session.Seed,
-                        baseSeed = session.Seed,
+                        seed = session.WorldSeed,
+                        baseSeed = session.WorldSeed,
                         seedStrategy = "fixed",
                         world.ContentHash,
                         world.PackId,
@@ -898,8 +1374,8 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             components.Add(new JsonComponentRef { Id = "prism-viewer", Version = session.ViewerVersion! });
         }
 
-        string sealedPath = ViewerRunArchive.WriteAndSeal(new ViewerRunArchiveRequest(
-            session.PackagePath,
+        ViewerRunArchiveRequest ArchiveRequest(string targetPath) => new(
+            targetPath,
             definition,
             "0.1.0",
             session.StartedAt,
@@ -911,7 +1387,38 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             dataFiles,
             logFiles,
             components,
-            cause));
+            cause);
+
+        string sealedPath;
+        if (File.Exists(session.PackagePath))
+        {
+            // Reprise : même archive .livexp — on scelle une copie temporaire puis on remplace atomiquement.
+            string temporaryPath = session.PackagePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                ViewerRunArchive.WriteAndSeal(ArchiveRequest(temporaryPath));
+                File.Move(temporaryPath, session.PackagePath, overwrite: true);
+                sealedPath = session.PackagePath;
+            }
+            finally
+            {
+                if (File.Exists(temporaryPath))
+                {
+                    try
+                    {
+                        File.Delete(temporaryPath);
+                    }
+                    catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                    {
+                    }
+                }
+            }
+        }
+        else
+        {
+            sealedPath = ViewerRunArchive.WriteAndSeal(ArchiveRequest(session.PackagePath));
+        }
+
         _journal.Info("ViewerRunSealed",
             $"run continu {session.AnalyticalRunId} scellé : {Path.GetFileName(sealedPath)}");
     }
@@ -2268,6 +2775,25 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
         _ => "#9aa0aa",
     };
 
+    private sealed record ViewerSessionLaunch(
+        RunPlan? Plan,
+        double TicksPerSecond,
+        int AgentCount,
+        long Seed,
+        long WorldSeed,
+        string? RestoreCheckpointId,
+        string ConfigOverlayJson,
+        RunPlanAutoSave? AutoSave,
+        string? Name,
+        string? Notes,
+        string? RunPlanJson,
+        string? ContentDirectory,
+        PrismPackEntry? Pack,
+        string? ExperimentId,
+        string? AnalyticalRunId,
+        string? RunId,
+        DateTimeOffset? StartedAt);
+
     private sealed class ViewerSessionContext
     {
         public ViewerSessionContext(
@@ -2290,7 +2816,12 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             byte[]? packManifestBytes,
             string? prismVersion,
             string? prismInstanceId,
-            string prismInstallLocation)
+            string prismInstallLocation,
+            long worldSeed,
+            string? name,
+            string? notes,
+            string? runPlanJson,
+            bool planDriven)
         {
             ExperimentId = experimentId;
             RunId = runId;
@@ -2312,6 +2843,11 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
             PrismVersion = prismVersion;
             PrismInstanceId = prismInstanceId;
             PrismInstallLocation = prismInstallLocation;
+            WorldSeed = worldSeed;
+            Name = name;
+            Notes = notes;
+            RunPlanJson = runPlanJson;
+            PlanDriven = planDriven;
         }
 
         public string ExperimentId { get; }
@@ -2334,6 +2870,11 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IShellFacade, ID
         public string? PrismVersion { get; }
         public string? PrismInstanceId { get; }
         public string PrismInstallLocation { get; }
+        public long WorldSeed { get; }
+        public string? Name { get; }
+        public string? Notes { get; }
+        public string? RunPlanJson { get; }
+        public bool PlanDriven { get; }
         public string? SyneInstanceId { get; set; }
         public string? SyneVersion { get; set; }
         public string? ViewerInstanceId { get; set; }

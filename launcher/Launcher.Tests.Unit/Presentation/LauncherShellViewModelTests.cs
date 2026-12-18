@@ -277,16 +277,66 @@ public sealed class LauncherShellViewModelTests : IDisposable
 
         public Task<RunCheckpointListResult> ListPrismCheckpointsAsync() => Task.FromResult(Checkpoints);
 
-        public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
-
-        public Task<string?> SavePrismCheckpointAsync(string checkpointId) => Task.FromResult<string?>(null);
-
-        public Task<string?> SetPrismSpeedAsync(double ticksPerSecond) => Task.FromResult<string?>(null);
-
         public Task StopPrismSessionAsync()
         {
             StopSessionCalls++;
             return Task.CompletedTask;
+        }
+
+        public Func<string, string, Action<string>?, CancellationToken, Task<ShellBoundedRunResult>>? BoundedHandler { get; set; }
+
+        public Func<string, string, CancellationToken, Task<ShellContinuousStartResult>>? ContinuousHandler { get; set; }
+
+        public int BoundedCalls { get; private set; }
+
+        public int ContinuousCalls { get; private set; }
+
+        public List<string> ControlActions { get; } = [];
+
+        public List<double> Speeds { get; } = [];
+
+        public List<string> CheckpointIds { get; } = [];
+
+        public string? ControlError { get; set; }
+
+        public Task<ShellBoundedRunResult> RunBoundedAsync(string planJson, string overlayJson, Action<string>? progress, CancellationToken cancellationToken)
+        {
+            BoundedCalls++;
+            if (BoundedHandler is not null)
+            {
+                return BoundedHandler(planJson, overlayJson, progress, cancellationToken);
+            }
+
+            return Task.FromResult(new ShellBoundedRunResult(true, false, null, null, 100));
+        }
+
+        public Task<ShellContinuousStartResult> StartContinuousAsync(string planJson, string overlayJson, CancellationToken cancellationToken)
+        {
+            ContinuousCalls++;
+            if (ContinuousHandler is not null)
+            {
+                return ContinuousHandler(planJson, overlayJson, cancellationToken);
+            }
+
+            return Task.FromResult(new ShellContinuousStartResult(true, null, "VIEWER-0001-RUN-0001", null));
+        }
+
+        public Task<string?> PrismRunControlAsync(string action)
+        {
+            ControlActions.Add(action);
+            return Task.FromResult(ControlError);
+        }
+
+        public Task<string?> SavePrismCheckpointAsync(string checkpointId)
+        {
+            CheckpointIds.Add(checkpointId);
+            return Task.FromResult(ControlError);
+        }
+
+        public Task<string?> SetPrismSpeedAsync(double ticksPerSecond)
+        {
+            Speeds.Add(ticksPerSecond);
+            return Task.FromResult(ControlError);
         }
 
         public IReadOnlyList<LogEntryViewModel> RecentLogs() => Logs;
@@ -604,29 +654,277 @@ public sealed class LauncherShellViewModelTests : IDisposable
         Assert.Equal(0, idleFacade.StopSessionCalls);
     }
 
+    private static RunPlanLaunchRequest Request(bool continuous = false, string name = "Run de test", Action<RunPlan>? customize = null)
+    {
+        var plan = new RunPlan
+        {
+            Identity = new RunPlanIdentity { Name = name },
+            Population = new RunPlanPopulation { AgentCount = 20, Seed = 42 },
+            World = new RunPlanWorld { Coupled = true, PackId = "livex_minimal", PackVersion = "0.1.0", Seed = 42, SeedStrategy = "fixed", ContentHash = PackHash },
+            Execution = new RunPlanExecution
+            {
+                Kind = continuous ? RunPlanExecutionKinds.Continuous : RunPlanExecutionKinds.Bounded,
+                RunCount = 1,
+                TicksPerRun = 50,
+                TicksPerSecond = 5,
+                MaxTicksPerSecond = 5,
+                FailurePolicy = "continue",
+                SeedStrategy = "derived",
+                AutoSave = new RunPlanAutoSave { Enabled = true, EveryTicks = 25, Retain = 3 },
+            },
+        };
+        customize?.Invoke(plan);
+        string json = ContractJson.Serialize(plan);
+        return new RunPlanLaunchRequest(
+            PlanJson: json,
+            OverlayJson: ContractJson.Serialize(plan.EngineConfigOverlay()),
+            CurrentSyneArguments: continuous ? [] : ["--headless"],
+            BoundedSyneArguments: ["--headless"],
+            ContinuousSyneArguments: [],
+            HostArguments: [],
+            Draft: RunPlanDraft.FromPlan(plan),
+            DraftPath: null);
+    }
+
     [Fact]
-    public async Task Demande_de_lancement_reste_en_attente_du_lot_7_et_rafraichit()
+    public async Task Lancement_borne_reel_emet_progression_rafraichit_et_ouvre_l_archive()
+    {
+        var facade = new FakeFacade(_paths);
+        string packagePath = string.Empty;
+        facade.BoundedHandler = (planJson, overlayJson, progress, cancellationToken) =>
+        {
+            progress?.Invoke("Run borné « Run de test » — run 1 · tick 10/50");
+            packagePath = WriteViewerPackage("RUN-0001-RUN-0001", RunStatuses.Termine);
+            progress?.Invoke("Run borné « Run de test » — run 1 · tick 50/50");
+            return Task.FromResult(new ShellBoundedRunResult(true, false, null, packagePath, 50));
+        };
+        var shell = new LauncherShellViewModel(facade);
+        await shell.RefreshSystemAsync();
+        await shell.RefreshLibraryAsync();
+
+        bool accepted = await shell.AcceptLaunchRequestAsync(Request(continuous: false, name: "Run borné de test"));
+
+        Assert.True(accepted);
+        Assert.Equal(1, facade.BoundedCalls);
+        Assert.False(shell.IsBoundedActive);
+        Assert.False(shell.HasActiveRun);
+        Assert.False(shell.IsBusy);
+        Assert.Contains("terminé", shell.StatusMessage, StringComparison.Ordinal);
+        Assert.Contains("archive .livexp", shell.StatusMessage, StringComparison.Ordinal);
+        Assert.True(shell.IsRunSheetVisible);
+        Assert.NotNull(shell.Detail);
+        Assert.Equal(1, shell.CountAll);
+    }
+
+    [Fact]
+    public async Task Lancement_borne_refuse_affiche_la_cause_sans_laisser_de_run_actif()
+    {
+        var facade = new FakeFacade(_paths);
+        facade.BoundedHandler = (_, _, _, _) => Task.FromResult(
+            new ShellBoundedRunResult(false, false, "pack invalide — pack livex_minimal 0.1.0 : manifeste manquant", null, null));
+        var shell = new LauncherShellViewModel(facade);
+
+        bool accepted = await shell.AcceptLaunchRequestAsync(Request(continuous: false, name: "Run refusé"));
+
+        Assert.False(accepted);
+        Assert.False(shell.IsBoundedActive);
+        Assert.False(shell.HasActiveRun);
+        Assert.False(shell.IsBusy);
+        Assert.Contains("pack invalide", shell.StatusMessage, StringComparison.Ordinal);
+        Assert.Contains("Run refusé", shell.StatusMessage, StringComparison.Ordinal);
+        Assert.Empty(shell.FilteredRuns);
+    }
+
+    [Fact]
+    public async Task Lancement_borne_en_cours_s_affiche_et_s_arrete_proprement()
+    {
+        var facade = new FakeFacade(_paths);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        facade.BoundedHandler = async (_, _, _, cancellationToken) =>
+        {
+            started.TrySetResult();
+            try
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+                return new ShellBoundedRunResult(true, false, null, null, 50);
+            }
+            catch (OperationCanceledException)
+            {
+                return new ShellBoundedRunResult(false, true, "arrêt demandé en cours de run", null, null);
+            }
+        };
+        var shell = new LauncherShellViewModel(facade);
+
+        Task<bool> launch = shell.AcceptLaunchRequestAsync(Request(continuous: false, name: "Run long"));
+        await started.Task;
+        Assert.True(shell.IsBoundedActive);
+        Assert.True(shell.HasActiveRun);
+        Assert.Contains("Run long", shell.ActiveRunText, StringComparison.Ordinal);
+        Assert.True(shell.CanStopBounded);
+        Assert.Equal(string.Empty, shell.StopBoundedDisabledCause);
+
+        facade.BoundedHandler = (_, _, _, _) => Task.FromResult(new ShellBoundedRunResult(false, true, null, null, null));
+        await shell.StopBoundedAsync();
+        bool accepted = await launch;
+
+        Assert.True(accepted);
+        Assert.False(shell.IsBoundedActive);
+        Assert.Contains("arrêté proprement", shell.StatusMessage, StringComparison.Ordinal);
+        Assert.Equal("aucun run borné en cours", shell.StopBoundedDisabledCause);
+    }
+
+    [Fact]
+    public async Task Lancement_continu_controles_play_pause_checkpoint_cadence_et_arret()
+    {
+        WriteViewerPackage("VIEWER-0001-RUN-0001");
+        var facade = new FakeFacade(_paths);
+        facade.ContinuousHandler = (_, _, _) => Task.FromResult(
+            new ShellContinuousStartResult(true, null, "VIEWER-0001-RUN-0001", Path.Combine(_runsRoot, "VIEWER-0001-RUN-0001", "VIEWER-0001-RUN-0001.livexp")));
+        var shell = new LauncherShellViewModel(facade);
+        await shell.RefreshSystemAsync();
+        await shell.RefreshLibraryAsync();
+
+        Assert.Equal("aucun run continu actif", shell.PauseDisabledCause);
+        Assert.Equal("aucun run continu actif", shell.PlayDisabledCause);
+        Assert.Equal("aucun run continu actif", shell.SaveCheckpointDisabledCause);
+        Assert.Equal("aucun run continu actif", shell.ApplySpeedDisabledCause);
+
+        bool accepted = await shell.AcceptLaunchRequestAsync(Request(continuous: true, name: "Run continu de test"));
+
+        Assert.True(accepted);
+        Assert.Equal(1, facade.ContinuousCalls);
+        Assert.True(shell.IsContinuousActive);
+        Assert.True(shell.HasActiveRun);
+        Assert.Contains("Run continu de test", shell.ActiveRunText, StringComparison.Ordinal);
+        Assert.True(shell.HasActiveArchiveText);
+        Assert.False(shell.CanPauseActive);
+        Assert.Contains("non démarré", shell.PauseDisabledCause, StringComparison.Ordinal);
+        Assert.True(shell.CanPlayActive);
+        Assert.Contains("prêt (Play pour démarrer)", shell.ActiveRunText, StringComparison.Ordinal);
+        Assert.True(shell.CanStopRunActive);
+        Assert.True(shell.CanStopSession);
+        Assert.False(shell.CanSaveCheckpoint);
+        Assert.Contains("identifiant", shell.SaveCheckpointDisabledCause, StringComparison.Ordinal);
+
+        await shell.PlayActiveRunAsync();
+        Assert.Equal(["play"], facade.ControlActions);
+        Assert.Contains("en cours", shell.ActiveRunText, StringComparison.Ordinal);
+        Assert.True(shell.CanPauseActive);
+        Assert.False(shell.CanPlayActive);
+        Assert.Contains("pas en pause", shell.PlayDisabledCause, StringComparison.Ordinal);
+
+        await shell.PauseActiveRunAsync();
+        Assert.Equal(["play", "pause"], facade.ControlActions);
+        Assert.Contains("en pause", shell.ActiveRunText, StringComparison.Ordinal);
+        Assert.True(shell.CanPlayActive);
+        Assert.False(shell.CanPauseActive);
+        Assert.Contains("déjà en pause", shell.PauseDisabledCause, StringComparison.Ordinal);
+
+        await shell.PlayActiveRunAsync();
+        Assert.Equal(["play", "pause", "play"], facade.ControlActions);
+        Assert.Contains("en cours", shell.ActiveRunText, StringComparison.Ordinal);
+
+        shell.CheckpointIdText = "manual-1";
+        Assert.True(shell.CanSaveCheckpoint);
+        await shell.SaveCheckpointAsync();
+        Assert.Equal(["manual-1"], facade.CheckpointIds);
+        Assert.Equal(string.Empty, shell.CheckpointIdText);
+        Assert.Contains("Checkpoint « manual-1 »", shell.StatusMessage, StringComparison.Ordinal);
+
+        shell.SpeedText = "abc";
+        Assert.False(shell.CanApplySpeed);
+        Assert.Contains("cadence invalide", shell.ApplySpeedDisabledCause, StringComparison.Ordinal);
+        await shell.ApplySpeedAsync();
+        Assert.Empty(facade.Speeds);
+        shell.SpeedText = "2.5";
+        Assert.True(shell.CanApplySpeed);
+        await shell.ApplySpeedAsync();
+        Assert.Equal([2.5], facade.Speeds);
+        Assert.Contains("2.5", shell.StatusMessage, StringComparison.Ordinal);
+
+        await shell.StopActiveRunAsync();
+        Assert.Contains("stop", facade.ControlActions);
+        Assert.Equal(1, facade.StopSessionCalls);
+        Assert.False(shell.IsContinuousActive);
+        Assert.False(shell.HasActiveRun);
+        Assert.Contains("arrêté proprement", shell.StatusMessage, StringComparison.Ordinal);
+        Assert.True(shell.IsRunSheetVisible);
+    }
+
+    [Fact]
+    public async Task Lancement_continu_refuse_si_pile_deja_active_ou_run_en_cours()
+    {
+        var facade = new FakeFacade(_paths)
+        {
+            Rows = [Row("syne", "Actif", "", "inst-syne"), Row("prism", "Prêt", "", "inst-prism"), Row("echos", "Inactif"), Row("prism-viewer", "Inactif")],
+            Panel = MakePanel(syneRunning: true, prismRunning: true),
+        };
+        facade.ContinuousHandler = (_, _, _) => Task.FromResult(new ShellContinuousStartResult(true, null, null, null));
+        var shell = new LauncherShellViewModel(facade);
+
+        bool accepted = await shell.AcceptLaunchRequestAsync(Request(continuous: true, name: "Run bloqué"));
+        Assert.False(accepted);
+        Assert.Equal(0, facade.ContinuousCalls);
+        Assert.Contains("pile est déjà en cours", shell.StatusMessage, StringComparison.Ordinal);
+
+        // Plan illisible : cause explicite, aucun appel.
+        var bad = Request(continuous: false, name: "Plan cassé") with { PlanJson = "{}" };
+        Assert.False(await shell.AcceptLaunchRequestAsync(bad));
+        Assert.Contains("Plan illisible", shell.StatusMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Lancement_continu_refuse_par_la_facade_efface_l_etat_actif()
+    {
+        var facade = new FakeFacade(_paths);
+        facade.ContinuousHandler = (_, _, _) => Task.FromResult(
+            new ShellContinuousStartResult(false, "config refusée par SYNE : hungerRate invalide", null, null));
+        var shell = new LauncherShellViewModel(facade);
+
+        bool accepted = await shell.AcceptLaunchRequestAsync(Request(continuous: true, name: "Run refusé continu"));
+
+        Assert.False(accepted);
+        Assert.False(shell.IsContinuousActive);
+        Assert.False(shell.HasActiveRun);
+        Assert.False(shell.IsBusy);
+        Assert.Contains("config refusée par SYNE", shell.StatusMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Reprise_depuis_la_bibliotheque_identite_et_causes_par_ligne()
     {
         WriteViewerPackage("VIEWER-0001-RUN-0001");
         var facade = new FakeFacade(_paths);
         var shell = new LauncherShellViewModel(facade);
+        await shell.RefreshSystemAsync();
         await shell.RefreshLibraryAsync();
 
-        var request = new RunPlanLaunchRequest(
-            PlanJson: "{}",
-            OverlayJson: "{}",
-            CurrentSyneArguments: ["--headless"],
-            BoundedSyneArguments: ["--headless"],
-            ContinuousSyneArguments: [],
-            HostArguments: [],
-            Draft: RunPlanDraft.CreateDefault(),
-            DraftPath: null);
-        await shell.AcceptLaunchRequestAsync(request);
+        ShellRunRowViewModel row = Assert.Single(shell.FilteredRuns);
+        Assert.True(row.ShowResumeAction);
+        Assert.True(row.CanResume);
+        Assert.Equal(string.Empty, row.ResumeDisabledCause);
+        Assert.False(row.ShowResumeCause);
 
-        Assert.Contains("lot 7", shell.StatusMessage, StringComparison.Ordinal);
-        Assert.Contains("borné", shell.StatusMessage, StringComparison.Ordinal);
-        Assert.Contains("aucun processus", shell.StatusMessage, StringComparison.Ordinal);
-        Assert.Equal(1, shell.CountAll);
-        Assert.False(facade.ToggleCalls.Any());
+        ShellResumeRequest? request = null;
+        shell.ResumeRequested += (_, value) => request = value;
+        Assert.True(await shell.ResumeFromLibraryAsync(row.Key));
+        Assert.NotNull(request);
+        Assert.Equal("manual-7", request!.CheckpointId);
+        Assert.Contains("même identité", shell.StatusMessage, StringComparison.Ordinal);
+
+        request = null;
+        var changedFacade = new FakeFacade(_paths) { PackHashOverride = "0000000000000000000000000000000000000000000000000000000000000000" };
+        var changedShell = new LauncherShellViewModel(changedFacade);
+        changedShell.ResumeRequested += (_, value) => request = value;
+        await changedShell.RefreshSystemAsync();
+        await changedShell.RefreshLibraryAsync();
+
+        ShellRunRowViewModel changedRow = Assert.Single(changedShell.FilteredRuns);
+        Assert.False(changedRow.CanResume);
+        Assert.True(changedRow.ShowResumeCause);
+        Assert.Contains("pack", changedRow.ResumeDisabledCause, StringComparison.OrdinalIgnoreCase);
+        Assert.False(await changedShell.ResumeFromLibraryAsync(changedRow.Key));
+        Assert.Null(request);
+        Assert.Contains("pack", changedShell.StatusMessage, StringComparison.OrdinalIgnoreCase);
     }
 }

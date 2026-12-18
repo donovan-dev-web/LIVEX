@@ -7,10 +7,12 @@
 
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.Text.Json;
 using System.Windows.Input;
 using Launcher.Application;
 using Launcher.Application.RunLibrary;
 using Launcher.Domain.Model;
+using Launcher.Protocol;
 using Launcher.Protocol.Model;
 
 namespace Launcher.Presentation.ViewModel;
@@ -36,6 +38,19 @@ public interface IShellFacade
 
     Task StopPrismSessionAsync();
 
+    /// <summary>Lance un run borné headless depuis le plan ; renvoie le résultat réel (archive, annulation, cause).</summary>
+    Task<ShellBoundedRunResult> RunBoundedAsync(
+        string planJson,
+        string overlayJson,
+        Action<string>? progress,
+        CancellationToken cancellationToken);
+
+    /// <summary>Démarre un run continu visible depuis le plan (pile, hôte PRISM, viewer).</summary>
+    Task<ShellContinuousStartResult> StartContinuousAsync(
+        string planJson,
+        string overlayJson,
+        CancellationToken cancellationToken);
+
     IReadOnlyList<LogEntryViewModel> RecentLogs();
 
     string SessionLogDirectory { get; }
@@ -50,12 +65,24 @@ public interface IShellFacade
 /// <summary>Ligne de la Bibliothèque : un run et ce qui s'en lit réellement.</summary>
 public sealed class ShellRunRowViewModel
 {
-    public ShellRunRowViewModel(RunLibraryEntry entry)
+    private readonly string? _resumeDisabledCause;
+
+    public ShellRunRowViewModel(RunLibraryEntry entry, Func<RunLibraryEntry, string?>? resumeCauseResolver = null)
     {
         Entry = entry;
+        _resumeDisabledCause = resumeCauseResolver?.Invoke(entry);
     }
 
     public RunLibraryEntry Entry { get; }
+
+    /// <summary>Cause visible quand la reprise est indisponible pour ce run ; vide si elle est permise.</summary>
+    public string ResumeDisabledCause => _resumeDisabledCause ?? string.Empty;
+
+    public bool CanResume => string.IsNullOrEmpty(ResumeDisabledCause);
+
+    public bool ShowResumeAction => Entry.IsRecoverable || Entry.HasCheckpoints;
+
+    public bool ShowResumeCause => ShowResumeAction && !CanResume;
 
     public string Key => Entry.Key;
 
@@ -391,6 +418,21 @@ public sealed class ShellRunDetailViewModel
 /// <summary>Demande d'ouverture du plan de reprise d'un checkpoint.</summary>
 public sealed record ShellResumeRequest(RunPlanCheckpointIdentity Origin, string CheckpointId, string RunName);
 
+/// <summary>Résultat du lancement réel d'un run borné headless.</summary>
+public sealed record ShellBoundedRunResult(
+    bool Succeeded,
+    bool Cancelled,
+    string? Error,
+    string? PackagePath,
+    long? TicksReached);
+
+/// <summary>Résultat du démarrage réel d'un run continu visible.</summary>
+public sealed record ShellContinuousStartResult(
+    bool Succeeded,
+    string? Error,
+    string? AnalyticalRunId,
+    string? PackagePath);
+
 /// <summary>
 /// Vue modèle de la coquille : Bibliothèque (classements, filtres, recherche, états vides),
 /// fiche Run (résumé, rapport, configuration, checkpoints, journaux), Panneau Système
@@ -421,6 +463,16 @@ public sealed class LauncherShellViewModel : ObservableObject
     private string _selectedRunKey = string.Empty;
     private bool _isBusy;
     private bool _isSystemDrawerOpen;
+    private bool _boundedActive;
+    private bool _continuousActive;
+    private bool _continuousPaused;
+    private bool _continuousStarted;
+    private CancellationTokenSource? _boundedCts;
+    private string _activeRunName = string.Empty;
+    private string _activePackagePath = string.Empty;
+    private string _checkpointIdText = string.Empty;
+    private string _speedText = string.Empty;
+    private string _lastControlError = string.Empty;
 
     public LauncherShellViewModel(IShellFacade facade, bool resumeProofClosed = true)
     {
@@ -458,6 +510,14 @@ public sealed class LauncherShellViewModel : ObservableObject
         OpenPathCommand = new RelayCommand<string>(path => OpenFolder(path));
         OpenRunFolderCommand = new RelayCommand(OpenRunFolder);
         ResumeCommand = new RelayCommand(Resume, () => CanResume);
+        ResumeFromLibraryCommand = new RelayCommand<string>(key => _ = ResumeFromLibraryAsync(key));
+        PlayRunCommand = new RelayCommand(() => _ = PlayActiveRunAsync(), () => CanPlayActive);
+        PauseRunCommand = new RelayCommand(() => _ = PauseActiveRunAsync(), () => CanPauseActive);
+        StopRunCommand = new RelayCommand(() => _ = StopActiveRunAsync(), () => CanStopRunActive);
+        StopSessionCommand = new RelayCommand(() => _ = StopSessionAsync(), () => CanStopSession);
+        StopBoundedCommand = new RelayCommand(() => _ = StopBoundedAsync(), () => CanStopBounded);
+        SaveCheckpointCommand = new RelayCommand(() => _ = SaveCheckpointAsync(), () => CanSaveCheckpoint);
+        ApplySpeedCommand = new RelayCommand(() => _ = ApplySpeedAsync(), () => CanApplySpeed);
 
         RefreshSnapshotCore();
     }
@@ -707,6 +767,152 @@ public sealed class LauncherShellViewModel : ObservableObject
 
     public RelayCommand ResumeCommand { get; }
 
+    public RelayCommand<string> ResumeFromLibraryCommand { get; }
+
+    public RelayCommand PlayRunCommand { get; }
+
+    public RelayCommand PauseRunCommand { get; }
+
+    public RelayCommand StopRunCommand { get; }
+
+    public RelayCommand StopSessionCommand { get; }
+
+    public RelayCommand StopBoundedCommand { get; }
+
+    public RelayCommand SaveCheckpointCommand { get; }
+
+    public RelayCommand ApplySpeedCommand { get; }
+
+    public bool IsBoundedActive => _boundedActive;
+
+    public bool IsContinuousActive => _continuousActive;
+
+    public bool HasActiveRun => IsBoundedActive || IsContinuousActive;
+
+    public string ActiveRunText
+    {
+        get
+        {
+            if (IsBoundedActive)
+            {
+                return $"Run borné « {_activeRunName} » — en cours…";
+            }
+
+            if (IsContinuousActive)
+            {
+                if (!_continuousStarted)
+                {
+                    return $"Run continu « {_activeRunName} » — prêt (Play pour démarrer)";
+                }
+
+                return _continuousPaused
+                    ? $"Run continu « {_activeRunName} » — en pause"
+                    : $"Run continu « {_activeRunName} » — en cours";
+            }
+
+            return string.Empty;
+        }
+    }
+
+    public string ActiveRunArchiveText => IsContinuousActive && !string.IsNullOrWhiteSpace(_activePackagePath)
+        ? $"archive : {_activePackagePath} (scellée à l'arrêt)"
+        : string.Empty;
+
+    public bool HasActiveArchiveText => !string.IsNullOrWhiteSpace(ActiveRunArchiveText);
+
+    public string CheckpointIdText
+    {
+        get => _checkpointIdText;
+        set
+        {
+            if (SetProperty(ref _checkpointIdText, value ?? string.Empty))
+            {
+                NotifyActiveChanged();
+            }
+        }
+    }
+
+    public string SpeedText
+    {
+        get => _speedText;
+        set
+        {
+            if (SetProperty(ref _speedText, value ?? string.Empty))
+            {
+                NotifyActiveChanged();
+            }
+        }
+    }
+
+    public bool CanPauseActive => IsContinuousActive && _continuousStarted && !_continuousPaused && !IsBusy;
+
+    public string PauseDisabledCause => CanPauseActive
+        ? string.Empty
+        : !IsContinuousActive ? "aucun run continu actif" : !_continuousStarted ? "run non démarré (Play d'abord)" : _continuousPaused ? "run déjà en pause" : "opération en cours";
+
+    public bool CanPlayActive => IsContinuousActive && (!_continuousStarted || _continuousPaused) && !IsBusy;
+
+    public string PlayDisabledCause => CanPlayActive
+        ? string.Empty
+        : !IsContinuousActive ? "aucun run continu actif" : !_continuousPaused ? "run en cours (pas en pause)" : "opération en cours";
+
+    public bool CanStopRunActive => IsContinuousActive && !IsBusy;
+
+    public string StopRunDisabledCause => CanStopRunActive ? string.Empty : "aucun run continu actif";
+
+    public bool CanStopSession => (IsSessionRunning || IsContinuousActive) && !IsBusy;
+
+    public string StopSessionDisabledCause => CanStopSession ? string.Empty : IsBusy ? "opération en cours" : "aucun composant démarré";
+
+    public bool CanStopBounded => IsBoundedActive && _boundedCts is not null && !_boundedCts.IsCancellationRequested;
+
+    public string StopBoundedDisabledCause => CanStopBounded ? string.Empty : "aucun run borné en cours";
+
+    public bool CanSaveCheckpoint => IsContinuousActive && !IsBusy && !string.IsNullOrWhiteSpace(CheckpointIdText);
+
+    public string SaveCheckpointDisabledCause => CanSaveCheckpoint
+        ? string.Empty
+        : !IsContinuousActive ? "aucun run continu actif" : IsBusy ? "opération en cours" : "saisissez un identifiant de checkpoint";
+
+    public bool CanApplySpeed => IsContinuousActive && !IsBusy && TryParseSpeed(SpeedText, out _);
+
+    public string ApplySpeedDisabledCause => CanApplySpeed
+        ? string.Empty
+        : !IsContinuousActive ? "aucun run continu actif" : IsBusy ? "opération en cours" : "cadence invalide : nombre fini > 0 et ≤ 1000";
+
+    public string ControlCausesText
+    {
+        get
+        {
+            if (!HasActiveRun)
+            {
+                return string.Empty;
+            }
+
+            var causes = new List<string>();
+            if (IsBoundedActive)
+            {
+                if (!CanStopBounded) causes.Add(StopBoundedDisabledCause);
+            }
+            else
+            {
+                if (!CanPauseActive && _continuousStarted && _continuousPaused) causes.Add(PauseDisabledCause);
+                if (!CanPlayActive && _continuousStarted && !_continuousPaused) causes.Add(PlayDisabledCause);
+                if (!CanSaveCheckpoint) causes.Add(SaveCheckpointDisabledCause);
+                if (!CanApplySpeed) causes.Add(ApplySpeedDisabledCause);
+            }
+
+            if (!string.IsNullOrWhiteSpace(_lastControlError))
+            {
+                causes.Add(_lastControlError);
+            }
+
+            return string.Join(" · ", causes.Where(item => !string.IsNullOrWhiteSpace(item)).Distinct(StringComparer.Ordinal));
+        }
+    }
+
+    public bool HasControlCauses => !string.IsNullOrWhiteSpace(ControlCausesText);
+
     public event EventHandler? NewRunRequested;
 
     public event EventHandler<string>? OpenFolderRequested;
@@ -902,6 +1108,17 @@ public sealed class LauncherShellViewModel : ObservableObject
     public async Task ToggleStackAsync(string? mode, CancellationToken cancellationToken = default)
     {
         bool start = !string.Equals(mode, "stop", StringComparison.OrdinalIgnoreCase);
+        if (!start && IsContinuousActive)
+        {
+            await StopContinuousInternalAsync().ConfigureAwait(false);
+            return;
+        }
+
+        if (!start && IsBoundedActive)
+        {
+            await StopBoundedAsync().ConfigureAwait(false);
+            return;
+        }
         string[] order = start ? ["syne", "echos", "prism-host"] : ["prism-host", "echos", "syne"];
         foreach (string componentId in order)
         {
@@ -973,17 +1190,323 @@ public sealed class LauncherShellViewModel : ObservableObject
         }
 
         ResumeRequested?.Invoke(this, new ShellResumeRequest(identity, checkpoint.CheckpointId, Detail.Title));
-        StatusMessage = $"Plan de reprise préparé depuis le checkpoint « {checkpoint.CheckpointId} » (exécution branchée au lot 7).";
+        StatusMessage = $"Plan de reprise préparé depuis le checkpoint « {checkpoint.CheckpointId} » — même run, même identité, même archive .livexp.";
     }
 
-    public async Task AcceptLaunchRequestAsync(RunPlanLaunchRequest request, CancellationToken cancellationToken = default)
+    /// <summary>Reprise depuis la Bibliothèque : ouvre le run puis sa demande de plan de reprise, ou affiche la cause.</summary>
+    public async Task<bool> ResumeFromLibraryAsync(string key, CancellationToken cancellationToken = default)
+    {
+        RunLibraryEntry? entry = _library.Runs.FirstOrDefault(run => string.Equals(run.Key, key, StringComparison.Ordinal));
+        if (entry is null)
+        {
+            StatusMessage = $"run introuvable dans la bibliothèque : {key}";
+            return false;
+        }
+
+        string? cause = ComputeResumeCause(entry);
+        if (cause is not null)
+        {
+            StatusMessage = cause;
+            return false;
+        }
+
+        if (!await OpenRunAsync(key, cancellationToken).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        Resume();
+        return true;
+    }
+
+    public async Task<bool> AcceptLaunchRequestAsync(RunPlanLaunchRequest request, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
-        string kind = request.CurrentSyneArguments.Contains("--headless", StringComparer.Ordinal)
-            ? "borné · headless"
-            : "continu · visible";
-        StatusMessage = $"Demande de lancement préparée ({kind}) — exécution branchée au lot 7 ; aucun processus démarré.";
-        await RefreshAsync(cancellationToken).ConfigureAwait(false);
+        RunPlan plan;
+        try
+        {
+            plan = ContractJson.DeserializeWithSchema<RunPlan>(request.PlanJson, PackageConstants.SchemaVersion, "runPlan");
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidDataException or IOException or InvalidOperationException or ArgumentException or SchemaNotSupportedException)
+        {
+            StatusMessage = $"Plan illisible : {exception.Message}";
+            return false;
+        }
+
+        bool bounded = string.Equals(plan.Execution.Kind, RunPlanExecutionKinds.Bounded, StringComparison.Ordinal);
+        if (IsBusy)
+        {
+            StatusMessage = "Lancement impossible : une opération est déjà en cours.";
+            return false;
+        }
+
+        if (IsContinuousActive || IsBoundedActive)
+        {
+            StatusMessage = "Lancement impossible : un run est en cours — arrêtez-le avant d'en lancer un autre.";
+            return false;
+        }
+
+        if (IsSessionRunning)
+        {
+            StatusMessage = "Lancement impossible : la pile est déjà en cours — arrêtez-la (Panneau Système) avant de lancer un run.";
+            return false;
+        }
+
+        _activeRunName = string.IsNullOrWhiteSpace(plan.Identity.Name) ? "Sans nom" : plan.Identity.Name;
+        _lastControlError = string.Empty;
+        IsBusy = true;
+        NotifyActiveChanged();
+        try
+        {
+            if (bounded)
+            {
+                _boundedCts = new CancellationTokenSource();
+                _boundedActive = true;
+                StatusMessage = $"Démarrage du run borné « {_activeRunName} »…";
+                NotifyActiveChanged();
+                SynchronizationContext? context = SynchronizationContext.Current;
+                ShellBoundedRunResult result = await _facade.RunBoundedAsync(
+                    request.PlanJson,
+                    request.OverlayJson,
+                    text => PostToContext(context, () =>
+                    {
+                        if (_boundedActive)
+                        {
+                            StatusMessage = text;
+                        }
+                    }),
+                    _boundedCts.Token).ConfigureAwait(true);
+                _boundedActive = false;
+                _boundedCts?.Dispose();
+                _boundedCts = null;
+                if (result.Succeeded)
+                {
+                    StatusMessage = $"Run borné « {_activeRunName} » terminé — archive .livexp présente dans la Bibliothèque ({Path.GetFileName(result.PackagePath ?? "archive")}).";
+                    await RefreshSystemAsync(cancellationToken).ConfigureAwait(true);
+                    await RefreshLibraryAsync(cancellationToken).ConfigureAwait(true);
+                    await OpenRunByLocationAsync(result.PackagePath, null).ConfigureAwait(true);
+                    return true;
+                }
+
+                if (result.Cancelled)
+                {
+                    StatusMessage = $"Run borné « {_activeRunName} » arrêté proprement — paquet récupérable dans la Bibliothèque.";
+                    await RefreshSystemAsync(cancellationToken).ConfigureAwait(true);
+                    await RefreshLibraryAsync(cancellationToken).ConfigureAwait(true);
+                    await OpenRunByLocationAsync(result.PackagePath, null).ConfigureAwait(true);
+                    return true;
+                }
+
+                StatusMessage = $"Lancement du run borné « {_activeRunName} » refusé : {result.Error ?? "cause inconnue"}";
+                await RefreshSystemAsync(cancellationToken).ConfigureAwait(true);
+                await RefreshLibraryAsync(cancellationToken).ConfigureAwait(true);
+                return false;
+            }
+
+            _continuousPaused = false;
+            _continuousStarted = false;
+            _continuousActive = true;
+            StatusMessage = $"Démarrage du run continu « {_activeRunName} » (hôte PRISM, SYNE, viewer)…";
+            NotifyActiveChanged();
+            ShellContinuousStartResult started;
+            try
+            {
+                started = await _facade.StartContinuousAsync(request.PlanJson, request.OverlayJson, cancellationToken).ConfigureAwait(true);
+            }
+            catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException or HttpRequestException)
+            {
+                started = new ShellContinuousStartResult(false, exception.Message, null, null);
+            }
+
+            if (!started.Succeeded)
+            {
+                _continuousActive = false;
+                _activePackagePath = string.Empty;
+                StatusMessage = $"Lancement du run continu « {_activeRunName} » refusé : {started.Error ?? "cause inconnue"}";
+                await RefreshSystemAsync(cancellationToken).ConfigureAwait(true);
+                await RefreshLibraryAsync(cancellationToken).ConfigureAwait(true);
+                return false;
+            }
+
+            _activePackagePath = started.PackagePath ?? string.Empty;
+            StatusMessage = $"Run continu « {_activeRunName} » démarré — viewer ouvert ; archive scellée à l'arrêt.";
+            await RefreshSystemAsync(cancellationToken).ConfigureAwait(true);
+            await RefreshLibraryAsync(cancellationToken).ConfigureAwait(true);
+            string? runDirectory = string.IsNullOrWhiteSpace(started.AnalyticalRunId)
+                ? null
+                : Path.Combine(Paths.RunsRoot, started.AnalyticalRunId!);
+            await OpenRunByLocationAsync(started.PackagePath, runDirectory).ConfigureAwait(true);
+            return true;
+        }
+        finally
+        {
+            IsBusy = false;
+            NotifyActiveChanged();
+        }
+    }
+
+    public async Task PauseActiveRunAsync()
+    {
+        if (!CanPauseActive)
+        {
+            StatusMessage = PauseDisabledCause;
+            return;
+        }
+
+        string? error = await _facade.PrismRunControlAsync("pause").ConfigureAwait(true);
+        if (error is null)
+        {
+            _continuousPaused = true;
+            _lastControlError = string.Empty;
+            StatusMessage = "Run continu mis en pause.";
+        }
+        else
+        {
+            _lastControlError = $"pause refusée : {error}";
+            StatusMessage = $"Pause refusée : {error}";
+        }
+
+        NotifyActiveChanged();
+    }
+
+    public async Task PlayActiveRunAsync()
+    {
+        if (!CanPlayActive)
+        {
+            StatusMessage = PlayDisabledCause;
+            return;
+        }
+
+        string? error = await _facade.PrismRunControlAsync("play").ConfigureAwait(true);
+        if (error is null)
+        {
+            _continuousPaused = false;
+            _continuousStarted = true;
+            _lastControlError = string.Empty;
+            StatusMessage = "Run continu lancé (Play).";
+        }
+        else
+        {
+            _lastControlError = $"play refusé : {error}";
+            StatusMessage = $"Play refusé : {error}";
+        }
+
+        NotifyActiveChanged();
+    }
+
+    public async Task StopActiveRunAsync()
+    {
+        if (!CanStopRunActive)
+        {
+            StatusMessage = StopRunDisabledCause;
+            return;
+        }
+
+        _lastControlError = string.Empty;
+        try
+        {
+            _ = await _facade.PrismRunControlAsync("stop").ConfigureAwait(true);
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or IOException or HttpRequestException)
+        {
+            _lastControlError = $"arrêt du run : {exception.Message}";
+        }
+
+        await StopContinuousInternalAsync().ConfigureAwait(true);
+    }
+
+    public async Task StopSessionAsync()
+    {
+        if (!IsSessionRunning && !IsContinuousActive)
+        {
+            StatusMessage = "Aucun composant démarré : rien à arrêter.";
+            return;
+        }
+
+        if (IsContinuousActive)
+        {
+            await StopContinuousInternalAsync().ConfigureAwait(true);
+            return;
+        }
+
+        try
+        {
+            await _facade.StopPrismSessionAsync().ConfigureAwait(true);
+            StatusMessage = "Session arrêtée proprement.";
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or IOException or HttpRequestException)
+        {
+            StatusMessage = $"Arrêt de la session en échec : {exception.Message}";
+        }
+
+        await RefreshSystemAsync().ConfigureAwait(true);
+        await RefreshLibraryAsync().ConfigureAwait(true);
+    }
+
+    public Task StopBoundedAsync()
+    {
+        if (!CanStopBounded)
+        {
+            StatusMessage = StopBoundedDisabledCause;
+            return Task.CompletedTask;
+        }
+
+        _boundedCts!.Cancel();
+        StatusMessage = $"Arrêt du run borné « {_activeRunName} » demandé…";
+        NotifyActiveChanged();
+        return Task.CompletedTask;
+    }
+
+    public async Task SaveCheckpointAsync()
+    {
+        if (!CanSaveCheckpoint)
+        {
+            StatusMessage = SaveCheckpointDisabledCause;
+            return;
+        }
+
+        string checkpointId = CheckpointIdText.Trim();
+        string? error = await _facade.SavePrismCheckpointAsync(checkpointId).ConfigureAwait(true);
+        if (error is null)
+        {
+            StatusMessage = $"Checkpoint « {checkpointId} » demandé ; le statut réel s'affiche dans l'onglet Checkpoints.";
+            CheckpointIdText = string.Empty;
+        }
+        else
+        {
+            _lastControlError = $"checkpoint refusé : {error}";
+            StatusMessage = $"Checkpoint refusé : {error}";
+        }
+
+        if (Detail is not null)
+        {
+            await RefreshLibraryAsync().ConfigureAwait(true);
+        }
+
+        NotifyActiveChanged();
+    }
+
+    public async Task ApplySpeedAsync()
+    {
+        if (!CanApplySpeed || !TryParseSpeed(SpeedText, out double ticksPerSecond))
+        {
+            StatusMessage = ApplySpeedDisabledCause;
+            return;
+        }
+
+        string? error = await _facade.SetPrismSpeedAsync(ticksPerSecond).ConfigureAwait(true);
+        if (error is null)
+        {
+            _lastControlError = string.Empty;
+            StatusMessage = $"Cadence réglée à {ticksPerSecond.ToString("0.####", CultureInfo.InvariantCulture)} ticks/s (tick suivant).";
+        }
+        else
+        {
+            _lastControlError = $"cadence refusée : {error}";
+            StatusMessage = $"Cadence refusée : {error}";
+        }
+
+        NotifyActiveChanged();
     }
 
     public async Task OpenSystemDrawerAsync(CancellationToken cancellationToken = default)
@@ -1000,7 +1523,12 @@ public sealed class LauncherShellViewModel : ObservableObject
 
     public async Task ShutdownAsync(CancellationToken cancellationToken = default)
     {
-        if (!IsSessionRunning)
+        if (_boundedCts is not null && !_boundedCts.IsCancellationRequested)
+        {
+            _boundedCts.Cancel();
+        }
+
+        if (!IsSessionRunning && !IsContinuousActive)
         {
             return;
         }
@@ -1008,6 +1536,9 @@ public sealed class LauncherShellViewModel : ObservableObject
         try
         {
             await _facade.StopPrismSessionAsync().ConfigureAwait(false);
+            _continuousActive = false;
+            _continuousPaused = false;
+            _continuousStarted = false;
             SystemActionMessage = "Session arrêtée proprement avant la fermeture de la fenêtre.";
         }
         catch (Exception exception) when (exception is InvalidOperationException or IOException or HttpRequestException)
@@ -1210,6 +1741,187 @@ public sealed class LauncherShellViewModel : ObservableObject
         yield return new ShellPathRow("Journal de session", paths.SessionJournalRoot);
     }
 
+    private async Task StopContinuousInternalAsync()
+    {
+        string? packagePath = string.IsNullOrWhiteSpace(_activePackagePath) ? null : _activePackagePath;
+        bool wasContinuous = _continuousActive;
+        string name = _activeRunName;
+        IsBusy = true;
+        NotifyActiveChanged();
+        try
+        {
+            await _facade.StopPrismSessionAsync().ConfigureAwait(true);
+            _continuousActive = false;
+            _continuousPaused = false;
+            _continuousStarted = false;
+            _activePackagePath = string.Empty;
+            StatusMessage = wasContinuous
+                ? $"Run continu « {name} » arrêté proprement — archive .livexp scellée dans la Bibliothèque."
+                : "Session arrêtée proprement.";
+            await RefreshSystemAsync().ConfigureAwait(true);
+            await RefreshLibraryAsync().ConfigureAwait(true);
+            if (wasContinuous)
+            {
+                await OpenRunByLocationAsync(packagePath, null).ConfigureAwait(true);
+            }
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or IOException or HttpRequestException)
+        {
+            StatusMessage = $"Arrêt de la session en échec : {exception.Message}";
+        }
+        finally
+        {
+            IsBusy = false;
+            NotifyActiveChanged();
+        }
+    }
+
+    private async Task OpenRunByLocationAsync(string? packagePath, string? runDirectory)
+    {
+        string? packageFull = string.IsNullOrWhiteSpace(packagePath) ? null : Path.GetFullPath(packagePath!);
+        string? directoryFull = string.IsNullOrWhiteSpace(runDirectory) ? null : Path.GetFullPath(runDirectory!);
+        ShellRunRowViewModel? row = Runs.FirstOrDefault(item => MatchesLocation(item, packageFull, directoryFull))
+            ?? FilteredRuns.FirstOrDefault(item => MatchesLocation(item, packageFull, directoryFull));
+        if (row is not null)
+        {
+            await OpenRunAsync(row.Key).ConfigureAwait(true);
+        }
+    }
+
+    private static bool MatchesLocation(ShellRunRowViewModel row, string? packageFull, string? directoryFull)
+    {
+        if (packageFull is not null && !string.IsNullOrWhiteSpace(row.Entry.PackagePath))
+        {
+            try
+            {
+                if (string.Equals(Path.GetFullPath(row.Entry.PackagePath!), packageFull, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+            }
+        }
+
+        if (directoryFull is not null && !string.IsNullOrWhiteSpace(row.Entry.SourceDirectory))
+        {
+            try
+            {
+                if (string.Equals(Path.GetFullPath(row.Entry.SourceDirectory!), directoryFull, StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
+            {
+            }
+        }
+
+        return false;
+    }
+
+    private string? ComputeResumeCause(RunLibraryEntry entry)
+    {
+        if (!_resumeProofClosed)
+        {
+            return "preuve de reprise bit-à-bit REV-12 non close : reprise indisponible";
+        }
+
+        if (entry.State == RunLibraryState.EnCours)
+        {
+            return "reprise indisponible : run en cours";
+        }
+
+        if (!entry.IsRecoverable)
+        {
+            return $"reprise indisponible : run non récupérable (état {entry.StateLabel})";
+        }
+
+        if (!entry.Checkpoints.Any(checkpoint => checkpoint.Available))
+        {
+            return "reprise indisponible : aucun checkpoint écrit disponible";
+        }
+
+        if (entry.PackChanged)
+        {
+            return entry.PackChangeCause ?? "reprise refusée : pack modifié";
+        }
+
+        if (entry.Seed is null || entry.AgentCount is null)
+        {
+            return "reprise indisponible : graine ou population d'origine inconnue";
+        }
+
+        if (string.IsNullOrWhiteSpace(entry.PackId) || string.IsNullOrWhiteSpace(entry.PackVersion))
+        {
+            return "reprise indisponible : pack d'origine inconnu";
+        }
+
+        return null;
+    }
+
+    private static bool TryParseSpeed(string? text, out double ticksPerSecond)
+    {
+        ticksPerSecond = 0;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        if (!double.TryParse(text.Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out double value))
+        {
+            return false;
+        }
+
+        if (!double.IsFinite(value) || value <= 0 || value > 1000)
+        {
+            return false;
+        }
+
+        ticksPerSecond = value;
+        return true;
+    }
+
+    private static void PostToContext(SynchronizationContext? context, Action action)
+    {
+        if (context is null)
+        {
+            action();
+        }
+        else
+        {
+            context.Post(_ => action(), null);
+        }
+    }
+
+    private void NotifyActiveChanged()
+    {
+        OnPropertyChanged(nameof(IsBoundedActive));
+        OnPropertyChanged(nameof(IsContinuousActive));
+        OnPropertyChanged(nameof(HasActiveRun));
+        OnPropertyChanged(nameof(ActiveRunText));
+        OnPropertyChanged(nameof(ActiveRunArchiveText));
+        OnPropertyChanged(nameof(HasActiveArchiveText));
+        OnPropertyChanged(nameof(CanPauseActive));
+        OnPropertyChanged(nameof(PauseDisabledCause));
+        OnPropertyChanged(nameof(CanPlayActive));
+        OnPropertyChanged(nameof(PlayDisabledCause));
+        OnPropertyChanged(nameof(CanStopRunActive));
+        OnPropertyChanged(nameof(StopRunDisabledCause));
+        OnPropertyChanged(nameof(CanStopSession));
+        OnPropertyChanged(nameof(StopSessionDisabledCause));
+        OnPropertyChanged(nameof(CanStopBounded));
+        OnPropertyChanged(nameof(StopBoundedDisabledCause));
+        OnPropertyChanged(nameof(CanSaveCheckpoint));
+        OnPropertyChanged(nameof(SaveCheckpointDisabledCause));
+        OnPropertyChanged(nameof(CanApplySpeed));
+        OnPropertyChanged(nameof(ApplySpeedDisabledCause));
+        OnPropertyChanged(nameof(ControlCausesText));
+        OnPropertyChanged(nameof(HasControlCauses));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
     private void RebuildRows()
     {
         RunLibraryFilter filter = _selectedFilter switch
@@ -1233,11 +1945,11 @@ public sealed class LauncherShellViewModel : ObservableObject
                 || entry.StateLabel.Contains(query, StringComparison.OrdinalIgnoreCase));
         }
 
-        Runs = _library.Runs.Select(entry => new ShellRunRowViewModel(entry)).ToList();
+        Runs = _library.Runs.Select(entry => new ShellRunRowViewModel(entry, ComputeResumeCause)).ToList();
         FilteredRuns.Clear();
         foreach (RunLibraryEntry entry in source)
         {
-            FilteredRuns.Add(new ShellRunRowViewModel(entry));
+            FilteredRuns.Add(new ShellRunRowViewModel(entry, ComputeResumeCause));
         }
 
         OnPropertyChanged(nameof(Runs));
@@ -1342,6 +2054,7 @@ public sealed class LauncherShellViewModel : ObservableObject
         OnPropertyChanged(nameof(GlobalStateText));
         OnPropertyChanged(nameof(GlobalStateCause));
         OnPropertyChanged(nameof(IsSessionRunning));
+        NotifyActiveChanged();
     }
 
     private void NotifyResumeState()

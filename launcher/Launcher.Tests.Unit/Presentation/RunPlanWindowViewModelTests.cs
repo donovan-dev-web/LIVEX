@@ -433,8 +433,11 @@ public sealed class RunPlanWindowViewModelTests : IDisposable
         Assert.Contains("--headless", string.Join(" ", request.BoundedSyneArguments), StringComparison.Ordinal);
         Assert.DoesNotContain("--headless", string.Join(" ", request.ContinuousSyneArguments), StringComparison.Ordinal);
         Assert.Contains("--autostart", string.Join(" ", request.HostArguments), StringComparison.Ordinal);
-        Assert.Contains("lot 7", viewModel.StatusMessage, StringComparison.Ordinal);
+        Assert.Contains("démarrage en cours", viewModel.StatusMessage, StringComparison.Ordinal);
         Assert.Null(request.DraftPath);
+
+        viewModel.SetLaunchOutcome("Lancement refusé : pack absent");
+        Assert.Equal("Lancement refusé : pack absent", viewModel.StatusMessage);
     }
 
     public void Dispose()

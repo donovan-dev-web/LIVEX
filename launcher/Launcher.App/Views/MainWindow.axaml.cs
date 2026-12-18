@@ -125,11 +125,25 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            await _shell.AcceptLaunchRequestAsync(request);
+            bool accepted = await _shell.AcceptLaunchRequestAsync(request);
+            if (accepted)
+            {
+                _runPlanWindow?.Close();
+                return;
+            }
+
+            if (sender is RunPlanWindowViewModel viewModel)
+            {
+                viewModel.SetLaunchOutcome(_shell.StatusMessage);
+            }
         }
         catch (Exception exception)
         {
             _shell.SetStatusMessage($"Demande de lancement non enregistrée : {exception.Message}");
+            if (sender is RunPlanWindowViewModel viewModel)
+            {
+                viewModel.SetLaunchOutcome(_shell.StatusMessage);
+            }
         }
     }
 

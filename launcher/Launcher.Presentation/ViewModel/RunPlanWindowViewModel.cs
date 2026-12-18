@@ -802,7 +802,15 @@ public sealed class RunPlanWindowViewModel : ObservableObject
             CurrentPath);
         LastLaunchRequest = request;
         LaunchRequested?.Invoke(this, request);
-        StatusMessage = "Demande de lancement préparée pour le plan valide (exécution branchée au lot 7).";
+        StatusMessage = "Demande de lancement préparée — démarrage en cours…";
+        NotifyStatus();
+    }
+
+    /// <summary>Rapporte dans la fenêtre le résultat du démarrage réel décidé par la coquille.</summary>
+    public void SetLaunchOutcome(string message)
+    {
+        StatusMessage = message ?? string.Empty;
+        NotifyStatus();
     }
 
     public void RefreshDrafts()

@@ -484,7 +484,7 @@ Cette spécification décrit la cible. Le code actuel implémente encore l'ancie
 | Modèle de plan et service de configuration | À faire | 4 |
 | Fenêtre « Plan de run » | À faire | 5 |
 | Bibliothèque, fiche Run, barre de pile, Panneau Système | À faire ; l'interface actuelle a neuf écrans | 6 |
-| Exécution des deux déroulements depuis le plan | Partielle : campagnes bornées et session viewer existent, mais pas depuis un plan unifié | 7 |
+| Exécution des deux déroulements depuis le plan | Fait : `RunBoundedAsync` (headless, archive, annulation) et `StartContinuousAsync` (hôte PRISM + SYNE + viewer, contrôles Play/Pause/arrêt/checkpoint/cadence), préflight avec causes, reprise même identité/archive, lancements réels vérifiés en E2E gaté | 7 |
 | Résultats et analyse dans la fiche Run | Partielle : rapport et fenêtre d'analyse existent, répartis sur Analyse et Rapports | 8 |
 | Finition, accessibilité, recette | À faire | 9 |
 | Détection des composants, ajout d'un dossier, chemins | Existe (écran Configuration, `WorkspaceLayout`) | — |
