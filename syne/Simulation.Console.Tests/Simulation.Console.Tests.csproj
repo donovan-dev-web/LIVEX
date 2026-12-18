@@ -26,6 +26,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Simulation.Console\Simulation.Console.csproj" />
     <ProjectReference Include="..\..\prism\Prism.Content\Prism.Content.csproj" />
+    <ProjectReference Include="..\..\prism\Prism.Host\Prism.Host.csproj" />
   </ItemGroup>
 
 </Project>
