@@ -2,7 +2,7 @@
 
 **Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
 **Références** : REV-18, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse
@@ -24,11 +24,13 @@ sécheresse ne diffèrent pas de ceux du contrôle au-delà de la variabilité e
 | Surcouche SYNE | `e5-resilience.json`, identique dans les deux bras | Identique |
 | Perturbation | `clear` du matériau `water` sur tout le monde au tick 10 000 | Aucune |
 
-**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
-(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
-`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
-protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
-les activant.
+**Pile complète (REV-146, 18 décembre 2026)** : toutes les capacités de la référence sont actives
+(`CoPresenceTrust`, `Commitment`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`, `Plans`,
+`Production`, `Salience`, `Season`, `Territory`, `communication.relayEnabled`). La surcouche E5
+n'éteint aucune capacité ; elle fixe `communication.maxSendsPerTick = 2`,
+`maxReceivesPerTick = 2`, `groups.enabled = true` et active l'option de campagne
+`world.shuffleSpawnAssignment = true` (permutation des places d'apparition tirée de la graine de
+campagne).
 
 La perturbation est exogène : elle n'est demandée ni par SYNE ni par un agent, et elle est
 appliquée par PRISM dans la phase des mises à jour planifiées. Elle ne modifie ni l'inventaire ni
@@ -117,7 +119,8 @@ fenêtre d'analyse commence au tick 0; aucun tick n'est retiré après observati
   },
   "config": {
     "communication": { "maxSendsPerTick": 2, "maxReceivesPerTick": 2 },
-    "groups": { "enabled": true }
+    "groups": { "enabled": true },
+    "world": { "shuffleSpawnAssignment": true }
   }
 }
 ```
