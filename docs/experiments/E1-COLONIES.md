@@ -1,8 +1,8 @@
 # E1 — Colonies
 
-**Statut** : protocole rédigé, **pack PRISM `livex_e1_colonies` disponible** (REV-49, 18 décembre 2026, `contentHash` `3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90`). **Fixtures, seuils numériques, packs de contrôle, campagne et mesures : à faire.**
+**Statut** : protocole rédigé, **pack PRISM `livex_e1_colonies` disponible** (REV-49, 18 décembre 2026, `contentHash` `3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90`). **Surcouches prêtes (REV-146, 18 décembre 2026)** : `coPresenceTrust` déclaré dans les deux bras, permutation des places d'apparition active, dispersion et confiance testées. **Fixtures, seuils numériques, packs de contrôle, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
 **Références** : REV-14, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse
@@ -90,15 +90,22 @@ nourriture. Tests : `prism/Prism.Content.Tests/E1ColoniesPackTests.cs` (validit�
 monde, outils et graines, loi sur les graines de campagne, distribution, scellement) et
 `WorldComponentResourceLawTests` (graine 23, tous les packs).
 
-**Limites constatées pour Donovan.** (1) Le sélecteur PRISM pose **un seul** site d'apparition
-par monde (`SpawnSiteConfig.Count = 1`, constant du moteur ; aucun paramètre de pack ne le lit) :
-« au moins un site par zone » n'est pas atteint par PRISM ; en run couplé, SYNE répartit ses
-agents sur toutes les colonnes praticables (REV-142), donc le premier tick ne les place pas tous
-au centre, mais le pack ne le garantit pas seul. (2) Le pack PRISM ne porte pas de zones de
-territoire (`world.territories` appartient à la configuration SYNE) : leur placement REV-44
-reste à régler avec les surcouches SYNE, pas ici. (3) Le terrain garde ses reliefs, ses lacs et
-sa mer : les itinéraires entre mares ne sont pas des chemins droits équivalents (aucun test
-dédié).
+**Sites, dispersion et territoires (décisions de Donovan du 18 décembre 2026, REV-146).**
+
+- **Un seul site d'apparition PRISM par monde** : `SpawnSiteConfig.Count = 1`, constant moteur ;
+aucun paramètre de pack ne le lit. Le pack ne promet donc pas un site par zone.
+- **La dispersion vient de l'incarnation SYNE** : `PrismWorldGrid.PlanSpawns` choisit 100 colonnes
+praticables à pas régulier, puis l'option de campagne `world.shuffleSpawnAssignment = true`
+(active dans les surcouches E1 à E7) permute les cases entre agents avec la graine de campagne
+(`--seed`, jamais la graine fixe du monde `--prism-seed`). Sans l'option, le plan canonique et
+l'affectation restent inchangés. Mesure sur le pack E1, graine monde 1101 : **63 940 cases
+d'apparition valides**, plan de 100 agents sur **16 secteurs 64 × 64 sur 16** ; avec permutation
+graine 1201, mêmes cases, affectation modifiée (agent 1 : `(0,0,57)` → `(196,240,32)`). Test :
+`ExperimentSpawnPlanTests.E1Incarnation_DispersesAgentsAcrossSectorsDeterministically`.
+- **Aucune zone de territoire n'est déclarée** dans le pack ni dans la surcouche ; les territoires
+restent **actifs comme observés** (`world.territories.enabled = true` par défaut, aucune zone).
+- Le terrain garde ses reliefs, ses lacs et sa mer : les itinéraires entre mares ne sont pas des
+chemins droits équivalents (aucun test dédié).
 
 ### 3.2 La confiance par co-présence fait partie de la configuration complète
 
@@ -110,13 +117,17 @@ Le bras A garde exactement la même configuration ; seule `groups.enabled` passe
 confiance par co-présence continue d'y produire des liens, mais aucun `GroupSystem` ne les
 regroupe : c'est la variable isolée.
 
-*Propositions à valider par le propriétaire* : `radius = 6.0` blocs (motif : rayon d'activation
-porté par le moteur, plus serré que la portée de perception) ; `bonusPerTick = 0.08` (motif :
-valeur d'activation du moteur, choisie pour franchir `groups.trustThreshold = 0.3`) ;
-`ceiling = 0.5` (motif : la co-présence ne doit pas porter seule une confiance maximale). Ces
-trois valeurs sont des **paramètres de campagne**, pas des défauts : le moteur les documente comme
-à revalider après REV-39, qui a changé la décroissance de la confiance. Vérifier qu'elles
-franchissent encore `trustThreshold` avant de figer le protocole.
+**Valeurs validées par Donovan le 18 décembre 2026 (REV-146)** : `enabled = true`, `radius = 6.0`
+blocs, `bonusPerTick = 0.08`, `ceiling = 0.5`. Elles sont déclarées explicitement dans les **deux**
+surcouches E1 (`groups.coPresenceTrust`). Le seuil de liaison en vigueur est
+`groups.trustThreshold = 0.3`.
+
+Mesure courte sans campagne (`E1Overlay_CoPresenceTrustRisesBetweenNearbyAgentsAndCrossesTrustThreshold`) :
+deux agents distants de 4 blocs, décroissance 0.9/tick, bonus de co-présence appliqué après
+décroissance ; confiance 0.0800, 0.1520, 0.2168, 0.2751, **0.3276 au tick 5** (premier
+franchissement de 0.3), plafond 0.5 atteint et symétrique ; un agent à 7 blocs reste à 0.0000
+(rayon 6.0 effectif). Test de configuration : `ScientificProfileOverlayTests` lit le bloc brut et
+les valeurs effectives après fusion.
 
 ## 4. Métriques et règle de décision
 
@@ -211,13 +222,16 @@ corrigé a posteriori.
     "groups": {
       "enabled": true,
       "coPresenceTrust": { "enabled": true, "radius": 6.0, "bonusPerTick": 0.08, "ceiling": 0.5 }
-    }
+    },
+    "world": { "shuffleSpawnAssignment": true }
   }
 }
 ```
 
 Le bras A reprend exactement la même définition, `config.groups.enabled = false` près : la
-confiance par co-présence reste active.
+confiance par co-présence reste active. Les deux surcouches activent `world.shuffleSpawnAssignment` :
+la permutation des places d'apparition est tirée de la graine de campagne (`--seed`, 1201 à 1205),
+distincte de la graine fixe du monde (`--prism-seed`, 1101).
 
 ## 8. Données et exports
 
@@ -240,9 +254,12 @@ généralisation avant confirmation indépendante.
       `prism/content/e1-colonies/`, `contentHash`
       `3E73410B2F6961B414F7FA09CF1845EBF5F2F0B93A10A1A3087C98638A2A7C90`, tests
       `E1ColoniesPackTests` (5) et loi des composantes (graine 23) verts en Release.
-- [ ] Porter le bloc `groups.coPresenceTrust` dans les **deux** surcouches (aujourd'hui absent),
-      puis vérifier que la confiance franchit `groups.trustThreshold` sous la décroissance en
-      vigueur après REV-39.
+- [x] Porter le bloc `groups.coPresenceTrust` dans les **deux** surcouches et vérifier que la
+      confiance franchit `groups.trustThreshold = 0.3` sous la décroissance en vigueur après
+      REV-39. **Fait le 18 décembre 2026 (REV-146)** : valeurs `6.0 / 0.08 / 0.5`, franchissement
+      au tick 5 (0.3276), test de configuration et mesure courte verts. Option de campagne
+      `world.shuffleSpawnAssignment = true` activée dans les huit surcouches E1 à E7 ; dispersion
+      E1 mesurée sur le pack (graine 1101) et testée.
 - [ ] Tests et fixtures synthétiques de l'inférence de colonies (graphe de proximité, Jaccard).
 - [ ] Seuils numériques figés dans un fichier de préenregistrement.
 - [ ] Packs de contrôle (ressources concentrées, ressources retirées).
