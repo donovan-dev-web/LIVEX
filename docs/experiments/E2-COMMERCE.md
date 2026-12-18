@@ -2,7 +2,7 @@
 
 **Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
 
 > **Mesure non réalisable en V2** — données absentes côté ECHOS — reportée en V3.
 
@@ -30,11 +30,13 @@ produits par une autre cause, par exemple un brassage aléatoire).
 | Groupes | Actifs | Actifs |
 | Monnaie / valeur d'échange | Aucune règle, aucun champ | Aucune |
 
-**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
-(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
-`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
-protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
-les activant.
+**Pile complète (REV-146, 18 décembre 2026)** : la surcouche E2 active explicitement
+`agents.actions.plans.enabled = true` et `agents.actions.inventory.enabled = true` (REV-51),
+exigés par `TryCreateTradeOffer`, et `world.shuffleSpawnAssignment = true` (permutation des
+places d'apparition tirée de la graine de campagne). Toutes les autres capacités de la référence
+restent actives (`CoPresenceTrust`, `Commitment`, `Knowledge`, `Planner`, `Production`,
+`Salience`, `Season`, `Territory`, `communication.relayEnabled`). Seule l'ablation sans
+communication coupe une capacité : relais, envoi et réception à zéro.
 
 Variables dépendantes : offres formulées, offres acceptées, échanges réglés, volume et sens des
 flux, dépendance mutuelle, spécialisation par zone. Les agents ne reçoivent aucune consigne de
@@ -123,14 +125,22 @@ ECHOS en échec d'ingestion. Un run invalide est rapporté comme tel, jamais cor
     "packVersion": "0.1.0"
   },
   "config": {
+    "agents": {
+      "actions": {
+        "plans": { "enabled": true },
+        "inventory": { "enabled": true }
+      }
+    },
     "communication": { "maxSendsPerTick": 2, "maxReceivesPerTick": 2 },
-    "groups": { "enabled": true }
+    "groups": { "enabled": true },
+    "world": { "shuffleSpawnAssignment": true }
   }
 }
 ```
 
 L'ablation reprend la même définition avec `config.communication.maxSendsPerTick = 0`,
-`maxReceivesPerTick = 0`, `relayEnabled = false`.
+`config.communication.maxReceivesPerTick = 0`, `config.communication.relayEnabled = false` ;
+`plans`, `inventory` et `world.shuffleSpawnAssignment` restent actifs.
 
 ## 8. Données et exports
 
@@ -147,6 +157,10 @@ généralisation avant confirmation indépendante.
 
 ## 10. À faire avant exécution
 
+- [x] Activer explicitement `agents.actions.plans` et `agents.actions.inventory` dans les deux
+      surcouches E2 (REV-51) et l'option de permutation `world.shuffleSpawnAssignment`.
+      **Fait le 18 décembre 2026 (REV-146)** : test de configuration vert ; la preuve d'une offre
+      suivie d'un règlement `Echanger` reste à mesurer.
 - [ ] Tests et fixtures synthétiques des compteurs d'offres, d'acceptations et de règlements.
 - [ ] Confirmation des champs de métriques sur un run technique court.
 - [ ] Seuils numériques de la règle de décision, figés dans un fichier de préenregistrement.
