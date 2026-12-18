@@ -1,4 +1,14 @@
 {
+  "agents": {
+    "actions": {
+      "plans": {
+        "enabled": true
+      },
+      "inventory": {
+        "enabled": true
+      }
+    }
+  },
   "communication": {
     "relayEnabled": false,
     "maxSendsPerTick": 0,
@@ -6,5 +16,8 @@
   },
   "groups": {
     "enabled": true
+  },
+  "world": {
+    "shuffleSpawnAssignment": true
   }
 }
