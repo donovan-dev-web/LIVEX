@@ -51,6 +51,21 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
 
 ## [Unreleased]
 
+### Added — **option de permutation des places d'apparition et surcouches E1–E7 prêtes (REV-146, 18 décembre 2026)** — engineVersion inchangé
+
+- `world.shuffleSpawnAssignment` (faux par défaut) permute les places d'apparition sélectionnées
+  par `PrismWorldGrid.PlanSpawns` entre agents, par Fisher-Yates xoshiro256** initialisé avec la
+  graine de campagne (`--seed`/`random.seed`, ou graine restaurée), distincte de `--prism-seed`
+  (graine fixe du monde). Sans l'option, le plan canonique et l'affectation restent inchangés.
+  Activée dans les huit surcouches E1 à E7. `ResolveCoupledOptions` expose aussi `CampaignSeed`.
+- Surcouches : `groups.coPresenceTrust` (6.0 / 0.08 / 0.5) dans les deux bras E1 et E3 ; E2 active
+  explicitement `agents.actions.plans` et `inventory` (REV-51) ; audit : seules les ablations
+  déclarées éteignent une capacité. Mesures sur packs réels : E1 graine 1101 → 100 agents sur
+  16/16 secteurs 64 × 64 (63 940 cases valides) ; E7 graine 1701, mur `x = 128` simulé → 52
+  gauche / 48 droite / 0 sur `x = 128` pour les graines 7201 à 7205. Confiance E1 : franchissement
+  de `trustThreshold = 0.3` au tick 5 (0.3276), plafond 0.5. Tests Release : Core 656/656,
+  Console 275/275 (Console référence désormais `Prism.Content`, PRISM inchangé).
+
 ### Changed — **les croyances de gisement hors composante ne sont plus créées (REV-145, 18 décembre 2026)** — engineVersion inchangé
 
 - **Le filtre est à l'écriture, pas dans `Reachable`.** Une observation `node` dont la case n'est pas
