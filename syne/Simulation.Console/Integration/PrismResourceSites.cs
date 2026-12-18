@@ -313,18 +313,26 @@ public sealed class PrismResourceSites
         int fromY,
         out PrismBlockPosition approach,
         Func<PrismBlockPosition, bool>? allow = null,
-        Func<Site, long>? contentionPenalty = null)
+        Func<Site, long>? contentionPenalty = null,
+        Func<PrismBlockPosition, bool>? reject = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(item);
         // REV-43 (11 décembre 2026) : `allow` sert à écarter, POUR UN AGENT ET POUR UN TEMPS
         // BORNÉ, la seule case d'approche qui vient d'échouer. Le repli sur la recherche sans
         // filtre garantit qu'une exclusion n'est jamais définitive : si toutes les cases sont
         // écartées, la plus proche revient.
+        // REV-133 : `reject` est un filtre DUR, appliqué aussi aux replis : il porte la
+        // connaissance d'atteignabilité (REV-131). Une case hors de la composante de marche
+        // de l'agent n'est pas une source : elle ne revient pas par un repli. S'il n'existe
+        // aucune source atteignable, la recherche rend `false` — aucune cible inventée.
+        bool Allowed(PrismBlockPosition cell) => reject is null || !reject(cell);
         if (TryNearestMatching(
                 kind,
                 fromX,
                 fromY,
-                site => site.DropItems.Contains(item) && (allow is null || allow(site.Approach)),
+                site => site.DropItems.Contains(item) &&
+                        (allow is null || allow(site.Approach)) &&
+                        Allowed(site.Approach),
                 out approach,
                 contentionPenalty))
         {
@@ -336,7 +344,7 @@ public sealed class PrismResourceSites
                 kind,
                 fromX,
                 fromY,
-                site => site.DropItems.Contains(item),
+                site => site.DropItems.Contains(item) && Allowed(site.Approach),
                 out approach,
                 contentionPenalty))
         {
@@ -347,7 +355,7 @@ public sealed class PrismResourceSites
             kind,
             fromX,
             fromY,
-            static _ => true,
+            site => Allowed(site.Approach),
             out approach,
             contentionPenalty);
     }

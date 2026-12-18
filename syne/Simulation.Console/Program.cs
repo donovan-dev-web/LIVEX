@@ -889,6 +889,19 @@ public static class Program
         // Même loi que l'attente (REV-117) : une destination en vol est honorée.
         var pinnedSearch = new Dictionary<(ulong AgentId, string Item), PrismBlockPosition>();
 
+        // REV-133 : connaissance d'atteignabilité (REV-131) appliquée au choix de source.
+        // Sans connaissance fournie, aucune case n'est exclue (comportement d'avant).
+        bool CellReachable(ulong agentId, PrismBlockPosition cell)
+        {
+            if (loop?.Cognition.Reachability is not { } reachability ||
+                !selfFeet.TryGetValue(agentId, out PrismBlockPosition from))
+            {
+                return true;
+            }
+
+            return reachability.CanReach(from.X, from.Y, cell.X, cell.Y);
+        }
+
         bool TryMapSearchCommand(long tick, ulong agentId, string item, out CommandEnvelope? command)
         {
             command = null;
@@ -900,7 +913,9 @@ public static class Program
 
             if (!pinnedSearch.TryGetValue((agentId, item), out PrismBlockPosition approach))
             {
-                if (!resourceSites.TryNearestForItem(item, kind, feet.X, feet.Y, out approach))
+                if (!resourceSites.TryNearestForItem(
+                        item, kind, feet.X, feet.Y, out approach,
+                        reject: cell => !CellReachable(agentId, cell)))
                 {
                     return false;
                 }
@@ -1029,7 +1044,8 @@ public static class Program
                     feet.Y,
                     out PrismBlockPosition approach,
                     cell => !IsOnCooldown(agentId, cell, tick),
-                    Penalty))
+                    Penalty,
+                    cell => !CellReachable(agentId, cell)))
             {
                 return null;
             }
