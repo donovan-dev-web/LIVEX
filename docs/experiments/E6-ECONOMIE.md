@@ -2,7 +2,7 @@
 
 **Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure, aucun test et aucune campagne n'ont eu lieu pour ce protocole.
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
 **Références** : REV-19, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse
@@ -23,11 +23,12 @@ celles du contrôle abondant.
 | Surcouche SYNE | `e6-economy-scarce.json` : besoins plus exigeants, communication et groupes actifs | Identique |
 | Monnaie / valeur | Aucune règle, aucun champ | Aucune |
 
-**Modules non déclarés** : le profil de référence laisse à faux plusieurs modules optionnels
-(`Book`, `Commitment`, `CoPresenceTrust`, `Instrumental`, `Inventory`, `Knowledge`, `Planner`,
-`Plans`, `Production`, `Salience`, `Season`, `Territory`) et `communication.relayEnabled`. Ce
-protocole ne les déclare pas comme ablation : à trancher avant exécution, la référence complète
-les activant. `Inventory` et `Production` comptent ici : ils portent le stockage et les recettes.
+**Pile complète (REV-146, 18 décembre 2026)** : toutes les capacités de la référence sont actives,
+notamment `Inventory` et `Production` (actifs par défaut depuis REV-73 ; ils portent le stockage
+et les recettes), `Plans`, `CoPresenceTrust`, `Knowledge`, `Planner`, `Commitment`,
+`Instrumental`, `Salience`, `Season`, `Territory` et `communication.relayEnabled`. La surcouche
+E6 n'éteint aucune capacité ; elle fixe les besoins et active `world.shuffleSpawnAssignment = true`
+(permutation des places d'apparition tirée de la graine de campagne).
 
 ## 3. Profils et versions
 
@@ -117,7 +118,8 @@ validée; ingestions ECHOS incomplètes. Aucune fenêtre n'est choisie après ob
       }
     },
     "communication": { "maxSendsPerTick": 2, "maxReceivesPerTick": 2 },
-    "groups": { "enabled": true }
+    "groups": { "enabled": true },
+    "world": { "shuffleSpawnAssignment": true }
   }
 }
 ```
