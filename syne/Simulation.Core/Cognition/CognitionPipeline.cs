@@ -168,6 +168,14 @@ public sealed partial class CognitionPipeline
     /// <summary>Sous-système de mortalité par épuisement (SYNE-074).</summary>
     public DeathSystem Death => _death;
 
+    /// <summary>
+    /// Connaissance d'atteignabilité (REV-131) : le fait du terrain fourni par
+    /// l'hôte — quelles cases sont dans la composante de marche de l'agent.
+    /// <see langword="null"/> quand aucun monde externe ne la fournit : la
+    /// cognition ne sait alors rien de plus, et le comportement est inchangé.
+    /// </summary>
+    public IReachabilityKnowledge? Reachability { get; set; }
+
     public IReadOnlyCollection<MindState> Minds => _minds.Values;
 
     /// <summary>Paires (identifiant, esprit) triées par identifiant croissant — persistance bit-à-bit.</summary>

@@ -170,7 +170,8 @@ public sealed partial class CognitionPipeline
                         mind,
                         entity.Position,
                         currentTick,
-                        _options.Agents.Beliefs)
+                        _options.Agents.Beliefs,
+                        Reachability)
                     : null;
                 knowledgeFresh = true;
             }

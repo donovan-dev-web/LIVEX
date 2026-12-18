@@ -120,6 +120,18 @@ public sealed partial class CognitionPipeline
         };
 
     /// <summary>
+    /// REV-131 : connaissance d'atteignabilité (cases entières, en blocs). Sans
+    /// connaissance fournie, toute case est réputée joignable : comportement inchangé.
+    /// </summary>
+    private bool CanReach(World.Position self, World.Position cell) =>
+        Reachability is null ||
+        Reachability.CanReach(
+            (int)Math.Floor(self.X),
+            (int)Math.Floor(self.Y),
+            (int)Math.Floor(cell.X),
+            (int)Math.Floor(cell.Y));
+
+    /// <summary>
     /// Destination d'une <b>recherche</b> (REV-78) : un point à un pas de 8 blocs de
     /// perception, dans une direction déterministe tirée de (identité, tick, besoin).
     /// Aucun tirage du PRNG, aucun biais de comportement : la direction change à
@@ -194,6 +206,35 @@ public sealed partial class CognitionPipeline
                 self.X + (Math.Cos(angle) * reach),
                 self.Y + (Math.Sin(angle) * reach)),
             _world.Size);
+
+        // REV-131 : le pas de recherche vise une case atteignable. Si la direction
+        // tirée par le hash tombe hors de la composante de marche de l'agent, les
+        // sept directions suivantes (pas de 45°) sont essayées dans l'ordre ; aucune
+        // n'est joignable : pas de point, la recherche ne propose rien.
+        if (!CanReach(self, destination))
+        {
+            bool reachable = false;
+            for (int turn = 1; turn < 8 && !reachable; turn++)
+            {
+                double turned = angle + (turn * (Math.PI / 4.0));
+                var candidate = World.Position.Clamp(
+                    new World.Position(
+                        self.X + (Math.Cos(turned) * reach),
+                        self.Y + (Math.Sin(turned) * reach)),
+                    _world.Size);
+                if (CanReach(self, candidate))
+                {
+                    destination = candidate;
+                    reachable = true;
+                }
+            }
+
+            if (!reachable)
+            {
+                return null;
+            }
+        }
+
         return new GoalTarget(
             "point",
             hash,
@@ -252,6 +293,13 @@ public sealed partial class CognitionPipeline
                     chunk.ChunkX * regionSize + quarter + (index % 2 == 1 ? regionSize * 0.5 : 0.0),
                     chunk.ChunkY * regionSize + quarter + (index >= 2 ? regionSize * 0.5 : 0.0));
                 if (mind.HasSearchedNear(DesireKind.SeekWater, point, tolerance))
+                {
+                    continue;
+                }
+
+                // REV-131 : un point de balayage hors de la composante de marche de
+                // l'agent n'est pas un lieu à visiter.
+                if (!CanReach(self, point))
                 {
                     continue;
                 }

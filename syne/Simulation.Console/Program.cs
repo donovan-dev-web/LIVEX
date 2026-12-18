@@ -630,6 +630,18 @@ public static class Program
             synchronizer = new PrismWorldSynchronizer(externalWorld);
             entitiesById = loop!.World.Entities.ToDictionary(e => e.Id.Value);
 
+            // REV-131 : connaissance d'atteignabilité. SYNE a déjà la grille praticable
+            // (PrismWorldGrid) ; il en calcule les composantes de marche une fois, avec la
+            // règle de pas du monde. Aucun changement de contrat SYNE↔PRISM : la donnée
+            // est déjà publiée dans l'instantané de monde.
+            long reachabilityStarted = Environment.TickCount64;
+            PrismWalkableMap walkableMap = PrismWalkableMap.Build(worldGrid);
+            loop.Cognition.Reachability = walkableMap;
+            System.Console.WriteLine(
+                $"SYNE — atteignabilité : {walkableMap.ComponentCount} composante(s) de marche, " +
+                $"{walkableMap.StandableColumns} colonne(s) praticable(s) sur {worldGrid.Width}×{worldGrid.Height} " +
+                $"({Environment.TickCount64 - reachabilityStarted} ms, {worldGrid.Width * worldGrid.Height * 4} octets par table).");
+
             // Points d'eau (P9) : PRISM est la seule autorité sur ses sources, et
             // le pack de contenu est la seule table qui dise qu'un matériau se
             // boit. Sans contenu, le monde n'expose aucun gisement — dégradation

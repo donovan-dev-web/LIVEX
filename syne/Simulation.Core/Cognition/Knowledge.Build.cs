@@ -19,10 +19,18 @@ public static partial class KnowledgeBuilder
         MindState mind,
         Position self,
         ulong currentTick,
-        BeliefSettings settings)
+        BeliefSettings settings,
+        IReachabilityKnowledge? reachability = null)
     {
         ArgumentNullException.ThrowIfNull(mind);
         ArgumentNullException.ThrowIfNull(settings);
+
+        // REV-131 : une cible connue hors de la composante de marche de l'agent n'est
+        // pas une cible — c'est un fait du terrain, pas une consigne. La croyance reste
+        // (l'agent sait que l'eau existe là-bas) ; seule la cible active l'écarte.
+        bool Reachable(Position position) =>
+            reachability is null ||
+            reachability.CanReach(BlockOf(self.X), BlockOf(self.Y), BlockOf(position.X), BlockOf(position.Y));
 
         GoalTarget? food = null;
         double foodDistance = double.MaxValue;
@@ -61,6 +69,11 @@ public static partial class KnowledgeBuilder
                 fact.Subject.StartsWith("node-", StringComparison.Ordinal))
             {
                 if (!TryParseNodeState(fact.Value, out Position position, out double amount))
+                {
+                    continue;
+                }
+
+                if (!Reachable(position))
                 {
                     continue;
                 }
@@ -109,6 +122,11 @@ public static partial class KnowledgeBuilder
                     continue;
                 }
 
+                if (!Reachable(position))
+                {
+                    continue;
+                }
+
                 string label = fact.Subject;
                 double distance = self.DistanceTo(position);
                 if (distance < parcelDistance)
@@ -128,6 +146,11 @@ public static partial class KnowledgeBuilder
                      fact.Subject.StartsWith("seed-", StringComparison.Ordinal))
             {
                 if (!TryParseParcelState(fact.Value, out Position position, out double _))
+                {
+                    continue;
+                }
+
+                if (!Reachable(position))
                 {
                     continue;
                 }
@@ -184,7 +207,8 @@ public static partial class KnowledgeBuilder
                 ref parcel,
                 ref seedSource,
                 ref atParcel,
-                ref atSeed);
+                ref atSeed,
+                reachability);
         }
 
         // REV-80 : manger ce qu'on porte est un **fait certain**, pas une croyance.
@@ -287,8 +311,15 @@ public static partial class KnowledgeBuilder
         ref GoalTarget? parcel,
         ref GoalTarget? seedSource,
         ref bool atParcel,
-        ref bool atSeed)
+        ref bool atSeed,
+        IReachabilityKnowledge? reachability)
     {
+        // REV-131 : un souvenir n'est pas plus une cible qu'une croyance quand le
+        // lieu est hors de la composante de marche de l'agent.
+        bool Reachable(Position position) =>
+            reachability is null ||
+            reachability.CanReach(BlockOf(self.X), BlockOf(self.Y), BlockOf(position.X), BlockOf(position.Y));
+
         // REV-99 : les faits de terrain reviennent de la mémoire comme les
         // gisements — même mécanisme, pas une seconde façon de croire. Ce qui a
         // été vu du terrain reste vrai tant que rien ne le contredit.
@@ -304,6 +335,11 @@ public static partial class KnowledgeBuilder
                 // Loi de datation (REV-115) : un refus plus récent que le souvenir
                 // le contredit ; la mémoire ne rétablit pas la croyance.
                 if (mind.IsRefutedAt(label, recall.Entry.StoredAt))
+                {
+                    continue;
+                }
+
+                if (!Reachable(position))
                 {
                     continue;
                 }
@@ -354,6 +390,11 @@ public static partial class KnowledgeBuilder
 
             // Loi de datation (REV-115) : le refus le plus récent bat le souvenir.
             if (mind.IsRefutedAt(label, entry.StoredAt))
+            {
+                continue;
+            }
+
+            if (!Reachable(position))
             {
                 continue;
             }
