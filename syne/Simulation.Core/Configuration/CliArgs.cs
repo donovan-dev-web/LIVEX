@@ -52,7 +52,8 @@ public sealed record CliOptions(
     bool NoProduction = false,
     bool PrismStandby = false,
     double? PrismTicksPerSecond = null,
-    IReadOnlyList<string>? Disable = null)
+    IReadOnlyList<string>? Disable = null,
+    string? ValidateConfigPath = null)
 {
     /// <summary>
     /// Sections de capacité connues de <c>--disable</c>. Chaque nom retire une
@@ -114,6 +115,8 @@ public sealed record CliOptions(
                                          génère aucun terrain et lit l'état perçu.
           --headless                      Exécute sans rapport de progression.
           --config <chemin>               Fichier de configuration JSON.
+          --validate-config <chemin>      Valide une configuration JSON sans lancer de run.
+                                          0 = valide, 2 = invalide (erreurs nommées).
 
         Service supervisé :
           --instance-id <id>              Identité de cette instance.
@@ -238,6 +241,7 @@ public sealed record CliOptions(
         var noProduction = false;
         var prismStandby = false;
         var disable = new List<string>();
+        string? validateConfigPath = null;
 
         for (int i = 0; i < args.Length; i++)
         {
@@ -370,6 +374,9 @@ public sealed record CliOptions(
                 case "--config":
                     configPath = RequireValue(args, ref i, "--config");
                     break;
+                case "--validate-config":
+                    validateConfigPath = RequireValue(args, ref i, "--validate-config");
+                    break;
                 case "--observe":
                     observe = true;
                     break;
@@ -449,6 +456,11 @@ public sealed record CliOptions(
             throw new ArgumentException("--export-stream exige --export-dir.");
         }
 
+        if (validateConfigPath is not null && configPath is not null)
+        {
+            throw new ArgumentException("--validate-config et --config ne peuvent pas être combinés.");
+        }
+
         if (controlPort is not null)
         {
             if (serve == true)
@@ -478,7 +490,7 @@ public sealed record CliOptions(
             instanceId, controlPort, workDirectory, logDirectory, correlationId,
             prismUrl, prismTicks, prismSeed, prismContentHash, prismContentDir, prismAgents,
             prismCheckpointId, prismCheckpointEvery, prismRestoreCheckpoint, prismCheckpointDir, externalWorld,
-            production, noProduction, prismStandby, prismTicksPerSecond, disable);
+            production, noProduction, prismStandby, prismTicksPerSecond, disable, validateConfigPath);
     }
 
     /// <summary>

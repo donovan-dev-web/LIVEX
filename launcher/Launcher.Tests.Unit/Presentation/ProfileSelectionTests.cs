@@ -216,7 +216,8 @@ public sealed class ProfileSelectionTests
             string? restoreCheckpointId,
             double ticksPerSecond,
             int agentCount,
-            long seed) =>
+            long seed,
+            string? configOverlayJson = null) =>
             Task.FromResult(new PrismEngineStart("non utilisé dans ce banc", null, null, null));
 
         public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);

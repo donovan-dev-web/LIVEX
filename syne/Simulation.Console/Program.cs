@@ -63,6 +63,11 @@ public static class Program
                 return 0;
             }
 
+            if (cli.ValidateConfigPath is not null)
+            {
+                return ValidateConfigCommand(cli);
+            }
+
             SimulationOptions options = ResolveOptions(cli);
 
             IReadOnlyList<string> errors = SimulationOptionsValidator.Validate(options);
@@ -111,7 +116,8 @@ public static class Program
         }
         catch (Exception ex) when (ex is ArgumentException or FileNotFoundException
             or DirectoryNotFoundException or InvalidDataException or FormatException or OverflowException
-            or IOException or UnauthorizedAccessException or InvalidOperationException or HttpListenerException)
+            or IOException or UnauthorizedAccessException or InvalidOperationException or HttpListenerException
+            or JsonException)
         {
             // FormatException et OverflowException proviennent de l'analyse des
             // arguments : sans ce filtre, « --seed -1 » ou « --max-ticks abc »
@@ -120,6 +126,61 @@ public static class Program
             System.Console.Error.WriteLine("Lancez --help pour la liste des options.");
             return 2;
         }
+    }
+
+    /// <summary>
+    /// Commande <c>--validate-config &lt;chemin&gt;</c> : prend la surcouche JSON du plan
+    /// de run, la fusionne sur le profil de base (défauts ou <c>--simulation</c>),
+    /// applique les surcharges CLI éventuelles et valide le tout SANS démarrer de run.
+    /// Code de sortie 0 si valide, 2 si invalide ou illisible, erreurs nommées par champ.
+    /// </summary>
+    private static int ValidateConfigCommand(CliOptions cli)
+    {
+        string? path = cli.ValidateConfigPath;
+        if (string.IsNullOrWhiteSpace(path) || !File.Exists(path))
+        {
+            System.Console.Error.WriteLine("Configuration invalide :");
+            System.Console.Error.WriteLine($"  - config : fichier introuvable : {path}");
+            return 2;
+        }
+
+        string json;
+        try
+        {
+            json = File.ReadAllText(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            System.Console.Error.WriteLine("Configuration invalide :");
+            System.Console.Error.WriteLine($"  - config : lecture impossible : {exception.Message}");
+            return 2;
+        }
+
+        SimulationOptions baseOptions = cli.Simulation == SimulationProfiles.ReferenceId
+            ? SimulationProfiles.Reference()
+            : ConfigLoader.LoadDefaults();
+        ConfigValidationResult validation = ConfigValidation.ValidateOverlay(baseOptions, json);
+        var errors = new List<string>(validation.Errors);
+        if (validation.Options is { } merged)
+        {
+            merged = ApplyCliOverrides(merged, cli);
+            errors.Clear();
+            errors.AddRange(SimulationOptionsValidator.Validate(merged));
+        }
+
+        if (errors.Count == 0)
+        {
+            System.Console.Out.WriteLine("Configuration valide.");
+            return 0;
+        }
+
+        System.Console.Error.WriteLine("Configuration invalide :");
+        foreach (string error in errors)
+        {
+            System.Console.Error.WriteLine($"  - {error}");
+        }
+
+        return 2;
     }
 
     /// <summary>
@@ -152,6 +213,32 @@ public static class Program
         }
 
         return ApplyCliOverrides(options, cli);
+    }
+
+    /// <summary>
+    /// Résolution des options du mode couplé (PRISM), règles de priorité écrites
+    /// dans <c>docs/launcher/RUN_PLAN.md</c> §5 :
+    /// <list type="bullet">
+    /// <item>population : <c>--prism-agents</c> explicite, sinon <c>agents.initialCount</c>
+    /// de la configuration résolue (surcouche <c>--config</c> ou défaut du profil) ;</item>
+    /// <item>graine SYNE : <c>--prism-seed</c> explicite, sinon graine restaurée du
+    /// checkpoint, sinon <c>random.seed</c> de la configuration résolue — jamais une
+    /// retombée silencieuse sur 1 ;</item>
+    /// <item>monde : <c>world.externalWorld</c> toujours vrai en mode couplé.</item>
+    /// </list>
+    /// </summary>
+    public static (SimulationOptions Options, int Agents, ulong Seed) ResolveCoupledOptions(
+        CliOptions cli,
+        ulong? restoredSeed = null)
+    {
+        ArgumentNullException.ThrowIfNull(cli);
+        SimulationOptions options = ResolveOptions(cli);
+        int agents = cli.PrismAgents ?? options.Agents.InitialCount;
+        ulong seed = cli.PrismSeed ?? restoredSeed ?? options.Random.Seed;
+        options.World.ExternalWorld = true;
+        options.Agents.InitialCount = agents;
+        options.Random.Seed = seed;
+        return (options, agents, seed);
     }
 
     private static SimulationOptions ApplyCliOverrides(SimulationOptions options, CliOptions cli)
@@ -537,7 +624,9 @@ public static class Program
         bool productionTrace =
             Environment.GetEnvironmentVariable("PRISM_DEBUG_PRODUCTION") == "1";
         var emptyCarried = new Dictionary<string, int>(StringComparer.Ordinal);
-        int agents = cli.PrismAgents ?? 0;
+        // Surcouche --config appliquée une seule fois pour tout le run couplé.
+        // Priorité de population et de graine : voir ResolveCoupledOptions.
+        (SimulationOptions options, int agents, ulong coupledSeed) = ResolveCoupledOptions(cli, restoredSeed);
         // Grille de monde PRISM conservée hors du bloc d'incarnation : le pont a
         // besoin du niveau des pieds d'une case pour l'indice d'acquisition (REV-76).
         PrismWorldGrid? prismGrid = null;
@@ -566,13 +655,12 @@ public static class Program
             // portait qu'une géométrie figée, désormais lue dans l'instantané
             // de PRISM, et une cadence qui ralentissait les désirs sans
             // contrepartie côté PRISM).
-            SimulationOptions options = ResolveOptions(cli);
             prismGrid = worldGrid;
-            options.World.ExternalWorld = true;
-            options.Agents.InitialCount = agents;
-            options.Random.Seed = cli.PrismSeed ?? restoredSeed ?? 1UL;
             options.Simulation.WorldWidth = worldGrid.Width;
             options.Simulation.WorldHeight = worldGrid.Height;
+            System.Console.WriteLine(
+                $"SYNE — configuration couplée : {agents} agent(s), graine {coupledSeed}" +
+                (cli.ConfigPath is null ? "." : $", surcouche {cli.ConfigPath}."));
 
             // Contrat de région du pack (REV-79) : le bit du tag buvable, la taille de
             // région qui ramène un indice de chunk à une position, et la capacité de
@@ -620,7 +708,7 @@ public static class Program
             }
 
             (_, Simulation.Core.World.IWorld world, loop, _) =
-                BuildSimulation(options, (ulong)agents, options.Random.Seed);
+                BuildSimulation(options, (ulong)agents, coupledSeed);
             if (world is not Simulation.Core.World.PrismWorldAdapter externalWorld)
             {
                 throw new InvalidOperationException(

@@ -736,7 +736,10 @@ public sealed class MainWindowViewModel : ObservableObject
                         : PrismRestoreCheckpointId.Trim(),
                     ticksPerSecond,
                     PrismAgentCount,
-                    PrismSeed).ConfigureAwait(true)
+                    PrismSeed,
+                    TryParseCampaignConfig(CampaignConfigJson, out _, out _)
+                        ? CampaignConfigJson
+                        : "{}").ConfigureAwait(true)
                 : await _orchestration.StartPrismHostAsync(ticksPerSecond).ConfigureAwait(true);
         }
         catch (Exception exception)
@@ -1894,7 +1897,8 @@ public interface IOrchestrationFacade
         string? restoreCheckpointId,
         double ticksPerSecond,
         int agentCount,
-        long seed);
+        long seed,
+        string? configOverlayJson = null);
 
     /// <summary>Relaye Play/Pause/Stop/Quit au viewer (qui pilote l'hôte).</summary>
     Task<string?> PrismRunControlAsync(string action);

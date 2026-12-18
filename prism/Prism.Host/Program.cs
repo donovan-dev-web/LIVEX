@@ -35,6 +35,44 @@ if (args.Length == 2 && args[0] == "--content-hash")
     return;
 }
 
+if (args.Length == 2 && args[0] == "--list-packs")
+{
+    // Catalogue des packs installés et de leur contentHash, sans lancer de monde.
+    // Le Launcher s'en sert pour le sélecteur de packs et pour vérifier qu'un pack
+    // n'a pas changé entre deux reprises.
+    IReadOnlyList<ContentPackSummary> packs;
+    try
+    {
+        packs = ContentPackCatalog.List(args[1]);
+    }
+    catch (DirectoryNotFoundException exception)
+    {
+        Console.Error.WriteLine(exception.Message);
+        Environment.ExitCode = 2;
+        return;
+    }
+
+    Console.WriteLine(JsonSerializer.Serialize(new
+    {
+        schema = "livex.prism.packs.v1",
+        packs = packs.Select(pack => new
+        {
+            id = pack.Id,
+            version = pack.Version,
+            directory = pack.Directory,
+            contentHash = pack.ContentHash,
+            valid = pack.Valid,
+            errors = pack.Errors.Select(error => new
+            {
+                code = error.Code,
+                path = error.Path,
+                message = error.Message,
+            }).ToArray(),
+        }).ToArray(),
+    }, new JsonSerializerOptions { WriteIndented = false }));
+    return;
+}
+
 // Sonde de bloc (REV-110), en LECTURE SEULE : charge le pack, génère le monde
 // avec la graine, et répond pour des coordonnées. Elle ne tick pas, n'écrit rien,
 // et ne décide rien : c'est un instrument de lecture du monde réel.
@@ -386,6 +424,7 @@ if (args.Length == 1 && args[0] is "--help" or "-h")
     Console.WriteLine("PRISM headless host");
     Console.WriteLine("  --control-port <1-65535>  Local HTTP and WebSocket port");
     Console.WriteLine("  --content-hash <dir>      Compile a content pack and print its contentHash");
+    Console.WriteLine("  --list-packs <dir>        List installed packs and their contentHash as JSON");
     Console.WriteLine("  --content <dir>           Content pack compiled by --autostart");
     Console.WriteLine("  --seed <n>                World seed for --autostart (default: 12345)");
     Console.WriteLine("  --autostart               Prepare and start the world at launch");

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "identity": {
+    "name": "Récolte de pierre — graine 42",
+    "notes": "Exemple documenté du contrat plan de run (lot 1)."
+  },
+  "population": {
+    "agents": 50,
+    "seed": 42
+  },
+  "world": {
+    "coupled": true,
+    "packId": "livex_minimal",
+    "packVersion": "0.1.0",
+    "contentHash": "4C73929B3CD15459F935F36ACEC4A89531C38B8CD4BA1B810291CF2A9299DDB6",
+    "seed": 42,
+    "seedStrategy": "fixed"
+  },
+  "execution": {
+    "kind": "bounded",
+    "runCount": 1,
+    "ticksPerRun": 2500,
+    "ticksPerSecond": 10,
+    "failurePolicy": "continue",
+    "maxRetries": 1,
+    "seedStrategy": "derived",
+    "explicitSeeds": null,
+    "maxTicksPerSecond": 1.0,
+    "restoreCheckpointId": null,
+    "autoSave": {
+      "enabled": true,
+      "everyTicks": 500,
+      "retain": 3,
+      "checkpointOnStop": true
+    }
+  },
+  "outputs": {
+    "archiveDirectory": null,
+    "archiveFormat": "livexp",
+    "emergenceReport": true,
+    "runLogs": true
+  },
+  "configOverlay": {
+    "agents": {
+      "needs": {
+        "socialDriftRate": 0.003,
+        "curiosityDriftRate": 0.002
+      }
+    },
+    "communication": {
+      "relayEnabled": true
+    }
+  }
+}

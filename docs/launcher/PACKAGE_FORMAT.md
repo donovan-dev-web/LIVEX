@@ -227,6 +227,7 @@ Le document porte un `schema`, puis quatre blocs :
 | `campaign` | la définition demandée par l'opérateur, telle que rejouée |
 | `run` | les paramètres résolus du run : `runId`, `attempt`, `seed` (dérivée, effective), `ticks`, `agentCount`, `simulation` |
 | `engine` | ce que le Launcher a transmis : `component`, `profile`, `headless`, `autoStart`, `exportStream`, `analyticsRunId`, et `configOverlay` — la surcouche de configuration effectivement remise au moteur |
+| `runPlan` | le plan de run résolu (contrat `RUN_PLAN.md`) : identité, population, monde, déroulement, graine, cadence, sauvegarde, sorties |
 | `schema` | version du format, alignée sur celle du manifeste |
 
 `configOverlay` n'est pas une reformulation de `campaign` : c'est le document que le

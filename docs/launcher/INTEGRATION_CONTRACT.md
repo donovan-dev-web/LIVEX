@@ -356,6 +356,21 @@ fenêtre ; le run reste au tick `-1` jusqu'au **Play** du viewer, qui relaie
 sans tick, Play → 338, Pause → 343 stable, reprise → 499, Stop → `stopped` 503.
 Reste l'archivage du flux PRISM par run.
 
+### 11.3 Commandes de support du contrat de configuration (lot 1, 18 décembre 2026)
+
+| Commande | Rôle | Sortie |
+| :-- | :-- | :-- |
+| `syne --validate-config <fichier.json> [--simulation reference] [flags]` | Valider une surcouche de configuration sans lancer de run ; les flags CLI sont appliqués avant la validation finale | Code 0 valide (`Configuration valide.`) ; code 2 invalide ou illisible, erreurs nommées par champ sur stderr (`agents.initialCount : type invalide …`, `communication.relayEnabeld : clé inconnue.`, `simulation.ticksPerSecond : doit être > 0 …`) |
+| `prism-host --list-packs <racine-du-contenu>` | Lister les packs installés et leur `contentHash`, sans lancer de monde ni de simulation | JSON `livex.prism.packs.v1` : `packs[]` avec `id`, `version`, `directory`, `contentHash`, `valid`, `errors` ; code 2 si la racine n'existe pas |
+| `prism-host --content-hash <dossier>` | Empreinte d'un pack isolé (inchangé) | Une ligne : le `contentHash` |
+
+En mode continu (viewer), le Launcher transmet désormais à SYNE `--config <surcouche>`
+et `--prism-seed <graine>` : la surcouche du plan (agents, besoins, modules,
+ressources…) arrive au moteur et la graine ne retombe plus sur `1`. Les règles de
+priorité (`--prism-agents` > `agents.initialCount` ; `--prism-seed` > graine
+restaurée > `random.seed`) et le format du plan sont décrits dans
+[`RUN_PLAN.md`](RUN_PLAN.md).
+
 ## 12. Reproductibilité — engagements des composants
 
 1. À seed, configuration, version et plateforme identiques, SYNE produit des

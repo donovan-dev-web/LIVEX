@@ -105,8 +105,10 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
         string? restoreCheckpointId,
         double ticksPerSecond,
         int agentCount,
-        long seed)
+        long seed,
+        string? configOverlayJson = null)
     {
+        ViewerConfigOverlay = configOverlayJson;
         PrismStartCalls++;
         RestoreCheckpointId = restoreCheckpointId;
         PrismTicksPerSecond = ticksPerSecond;
@@ -120,6 +122,9 @@ public sealed class FakeOrchestrationFacade : IOrchestrationFacade
 
     /// <summary>Graine transmise au mode viewer par le formulaire d'expérience.</summary>
     public long? PrismSeed { get; private set; }
+
+    /// <summary>Surcouche de configuration transmise au mode viewer par --config.</summary>
+    public string? ViewerConfigOverlay { get; private set; }
 
     public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
 
@@ -346,6 +351,27 @@ public sealed class ReportProvenanceTests : IDisposable
         await Task.Delay(1);
         Assert.Equal("manual-42", facade.RequestedCheckpointId);
         Assert.Contains("prochaine frontière", viewModel.PrismRunState, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task Le_mode_viewer_transmet_la_surcouche_de_configuration_au_moteur()
+    {
+        var facade = new FakeOrchestrationFacade
+        {
+            PrismStartResult = new PrismEngineStart(null, "prism-viewer", "http://127.0.0.1:5182", null),
+        };
+        var viewModel = new MainWindowViewModel(facade)
+        {
+            CampaignConfigJson = """{"agents":{"needs":{"hungerRate":0.02}},"communication":{"relayEnabled":true}}""",
+        };
+
+        viewModel.StartPrismCommand.Execute("start");
+        await Task.Delay(1);
+
+        Assert.NotNull(facade.ViewerConfigOverlay);
+        using var overlay = JsonDocument.Parse(facade.ViewerConfigOverlay!);
+        Assert.Equal(0.02, overlay.RootElement.GetProperty("agents").GetProperty("needs").GetProperty("hungerRate").GetDouble());
+        Assert.True(overlay.RootElement.GetProperty("communication").GetProperty("relayEnabled").GetBoolean());
     }
 
     [Fact]

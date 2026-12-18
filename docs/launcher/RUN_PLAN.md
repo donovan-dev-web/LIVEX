@@ -1,0 +1,229 @@
+# RUN_PLAN.md — Contrat « plan de run » (lot 1)
+
+**Composant** : LIVEX (Launcher) / SYNE / PRISM
+**Statut** : [STABLE] — lot 1 du 18 décembre 2026
+**Version de schéma** : `1`
+**Objets** : `Launcher.Protocol.Model.RunPlan`, `RunPlanFields`, `RunPlanEngine`
+
+---
+
+## 1. Objet
+
+Le plan de run est la **configuration résolue d'un run** : identité, population,
+monde, déroulement, graine, cadence, sauvegarde et sorties. Il est :
+
+- **la source unique de la fenêtre « Plan de run »** (lot 5) : le catalogue
+  `RunPlanFields` porte la clé, la section, le libellé lisible, le type, la valeur
+  par défaut et les bornes de chaque champ ;
+- **la source de ce que le moteur reçoit** : `RunPlan.EngineConfigOverlay()` produit
+  la surcouche JSON passée à SYNE par `--config`, et les champs de premier niveau
+  donnent les arguments CLI (voir §5) ;
+- **archivé lisible** dans le `.livexp`, dans
+  `runs/RUN-nnnn/config.resolved.json`, bloc `runPlan` (voir §6).
+
+Il ne contient aucune valeur de transport (port, jeton, identifiant de
+corrélation, horodatage, chemin de travail) : deux plans identiques produisent le
+même document octet pour octet.
+
+## 2. Structure
+
+```json
+{
+  "schema": 1,
+  "identity": { "name": "...", "notes": "..." },
+  "population": { "agents": 50, "seed": 0 },
+  "world": {
+    "coupled": true,
+    "packId": "livex_minimal",
+    "packVersion": "0.1.0",
+    "contentHash": "...",
+    "seed": 0,
+    "seedStrategy": "fixed"
+  },
+  "execution": {
+    "kind": "bounded",
+    "runCount": 1,
+    "ticksPerRun": 1000,
+    "ticksPerSecond": 1000,
+    "failurePolicy": "continue",
+    "maxRetries": 1,
+    "seedStrategy": "derived",
+    "explicitSeeds": null,
+    "maxTicksPerSecond": 1.0,
+    "restoreCheckpointId": null,
+    "autoSave": {
+      "enabled": true,
+      "everyTicks": 500,
+      "retain": 3,
+      "checkpointOnStop": true
+    }
+  },
+  "outputs": {
+    "archiveDirectory": null,
+    "archiveFormat": "livexp",
+    "emergenceReport": true,
+    "runLogs": true
+  },
+  "configOverlay": null
+}
+```
+
+### 2.1 Déroulements
+
+| `execution.kind` | Nature | Champs actifs |
+| :-- | :-- | :-- |
+| `bounded` | Borné · headless : N runs × T ticks, sans viewer | `runCount`, `ticksPerRun`, `ticksPerSecond`, `failurePolicy`, `maxRetries`, `seedStrategy`, `explicitSeeds` |
+| `continuous` | Continu · visible : session sans durée fixe, avec le viewer PRISM | `maxTicksPerSecond`, `restoreCheckpointId`, `autoSave` |
+
+Un run borné n'ouvre jamais le viewer. Un run continu exige le viewer.
+`configOverlay` porte les clés SYNE avancées (besoins, modules, ressources,
+actions, communication, groupes, reproduction, saisons, territoires…) ; les
+champs de premier niveau du plan sont autoritaires et écrasent la surcouche sur
+leurs propres clés (`agents.initialCount`, `random.seed`, `world.externalWorld`,
+`simulation.maxTicks`, `simulation.ticksPerSecond` en borné).
+
+## 3. Champs, valeurs par défaut, bornes et libellés
+
+Catalogue machine : `RunPlanFields.All` (`Launcher.Protocol.Model.RunPlanFields`).
+
+| Clé | Section | Libellé | Type | Défaut | Bornes / valeurs | Essentiel |
+| :-- | :-- | :-- | :-- | :-- | :-- | :--: |
+| `identity.name` | Identité et sortie | Nom | string | `""` | non vide | oui |
+| `identity.notes` | Identité et sortie | Notes | string | `null` | — | oui |
+| `outputs.archiveDirectory` | Identité et sortie | Dossier d'archive | path | `null` | lecture seule (posé par l'installateur) | oui |
+| `population.agents` | Population | Agents | integer | `50` | `[1, 100000]` | oui |
+| `population.seed` | Population | Graine | integer | `0` | `[0, 9223372036854775807]` | oui |
+| `world.coupled` | Monde | Couplage PRISM | boolean | `true` | — | oui |
+| `world.packId` | Monde | Pack PRISM | string | `livex_minimal` | requis si couplé | oui |
+| `world.packVersion` | Monde | Version du pack | string | `0.1.0` | — | oui |
+| `world.contentHash` | Monde | Empreinte du pack | hex | `null` | lecture seule (catalogue PRISM) | oui |
+| `world.seed` | Monde | Graine du monde | integer | `0` | `[0, 9223372036854775807]` | oui |
+| `world.seedStrategy` | Monde | Stratégie de graine du monde | enum | `fixed` | `fixed`, `derived` | oui |
+| `execution.kind` | Déroulement | Déroulement | enum | `bounded` | `bounded`, `continuous` | oui |
+| `execution.runCount` | Déroulement | Runs | integer | `1` | `[1, 65535]` | oui |
+| `execution.ticksPerRun` | Déroulement | Ticks par run | integer | `1000` | `>= 1` | oui |
+| `execution.ticksPerSecond` | Déroulement | Cadence | integer | `1000` | `[1, 100000]` t/s | oui |
+| `execution.failurePolicy` | Déroulement | Politique d'échec | enum | `continue` | `continue`, `stop`, `retry`, `tolerate` | non |
+| `execution.maxRetries` | Déroulement | Tentatives maximales | integer | `1` | `>= 1` | non |
+| `execution.seedStrategy` | Déroulement | Stratégie de graines | enum | `derived` | `derived`, `explicit`, `derivedHashed`, `random` | non |
+| `execution.explicitSeeds` | Déroulement | Graines explicites | list | `null` | au moins `runCount` si `explicit` | non |
+| `execution.maxTicksPerSecond` | Déroulement | Cadence maximale | number | `1.0` | `]0, 1000]` t/s | oui |
+| `execution.restoreCheckpointId` | Déroulement | Reprise (checkpoint) | string | `null` | identifiant `[A-Za-z0-9][A-Za-z0-9._-]{0,127}` | oui |
+| `execution.autoSave.enabled` | Déroulement | Sauvegarde automatique | boolean | `true` | — | oui |
+| `execution.autoSave.everyTicks` | Déroulement | Intervalle de sauvegarde | integer | `500` | `>= 1` ticks | non |
+| `execution.autoSave.retain` | Déroulement | Checkpoints conservés | integer | `3` | `>= 0` | non |
+| `execution.autoSave.checkpointOnStop` | Déroulement | Checkpoint à l'arrêt | boolean | `true` | — | non |
+| `outputs.archiveFormat` | Sorties | Format d'archive | enum | `livexp` | `livexp` (lecture seule) | non |
+| `outputs.emergenceReport` | Sorties | Rapport d'émergence ECHOS | boolean | `true` | — | non |
+| `outputs.runLogs` | Sorties | Journaux du run | boolean | `true` | — | non |
+| `configOverlay` | Avancé | Surcouche SYNE (JSON) | object | `null` | objet JSON | non |
+
+### 3.1 Validation
+
+`RunPlan.Validate(installedPacks?)` rend une liste d'erreurs nommées par champ
+(chemin JSON complet : `population.agents`, `execution.maxTicksPerSecond`,
+`world.packId`…). Quand la liste des packs installés est fournie (issue de
+`prism-host --list-packs`, §4), elle ajoute :
+
+- **pack absent** : `world.packId : pack absent — pack « … » version « … » n'est pas installé.` ;
+- **pack modifié** : `world.contentHash : pack modifié — pack attendu …, empreinte attendue …, empreinte trouvée ….`
+  (règle de refus de reprise, décision 10 du 18/12/2026).
+
+## 4. Commandes de support (lot 1)
+
+### 4.1 Validation sans run — `syne --validate-config <fichier.json>`
+
+```
+dotnet Simulation.Console.dll --validate-config plan.json [--simulation reference] [flags CLI]
+```
+
+- Code de sortie **0** : configuration valide, message `Configuration valide.` sur stdout ;
+- Code de sortie **2** : configuration invalide ou fichier illisible, erreurs nommées
+  par champ sur stderr (`agents.initialCount : type invalide …`,
+  `communication.relayEnabeld : clé inconnue.`, `simulation.ticksPerSecond : doit être > 0 …`) ;
+- **aucun run n'est démarré**, aucun dossier de travail ni résultat n'est créé ;
+- les flags CLI éventuels (`--simulation`, `--max-ticks`, `--seed`, `--disable`,
+  `--production`…) sont appliqués avant la validation finale ;
+- `--validate-config` et `--config` ne se combinent pas.
+
+### 4.2 Liste des packs — `prism-host --list-packs <racine-du-contenu>`
+
+```
+prism-host --list-packs content/
+```
+
+Imprime un JSON `livex.prism.packs.v1` :
+
+```json
+{
+  "schema": "livex.prism.packs.v1",
+  "packs": [
+    {
+      "id": "livex_minimal",
+      "version": "0.1.0",
+      "directory": "…/content/minimal",
+      "contentHash": "4C73929B…",
+      "valid": true,
+      "errors": []
+    }
+  ]
+}
+```
+
+- Chaque pack est compilé à la demande, **sans lancer de monde ni de simulation** ;
+- un pack invalide reste listé avec `valid: false`, `contentHash: null` et ses
+  erreurs (`code`, `path`, `message`) ;
+- ordre déterministe par chemin relatif ; code 2 si la racine n'existe pas ;
+- l'empreinte est la même que `prism-host --content-hash <dossier>` et que celle
+  vérifiée par PRISM à la reprise : deux appels successifs donnent la même valeur
+  tant que le pack n'a pas changé.
+
+## 5. Résolution vers le moteur et règles de priorité
+
+Ordre de résolution de la configuration SYNE :
+
+1. **défauts intégrés** ou profil explicite `--simulation reference` ;
+2. **surcouche `--config`** (fichier JSON partiel) — en mode plan, c'est
+   `RunPlan.EngineConfigOverlay()` ;
+3. **flags CLI**, prioritaires sur la surcouche.
+
+Règles de priorité écrites (mode couplé et mode continu) :
+
+| Grandeur | Priorité (de la plus forte à la plus faible) | Argument |
+| :-- | :-- | :-- |
+| Population initiale | `--prism-agents` > `agents.initialCount` de la configuration résolue | `--prism-agents` n'est pas requis : sans lui, SYNE prend `agents.initialCount` du plan |
+| Graine SYNE (couplé) | `--prism-seed` > graine restaurée du checkpoint > `random.seed` de la configuration résolue (défaut du profil : `12345`) | plus aucune retombée silencieuse sur `1` |
+| Graine du monde PRISM | `world.seed` du plan, passé par `--prism-seed` à SYNE et par `--seed` à l'hôte PRISM | un run continu transmet aussi `--prism-seed` |
+| Horizons | `--prism-ticks` (borné couplé) / `--max-ticks` (borné) ; le continu n'a pas d'horizon fixe | — |
+| Cadence | borné : `simulation.ticksPerSecond` / `execution.ticksPerSecond` ; continu : `execution.maxTicksPerSecond` par `--prism-ticks-per-second` | réglable à chaud via la surface de contrôle SYNE |
+
+En mode continu (session viewer), le Launcher transmet désormais à SYNE :
+`--config <surcouche>` et `--prism-seed <graine>`, en plus de
+`--prism-agents`, `--prism-content-dir`, `--prism-standby`,
+`--prism-checkpoint-dir` et `--prism-ticks-per-second`.
+
+Arguments associés au plan (rappel) :
+
+| Champ du plan | Argument / clé transmise |
+| :-- | :-- |
+| `population.agents` | `agents.initialCount` (surcouche) et `--prism-agents` |
+| `population.seed` | `random.seed` (surcouche) et `--seed` |
+| `world.coupled` | `world.externalWorld` (surcouche), `--prism-url`, `--prism-content-hash`, `--prism-content-dir` |
+| `world.seed` | `--prism-seed` (SYNE), `--seed` (hôte PRISM) |
+| `world.packId` / `world.packVersion` | sélection du dossier de pack ; `--prism-content-hash` porte `world.contentHash` |
+| `execution.kind = bounded` | `--headless`, `--max-ticks` / `--prism-ticks`, `--ticks`, `simulation.maxTicks`, `simulation.ticksPerSecond`, `--prism-ticks-per-second` |
+| `execution.kind = continuous` | `--prism-standby`, `--prism-restore-checkpoint`, `--prism-ticks-per-second`, options de sauvegarde PRISM (lot 2) |
+
+## 6. Archive
+
+À chaque run achevé, `runs/RUN-nnnn/config.resolved.json` porte le bloc
+`runPlan` produit par `RunEngineProfile.BuildRunPlan(spec, definition)` : le
+paquet `.livexp` est donc lisible sans le Launcher et sans relire le code. Le
+document reste déterministe pour un même run.
+
+## 7. Exemple documenté
+
+[`examples/run-plan.example.json`](examples/run-plan.example.json) : run borné
+couplé, 50 agents, graine SYNE 42, monde `livex_minimal` 0.1.0 graine 42, 1 run
+de 2 500 ticks à 10 t/s, sauvegarde automatique par défaut, rapport ECHOS
+demandé, surcouche SYNE limitée à deux besoins.

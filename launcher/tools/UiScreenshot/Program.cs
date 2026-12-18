@@ -764,7 +764,8 @@ public sealed class StubFacade : IOrchestrationFacade
         string? restoreCheckpointId,
         double ticksPerSecond,
         int agentCount,
-        long seed) =>
+        long seed,
+        string? configOverlayJson = null) =>
         Task.FromResult(new PrismEngineStart("session viewer non démarrée dans la maquette", null, null, null));
 
     /// <inheritdoc />

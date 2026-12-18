@@ -11,6 +11,7 @@ using System.Text.Json.Nodes;
 using Launcher.Domain;
 using Launcher.Domain.Model;
 using Launcher.Protocol;
+using Launcher.Protocol.Model;
 
 namespace Launcher.Application;
 
@@ -175,6 +176,70 @@ public static class RunEngineProfile
                 analyticsRunId = RunIdentity.For(spec.ExperimentId, spec.RunId),
                 configOverlay = ConfigOverlay(spec),
             },
+            // Contrat « plan de run » (lot 1) : la configuration résolue du run,
+            // lisible dans le .livexp sans relire le code du Launcher.
+            runPlan = BuildRunPlan(spec, definition),
         });
     }
+
+    /// <summary>
+    /// Plan de run résolu à partir d'une définition de campagne et d'un run. Les
+    /// champs de premier niveau du plan sont ceux que la fenêtre « Plan de run »
+    /// règle ; la surcouche SYNE libre reste portée par <c>configOverlay</c>.
+    /// </summary>
+    public static RunPlan BuildRunPlan(RunSpec spec, ExperimentDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(spec);
+        ArgumentNullException.ThrowIfNull(definition);
+
+        JsonElement overlay = JsonSerializer.SerializeToElement(ConfigOverlay(spec));
+        var plan = new RunPlan
+        {
+            Identity = new RunPlanIdentity
+            {
+                Name = string.IsNullOrWhiteSpace(definition.Title) ? definition.Id : definition.Title,
+                Notes = definition.Notes,
+            },
+            Population = new RunPlanPopulation
+            {
+                AgentCount = spec.AgentCount,
+                Seed = spec.Seed,
+            },
+            Execution = new RunPlanExecution
+            {
+                Kind = RunPlanExecutionKinds.Bounded,
+                RunCount = definition.RunCount,
+                TicksPerRun = spec.Ticks,
+                TicksPerSecond = TicksPerSecondFor(spec),
+                FailurePolicy = CamelCase(definition.FailurePolicy.ToString()),
+                MaxRetries = definition.MaxRetries,
+                SeedStrategy = CamelCase(definition.SeedStrategy.ToString()),
+                ExplicitSeeds = definition.ExplicitSeeds is null ? null : [.. definition.ExplicitSeeds],
+            },
+            Outputs = new RunPlanOutputs(),
+            ConfigOverlay = overlay,
+        };
+
+        if (spec.World is { } world)
+        {
+            plan.World = new RunPlanWorld
+            {
+                Coupled = true,
+                PackId = world.PackId ?? string.Empty,
+                PackVersion = world.PackVersion ?? string.Empty,
+                ContentHash = world.ContentHash,
+                Seed = spec.PrismWorldSeed ?? world.Seed,
+                SeedStrategy = CamelCase(world.SeedStrategy.ToString()),
+            };
+        }
+        else
+        {
+            plan.World.Coupled = false;
+        }
+
+        return plan;
+    }
+
+    private static string CamelCase(string value) =>
+        string.IsNullOrEmpty(value) ? value : char.ToLowerInvariant(value[0]) + value[1..];
 }

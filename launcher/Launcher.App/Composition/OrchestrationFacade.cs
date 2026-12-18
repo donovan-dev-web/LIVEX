@@ -235,7 +235,8 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         string? restoreCheckpointId,
         double ticksPerSecond,
         int agentCount,
-        long seed)
+        long seed,
+        string? configOverlayJson = null)
     {
         if (!double.IsFinite(ticksPerSecond) || ticksPerSecond <= 0)
         {
@@ -256,6 +257,20 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         string prismCheckpointDirectory = Path.Combine(checkpointRoot, "prism");
         string syneCheckpointDirectory = Path.Combine(checkpointRoot, "syne");
         Directory.CreateDirectory(prismCheckpointDirectory);
+
+        // Mode continu : la surcouche du plan de run part par --config et la graine
+        // par --prism-seed, comme pour un run couplé borné (RunEngineProfile). Sans
+        // ces deux arguments, SYNE ignorait besoins, modules et ressources du plan et
+        // retombait sur la graine 1.
+        string overlay = string.IsNullOrWhiteSpace(configOverlayJson) ? "{}" : configOverlayJson;
+        string sessionConfigDirectory = Path.Combine(
+            _workspaceRoot,
+            "sessions",
+            $"viewer-{Guid.NewGuid():N}");
+        Directory.CreateDirectory(sessionConfigDirectory);
+        string configurationPath = Path.Combine(sessionConfigDirectory, "launcher-config.json");
+        await File.WriteAllTextAsync(configurationPath, overlay, new UTF8Encoding(false)).ConfigureAwait(false);
+
         var hostArguments = new List<string>
         {
             "--prepare",
@@ -265,6 +280,8 @@ public sealed class OrchestrationFacade : IOrchestrationFacade, IDisposable
         var syneArguments = new List<string>
         {
             "--prism-agents", agentCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            "--prism-seed", seed.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            "--config", configurationPath,
             "--prism-content-dir",
             "--prism-standby",
             "--prism-checkpoint-dir", syneCheckpointDirectory,
