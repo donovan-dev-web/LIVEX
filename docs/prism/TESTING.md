@@ -2,7 +2,7 @@
 
 **Composant** : PRISM
 **Statut** : [SUITES EN PLACE — COMPTES DE TESTS DATÉS DANS `../governance/CHIFFRES-CANONIQUES.md` ; G4 ET G5 FRANCHIES ; G1 OUVERTE NON BLOQUANTE ; EMPREINTES À DEUX NIVEAUX (PRISM-107) ; VÉRIFICATION DES CACHES (PRISM-108) ; PLAFOND DE RÉPONSE PAR TICK ET PAGINATION (PRISM-142) ; BENCHMARKS ET VALIDATION WINDOWS/LINUX DIFFÉRÉS]
-**Dernière mise à jour** : 15 novembre 2026
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : [`PERFORMANCE.md`](PERFORMANCE.md), [`DETERMINISM.md`](DETERMINISM.md), [`SYSTEMS_SPEC.md`](SYSTEMS_SPEC.md), `../syne/TESTING.md`
 **Source Monographie** : Annexe J.2
 
@@ -69,10 +69,10 @@ Une seule empreinte confondait deux questions : « la simulation se comporte-t-e
 
 | Test | Empreintes | Niveau |
 | :-- | :-- | :-- |
-| `DeterministicCampaignTests` | neuf cas (3 graines × 3 bots), relevé du 11 décembre 2026 (REV-43, second passage) : `3fc1dc03809961e6`, `d8ffec8a41e0a784`, `d2e45d3cc2e9204a` (random) ; `00784e4161d61d57`, `ccfba1d979b1c998`, `533864bf7dbc543d` (greedy) ; `3a34ef571342c49b`, `091d79e39b79697d`, `f062a53374269913` (planner). Valeurs du premier passage du 11 décembre : `45feb3a52e671d3d`, `4d1a06500c08e514`, `07fbbbe4e6c93f87` ; `07e969d10ef39b57`, `b05368e2d80cc52e`, `8b1941833423a638` ; `ded32fb5921715d9`, `1a97a5ad921b5421`, `d52cb29b82602fa4` | octets |
-| `R1CampaignTests` | `72c779a3ac97530e` (5 agents, 200 ticks, graine 1) | octets |
+| `DeterministicCampaignTests` | neuf cas (3 graines × 3 bots), relevé du 18 décembre 2026 (REV-39, passe résiduelle ; cause : REV-109 et REV-113) : `98a5144e303a773d`, `46f6b6d83296b737`, `48448921cb9e262d` (random, graines 1, 2, 3) ; `77a4cbdb9196ac4e`, `19e76a0785130115`, `2671392dae358ba3` (greedy) ; `674e6bc387d6fe30`, `329acfe3fd6016c2`, `5a500512724e76c9` (planner). Seules quatre valeurs ont bougé : cause et valeurs antérieures dans le commentaire du test et dans `DETERMINISM.md` (table datée) | octets |
+| `R1CampaignTests` | `9caa1ae9ceb79bb8` (5 agents, 200 ticks, graine 1), inchangée depuis REV-80 le 12 décembre 2026 | octets |
 
-Toutes datent d'avant la séparation et ont été produites par le flux sérialisé : elles sont donc au niveau octets. Elles ont été re-épinglées une fois le 9 novembre 2026 (six valeurs) et une fois le 10 décembre 2026 (REV-39 : budget de déplacement dépensé par pas, plusieurs pas par tick possibles, portée de communication à 50 blocs) — six des neuf valeurs dorées et la R1 réduite ont bougé, les trois autres sont restées identiques parce que ces runs ne changent pas de trajectoire. Aucune empreinte de **trajectoire** n'est épinglée à ce jour : elle se compare entre deux exécutions (même seed, même contenu), ce que fait `TwoLevelFingerprintTests` et ce que feront les tickets de performance.
+Toutes datent d'avant la séparation et ont été produites par le flux sérialisé : elles sont donc au niveau octets. Elles ont été re-épinglées le 9 novembre 2026, le 10 décembre 2026 (REV-39 : budget de déplacement, portée de communication), puis à chaque changement de comportement daté (REV-42, REV-43, PRISM-145, REV-76/77/79/80/86/89) et enfin le 18 décembre 2026 (REV-39, passe résiduelle : REV-109 et REV-113). L'historique complet des valeurs et de leurs causes vit dans la table datée de `DETERMINISM.md` ; aucun rapport daté n'est réécrit. Aucune empreinte de **trajectoire** n'est épinglée à ce jour : elle se compare entre deux exécutions (même seed, même contenu), ce que fait `TwoLevelFingerprintTests` et ce que feront les tickets de performance.
 
 ## 3.2 Vérification des caches — `PRISM_VERIFY_CACHES=1` (PRISM-108)
 
@@ -115,6 +115,38 @@ Depuis PRISM-109, la **clé** elle-même est testée, indépendamment du mode : 
 **Suites avec le mode actif** (11 novembre 2026) : Core 199/199, Content 51/51, Host 72/72, Bots 23/23 — **les neuf empreintes de campagne dorée et celle de R1 restent identiques**, donc aucun cache ne ment sur les chemins réels. Bots passe de 2 min 05 à 4 min 14 : le surcoût est celui du recalcul, pas d'un changement de comportement.
 
 **Limites.** Le mode ne couvre que la fenêtre de bloc, le masque de région et le mémo `CanStandAt` : le cache de chemins (`AgentLifecycleSystem._paths`) et le `SearchScratch` de `Pathfinding` n'ont pas de recalcul équivalent. PRISM-109 a gardé `_paths` sur la révision **globale** et l'a écrit dans le code : le résultat d'un A\* dépend de chaque case qu'il a évaluée, pas seulement du chemin retenu, donc une invalidation par région exigrait que la recherche enregistre les régions qu'elle a lues — c'est le travail de PRISM-104, qui reprend la recherche. Le tick affiché pour `movement.standMemo` est celui de la dernière phase de perception (les déplacements d'un tick s'exécutent après elle) ; il vaut « unknown » si l'appelant n'a fourni aucun tick.
+
+## 3.3 Recalage des empreintes — procédure et vérification (REV-39, 18 décembre 2026)
+
+**Règle.** Une empreinte épinglée se recale dans la même passe que le changement de comportement qui la déplace, avec sa cause datée. Une valeur recopiée n'est jamais la source : elle se mesure. La passe unique du 10 décembre 2026 a été suivie de recalages par ticket (REV-42, REV-43, PRISM-145, REV-76/77/79/80/86/89) ; la passe résiduelle du 18 décembre 2026 constate cet état et le clôt.
+
+**Ce qui se recale, et sur quelle source.**
+
+| Référence | Source de vérité (mesure) | Où elle est épinglée |
+| :-- | :-- | :-- |
+| `contentHash` des huit packs | `dotnet prism/Prism.Host/bin/Release/net10.0/prism-host.dll --content-hash prism/content/<pack>` | nulle part en dur dans les tests (le pack est compilé et son hash recalculé) ; valeur du pack minimal citée dans `MANUAL_RUN.md`, `CHANGELOG.md` (daté) et lue par les harnais |
+| Trois empreintes de monde `WorldGenVersion 2` | `WorldGenerator.Generate` sur le pack minimal compilé | `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs` |
+| Neuf empreintes dorées de campagne (octets) | `RunFingerprint` sur 200 ticks, 3 graines × 3 bots, hôte réel | `prism/Prism.Bots.Tests/DeterministicCampaignTests.cs` |
+| R1 réduite (5 agents × 200 ticks) | `RunFingerprint` | `prism/Prism.Bots.Tests/R1CampaignTests.cs` |
+| Empreinte couplée SYNE + PRISM | client couplé, run de référence de la modification | rapport daté de la modification et table datée de `DETERMINISM.md` |
+
+**Procédure reproductible.**
+
+1. **Isoler la cause.** Sur le commit fautif et sur son parent, dans un worktree temporaire hors du dossier de travail (`git worktree add prism/build/<tmp> <commit>`, puis le retirer), lancer `dotnet test prism/Prism.Bots.Tests/Prism.Bots.Tests.csproj -c Release --filter "FullyQualifiedName~DeterministicCampaignTests"`. Le premier commit où une valeur change donne la cause ; ne recaler que les valeurs qui ont bougé.
+2. **Mesurer deux fois.** Rejouer la suite sur le commit courant et vérifier que les valeurs sont identiques sur deux exécutions. Ne jamais recopier une valeur non mesurée.
+3. **Inscrire la cause.** Mettre à jour la constante du test (ancienne valeur citée en commentaire), ajouter la ligne datée dans `DETERMINISM.md`, mettre à jour §3.1 ci-dessus et le journal daté `ISSUES.md`. Ne réécrire aucun rapport daté.
+4. **Vérifier qu'il ne reste rien.** Lire les huit `contentHash` avec l'outil réel ; lancer en Release `Prism.Core.Tests`, `Prism.Content.Tests`, `Prism.Host.Tests`, `Prism.Viewer.Tests`, `Prism.Architecture.Tests` et `Prism.Bots.Tests` (`DeterministicCampaignTests`, `R1CampaignTests`, `TwoLevelFingerprintTests`) ; lancer `python scripts/check_docs.py` (une empreinte de 16 hexadécimaux doit vivre dans un test ou dans la table datée de `DETERMINISM.md`, aucun écart bloquant) ; rechercher les anciennes valeurs dans `docs/prism` et `prism` (elles ne doivent rester que dans les commentaires d'historique des tests, les tables datées et les rapports datés).
+
+**Résultat de la passe résiduelle du 18 décembre 2026.** Quatre empreintes de `DeterministicCampaignTests` étaient périmées : REV-109 (`f536480`) puis REV-113 (`acfe407`) avaient déplacé `random` graines 1, 2, 3 et `planner` graine 2, sans ré-épinglage. Valeurs anciennes (REV-89) → intermédiaires (REV-109) → retenues (commit courant, identiques à REV-113 et mesurées deux fois) :
+
+| Cas | Avant (REV-89) | Intermédiaire (REV-109) | Retenue (REV-113, 18 décembre 2026) |
+| :-- | :-- | :-- | :-- |
+| seed 1 random | `59a11edb13888ffb` | `8776afeda7b72870` | `98a5144e303a773d` |
+| seed 2 random | `ca8328d283051fa4` | `b5fe9e05530fbd2c` | `46f6b6d83296b737` |
+| seed 3 random | `d00749ea97f9a04b` | `320589a2aa49ab8e` | `48448921cb9e262d` |
+| seed 2 planner | `b908a4ee90882f0f` | `329acfe3fd6016c2` | `329acfe3fd6016c2` |
+
+Les cinq autres empreintes dorées, la R1 réduite (`9caa1ae9ceb79bb8`), les trois empreintes de monde (`9 821 255 460 518 593 637`, `12 513 332 674 605 027 051`, `6 452 583 147 341 294 330`) et le `contentHash` du pack minimal ne bougent pas. Le premier tick de divergence n'a pas été isolé : les valeurs finales ont été mesurées sur le commit et son parent. Les huit `contentHash` lus le 18 décembre 2026 par `prism-host --content-hash` : `minimal` `4C73929B3CD15459F935F36ACEC4A89531C38B8CD4BA1B810291CF2A9299DDB6`, `e2-trade-specialized` `CD592B43791F0BFE0404BF4CE04117883FB478425B531EC3003E742292CB36E8`, `e5-resilience` `2CAD0723898EE1A830596D3C1FEA57B21DCEC7A0A76E2437C19E532629DB31CB`, `e5-resilience-control` `BB99A6FA1A1418C459936DD24DC1222AD1BDA335831196C6B60B412A719A8D05`, `e6-economy-abundant` `7828B76154C2FCBC67D3C987ECA74A4A9B205AA4037685C9960B87D803205D37`, `e6-economy-scarce` `D89FBE76C491754499CAB7CBBE3183CAEBF5348A68FD97127BFEBB976EF9DCC2`, `e7-cooperation-conflict` `0CF0A17520B7EBEDD284A806DB6E7975533A06A0BADB6F081A786B4BAA6BB176`, `e7-cooperation-control` `86B5F204BA5177C65EA994E0743569992232BF96E30F60F99B5BE1980A290BD3`. `scripts/prism-g5-r3.py` lisait encore l'ancien hash `4001351F…` en dur : il lit désormais `prism-host --content-hash` (surcharge `--content-hash` conservée pour rejouer un relevé). Les rapports datés (`G2-REPORT.md`, `G3-CONTRACT-REPORT.md`, `G4-R1-REPORT.md`, `G5-R3-REPORT.md`, `L6-REPORT.md`, `PERF-P9-PROFILE.md`, `G2-RECALAGE-2026-12-12.md`) gardent leurs valeurs de l'époque.
 
 ## 4. Runs de référence
 
@@ -174,6 +206,7 @@ Le module `syne-mock` (émulateur Node.js des contrats SYNE) a été **retiré d
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 18 décembre 2026 | **REV-39, passe de recalage résiduelle.** Quatre empreintes dorées de `DeterministicCampaignTests` étaient périmées depuis REV-109 (`f536480`) et REV-113 (`acfe407`) : recalées après mesure sur deux exécutions, cause et valeurs dans §3.3 et dans la table datée de `DETERMINISM.md`. Procédure de recalage et de vérification écrite (§3.3). `scripts/prism-g5-r3.py` lit le `contentHash` à la source (`prism-host --content-hash`) au lieu d'un hash en dur. | Une empreinte périmée qui laisse la suite rouge ne protège rien ; une valeur recopiée n'est pas une mesure |
 | 12 décembre 2026 | **Suppression de `syne-mock`.** Le module Node, son test d'intégration ECHOS, le script de parité mock↔moteur, les trois jobs CI `syne_mock`, l'option de lancement du Launcher (émulation SYNE, profil Développement, libellés, tests) et l'entrée d'installateur ont été retirés. **PRISM n'en dépendait pas** : `git grep -F "syne-mock" -- prism` renvoyait zéro résultat et aucun `csproj`/`sln` ne le référençait. Remplaçant pour développer PRISM seul : `Prism.Bots` (§8). Perte assumée : les tests Node du mock et le trajet mock → ECHOS ; l'ingestion ECHOS reste couverte par ses propres tests de contrat. | Une capacité dont personne ne se sert ne se garde pas « au cas où » : elle se retire avec son remplaçant nommé |
 | 15 novembre 2026 | **Passe de cohérence documentaire.** R3 est décrite comme **produite et reproductible** (`855fdc2e1387e8d3`, 100 agents × 5 000 ticks), l'ancienne phrase « non produite au 10 novembre » est conservée comme contexte historique daté ; la mesure B9 du 15 novembre est relue en **erreur-type** (total 5,15 %, ApplyWrites 5,49 %, perception 14,78 % non concluante) ; les tickets ECHOS V2 sont cités sous `ECHOS-120…123` / `ECHOS-130` ; le plan d'implémentation est [`../governance/IMPLEMENTATION-PLAN-2026-11-15.md`](../governance/IMPLEMENTATION-PLAN-2026-11-15.md) | Les portes, les compteurs et les identifiants doivent se lire d'un seul tenant ; une phrase historique non datée se confond avec un état courant |
 | 15 novembre 2026 | **Relevé complet des suites et total projet.** PRISM **525/525** (Architecture 8, Contracts 23, Viewer 100, Core 242, Content 51, Bots 23, Host 78) ; SYNE **813/813** (Core 600, Console 213) ; ECHOS **419 réussis, 14 ignorés**, couverture 91,14 % (lot P10 inclus) ; Launcher **236 réussis, 4 cas dynamiques en échec** (Unit 181, Integration 20, E2E 35/39 ; `$XunitDynamicSkip$` faute de `LIVEX_SYNE_PUBLISHED_ROOT`) ; Installateur **120 réussis** (Unit 73, App 34, Integration 7, E2E 6) ; `syne-mock` **51 réussis, 2 ignorés**. **Total projet : 2 164 réussis, 16 ignorés, 2 184 collectés**, plus 4 cas Launcher dynamiquement ignorés que l'adaptateur VSTest rapporte en échec (`LIVEX_SYNE_PUBLISHED_ROOT` absent) — pas des régressions | Les documents portaient trois totaux PRISM différents (423, 444, 477) pour une réalité de 525, et aucun total projet n'existait. Un compteur unique, daté et par composant remplace les chiffres dispersés |

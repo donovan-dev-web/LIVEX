@@ -66,7 +66,7 @@ Ce que le script fait, dans l'ordre :
 
 Paramètres utilisés (ceux des campagnes PRISM-106 et de la forme réduite de R3) :
 
-Le hash du pack change avec son contenu ; le lire par `prism-host --content-hash prism/content/minimal`. Valeur relevée le 18 décembre 2026 : `4C73929B…99DDB6`. Le rapport [`G5-R3-REPORT.md`](G5-R3-REPORT.md) conserve le hash daté du 14 novembre 2026.
+Le hash du pack change avec son contenu ; le lire par `prism-host --content-hash prism/content/minimal`. Valeur relevée le 18 décembre 2026 : `4C73929B…99DDB6`. Le script le lit lui-même à cette source (aucun hash en dur) ; `--content-hash` reste une surcharge explicite pour rejouer un relevé historique. Le rapport [`G5-R3-REPORT.md`](G5-R3-REPORT.md) conserve le hash daté du 14 novembre 2026.
 
 | Paramètre | Valeur |
 | :-- | :-- |

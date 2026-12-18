@@ -72,16 +72,24 @@ public sealed class DeterministicCampaignTests
     // (mesuré : 312 refus `path_budget_exceeded` → 0 sur la graine 23, repas 325 → 381), donc
     // les trajectoires des bots changent. Gain mesuré avant ré-épinglage. Anciennes valeurs
     // (REV-85) : seed 1 random 5bb85169fbe4892b ; seed 2 a8e88be023ebfbe1 ; seed 3 9cada23f74efcdd2.
-    [InlineData(1UL, "random", "59a11edb13888ffb")]
+    // 18 décembre 2026 (REV-39, passe de recalage résiduelle) : quatre empreintes étaient restées
+    // périmées après REV-89. Cause isolée par worktree sur le commit et son parent : REV-109
+    // (f536480, loi de cible et loi de niveau) déplace les quatre (valeurs intermédiaires :
+    // seed 1 random 8776afeda7b72870 ; seed 2 random b5fe9e05530fbd2c ; seed 3 random
+    // 320589a2aa49ab8e ; seed 2 planner 329acfe3fd6016c2), puis REV-113 (acfe407, loi de
+    // connexité) déplace encore les trois `random` jusqu'aux valeurs ci-dessous. `greedy`
+    // (3 graines) et `planner` (graines 1 et 3) ne bougent pas. Mesurées sur deux exécutions
+    // identiques, Release Windows x64 ; causes et historique dans `DETERMINISM.md` et `TESTING.md`.
+    [InlineData(1UL, "random", "98a5144e303a773d")]
     // 9 novembre 2026 : le graphe de déplacement accepte la cellule d'un trou miné (PRISM-102),
     // une station se pose sur le sol de la colonne voisine et le bot outils ne perd plus la
     // chaîne sur `path_not_found`. Greedy et planner bougent, donc leurs empreintes bougent.
     [InlineData(1UL, "greedy", "77a4cbdb9196ac4e")]
     [InlineData(1UL, "planner", "674e6bc387d6fe30")]
-    [InlineData(2UL, "random", "ca8328d283051fa4")]
+    [InlineData(2UL, "random", "46f6b6d83296b737")]
     [InlineData(2UL, "greedy", "19e76a0785130115")]
-    [InlineData(2UL, "planner", "b908a4ee90882f0f")]
-    [InlineData(3UL, "random", "d00749ea97f9a04b")]
+    [InlineData(2UL, "planner", "329acfe3fd6016c2")]
+    [InlineData(3UL, "random", "48448921cb9e262d")]
     [InlineData(3UL, "greedy", "2671392dae358ba3")]
     [InlineData(3UL, "planner", "5a500512724e76c9")]
     public void ReducedGoldenCampaignKeepsItsFingerprint(ulong seed, string bot, string expected)

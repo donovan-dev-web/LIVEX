@@ -49,9 +49,6 @@ SCHEMA = "livex.prism.g5-r3.v1"
 DEFAULT_SEED = 7
 DEFAULT_AGENTS = 100
 DEFAULT_TICKS = 5000
-DEFAULT_CONTENT_HASH = (
-    "4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F"
-)
 DEFAULT_CONTENT_DIR = "prism/content/minimal"
 DEFAULT_PRODUCTION = "stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace"
 DEFAULT_TOKEN = "g5-r3-livex"
@@ -97,6 +94,50 @@ def run_command(command: list[str], cwd: Path, env: dict, timeout_s: float,
 
 def host_dll(repo: Path) -> Path:
     return repo / "prism/Prism.Host/bin/Release/net10.0/prism-host.dll"
+
+
+def resolve_content_hash(repo: Path, content_dir: Path, explicit: str | None) -> str:
+    """Hash du pack depuis sa source canonique, jamais une valeur recopiee.
+
+    `prism-host --content-hash <dir>` compile le pack avec `ContentPackCompiler`
+    et imprime `Pack.ContentHash`. Une valeur explicite reste acceptee pour
+    rejouer un releve historique.
+    """
+    if explicit:
+        value = explicit.strip().upper()
+        if not re.fullmatch(r"[0-9A-F]{64}", value):
+            raise SystemExit(
+                f"--content-hash invalide : 64 caracteres hexadecimaux attendus, recu {explicit!r}."
+            )
+        return value
+
+    if not content_dir.is_dir():
+        raise SystemExit(
+            f"Dossier de contenu introuvable : {content_dir}. "
+            "Le script en lit le contentHash ; passer --content-dir ou --content-hash."
+        )
+
+    binary = host_dll(repo)
+    if not binary.exists():
+        raise SystemExit(
+            f"Binaire {binary} absent : impossible de lire le contentHash a la source. "
+            "Construire prism/Prism.Host en Release (sans --no-build), ou passer --content-hash."
+        )
+
+    completed = run_command(
+        ["dotnet", str(binary), "--content-hash", str(content_dir)],
+        repo,
+        {**os.environ, "DOTNET_CLI_TELEMETRY_OPTOUT": "1"},
+        timeout_s=600.0,
+    )
+    match = re.search(r"\b[0-9A-Fa-f]{64}\b", completed.stdout) if completed.returncode == 0 else None
+    if match is None:
+        detail = (completed.stderr or completed.stdout).strip()
+        raise SystemExit(
+            f"Lecture du contentHash impossible (code {completed.returncode}) :\n{detail}\n"
+            "Le script s'arrete : aucune valeur par defaut n'est utilisee."
+        )
+    return match.group(0).upper()
 
 
 def client_dll(repo: Path) -> Path:
@@ -542,7 +583,8 @@ def main() -> int:
     parser.add_argument("--ticks", type=int, default=DEFAULT_TICKS)
     parser.add_argument("--runs", type=int, default=2, help="passes (defaut : 2, la porte en exige 2)")
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
-    parser.add_argument("--content-hash", default=DEFAULT_CONTENT_HASH)
+    parser.add_argument("--content-hash", default=None,
+                        help="surcharge explicite ; par defaut lu par prism-host --content-hash")
     parser.add_argument("--content-dir", default=DEFAULT_CONTENT_DIR)
     parser.add_argument("--production", default=DEFAULT_PRODUCTION)
     parser.add_argument("--token", default=DEFAULT_TOKEN)
@@ -565,9 +607,6 @@ def main() -> int:
         f"G5 / R3 : {args.runs} passe(s) de {args.agents} agents x {args.ticks} ticks, "
         f"graine {args.seed}"
     )
-    log(f"contenu {args.content_hash[:16]}..., production {args.production}")
-    log(f"travail : {work_root}")
-
     if not args.dry_run:
         if not args.no_build:
             build(repo, args.kill_host)
@@ -576,6 +615,10 @@ def main() -> int:
                 "Binaires Release absents : relancer sans --no-build, ou construire "
                 "prism/Prism.Host et syne/Simulation.Console en Release."
             )
+
+    args.content_hash = resolve_content_hash(repo, repo / args.content_dir, args.content_hash)
+    log(f"contenu {args.content_hash[:16]}..., production {args.production}")
+    log(f"travail : {work_root}")
 
     passes: list[dict] = []
     env_base = os.environ.copy()
