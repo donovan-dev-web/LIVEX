@@ -1,8 +1,8 @@
 # E6 — Économie
 
-**Statut** : profil et protocole préparés. **Tests, fixtures, seuils numériques, campagne et mesures : à faire.**
+**Statut** : profil et protocole préparés. **Surcouche et contrôle de saturation testés (REV-147, 18 décembre 2026).** **Fixtures, seuils numériques, campagne et mesures : à faire.**
 
-**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146).
+**Aucun run exécuté** : aucune mesure scientifique et aucune campagne n'ont eu lieu pour ce protocole ; les tests de préparation sont dans SYNE (REV-146, REV-147).
 **Références** : REV-19, R5, REV-08. **Phase** : préparation (phase 1); exécution réservée à la phase 2.
 
 ## 1. Hypothèse
@@ -142,5 +142,31 @@ stocks. Une divergence est attribuée au premier tick/champ divergent.
 - [ ] Fixtures synthétiques de circulation, concentration et récurrence des termes.
 - [ ] Export des séries de stocks par détenteur.
 - [ ] Seuils numériques figés avant le premier run.
-- [ ] Vérification que le contrôle abondant ne sature pas la capacité des agents (inventaires).
+- [x] Vérification que les surcouches E6 portent les besoins décidés et que le contrôle abondant ne
+      sature pas la capacité des agents (inventaires). **Fait le 18 décembre 2026 (REV-147)** :
+      tests `ExperimentEconomyTests` ; voir §11.
 - [ ] Campagne et mesures (phase 2, autre agent).
+
+## 11. Vérifications du 18 décembre 2026 (REV-147)
+
+Tests `ExperimentEconomyTests` (`syne/Simulation.Console.Tests`), sur les fichiers réels :
+
+- **Surcouche** : `configs/simulation/experiments/e6-economy-scarce.json` porte
+  `hungerRate = 0.6`, `thirstRate = 0.8`, `hungerTriggerThreshold = 45.0`,
+  `thirstTriggerThreshold = 45.0` ; valeurs effectives identiques après fusion sur la référence,
+  validation sans erreur, `shuffleSpawnAssignment = true`, communication 2/2, groupes actifs.
+  **Une seule surcouche E6 existe** (`e6-economy-scarce.json`) : le protocole la déclare identique
+  dans les deux bras ; le contrôle abondant se joue par le pack, pas par un second profil.
+  Le test vérifie cette absence de seconde surcouche `e6-*.json`.
+- **Packs** : `e6-economy-scarce` (108 unités, 200 poids, 40 piles) et `e6-economy-abundant`
+  (432 unités, 800 poids, 160 piles) déclarent les mêmes objets, les mêmes zones et les mêmes
+  quantités par pile ; le nombre de piles de chaque objet est exactement ×4 dans l'abondant.
+- **Contrôle de saturation** : capacité cumulée des 100 agents = 100 × 20 = 2 000 poids ; le stock
+  abondant pèse 800 (40 % de la capacité cumulée), soit 8 poids par agent en moyenne, très sous
+  sa capacité de 20. Le contrôle abondant ne sature donc pas les inventaires.
+- **Génération réelle, graine 1601** : 40 piles / 108 unités en rareté, 160 piles / 432 unités en
+  abondant, exactement ×4 par objet (génération des deux mondes : 8,07 s).
+
+Limite : ces mesures portent sur la configuration, les packs et la génération du monde ; aucun run
+couplé court n'a été exécuté (pas de mesure de circulation ni de consommation). Le contrôle de
+saturation retenu est un contrôle de capacité initiale, pas une mesure de stocks en fin de run.
