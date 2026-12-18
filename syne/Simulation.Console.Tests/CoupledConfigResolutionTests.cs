@@ -40,7 +40,7 @@ public sealed class CoupledConfigResolutionTests
         {
             CliOptions cli = CliOptions.Parse(["--config", path]);
 
-            (SimulationOptions options, int agents, ulong seed) = global::Simulation.Console.Program.ResolveCoupledOptions(cli);
+            (SimulationOptions options, int agents, ulong seed, ulong campaignSeed) = global::Simulation.Console.Program.ResolveCoupledOptions(cli);
 
             // Sans --prism-agents ni --prism-seed : les valeurs du plan arrivent au moteur.
             Assert.Equal(3, agents);
@@ -51,6 +51,7 @@ public sealed class CoupledConfigResolutionTests
             Assert.Equal(2, options.Communication.MaxSendsPerTick);
             Assert.Equal(1234, options.Resources.Food.Initial);
             Assert.Equal(123UL, seed);
+            Assert.Equal(123UL, campaignSeed);
             Assert.Equal(123UL, options.Random.Seed);
             Assert.True(options.World.ExternalWorld);
         }
@@ -70,13 +71,16 @@ public sealed class CoupledConfigResolutionTests
             CliOptions cli = CliOptions.Parse(
                 ["--config", path, "--prism-agents", "9", "--prism-seed", "77"]);
 
-            (SimulationOptions options, int agents, ulong seed) =
+            (SimulationOptions options, int agents, ulong seed, ulong campaignSeed) =
                 global::Simulation.Console.Program.ResolveCoupledOptions(cli);
 
             Assert.Equal(9, agents);
             Assert.Equal(9, options.Agents.InitialCount);
             Assert.Equal(77UL, seed);
             Assert.Equal(77UL, options.Random.Seed);
+            // La permutation des places d'apparition reste tirée de la graine de campagne
+            // (random.seed ou --seed), jamais de la graine fixe du monde (--prism-seed).
+            Assert.Equal(123UL, campaignSeed);
         }
         finally
         {
@@ -91,14 +95,16 @@ public sealed class CoupledConfigResolutionTests
         try
         {
             CliOptions withoutFlag = CliOptions.Parse(["--config", path]);
-            (_, _, ulong restored) =
+            (_, _, ulong restored, ulong restoredCampaign) =
                 global::Simulation.Console.Program.ResolveCoupledOptions(withoutFlag, restoredSeed: 55);
             Assert.Equal(55UL, restored);
+            Assert.Equal(55UL, restoredCampaign);
 
             CliOptions withFlag = CliOptions.Parse(["--config", path, "--prism-seed", "77"]);
-            (_, _, ulong explicitSeed) =
+            (_, _, ulong explicitSeed, ulong campaignWithFlag) =
                 global::Simulation.Console.Program.ResolveCoupledOptions(withFlag, restoredSeed: 55);
             Assert.Equal(77UL, explicitSeed);
+            Assert.Equal(55UL, campaignWithFlag);
         }
         finally
         {
@@ -111,10 +117,24 @@ public sealed class CoupledConfigResolutionTests
     {
         CliOptions cli = CliOptions.Parse([]);
 
-        (_, int agents, ulong seed) = global::Simulation.Console.Program.ResolveCoupledOptions(cli);
+        (_, int agents, ulong seed, ulong campaignSeed) = global::Simulation.Console.Program.ResolveCoupledOptions(cli);
 
         Assert.Equal(100, agents);
         Assert.NotEqual(1UL, seed);
         Assert.Equal(ConfigLoader.LoadDefaults().Random.Seed, seed);
+        Assert.Equal(seed, campaignSeed);
+    }
+
+    [Fact]
+    public void Campaign_seed_from_seed_flag_remains_distinct_from_the_fixed_world_seed()
+    {
+        CliOptions cli = CliOptions.Parse(["--seed", "1201", "--prism-seed", "1101"]);
+
+        (SimulationOptions options, _, ulong seed, ulong campaignSeed) =
+            global::Simulation.Console.Program.ResolveCoupledOptions(cli);
+
+        Assert.Equal(1101UL, seed);
+        Assert.Equal(1101UL, options.Random.Seed);
+        Assert.Equal(1201UL, campaignSeed);
     }
 }
