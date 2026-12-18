@@ -46,4 +46,14 @@ public sealed class WorldSettings
     /// reste le défaut pour la compatibilité.
     /// </summary>
     public bool ExternalWorld { get; set; }
+
+    /// <summary>
+    /// Permutation des places d'apparition entre agents (option de campagne, REV-146).
+    /// Quand vrai, le plan déterministe de <c>PrismWorldGrid.PlanSpawns</c> est permuté
+    /// par un tirage xoshiro256** initialisé avec la graine de campagne (<c>--seed</c>
+    /// ou <c>random.seed</c> ; jamais <c>--prism-seed</c>, qui est la graine fixe du
+    /// monde PRISM). <b>Faux par défaut</b> : sans l'option, le moteur et l'affectation
+    /// agent ↔ case restent inchangés.
+    /// </summary>
+    public bool ShuffleSpawnAssignment { get; set; }
 }
