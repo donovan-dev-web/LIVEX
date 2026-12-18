@@ -1,9 +1,22 @@
 {
+  "agents": {
+    "actions": {
+      "plans": {
+        "enabled": true
+      },
+      "inventory": {
+        "enabled": true
+      }
+    }
+  },
   "communication": {
     "maxSendsPerTick": 2,
     "maxReceivesPerTick": 2
   },
   "groups": {
     "enabled": true
+  },
+  "world": {
+    "shuffleSpawnAssignment": true
   }
 }
