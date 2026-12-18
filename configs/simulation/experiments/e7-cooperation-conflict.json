@@ -6,5 +6,8 @@
   "groups": {
     "enabled": true,
     "minGroupSize": 3
+  },
+  "world": {
+    "shuffleSpawnAssignment": true
   }
 }
