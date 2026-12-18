@@ -188,6 +188,9 @@ public sealed class LivexPackageReader : IDisposable
         return buffer.ToArray();
     }
 
+    /// <summary>Longueur décompressée déclarée d'une entrée, ou null si elle est absente.</summary>
+    public long? TryGetEntryLength(string entryName) => _archive.GetEntry(entryName)?.Length;
+
     /// <summary>Liste les fichiers de journal des runs, sans extraire le paquet.</summary>
     public IReadOnlyList<string> ListRunLogEntries() =>
         _archive.Entries

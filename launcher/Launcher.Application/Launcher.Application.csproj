@@ -12,6 +12,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Launcher.Domain\Launcher.Domain.csproj" />
     <ProjectReference Include="..\Launcher.Protocol\Launcher.Protocol.csproj" />
+    <ProjectReference Include="..\Launcher.Package\Launcher.Package.csproj" />
   </ItemGroup>
 
 </Project>
