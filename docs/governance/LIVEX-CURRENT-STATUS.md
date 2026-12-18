@@ -3,34 +3,41 @@
 > **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](../prism/CONTRAT-VERSIONS.md) · [statut des portes](./PORTES-G0-G8.md) · [empreintes et leur historique](../prism/DETERMINISM.md).
 
 **Composant** : LIVEX (général)
-**Statut** : [V1 LIVRÉE ; PRISM V2 P2–P11 LIVRÉES, G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 ET RECETTE D'INSTALLATION OUVERTES — RELEVÉ DU 15 NOVEMBRE 2026, COMPLÉTÉ LE 29 NOVEMBRE 2026 POUR PRISM]
-**Date du relevé** : 15 novembre 2026 (PRISM : 29 novembre 2026)
-**Sources** : exécution des suites sur l'arbre de travail (branche `Feat-Refonte-PRISM-V2`) et documentation des composants.
-
-> Cette page décrit l'état du travail V2 au 15 novembre 2026. Elle ne remplace
-> pas le relevé détaillé de la release V1 du 31 octobre, conservé dans
-> [`docs/governance/archive/LIVEX-STATUS.md`](archive/LIVEX-STATUS.md). Les chiffres ci-dessous sont ceux des
-> suites exécutées le 15 novembre 2026 et **additionnés en un total projet**.
+**Statut** : [V1 LIVRÉE (1.0.0) ; V2 EN COURS — G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 OUVERTE (PREUVE DE SESSION AUTOMATISÉE `REV-65` DU 12 DÉCEMBRE 2026, RECETTE D'INSTALLATION MACHINE PROPRE NON FAITE) ; G1 OUVERTE NON BLOQUANTE ; G7–G8 REPORTÉES]
+**Date du relevé** : 18 décembre 2026
+**Sources** : `syne/component.json`, `prism/component.json`, `echos/component.json`, `launcher/Directory.Build.props`, [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md), [`PORTES-G0-G8.md`](PORTES-G0-G8.md), `docs/reviews/REV-65-PREUVE-G6-SESSION-AUTOMATISEE-2026-12-12.md` et l'historique Git de la branche `review/projet-v2`. Aucune suite de tests n'a été rejouée pour ce relevé.
 
 > **Relevé de release V1.** Le détail de la release 1.0.0 (compteurs, couverture,
 > inventaire du code) reste dans [`docs/governance/archive/LIVEX-STATUS.md`](archive/LIVEX-STATUS.md), figé au
 > 31 octobre 2026. Ce document-ci est le point d'entrée de l'état courant ; le
-> relevé V1 ne doit pas être additionné aux chiffres ci-dessous.
+> relevé V1 ne doit pas être additionné aux chiffres d'aujourd'hui.
 
 ## Synthèse
 
 LIVEX 1.0.0 reste la release publique fondée sur SYNE 0.17.0, ECHOS 0.1.0 et
-Launcher 0.1.0. Le travail actuel porte sur PRISM V2 : une simulation de monde
-.NET headless. Le contrat SYNE↔PRISM `1.0.0` est gelé, la boucle couplée est
-reproductible et le transfert de l'autorité physique est achevé côté SYNE (plus
-aucune classe de monde dans `Simulation.Core`). **G5 est franchie le
-14 novembre 2026** (R3 produite et reproductible, empreinte
-`855fdc2e1387e8d3`, coût propre à SYNE 30,5 ms/tick) ; le coût de l'hôte
-(G1, 431,5 ms à 100 agents au dernier relevé du 15 novembre) reste hors du périmètre de G5. **Le viewer est livré et vérifié à l'écran (P11 livrée le 15 novembre 2026 : PRISM-110 à PRISM-118, Viewer 100/100, chargeurs d'assets câblés ; clôture conditionnée au relevé B8 et à la validation graphique Linux)** ; il pilote désormais la session depuis le Launcher (modes Hôte/Viewer, Play/Pause/Stop/Quit relayés à l'hôte, aucun tick avant Play ; Launcher 181/181 en unitaire, 236/240 toutes suites avec 4 cas dynamiques). **G2 est franchie le 29 novembre 2026** : trois empreintes de monde `WorldGenVersion 2` sont épinglées sur le pack minimal et le rapport daté [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md) est publié. Restent, avant la release V2 : la preuve datée de G6 et la recette d'installation sur machine propre (INSTALLER-200), et la performance de l'hôte (G1, non bloquante).
+Launcher 0.1.0. Le travail actuel porte sur LIVEX 2.0 : PRISM V2 est l'hôte .NET
+headless qui porte l'autorité physique, SYNE ne conserve que la cognition et ECHOS
+analyse le flux. Versions du relevé : SYNE `0.32.0` (contrat d'observabilité
+`0.10.0`), PRISM V2 `2.0.0-preview.3`, ECHOS `0.1.0`, Launcher `0.1.0`, contrat
+SYNE↔PRISM `1.2.0` ([`CONTRAT-VERSIONS.md`](../prism/CONTRAT-VERSIONS.md)).
+
+Les portes : **G2 est franchie le 29 novembre 2026** (empreintes `WorldGenVersion 2`
+épinglées sur le pack minimal, rapport daté [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md)) ;
+**G3, G4 et G5 sont franchies** (G5 le 14 novembre 2026, R3 reproductible, coût propre
+à SYNE 30,5 ms/tick) ; **G1 reste ouverte, non bloquante** (performance de l'hôte) ;
+**G6 reste ouverte** : son socle est livré et une **preuve datée de session
+automatisée** existe (`REV-65`, 12 décembre 2026 : hôte PRISM, viewer vivant et
+pilote couplé SYNE sur 6 000 ticks, trois captures, aucun processus restant), mais la
+**recette d'installation sur machine propre n'est pas faite** ; **G7 et G8 sont
+reportées** après l'implémentation complète. La recette G6 a produit huit constats
+(G6-01 à G6-07 corrigés le 12 décembre 2026, G6-03 reste ouvert côté décision SYNE
+pour l'origine des trajectoires) et G6-08/G6-09 sont qualifiés depuis le
+18 décembre 2026 : l'audit UI/UX est livré et la refonte du Launcher est spécifiée,
+avec les lots 1 à 9 ouverts ([`../launcher/DECISIONS-INTERFACE-2026-12-18.md`](../launcher/DECISIONS-INTERFACE-2026-12-18.md)).
 
 ## Comptabilité des tests — total projet
 
-Les comptes de tests ne sont pas recopiés ici. La source unique est [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3, avec la commande et la date de chaque relevé.
+Les comptes de tests ne sont pas recopiés ici. La source unique est [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3, avec la commande, la date et la source de chaque relevé.
 
 | Suite | Commande |
 | :-- | :-- |
@@ -40,17 +47,15 @@ Les comptes de tests ne sont pas recopiés ici. La source unique est [`CHIFFRES-
 | Launcher | `dotnet test launcher/Launcher.sln -c Release` |
 | Installateur | `dotnet test installer/Setup.sln -c Release` |
 
-Un total écrit ici serait faux dès le lendemain d'un lot. Il se lit dans la sortie de la commande, à la date du relevé.
-
 ## État par composant
 
-| Composant | État connu | Limites et travaux ouverts |
+| Composant | État connu au 18 décembre 2026 | Limites et travaux ouverts |
 | :-- | :-- | :-- |
-| **SYNE** | Moteur `0.19.0`, contrat d'observabilité `0.9.0`. Au relevé du 15 novembre : **813/813 tests** (600 Core, 213 Console). **P9 clôturée le 15 novembre 2026** (étapes 1 à 3c livrées ; résidus transférés : reprise couplée complète → P10, plans de recettes riches → P12) : `PrismWorldAdapter` est la seule implémentation de `IWorld` et **plus aucune classe de monde ne subsiste dans `Simulation.Core`**. Livrés également : mémoire spatiale par chunk (SYNE-221), croyances de recettes/chantiers/structures et désirs instrumentaux (SYNE-222), planificateur à chaînage arrière borné (SYNE-223), savoir par les livres (SYNE-224), point de reprise couplé (SYNE-225), documentation migrée (SYNE-226). Run R2 concluant : 50 agents × 5 000 ticks, `0bf833f4bcfc1e5e` reproduite 3/3 sur trois hôtes, reprise couplée identique au run continu. Write-back BDI → commandes actif (`Aller`, `ObtenirObjet`, `Consommer`, `FabriquerMacro`, `Poser`). **Depuis le 10 novembre 2026, les agents SYNE accomplissent les chaînes sans plan scripté** : l'exécutif de production avance sur les faits de l'hôte (fin de macro distinguée de son acceptation), compte une chaîne quand l'objet final est observé dans l'inventaire, et prospecte un gisement connu quand une récolte est refusée faute de source. Mesures : 3 chaînes (6 agents × 1 500 ticks, 0 abandon), 5 chaînes sur 20 agents × 120 ticks, empreinte `233d76e194c897cf` reproduite deux fois ; **813/813 tests** (Core 600, Console 213) | **G5 franchie le 14 novembre 2026** : R3 pleine échelle (100 agents × 5 000 ticks) produite et reproductible, empreinte `855fdc2e1387e8d3` sur deux passes, 25 chaînes par passe, coût propre à SYNE **30,5 ms/tick** sous le budget de 50 ms. Le profilage du tick couplé (10 novembre 2026) avait nommé les deux calculs dominants — perception et déplacement (A\*) — et les correctifs ont ramené **620 → 84 ms/tick** à 100 agents immobiles et **2 150 → 705 ms** en production (422/422 PRISM, 813/813 SYNE, empreintes de campagne inchangées). Le coût de l'hôte (G1, 431,5 ms à 100 agents au relevé B9 du 15 novembre 2026) reste hors du périmètre de G5. Restent, pour G1 : recherche de chemin bornée, perception incrémentale au déplacement, index spatial des agents, checkpoints hors du chemin critique — [`../prism/PERF-P9-PROFILE.md`](../prism/PERF-P9-PROFILE.md) et [`../prism/G5-R3-REPORT.md`](../prism/G5-R3-REPORT.md). Résidus **transférés, pas perdus** : points de reprise couplés complets (SYNE-225 : saut de séquence, rotation) en durcissement P10 ; enrichissement de SYNE-223 (plans de recettes, cache inter-esprits) et recalibrage de survie (SYNE-227) en P12 ; le format d'écriture des livres (SYNE-224) reste ouvert en P12. La suite V2 ne remplace pas le mode SYNE autonome V1. |
-| **PRISM V2** | Contrat `1.0.0` gelé en documentation et `ProtocolVersion.Current`. Comptes de tests et détail par projet : [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. Build sans avertissement au 15 novembre 2026. **P11 est livrée le 15 novembre 2026** : le viewer est complet (atlas procédural, entités et actions live, chantiers fantômes, suivi et coupe, inspecteur et sept calques, modes `--connect`/embarqué/rejeu/`--record`, interventions journalisées, test d'indépendance du rendu, manifeste `prism/viewer.component.json`, harnais B8). Depuis le 15 novembre 2026, le viewer porte le **plan de contrôle** de la session (`/control/play\|pause\|stop\|quit` relayés à l'hôte, qui reste l'autorité) et le Launcher propose les modes **Hôte**/**Viewer** : la pile reste au tick `-1` jusqu'au **Play** (vérifié en réel : Play 338, pause 343 stable, reprise 499, stop 503). Host headless, monde 2,5D, contenu, actions, persistance, bots déterministes, chaînes de base et harnais R1 implémentés ; campagne réduite 3 graines × 200 ticks × 3 bots épinglée ; campagne complète 3 × 5 000 ticks exécutée, neuf empreintes publiées. Le monde porte la côte (`ShoreBand = 0`) et `WorldGenVersion 2` ; depuis le 29 novembre 2026, trois empreintes de monde `WorldGenVersion 2` sont épinglées sur le pack minimal (les empreintes synthétiques `WorldGenVersion 1` restent inchangées) et **G2 est franchie**. | **G4 franchie le 9 novembre 2026** : run 5 agents × 2 500 ticks graine 1 → **5/5 chaînes** (outils, agriculture, eau, cuisson, stockage), audit de conservation vert (0 violation), `cropRipeEvents` 4, empreinte `abab272bd13e6ba3` reproduite deux fois, 156 commandes pour 93 `action_already_active` (bénins) et 2 `support_required`. Suites PRISM : voir [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 ; détail dans [`../prism/G4-R1-REPORT.md`](../prism/G4-R1-REPORT.md). G2 est franchie le 29 novembre 2026 ([`G2-REPORT.md`](../prism/G2-REPORT.md)) ; restent la recette G6/INSTALLER-200, la performance de l'hôte (G1, non bloquante) et la release autonome (G8) ; le viewer (P11) est **livré**, avec validation graphique Windows/Linux et B8 différés. |
-| **ECHOS** | API et analyse Python demeurent le service de mesure de la pile V1. Le socle `ECHOS-120` valide et persiste les enveloppes de lecture PRISM avec séquence et `contentHash`, et les expose par API. Relevé du 15 novembre 2026 après le lot P10 : **419 réussis, 14 ignorés, couverture 91,14 %**. | P10 côté ECHOS est **livré** (ECHOS-120…123) : `POST /ingest/prism` est l'appelant de production de l'ingestion (lots bornés, reprise après coupure idempotente, schéma SQLite v9), `POST /api/runs/{id}/prism-analysis` rejoue le flux conservé (`PrismResourceMetrics` : stocks/production/usure ; `PrismCooperationMetrics` : coopération, spécialisation, infrastructures, inégalité de stocks, provenance à trois états) et `GET /api/prism/compare` nomme le premier tick de divergence par `contentHash`. Restent hors ECHOS : LAUNCHER-201/202 et INSTALLER-200. Les tickets V2 sont renumérotés `ECHOS-120…123` pour ne pas collisionner avec les tickets de packaging `ECHOS-100…103`. |
-| **Launcher** | Orchestrateur de la release V1, avec paquets `.livexp` et composants publiés. Relevé du 15 novembre après le lot P10-Launcher et la P11 : **236 réussis** (Unit **181**, Integration **20**, E2E **35**), plus 4 cas dynamiques `$XunitDynamicSkip$` (environnement). `--check` diagnostique l'environnement et les composants détectés sans interface (`syne-mock` retiré le 12 décembre 2026). Les 4 tests E2E conditionnels à `LIVEX_SYNE_PUBLISHED_ROOT` restent hors décompte : sans `dotnet publish` de SYNE ils s'auto-ignorent, et l'adaptateur VSTest les rapporte en échec (`$XunitDynamicSkip$`) au lieu de les compter ignorés — condition d'environnement, pas régression. | Le manifeste `prism/component.json` déclare désormais `type: immersion`, `contributesTo: [immersion]` et les capacités `snapshotStream`/`renderCadence` : `PrismRequirements` ne renvoie plus aucune cause, **PRISM V2 n'est plus verrouillé** (LAUNCHER-200 côté manifeste). **LAUNCHER-201/202 sont livrés** : le `.livexp` porte `world.json` (`contentHash`, graine, pack) lu par `ReadWorld()`, un composant déclare au manifeste les points d'accès qu'il consomme, le Launcher transmet l'URL résolue du producteur (`--prism-stream` vers ECHOS), refuse de lancer un consommateur sans producteur et ordonne le démarrage selon `requires`/`consumes` (arrêt inverse, délai de grâce du manifeste). Preuves : 81 tests unitaires Package+Domain et 6 tests ECHOS. Reste INSTALLER-200. |
-| **Installateur** | Installateur de la release V1 publié pour Windows et Linux. Relevé du 15 novembre : **120 réussis** (Unit 73, App 34, Integration 7, E2E 6). | **INSTALLER-200 livré côté distribution** : `scripts/release/publish_prism_v2.py` publie `prism-host` (351 fichiers, 114,1 Mo win-x64 / 349, 112,8 Mo linux-x64), `prism-viewer` (210 fichiers, 85,4 / 87,7 Mo) et le pack de contenu (`prism-content`, 9 fichiers, 13,4 Ko), versions vérifiées contre `installer/build/components.json` ; les trois sont déclarés facultatifs (viewer → hôte → pack) et distribués en archives mesurées (taille + SHA-256 dans `distribution.json`). L'ADR-010 ne couvre plus aucune entrée externe. Reste la recette d'installation sur machine propre avec la session G6. |
+| **SYNE** | Moteur `0.32.0`, contrat d'observabilité `0.10.0`. **P9 clôturée le 15 novembre 2026** : `PrismWorldAdapter` est la seule implémentation de `IWorld` et plus aucune classe de monde ne subsiste dans `Simulation.Core`. Livrés également : mémoire spatiale par chunk (SYNE-221), croyances de recettes/chantiers/structures et désirs instrumentaux (SYNE-222), planificateur à chaînage arrière borné (SYNE-223), savoir par les livres (SYNE-224), point de reprise couplé (SYNE-225), documentation migrée (SYNE-226), pile complète par défaut (REV-73, `engineVersion` 0.20.0), puis eau et survie en couplé, désir `Cultivate` et graine comme moyen (REV-76 à REV-100). Empreintes, comptes de tests et historique : [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3 et [`../prism/DETERMINISM.md`](../prism/DETERMINISM.md). | **G5 franchie le 14 novembre 2026** : R3 pleine échelle (100 agents × 5 000 ticks) produite et reproductible, coût propre à SYNE sous le budget de 50 ms/tick. Les chaînes complètes restent bloquées par des causes nommées dans `docs/reviews/REV-93-GRAINE-2026-12-13.md` (nourriture, eau, accès aux cibles) ; aucun run scientifique n'est conclu. |
+| **PRISM V2** | Contrat `1.2.0` (`ProtocolVersion.Current` et [`CONTRAT-VERSIONS.md`](../prism/CONTRAT-VERSIONS.md)), hôte `2.0.0-preview.3`. **G4 franchie le 9 novembre 2026**, **G5 franchie le 14 novembre 2026**, **G2 franchie le 29 novembre 2026**, **P11 (viewer) livrée le 15 novembre 2026**. Depuis décembre 2026 : viewer complet et session live, plan de contrôle, gel/retrait des traces Unreal, pack minimal avec eau, nourriture et mares, preuve de session automatisée `REV-65`. Comptes de tests : [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. | **G1 ouverte, non bloquante** : dernière mesure complète du 15 novembre 2026 (431,5 ms/tick à 100 agents ; 850 ms à 1 000 agents) ; le levier L6 (PRISM-143) a été mesuré puis retiré le 29 novembre 2026. **G6 ouverte** : preuve de session automatisée datée (`REV-65`), mais recette d'installation sur machine propre non faite ; le lancement par le Launcher et l'ingestion ECHOS dans la même session restent à prouver. |
+| **ECHOS** | API et analyse Python, service de mesure de la pile ; `0.1.0`. `POST /ingest/prism` est l'appelant de production de l'ingestion (lots bornés, reprise après coupure idempotente, schéma SQLite v9), `POST /api/runs/{id}/prism-analysis` rejoue le flux conservé et `GET /api/prism/compare` nomme le premier tick de divergence par `contentHash`. Dernier compte de tests : [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. | L'analyse ECHOS est mise de côté pour la V2 et reportée à une refonte V3 (décision du 10 décembre 2026, [`../echos/ROADMAP.md`](../echos/ROADMAP.md) § 2 bis) ; les métriques de colonies (REV-50) et d'influence (REV-53) sont différées. |
+| **Launcher** | Orchestrateur de la release V1 et de la pile V2 (`0.1.0`) : paquets `.livexp` avec `world.json` (`contentHash`, graine, pack), modes Hôte/Viewer, ordre de démarrage/arrêt par `requires`/`consumes`, et depuis les lots 1 et 2 de la refonte le contrat de configuration moteur et la reprise couplée bit-à-bit avec checkpoints et auto-save réglables. Comptes de tests : [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. | **Refonte d'interface (G6-08/G6-09)** : lot 0 livré (spécification datée `docs/launcher/USER_INTERFACE.md`, décisions et audit) ; lots 1 et 2 livrés ; lots 3 à 9 ouverts. La recette d'installation sur machine propre reste à faire. |
+| **Installateur** | Installateur de la release V1 publié pour Windows et Linux ; `--check` valide les sept composants réels livrés, dont `prism-host`, `prism-viewer` et `prism-content`. **INSTALLER-200 livré côté distribution** : `scripts/release/publish_prism_v2.py` publie `prism-host`, `prism-viewer` et le pack de contenu, déclarés facultatifs (viewer → hôte → pack) et distribués en archives mesurées. Comptes de tests : [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. | Recette d'installation sur machine propre avec la session G6. |
 
 ## Portes V2 encore ouvertes
 
@@ -62,45 +67,36 @@ Un total écrit ici serait faux dès le lendemain d'un lot. Il se lit dans la so
   comme non concluant pour ce poste. À 1 000 agents, la dernière mesure valide
   reste **850 ms** (perception 317 ms). Écarts aux budgets : ×8,6 à 100 agents
   (50 ms) et ×3,4 à 1 000 agents (250 ms). **Le levier « recherches rejouées » a
-  été mesuré le 29 novembre 2026 (lot L6) et retiré** : le champ de distance par
-  classe coûte ≈ 36 ms par classe sur le monde livré, cinq classes épuiseraient
-  le critère `ApplyWrites` ≤ 90 ms, et le relevé du jour sur cette machine
-  (1 000 agents × 8 ticks, 2 runs : 1 116 ms de tick) place la perception à
-  278 ms, les macros à 225 ms et le pathfinding à 202 ms — la navigation ne pèse
-  plus que 18 % du tick. Mesures et verdict : [`../prism/L6-REPORT.md`](../prism/L6-REPORT.md) ;
-  ADR-015 passe en `[Superseded]`. Le prochain profil G1 doit viser la
-  perception, les macros et le reste du tick ; la parallélisation de la
-  perception (PRISM-140) reste différée.
+  été mesuré le 29 novembre 2026 (lot L6) et retiré** : Mesures et verdict :
+  [`../prism/L6-REPORT.md`](../prism/L6-REPORT.md) ; ADR-015 passe en `[Superseded]`.
+  Le prochain profil G1 doit viser la perception, les macros et le reste du tick ;
+  la parallélisation de la perception (PRISM-140) reste différée.
 - **G2** : **franchie le 29 novembre 2026** — trois empreintes de monde
   `WorldGenVersion 2` épinglées sur le pack minimal livré (graines 12345,
   424242, 999), reproductibilité intra-build vérifiée, jouabilité prouvée par
   `Attempt = 0` et un site d'apparition dès la première tentative. Rapport daté
-  [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md). La matrice CI `prism-dotnet`
-  rejoue ces empreintes sous Windows **et** Linux ; la mesure locale n'a été
-  produite que sous Windows, ce que le rapport déclare explicitement.
+  [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md).
 - **G3** : franchie — rapport [`../prism/G3-CONTRACT-REPORT.md`](../prism/G3-CONTRACT-REPORT.md).
-  Contrat `1.0.0` gelé, R2 reproductible (`0bf833f4bcfc1e5e` × 3 hôtes), reprise
-  couplée bit-identique, write-back BDI → commandes validé, garde-fou de
-  déterminisme vert. Le rejeu interplateforme (PRISM-079) reste reporté à G2.
+  Contrat gelé puis versionné (`1.2.0`), R2 reproductible (`0bf833f4bcfc1e5e` × 3 hôtes),
+  reprise couplée bit-identique, write-back BDI → commandes validé, garde-fou de
+  déterminisme vert. Le rejeu interplateforme (PRISM-079) reste reporté.
 - **G4** : franchie le 9 novembre 2026 — 5/5 chaînes par bots, audit de
   conservation vert, campagne reproductible (`abab272bd13e6ba3`). Détail dans
   [`../prism/G4-R1-REPORT.md`](../prism/G4-R1-REPORT.md).
 - **G5** : **franchie le 14 novembre 2026.** R3 pleine échelle (100 agents ×
   5 000 ticks) est produite et reproductible : empreinte `855fdc2e1387e8d3` sur
   deux passes identiques, 25 chaînes terminées par passe, 0 abandon, coût propre
-  à SYNE **30,5 ms/tick** sous le budget de 50 ms. Le coût de l'hôte (G1) reste
-  hors du périmètre de G5. Détail :
+  à SYNE **30,5 ms/tick** sous le budget de 50 ms. Détail :
   [`../prism/G5-R3-REPORT.md`](../prism/G5-R3-REPORT.md) et relevé
-  `docs/prism/G5-R3-REPORT.md`. **P9 est clôturée le 15 novembre 2026** ; les deux résidus (`SYNE-225` reprise couplée complète, `SYNE-223` plans de recettes riches) sont transférés en P10 et P12.
-- **G6** : côté ECHOS et côté manifeste, le socle est **livré**. L'ingestion a
-  désormais un appelant de production (`POST /ingest/prism`, reprise après
-  coupure idempotente), le rejeu analytique écrit stocks/production/usure et les
-  quatre indicateurs V2 avec provenance à trois états, la comparaison de runs
-  nomme le premier tick de divergence, et `prism/component.json` satisfait
-  `PrismRequirements` (`immersion`, `snapshotStream`, `renderCadence`, contrôle)
-  — le Launcher ne refuse plus PRISM V2 au manifeste. Restent l'orchestration
-  des ports et du cycle de vie, les paquets `.livexp` avec `contentHash` et
-  LAUNCHER-201/202 (livrés), puis INSTALLER-200 et l'archivage du flux PRISM par run.
+  `docs/prism/G5-R3-REPORT.md`.
+- **G6** : socle livré, **preuve de session automatisée datée le 12 décembre 2026**
+  (`REV-65`) : l'hôte PRISM, un viewer vivant et un pilote couplé SYNE tournent
+  6 000 ticks, trois captures et un `proof.json` sont produits, aucun processus ne
+  reste ; en revanche la session ne passe pas par le Launcher, n'ingère pas dans
+  ECHOS et n'installe rien sur machine propre. La recette d'installation sur
+  machine propre et le parcours réel par le Launcher restent à faire. Côté
+  Launcher, la refonte d'interface (G6-08/G6-09) est spécifiée et ses lots 1 à 9
+  sont ouverts.
 - **G7–G8** : **reportées après l'implémentation complète**, sur décision du
   propriétaire. Le calibrage, les ablations A1–A8, le rapport expérimental et la
   préparation de livraison ne sont pas des préalables au reste du développement.

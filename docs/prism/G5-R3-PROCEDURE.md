@@ -66,11 +66,13 @@ Ce que le script fait, dans l'ordre :
 
 Paramètres utilisés (ceux des campagnes PRISM-106 et de la forme réduite de R3) :
 
+Le hash du pack change avec son contenu ; le lire par `prism-host --content-hash prism/content/minimal`. Valeur relevée le 18 décembre 2026 : `4C73929B…99DDB6`. Le rapport [`G5-R3-REPORT.md`](G5-R3-REPORT.md) conserve le hash daté du 14 novembre 2026.
+
 | Paramètre | Valeur |
 | :-- | :-- |
 | Agents / ticks | `100` / `5000` |
 | Graine | `7` |
-| Contenu | `prism/content/minimal`, hash `4001351F…5DF4F` |
+| Contenu | `prism/content/minimal`, hash au 18 décembre 2026 : `4C73929B…99DDB6` |
 | Production | `stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace` |
 | Checkpoint d'arrêt | désactivé (`PRISM_CHECKPOINT_ON_STOP=0`) : il n'entre ni dans l'empreinte ni dans le comportement |
 | Profil client | activé (`SYNE_COUPLED_PROFILE=1`), documenté comme neutre sur l'empreinte |
@@ -138,7 +140,7 @@ export SYNE_COUPLED_PROFILE_JSON=../prism/build/g5-r3/p1/client-profile.json
 dotnet Simulation.Console/bin/Release/net10.0/Simulation.Console.dll \
   --prism-url http://127.0.0.1:8131 \
   --prism-agents 100 --prism-ticks 5000 --prism-seed 7 \
-  --prism-content-hash 4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F \
+  --prism-content-hash 4C73929B3CD15459F935F36ACEC4A89531C38B8CD4BA1B810291CF2A9299DDB6 \
   --prism-content-dir ../prism/content/minimal \
   --production stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace \
   2>&1 | tee ../prism/build/g5-r3/p1/client.out

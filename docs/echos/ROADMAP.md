@@ -45,7 +45,7 @@ les protocoles E1 à E7 demandent — colonie, influence, transmission, alliance
 l'analyse actuelle, et l'ajouter moteur par moteur sur une base qui va être remplacée coûterait
 plus cher qu'une refonte unique.
 
-Ce qui est différé : l'inférence de colonies (REV-50) et la métrique d'influence (REV-53) ne sont
+Ce qui est différé : l'inférence de colonies (REV-50, volet colonies) et la métrique d'influence (REV-53) ne sont
 plus des bloquants. Les seuils des protocoles E1 et E3 restent provisoires jusqu'à la V3.
 
 Ce que la V2 doit continuer d'émettre, pour que la V3 puisse analyser :

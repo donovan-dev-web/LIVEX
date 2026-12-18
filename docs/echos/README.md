@@ -4,18 +4,17 @@
 [![Statut: STABLE](https://img.shields.io/badge/Statut-STABLE-00d4a0.svg)](README.md)
 [![7 moteurs](https://img.shields.io/badge/Moteurs-7-1f7f6f.svg)](METRICS_SPEC.md)
 [![API: REST 5000](https://img.shields.io/badge/API-REST%205000-1f7f6f.svg)](API_REST.md)
-[![Tests: 419](https://img.shields.io/badge/Tests-419-1f7f6f.svg)](TESTING.md)
-[![Couverture: 91,14 %](https://img.shields.io/badge/Couverture-91%2C14%25-1f7f6f.svg)](TESTING.md)
+[![Tests : voir CHIFFRES](https://img.shields.io/badge/Tests-voir%20CHIFFRES-1f7f6f.svg)](../governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests)
+[![Couverture : voir CHIFFRES](https://img.shields.io/badge/Couverture-voir%20CHIFFRES-1f7f6f.svg)](../governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests)
 
 **Composant** : ECHOS
 **Statut** : [STABLE]
 **Version** : 0.1.0
-**Dernière mise à jour** : 15 novembre 2026
-**Dépend de** : la documentation transversale (../), SYNE 0.19.0 (contrat d'observabilité 0.9.0)
+**Dernière mise à jour** : 18 décembre 2026
+**Dépend de** : la documentation transversale (../), SYNE 0.32.0 (contrat d'observabilité 0.10.0)
 **Source Monographie** : Partie 4
 
-Dernier résultat de suite connu : **419 réussis, 14 ignorés et 91,14 %** de
-couverture au **15 novembre 2026**.
+Comptes de tests : source unique [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3 (dernier relevé ECHOS : 15 novembre 2026).
 
 ---
 

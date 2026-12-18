@@ -1,14 +1,14 @@
 # SYNE — Systems & Emergent Network Engine
 
-[![Version: 0.19.0](https://img.shields.io/badge/Version-0.19.0-1f7f6f.svg)](CHANGELOG.md)
+[![Version: 0.32.0](https://img.shields.io/badge/Version-0.32.0-1f7f6f.svg)](CHANGELOG.md)
 [![Statut: STABLE](https://img.shields.io/badge/Statut-STABLE-00d4a0.svg)](README.md)
-[![Tests: 813](https://img.shields.io/badge/Tests-813-1f7f6f.svg)](TESTING.md)
+[![Tests : voir CHIFFRES](https://img.shields.io/badge/Tests-voir%20CHIFFRES-1f7f6f.svg)](../governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests)
 [![Couverture: 81,19 % (V1)](https://img.shields.io/badge/Couverture-81%2C19%25-1f7f6f.svg)](TESTING.md)
 
 **Composant** : SYNE
 **Statut** : [STABLE]
-**Version moteur** : 0.19.0 (contrat d'observabilité 0.6.0) sur la branche V2 ; la release V1 reste 0.17.0 / contrat 0.5.0
-**Dernière mise à jour** : 15 novembre 2026
+**Version moteur** : 0.32.0 (contrat d'observabilité 0.10.0) sur la branche V2 ; la release V1 reste 0.17.0 / contrat 0.5.0
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : la documentation transversale (../)
 **Source Monographie** : Partie 3, 7.2, 7.3.1
 
@@ -74,7 +74,7 @@ et ne doivent pas être supposés fixes.
 | `CONFIGURATION.md` | Config, flags, paramétrages |
 | `API_CONTRACTS.md` | Contrats de transport (WS/HTTP) |
 | `PERFORMANCE.md` | Scalabilité, budget de tick, benchmarks |
-| `TESTING.md` | Plan de tests (813 tests au 15 novembre 2026) |
+| `TESTING.md` | Plan de tests (comptes : [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3) |
 | `ROADMAP.md` | Roadmap SYNE |
 | `CHANGELOG.md` | Versions |
 | `adr` | Décisions d'architecture |

@@ -3,8 +3,8 @@
 > **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](../prism/CONTRAT-VERSIONS.md) · [statut des portes](./PORTES-G0-G8.md) · [empreintes et leur historique](../prism/DETERMINISM.md).
 
 **Composant** : LIVEX (général) 
-**Statut** : [ROADMAP TRANSVERSE — SOCLE V1 LIVRÉ ; PRISM V2 P2–P11 LIVRÉES, G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 OUVERTE]
-**Dernière mise à jour** : 9 décembre 2026
+**Statut** : [ROADMAP TRANSVERSE — SOCLE V1 LIVRÉ ; PRISM V2 P2–P11 LIVRÉES, G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 OUVERTE (PREUVE DE SESSION AUTOMATISÉE `REV-65` DU 12 DÉCEMBRE 2026, RECETTE MACHINE PROPRE À FAIRE)]
+**Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : `../presentation/VISION.md`, `../../VERSIONING.md` 
 **Source Monographie** : Annexe J (feuille de route V2 détaillée), Partie 9 (Conclusions) 
 
@@ -85,12 +85,13 @@ Section de **backlog consolidé** qui référence les issues des deux composants
 | **U7** — Performance & comparaison | ph9–10 (`SYNE-090…102`) | ph7 (`ECHOS-070…072`) | **Implémentation avancée — validation produit partielle** — budgets et benchmarks du moteur présents ; ECHOS `/api/compare`, reproductibilité et exports présents. La cadence contrôlée, le backpressure, le lag et le parcours UI ne sont pas encore des preuves de release. | Budgets tick ; comparaison de runs (seed 12345) ; T4 benchmarks ; mesure pipeline à ajouter |
 | **U8** — Tests & persistance (V0.1 → V1) | ph7 (`SYNE-070…073`) + ph11 (`SYNE-110…113`) + `SYNE-120…122` + `SYNE-130…131` | ph9 (`ECHOS-090…092`) — ph8 (Écrans web) retiré par ADR-007 | **Implémentation avancée — non accepté comme jalon transverse** — persistance, contrôle :5181 et intégration réelle multi-ticks présents ; la stabilité long-run, la reprise worker et le parcours UI complet restent à prouver. | Persistance bit-à-bit, contrôle, intégration SYNE→ECHOS, métriques REST ; test long-run et preuve de fraîcheur à ajouter |
 
-### Intégration PRISM V2 (état au 15 novembre 2026)
+### Intégration PRISM V2 (état au 18 décembre 2026)
 
-- PRISM V2 est une solution .NET qui porte l'état du monde physique. Le host, le contrat `1.0.0`, les chaînes d'actions et les bots sont implémentés ; le relevé du 15 novembre 2026 compte **525 tests PRISM verts** et le viewer est livré (P11, 100 tests viewer, chargeurs d'assets câblés, plan de contrôle et run gaté depuis le Launcher).
+- PRISM V2 est une solution .NET qui porte l'état du monde physique : hôte `2.0.0-preview.3`, contrat SYNE↔PRISM `1.2.0` ([`CONTRAT-VERSIONS.md`](../prism/CONTRAT-VERSIONS.md)), chaînes d'actions et bots implémentés, viewer livré (P11). Comptes de tests : [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3.
 - SYNE et PRISM échangent des commandes et observations dans une boucle couplée ; l'adaptateur, l'application des observations aux croyances et le write-back sont livrés. **R2 est franchie** (50 agents × 5 000 ticks, `0bf833f4bcfc1e5e` × 3 hôtes, reprise couplée bit-identique) et **G5 est franchie** (R3, 100 agents × 5 000 ticks, `855fdc2e1387e8d3`).
-- ECHOS valide et persiste les enveloppes du flux de lecture PRISM ; l'ingestion au cycle de run et les métriques associées ne sont pas encore raccordées. Le viewer possède un client de lecture testé mais son lancement live reste à câbler.
-- Le mock Node.js demeure un outil de compatibilité V1 ; `Prism.Bots` sert aux campagnes V2 et ne remplace pas la validation couplée contre SYNE.
+- ECHOS ingère le flux PRISM en production (`POST /ingest/prism`, schéma SQLite v9) et rejoue l'analyse (`POST /api/runs/{id}/prism-analysis`) ; l'analyse est reportée à une refonte V3 (décision du 10 décembre 2026).
+- `syne-mock` a été retiré le 12 décembre 2026 ; `Prism.Bots` sert aux campagnes V2 et ne remplace pas la validation couplée contre SYNE.
+- **G6 reste ouverte** : la preuve de session automatisée `REV-65` du 12 décembre 2026 est datée ; la recette d'installation sur machine propre reste à faire ([`PORTES-G0-G8.md`](PORTES-G0-G8.md)).
 
 ## 7. Dette de conformité de distribution
 
@@ -118,7 +119,7 @@ Section de **backlog consolidé** qui référence les issues des deux composants
 
 **Ce que le nettoyage ne change pas** (décision D3) : les deux composants PRISM V2 — `prism-host` et `prism-viewer` —, le schéma de manifeste `1` et le format des paquets `.livexp`. Seules l'entrée `prism` de la V1 et l'entrée `syne-mock` disparaissent, avec les modes de démarrage qu'elles portaient.
 
-Les chiffres ci-dessus sont des comptes de fichiers et de cas, pas une mesure d'exécution : les suites n'ont pas été rejouées pour cet inventaire. Les totaux projet cités (`LIVEX-CURRENT-STATUS.md`, 29/11/2026) incluent 53 cas `syne-mock` ; leur retrait fera baisser le total et devra être redaté, pas recalculé à la main.
+Les chiffres ci-dessus sont des comptes de fichiers et de cas, pas une mesure d'exécution : les suites n'ont pas été rejouées pour cet inventaire. Les comptes de tests courants ne sont plus recopiés ici : la source unique est [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md) § 3. Le retrait de `syne-mock` en a retiré les 53 cas npm.
 
 ### 8.2 Lots de travail
 
@@ -308,3 +309,4 @@ Aucune ligne de code n'est modifiée par le lot 0 ; la refonte est découpée en
 | 9 décembre 2026 | Décisions D1 à D5 et inversion des phases : nettoyage (§8) avant site (§9, dernière étape) | Arbitrages du propriétaire du 9 décembre 2026 : ordre des phases, `stash@{0}` abandonné, deux composants PRISM conservés (host et viewer), profil `full` défini, module nommé PRISM |
 | 12 décembre 2026 | Ajout de la section 10 « G6 — constats de recette » (G6-01 à G6-08) | Les huit constats du propriétaire après la recette G6 sur machine neuve ; aucun point omis, chacun avec identifiant, gravité, état et renvoi |
 | 12 décembre 2026 | Ajout de G6-09 « Parcours utilisateur et problème de fond du Launcher » (§10 et §10.2) | Demande du propriétaire : étudier ce sujet comme une phase à part, après l'audit UI/UX (G6-08 / lot S7), et non maintenant |
+| 18 décembre 2026 | **Alignement documentaire (REV-11)** : G6 renvoie à la preuve `REV-65`, l'état d'intégration PRISM V2 est mis au 18 décembre 2026, les comptes de tests renvoient à `CHIFFRES-CANONIQUES.md` | Preuve de session automatisée du 12 décembre 2026 ; source unique des comptes |

@@ -48,8 +48,10 @@ moteur, pas un avantage : les huit traits sont identiques pour tous.
 - Surcouche SYNE : `configs/simulation/experiments/e3-identical-initial-traits.json`.
 - Pack PRISM : `livex_minimal` `0.1.0`, dossier `prism/content/minimal/`. Le monde doit laisser
   les agents se rencontrer (ressources partagées, espace fini) ; le pack minimal remplit cette
-  condition. `contentHash` mesuré le 10 décembre 2026 (recalage REV-39) :
-  `4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F`.
+  condition. `contentHash` du pack minimal relevé le 18 décembre 2026 par
+  `prism-host --content-hash prism/content/minimal` :
+  `4C73929B3CD15459F935F36ACEC4A89531C38B8CD4BA1B810291CF2A9299DDB6` (le hash change
+  avec le pack ; le relire avant tout run).
 - Horizon : **10 000 ticks**, cinq graines : `3201` à `3205` (`derived`, `baseSeed = 3201`).
 - Agents : **100**; monde : graine PRISM fixe par campagne (`seed = 1301`, proposition à valider
   par le propriétaire).
@@ -141,7 +143,7 @@ rapporté comme tel, jamais corrigé a posteriori.
   "baseSeed": 3201,
   "failurePolicy": "continue",
   "world": {
-    "contentHash": "4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F",
+    "contentHash": "4C73929B3CD15459F935F36ACEC4A89531C38B8CD4BA1B810291CF2A9299DDB6",
     "seed": 1301,
     "seedStrategy": "fixed",
     "packId": "livex_minimal",

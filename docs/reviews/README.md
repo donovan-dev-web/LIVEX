@@ -72,5 +72,6 @@ Les identifiants `REV-*` sont des alias locaux. Aucun ticket GitHub n'a été cr
 
 | Document | Sujet |
 |:--|:--|
+| [REV-65](REV-65-PREUVE-G6-SESSION-AUTOMATISEE-2026-12-12.md) | Preuve G6 : session viewer automatisée, avec captures |
 | [Mesures en attente](REV-MESURES-EN-ATTENTE-2026-12-12.md) | REV-05, REV-07, REV-09 : relevé commun et verdicts |
 | [Corrections du site](CORRECTIONS-SITE-2026-12-09.md) | Corrections du site publié |

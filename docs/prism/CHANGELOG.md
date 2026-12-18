@@ -2,7 +2,7 @@
 
 **Composant** : PRISM
 **Statut** : [STABLE]
-**Dernière mise à jour** : 12 décembre 2026
+**Dernière mise à jour** : 18 décembre 2026
 
 Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
@@ -34,7 +34,7 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
   Rapport : `docs/reviews/REV-86-COMPOSANTE-2026-12-13.md`.
 
 ### Added
-- **Des mares intérieures, et un masque de région déchiffrable (REV-79, 12 décembre 2026)** : le pack minimal déclare `world.ponds` (`spacingRegions: 2`, `radius: 2`) — une mare tous les 32 blocs dans les zones entièrement plaine ou forêt, bassin de deux blocs rempli d'eau **en surcharge** jusqu'au niveau du sol, chaque cellule en zone `Shore` (donc ni site d'apparition ni arbre dedans). Motif : la soif monte de 0,7 point par tick et un `Drink` rend 30 points (lois de SYNE), soit une boisson toutes les 43 ticks ; à une cellule par tick cela borne le trajet utile à une vingtaine de cellules, et une carte où l'eau n'existe qu'au bord rend la survie impossible. `WorldGenerationResult.PondBlocksPlaced` compte les blocs d'eau posés. La correspondance **tag → bit** du masque de région est publiée par `Prism.Core.Perception.RegionTagMask` (bit = identifiant de registre = index du nom trié par ordinal ; `drinkable` = bit 2 pour le pack minimal), utilisée par `PerceptionRuleRuntimeCompiler` et documentée dans `AGENT_INTERFACE.md` §5.3. Le monde du pack change : empreintes dorées V2 et des bots ré-épinglées (valeurs et causes dans les tests). Contrat d'agent inchangé ; `CONTENT_SPEC.md` §5.1 et `AGENT_INTERFACE.md` §5.4 à jour.
+- **Des mares intérieures, et un masque de région déchiffrable (REV-79, 12 décembre 2026)** : le pack minimal déclare `world.ponds` (`spacingRegions: 2`, `radius: 2`) — une mare tous les 32 blocs dans les zones entièrement plaine ou forêt, bassin de deux blocs rempli d'eau **en surcharge** jusqu'au niveau du sol, chaque cellule en zone `Shore` (donc ni site d'apparition ni arbre dedans). Motif : la soif monte de 0,7 point par tick et un `Drink` rend 30 points (lois de SYNE), soit une boisson toutes les 43 ticks ; à une cellule par tick cela borne le trajet utile à une vingtaine de cellules, et une carte où l'eau n'existe qu'au bord rend la survie impossible. `WorldGenerationResult.PondBlocksPlaced` compte les blocs d'eau posés. La correspondance **tag → bit** du masque de région est publiée par `Prism.Core.Perception.RegionTagMask` (bit = identifiant de registre = index du nom trié par ordinal ; `drinkable` = bit 2 pour le pack minimal), utilisée par `PerceptionRuleRuntimeCompiler` et documentée dans `AGENT_INTERFACE.md` §5.3. Le monde du pack change : empreintes dorées V2 et des bots ré-épinglées (valeurs et causes dans les tests), et le `contentHash` du pack passe de `2E117BAC…DFB7C` à `4C73929B…99DDB6`. Contrat d'agent inchangé ; `CONTENT_SPEC.md` §5.1 et `AGENT_INTERFACE.md` §5.4 à jour.
 
 ### Fixed
 - **Une recherche de nourriture se parcourt, et pas de marche vers sa propre case (REV-83, 13 décembre 2026)** : côté pont, une cible de type `point` devient un `Aller` (une direction à parcourir) et non un `ObtenirObjet` (un prélèvement sans source, refusé `source_not_found`) ; un `Aller` dont la cible est la case courante de l'agent n'est plus émis. Graine 23 : faim minimale 20 à 34 au lieu de 100, consommations 221 → 318, marches à `stepCount = 0` 107 → 0. Contrat inchangé, `AGENT_INTERFACE.md` §5.2 précisé.

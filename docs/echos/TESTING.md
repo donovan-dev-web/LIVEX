@@ -12,10 +12,10 @@
 
 Garantir la **correction et la stabilité des métriques**. Objectif de couverture : **≥ 80 %** (Annexe I.3).
 
-Dernier résultat d'exécution consigné, le **15/11/2026** : **433 cas** (419 réussis,
-14 ignorés, 0 échec), couverture **91,14 %** (`pytest-cov`). Les tests d'intégration
-SYNE sont compris parmi les 14 ignorés. Voir l'inventaire
-global dans [`../governance/LIVEX-CURRENT-STATUS.md`](../governance/LIVEX-CURRENT-STATUS.md#comptabilité-des-tests--total-projet).
+Comptes de tests : source unique [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3
+(dernier résultat d'exécution consigné pour ECHOS : 15 novembre 2026 ; les tests
+d'intégration SYNE sont compris dans les ignorés). Le détail des cas datés reste
+dans l'historique de ce document.
 
 ## 2. Référence validée dans le prototype V1 (Annexe §4.9.2)
 

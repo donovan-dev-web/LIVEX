@@ -10,7 +10,7 @@
 
 ## 1. Objectif
 
-Au relevé du **15 novembre 2026**, la suite exécutée compte **813 tests réussis : 600 Core + 213 Console**. Le pourcentage de couverture n'a pas été recalculé dans ce relevé ; les valeurs de couverture plus anciennes restent datées et ne doivent pas être lues comme une mesure du 15 novembre. Le relevé complet est dans le [statut transversal actuel](../governance/LIVEX-CURRENT-STATUS.md). La validation de la release V1 et ses compteurs détaillés sont conservés dans [`../governance/LIVEX-STATUS.md`](../governance/LIVEX-STATUS.md).
+Les comptes de tests vivent dans la source unique [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3 (dernière mesure connue pour SYNE : 890 tests, 0 échec, 13 décembre 2026, commit `b69a3af`). Le pourcentage de couverture n'a pas été recalculé depuis le relevé du 15 novembre 2026 ; les valeurs anciennes restent datées et ne doivent pas être lues comme une mesure courante. La validation de la release V1 et ses compteurs détaillés sont conservés dans [`../governance/archive/LIVEX-STATUS.md`](../governance/archive/LIVEX-STATUS.md).
 
 ## 2. Stack de tests (Monographie §7.1)
 
@@ -64,7 +64,7 @@ Au relevé du **15 novembre 2026**, la suite exécutée compte **813 tests réus
 | Décision+Utilité | traits différents → décisions différentes | `dotnet test --filter "UtilityEvaluatorTests\|CognitionPipelineTests"` |
 | Communication (SYNE ph5) | information locale (rayon), interception, relais ≤ 2 sauts | `dotnet test --filter "CommunicationSystemTests"` |
 | Performance | micro-benchmark grille < budget CI ; **débits 50/500/1000 ≥ 120/30/20 t/s (ph9)** | `dotnet test --filter "PerceptionBenchmarkTests\|ScaleTargetsTests"` |
-| Tests | **813 tests (600 Core + 213 Console) au 15 novembre 2026** (≥ 80 % requis, SYNE-100) ; couverture non recalculée dans ce relevé (dernière valeur datée : 94,01 %) ; jalons T0–T5 activés (SYNE-122) | `dotnet test --collect:"XPlat Code Coverage"` |
+| Tests | Comptes : [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3 (≥ 80 % requis, SYNE-100) ; couverture non recalculée depuis le 15 novembre 2026 (dernière valeur datée : 94,01 %) ; jalons T0–T5 activés (SYNE-122) | `dotnet test --collect:"XPlat Code Coverage"` |
 | Déterminisme (SYNE-102) | golden `0x27fad50065d8c4a4` + baseline d'état `0x072a488aa18c05eb` (journaux normalisés LF, indépendants de l'OS) | `dotnet test --filter "DeterminismRegressionTests\|Ph10DeterminismBaselineTests"` |
 | Intégration (SYNE-101) | 150 ticks chaînés sans perte (contiguïté 1..N) | `dotnet test --filter "ObservabilityChainedLoopTests"` |
 | Contrôle (SYNE-113) | pilotage HTTP :5181 non intrusif (run piloté == ininterrompu) | `dotnet test --filter "ControlServerWireTests"` |

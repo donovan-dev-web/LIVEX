@@ -10,8 +10,8 @@
 
 [![Version globale 1.0.0](https://img.shields.io/badge/LIVEX-1.0.0-315c9b?labelColor=090C16)](VERSIONING.md)
 [![Licence GPLv3](https://img.shields.io/badge/Licence-GPLv3-216e5a?logo=gplv3&logoColor=BD0000&labelColor=090C16)](LICENSE)
-[![Moteur SYNE 0.19.0](https://img.shields.io/badge/SYNE-0.19.0-3fb8ea?labelColor=090C16)](syne/component.json)
-[![Contrat SYNE↔PRISM 1.0.0](https://img.shields.io/badge/Contrat%20SYNE%E2%86%94PRISM-1.0.0-f0a846?labelColor=090C16)](docs/prism/API_CONTRACTS.md)
+[![Moteur SYNE 0.32.0](https://img.shields.io/badge/SYNE-0.32.0-3fb8ea?labelColor=090C16)](syne/component.json)
+[![Contrat SYNE↔PRISM 1.2.0](https://img.shields.io/badge/Contrat%20SYNE%E2%86%94PRISM-1.2.0-f0a846?labelColor=090C16)](docs/prism/API_CONTRACTS.md)
 
 [![CI](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/donovan-dev-web/LIVEX/actions/workflows/ci.yml)
 [![Tests projet : voir CHIFFRES](https://img.shields.io/badge/Tests_projet-voir%20CHIFFRES-orange)](docs/governance/CHIFFRES-CANONIQUES.md#3-comptes-de-tests)
@@ -49,25 +49,26 @@ Le moteur fait évoluer des entités autonomes dans un monde régi par des règl
 </div>
 
 <a id="avancement"></a>
-## Avancement — relevé du 15 novembre 2026
+## Avancement — relevé du 18 décembre 2026
 
-LIVEX **1.0.0** reste la release publique, avec SYNE au centre. Le travail en cours construit **LIVEX 2.0**, dont PRISM V2 devient l’autorité physique : le monde, la matière et le temps quittent SYNE pour un hôte .NET headless, et SYNE ne conserve que la cognition. Les phases P0 à P9 ont livré leur socle — P9 est clôturée — et P11 est livrée ; P10 est livré côté ECHOS, Launcher et distribution, avec la recette d’installation encore à faire.
+LIVEX **1.0.0** reste la release publique, avec SYNE au centre. Le travail en cours construit **LIVEX 2.0**, dont PRISM V2 devient l’autorité physique : le monde, la matière et le temps quittent SYNE pour un hôte .NET headless, et SYNE ne conserve que la cognition. Les phases P0 à P9 ont livré leur socle — P9 est clôturée — et P11 est livrée ; P10 est livré côté ECHOS, Launcher et distribution, avec la recette d’installation sur machine propre encore à faire.
 
-Les compteurs ci-dessous datent du relevé indiqué. Le relevé courant est tenu dans [`docs/governance/CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) ; cette page ne le recopie pas.
+Les compteurs de tests et les versions courantes vivent dans [`docs/governance/CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 2 et § 3 ; cette page ne les recopie pas. Le statut détaillé est dans [`docs/governance/LIVEX-CURRENT-STATUS.md`](docs/governance/LIVEX-CURRENT-STATUS.md).
 
-| Composant | Version du relevé | Tests au 15/11 | État |
+| Composant | Version du relevé | Comptes de tests | État |
 | :-- | :-- | :-- | :-- |
-| **SYNE** | `0.19.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, **30,5 ms/tick** propre à SYNE). |
-| **PRISM V2** | `2.0.0-preview.1` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P0–P9 : socle livré (P9 clôturée), **P11 (viewer) livrée le 15/11** (PRISM-110 à 118) : rendu, inspecteur, sept calques, modes client/embarqué/rejeu, plan de contrôle. G3, G4 et G5 franchies ; **G1 ouverte, non bloquante**. |
-| **ECHOS** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Ingestion du flux PRISM en production (`POST /ingest/prism`), analyse des runs V2 et comparaison par `contentHash`. |
-| **Launcher** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` diagnostique l'environnement et les composants détectés sans interface. |
-| **Installateur** | `1.0.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Distribue la V1 ; `prism-host`, `prism-viewer` et le pack de contenu sont publiés et déclarés facultatifs dans `installer/build/components.json`. |
+| **SYNE** | `0.32.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P9 clôturée le 15/11 : `PrismWorldAdapter` est la seule implémentation de `IWorld`, plus aucune classe de monde dans `Simulation.Core` ; **G5 franchie le 14/11** (R3, 100 agents × 5 000 ticks, empreinte `855fdc2e1387e8d3`, 25 chaînes, coût propre à SYNE sous le budget de 50 ms/tick) ; pile complète par défaut, eau, nourriture et désir `Cultivate` livrés en décembre. |
+| **PRISM V2** | `2.0.0-preview.3` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | P0–P9 : socle livré (P9 clôturée), **P11 (viewer) livrée le 15/11** (PRISM-110 à 118) : rendu, inspecteur, sept calques, modes client/embarqué/rejeu, plan de contrôle. G2, G3, G4 et G5 franchies ; **G1 ouverte, non bloquante** ; **G6 ouverte** (preuve de session `REV-65` datée, recette machine propre à faire). |
+| **ECHOS** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Ingestion du flux PRISM en production (`POST /ingest/prism`), analyse des runs V2 et comparaison par `contentHash` ; analyse reportée à une refonte V3 (décision du 10 décembre 2026). |
+| **Launcher** | `0.1.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Modes **Hôte**/**Viewer**, `world.json` dans les paquets `.livexp`, ordre de démarrage `requires`/`consumes`, `--check` diagnostique l'environnement et les composants détectés sans interface ; refonte d'interface spécifiée le 18/12/2026, lots 1 à 9 ouverts. |
+| **Installateur** | `1.0.0` | voir [`CHIFFRES-CANONIQUES.md`](docs/governance/CHIFFRES-CANONIQUES.md) § 3 | Distribue la V1 et les artefacts V2 (`prism-host` obligatoire, pack de contenu livré avec l'hôte, `prism-viewer` facultatif) ; recette d'installation sur machine propre à faire. |
 
-**Ce qui reste, au 12 décembre 2026**
+**Ce qui reste, au 18 décembre 2026**
 
 - **G1, ouverte et non bloquante** : le tick de l'hôte reste au-dessus du budget. Le levier « suppression des recherches de chemin rejouées » (PRISM-143) a été **retiré** après mesure : le champ de distance par classe coûte environ 36 ms par classe et n'atteint pas le critère. Le profil du 29 novembre déplace le goulot vers la perception, les macros et le pathfinding. Voir [`docs/prism/L6-REPORT.md`](docs/prism/L6-REPORT.md).
 - **G2, franchie le 29 novembre 2026** : trois empreintes de monde `WorldGenVersion 2` épinglées sur le pack minimal, rapport daté [`docs/prism/G2-REPORT.md`](docs/prism/G2-REPORT.md). Deux recalages de décembre ont déplacé les valeurs : elles vivent dans `prism/Prism.Content.Tests/WorldV2FingerprintTests.cs` et le recalage est consigné dans [`docs/prism/G2-RECALAGE-2026-12-12.md`](docs/prism/G2-RECALAGE-2026-12-12.md).
-- **G6, ouverte** : une preuve datée de session réelle et la recette d'installation sur machine propre (INSTALLER-200) manquent encore.
+- **G6, ouverte** : une preuve de session automatisée datée existe (`REV-65`, 12 décembre 2026) ; la recette d'installation sur machine propre, le lancement par le Launcher et l'ingestion ECHOS dans la même session manquent encore.
+- **G6-08 / G6-09** : audit UI/UX livré et refonte du Launcher spécifiée le 18 décembre 2026 ; les lots 1 à 9 restent à livrer.
 - **P11** : code, manifeste et tests livrés ; relevé B8 et validation graphique Linux différés.
 - **G7 et G8** : reportées après l'implémentation complète.
 
@@ -101,7 +102,7 @@ La boucle couplée est reproductible : **R2** (50 agents × 5 000 ticks) redonne
 
 ```mermaid
 flowchart LR
-    S[SYNE<br/>Cognition et décisions] <-->|Contrat 1.0.0<br/>commandes, observations| P[PRISM V2<br/>Hôte headless · monde autoritaire]
+    S[SYNE<br/>Cognition et décisions] <-->|Contrat 1.2.0<br/>commandes, observations| P[PRISM V2<br/>Hôte headless · monde autoritaire]
     P -->|Flux de lecture| I[Ingestion ECHOS]
     I --> D[(SQLite + Parquet)]
     D --> A[API ECHOS<br/>REST :5000]
@@ -119,9 +120,9 @@ flowchart LR
 
 | Composant | Rôle | Responsabilité |
 |:--|:--|:--|
-| **SYNE**<br/><sub>*Systems & Emergent Network Engine* — `0.19.0`</sub> | Cognition multi-agents | Porte besoins, croyances, mémoire, relations, groupes et décisions ; émet des commandes et applique les observations PRISM. L’extraction du monde historique est achevée : `PrismWorldAdapter` est la seule implémentation de `IWorld`. Les agents accomplissent les chaînes sans plan scripté. |
+| **SYNE**<br/><sub>*Systems & Emergent Network Engine* — `0.32.0`</sub> | Cognition multi-agents | Porte besoins, croyances, mémoire, relations, groupes et décisions ; émet des commandes et applique les observations PRISM. L’extraction du monde historique est achevée : `PrismWorldAdapter` est la seule implémentation de `IWorld`. Les agents accomplissent les chaînes sans plan scripté. |
 | **ECHOS**<br/><sub>*Emergent Cognition & Holistic Observation System* — `0.1.0`</sub> | Observation et analyse | Ingère le flux PRISM en production, le persiste (schéma SQLite v9 + Parquet), rejoue les runs pour les métriques de ressources et de coopération, et nomme le premier tick de divergence entre deux runs. |
-| **PRISM**<br/><sub>*Perceptual Rendering & Interactive Simulation Module (V2)* — `2.0.0-preview.1`</sub> | Monde physique autoritaire | Simulation .NET headless : monde 2,5D, matière, actions, navigation, temps physique et structures, sous contrat `1.0.0`. Le viewer Silk.NET/OpenGL est facultatif et livré ; il ne fait jamais avancer le monde. |
+| **PRISM**<br/><sub>*Perceptual Rendering & Interactive Simulation Module (V2)* — `2.0.0-preview.3`</sub> | Monde physique autoritaire | Simulation .NET headless : monde 2,5D, matière, actions, navigation, temps physique et structures, sous contrat `1.2.0`. Le viewer Silk.NET/OpenGL est facultatif et livré ; il ne fait jamais avancer le monde. |
 
 La description détaillée des responsabilités est tenue dans [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) § 2 ; ce tableau n'en donne que la vue d'ensemble.
 
@@ -136,10 +137,10 @@ La description détaillée des responsabilités est tenue dans [`docs/ARCHITECTU
 
 Les applications communiquent par des interfaces réseau documentées, indépendantes de leurs langages et de leurs frameworks.
 
-- **Contrat SYNE↔PRISM `1.0.0`** : commandes SYNE→PRISM, observations et événements PRISM→SYNE, flux de lecture PRISM→ECHOS/viewer. R2 est validé sur 5 000 ticks répétés (`0bf833f4bcfc1e5e` × 3 hôtes) et R3 sur 100 agents × 5 000 ticks (`855fdc2e1387e8d3` × 2 passes).
+- **Contrat SYNE↔PRISM `1.2.0`** : commandes SYNE→PRISM, observations et événements PRISM→SYNE, flux de lecture PRISM→ECHOS/viewer. R2 est validé sur 5 000 ticks répétés (`0bf833f4bcfc1e5e` × 3 hôtes) et R3 sur 100 agents × 5 000 ticks (`855fdc2e1387e8d3` × 2 passes).
 - **Flux de lecture** : WebSocket `/data/read` ; snapshots, deltas, entités et métriques, consommés par l’ingestion ECHOS et par le viewer, sans écriture dans le monde.
 - **Plan de contrôle** : préparation et cycle de vie du run côté hôte (`prepare`, `start`, `shutdown`) ; le viewer expose `POST /control/play|pause|stop|quit` et les relaie à l’hôte. Le plan de données de tick reste indépendant du transport.
-- **Contrats versionnés** : ils cadrent l’évolution des composants et la compatibilité des messages ; l’observabilité SYNE est en `0.9.0`.
+- **Contrats versionnés** : ils cadrent l’évolution des composants et la compatibilité des messages ; l’observabilité SYNE est en `0.10.0`.
 
 Cette séparation évite de coupler le moteur à une interface graphique ou à un système d’analyse particulier.
 

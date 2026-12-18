@@ -48,7 +48,7 @@ Décision du propriétaire : **G0 à G8 sont les portes du projet PRISM**, celle
 | **G3** | Contrat tenu par une vraie cognition | Oui | `G3-CONTRACT-REPORT.md` | `ROADMAP.md` §4 | propriétaire du projet | 12 décembre 2026 |
 | **G4** | Chaînes de production réelles | Oui | `G4-R1-REPORT.md` | `ROADMAP.md` §4 | propriétaire du projet | 12 décembre 2026 |
 | **G5** | SYNE allégé et capable | Oui | `G5-R3-REPORT.md`, `G5-R3-PROCEDURE.md` | `ROADMAP.md` §4 | propriétaire du projet | 12 décembre 2026 |
-| **G6** | Pile orchestrée et observable | Oui | Session réelle et recette sur machine propre : **à produire** | `ROADMAP.md` §4 ; **bloquante** | propriétaire du projet | 12 décembre 2026 |
+| **G6** | Pile orchestrée et observable | Oui | Session automatisée datée : [`REV-65`](../reviews/REV-65-PREUVE-G6-SESSION-AUTOMATISEE-2026-12-12.md) (12 décembre 2026) ; recette sur machine propre : **à produire** | `ROADMAP.md` §4 ; **bloquante** | propriétaire du projet | 12 décembre 2026 |
 | **G7** | Le monde sert l'hypothèse | Oui, via `TESTING.md` §5 | Rapport expérimental : **inexistant** | **non exécutable** : protocoles non exécutables | propriétaire du projet | 12 décembre 2026 |
 | **G8** | Livraison possible | Oui | Recette de livraison : **inexistante** | **non exécutable** : dépend de G6 et G7 | propriétaire du projet | 12 décembre 2026 |
 
@@ -110,9 +110,9 @@ Décision du propriétaire : **G0 à G8 sont les portes du projet PRISM**, celle
 
 - **Décide** : la pile complète se lance, s'observe et s'installe. C'est la porte de l'usage réel, hors développement.
 - **Critère écrit** : session du Launcher avec les composants, ECHOS ingérant le flux PRISM, manifestes valides, installateur installant l'hôte (`ROADMAP.md` §4).
-- **Preuve** : manifestes (fichier `prism/viewer.component.json` du dépôt, dossier [`../launcher/`](../launcher/)), travail d'installation ([`../installer/`](../installer/)), et **une preuve datée de session réelle, qui manque**.
-- **Statut** : `ROADMAP.md` §4. Le socle est décrit comme livré ; la porte reste ouverte faute de preuve de session et de recette d'installation.
-- **Ouvert** : preuve datée d'une session réelle, puis installation sur machine propre. Le second point recoupe G8 et l'installateur.
+- **Preuve** : manifestes (fichier `prism/viewer.component.json` du dépôt, dossier [`../launcher/`](../launcher/)), travail d'installation ([`../installer/`](../installer/)), et **preuve datée de session automatisée** : [`REV-65`](../reviews/REV-65-PREUVE-G6-SESSION-AUTOMATISEE-2026-12-12.md) (12 décembre 2026 — hôte PRISM, viewer vivant et pilote couplé SYNE sur 6 000 ticks, trois captures, aucun processus restant).
+- **Statut** : `ROADMAP.md` §4. Le socle est décrit comme livré, la preuve de session automatisée existe ; la porte reste ouverte faute de recette d'installation sur machine propre. La preuve REV-65 ne couvre ni le lancement par le Launcher, ni l'ingestion ECHOS, ni une installation réelle.
+- **Ouvert** : recette d'installation sur machine propre, lancement réel par le Launcher et ingestion ECHOS dans la même session. Ces points recoupent G8 et l'installateur.
 
 ### G7 — Le monde sert-il l'hypothèse ?
 
@@ -168,6 +168,6 @@ Ce qui ne se fait jamais : modifier un chiffre dans un rapport daté, recopier u
 
 - **Aucun rapport de porte pour G0** : la revue croisée n'est pas archivée.
 - **Aucun critère de clôture pour G1 si le budget est révisé** : le ROADMAP prévoit une révision par décision, sans dire ce qui clôt la porte ensuite.
-- **Aucune preuve datée de session pour G6** : le socle est décrit comme livré, la démonstration n'est pas archivée.
+- **Recette d'installation sur machine propre pour G6** : la preuve de session automatisée existe (`REV-65`, 12 décembre 2026), mais elle ne couvre ni l'installation sur machine propre, ni le lancement par le Launcher, ni l'ingestion ECHOS.
 - **Aucune preuve pour G7 et G8** : les portes sont reportées, et leurs protocoles ne sont pas exécutables.
 - ~~Aucun propriétaire ni date de révision par porte~~ : **traité le 12 décembre 2026**. Le propriétaire est le propriétaire du projet, qui prononce le franchissement. La colonne « Critère relu le » du § 2 porte la date de la dernière relecture du critère.
