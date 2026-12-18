@@ -5,6 +5,15 @@
     "maxReceivesPerTick": 0
   },
   "groups": {
-    "enabled": false
+    "enabled": false,
+    "coPresenceTrust": {
+      "enabled": true,
+      "radius": 6.0,
+      "bonusPerTick": 0.08,
+      "ceiling": 0.5
+    }
+  },
+  "world": {
+    "shuffleSpawnAssignment": true
   }
 }
