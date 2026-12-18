@@ -28,6 +28,38 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 - Détail et limites : [`CONTENT_SPEC.md`](CONTENT_SPEC.md) §5.2,
   [`../experiments/E1-COLONIES.md`](../experiments/E1-COLONIES.md) §3.1.
 
+### Fixed — **eau garantie répartie à 64 pas et nourriture à portée d'eau (REV-142 suite, REV-144, 18 décembre 2026)**
+
+- **Loi du monde répartie dans toute la composante.** Dans `ComponentResourceGuarantee`,
+  la mare garantie d'une composante sans eau est posée au **centre de graphe** au sens du nombre
+  de pas de marche (colonne qui minimise la distance maximale à toutes les cases praticables,
+  ordre canonique à égalité, hors point d'articulation, avec case d'approche à portée de boisson).
+  Si la composante dépasse 64 pas de marche depuis ce point, des mares d'une colonne sont posées
+  de proche en proche sur la case la plus éloignée des approches existantes, jusqu'à ce que toute
+  la composante soit à 64 pas de marche au plus d'une approche garantie. La pile garantie d'une
+  composante sans nourriture est posée à 64 pas de marche au plus d'une approche d'eau garantie
+  (ou de l'eau existante) ; rien n'est ajouté si la composante a déjà de la nourriture.
+  Déterministe (ordre canonique, files FIFO, aucun tirage).
+- **Mesure graine 23, pack minimal, mesa.** La composante 0 passe d'une mare `(0,0)` à **8 mares
+  garanties** `(0,123)`, `(0,247)`, `(10,0)`, `(123,250)`, `(131,0)`, `(247,255)`, `(250,127)`,
+  `(255,0)` ; distance maximale à une approche 63 pas ; distances minimales de a1 / a5 / a9 / a12
+  à une approche 8 / 30 / 48 / 18 pas (0 / 92 / 172 / 480 avant) ; 4 piles de nourriture
+  inchangées. Les neuf packs ont 0 défaut sur la graine 23.
+- **Empreintes.** Aucun `contentHash` modifié ; les trois empreintes de monde du pack minimal
+  sont recalées une fois (anciennes valeurs citées dans le test et `DETERMINISM.md`) : graine
+  12345 `1 609 441 484 941 450 332` → **`6 687 859 431 950 343 370`** ; graine 424242
+  `16 542 610 147 175 108 735` → **`3 793 211 542 493 685 483`** ; graine 999
+  `14 775 798 478 994 139 528` → **`15 843 328 827 675 763 657`**. Empreintes de bots : deux bougent
+  parce que les nouveaux mares de bordure entrent dans la perception 2D de leurs agents —
+  `DeterministicCampaignTests` `random` graine 2 `46f6b6d83296b737` → **`76daccc187271d6f`**
+  (site d'apparition `(8,229)` proche de la mare `(0,247)`) et R1 réduite `9caa1ae9ceb79bb8` →
+  **`fc292f0405b7b5bf`** (agent outils à `(247,131)`, voit `(250,127)` à 5 blocs) ; les huit
+  autres dorées (random graines 1 et 3, trois `greedy`, trois `planner`) et l'audit de matière
+  restent inchangés. Empreinte couplée de référence (graine 7, 100 agents, 500 ticks, deux
+  exécutions identiques) : `c6b35eeb37ee0a71` → **`f6ce180d393d4fac`**. Tests :
+  `WorldComponentResourceLawTests` gagne quatre cas limites plus la loi sur les neuf packs.
+  Détail : [`WORLD_GENERATION.md`](WORLD_GENERATION.md) §3.3.
+
 ### Fixed — **une eau et une nourriture dans chaque composante de marche (REV-142, 18 décembre 2026)**
 
 - **Loi du 13 décembre tenue à la génération.** `ComponentResourceGuarantee` (appelée par
