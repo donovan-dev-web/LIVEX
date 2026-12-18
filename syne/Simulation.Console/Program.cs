@@ -224,21 +224,26 @@ public static class Program
     /// <item>graine SYNE : <c>--prism-seed</c> explicite, sinon graine restaurée du
     /// checkpoint, sinon <c>random.seed</c> de la configuration résolue — jamais une
     /// retombée silencieuse sur 1 ;</item>
+    /// <item>graine de campagne (permutation des places d'apparition, REV-146) :
+    /// graine restaurée du checkpoint, sinon <c>--seed</c>/<c>random.seed</c> de la
+    /// configuration résolue — distincte de <c>--prism-seed</c>, qui est la graine fixe
+    /// du monde PRISM ;</item>
     /// <item>monde : <c>world.externalWorld</c> toujours vrai en mode couplé.</item>
     /// </list>
     /// </summary>
-    public static (SimulationOptions Options, int Agents, ulong Seed) ResolveCoupledOptions(
+    public static (SimulationOptions Options, int Agents, ulong Seed, ulong CampaignSeed) ResolveCoupledOptions(
         CliOptions cli,
         ulong? restoredSeed = null)
     {
         ArgumentNullException.ThrowIfNull(cli);
         SimulationOptions options = ResolveOptions(cli);
         int agents = cli.PrismAgents ?? options.Agents.InitialCount;
-        ulong seed = cli.PrismSeed ?? restoredSeed ?? options.Random.Seed;
+        ulong campaignSeed = restoredSeed ?? options.Random.Seed;
+        ulong seed = cli.PrismSeed ?? campaignSeed;
         options.World.ExternalWorld = true;
         options.Agents.InitialCount = agents;
         options.Random.Seed = seed;
-        return (options, agents, seed);
+        return (options, agents, seed, campaignSeed);
     }
 
     /// <summary>Lit l'identité du pack PRISM (id, version) dans son <c>pack.json</c>, si lisible.</summary>
@@ -716,7 +721,7 @@ public static class Program
         var emptyCarried = new Dictionary<string, int>(StringComparer.Ordinal);
         // Surcouche --config appliquée une seule fois pour tout le run couplé.
         // Priorité de population et de graine : voir ResolveCoupledOptions.
-        (SimulationOptions options, int agents, ulong coupledSeed) = ResolveCoupledOptions(cli, restoredSeed);
+        (SimulationOptions options, int agents, ulong coupledSeed, ulong campaignSeed) = ResolveCoupledOptions(cli, restoredSeed);
         // Grille de monde PRISM conservée hors du bloc d'incarnation : le pont a
         // besoin du niveau des pieds d'une case pour l'indice d'acquisition (REV-76).
         PrismWorldGrid? prismGrid = null;
@@ -841,7 +846,13 @@ public static class Program
             // agents existent dans le checkpoint.
             if (!restoredFromCheckpoint)
             {
-                IReadOnlyList<PrismSpawnCell> cells = worldGrid.PlanSpawns(agents);
+                IReadOnlyList<PrismSpawnCell> cells = worldGrid.PlanSpawns(
+                    agents, options.World.ShuffleSpawnAssignment, campaignSeed);
+                if (options.World.ShuffleSpawnAssignment)
+                {
+                    System.Console.WriteLine(
+                        $"SYNE — places d'apparition permutées (graine de campagne {campaignSeed}).");
+                }
                 var assignments = new List<(ulong AgentId, PrismSpawnCell Cell, double Speed)>(agents);
                 int index = 0;
                 foreach (Entity entity in loop.World.Entities.OrderBy(e => e.Id.Value))
