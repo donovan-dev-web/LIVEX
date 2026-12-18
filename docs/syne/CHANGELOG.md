@@ -58,10 +58,12 @@ Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement
   `Reachability`) ne crée plus de croyance et n'est plus partagée ; `Reachable` et les autres types
   d'observation restent tels quels. Le souvenir d'observation reste écrit : la mémoire est bornée et
   relit ses gisements à travers `Reachable` dans `FillFromMemory` ; l'écarter aussi déplacerait les
-  évictions de capacité et changerait l'empreinte. Run de référence (graine 7, 100 agents, 500 ticks,
-  pack minimal, 5 objectifs) : 31 223 sujets nœuds observés, 8 771 croyances hors composante non
-  créées (eau 153, nourriture 9, autres 8 609), 22 452 créées ; empreinte couplée `3b9be7371b73c000`
-  avant et après, décisions identiques. Tests `PrismComponentBeliefFilterTests` (3) ; suites SYNE
+  évictions de capacité et changerait l'empreinte. Run G5 (graine 7, 100 agents, 500 ticks, pack
+  minimal, config par défaut sans partage, 5 objectifs) : 31 223 sujets nœuds observés, 8 771
+  croyances hors composante non créées (eau 153, nourriture 9, autres 8 609), 22 452 créées ;
+  empreinte couplée `3b9be7371b73c000` avant et après, décisions identiques. Le scénario `full.json`
+  (partage des faits observés actif, 1 objectif) passe de `f6ce180d393d4fac` à `9f92a3a5bf692e39`
+  (deux mesures identiques) : les observations hors composante ne sont plus partagées. Tests `PrismComponentBeliefFilterTests` (3) ; suites SYNE
   Release Core 647/647, Console 269/269. Rapport : `docs/reviews/REV-93-GRAINE-2026-12-13.md`. PRISM
   et le pack inchangés.
 
