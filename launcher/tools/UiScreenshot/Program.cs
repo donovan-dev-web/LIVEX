@@ -12,16 +12,18 @@ using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Themes.Fluent;
 using Launcher.Application;
+using Launcher.Application.RunLibrary;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Launcher.App.Views;
 using Launcher.Domain.Model;
 using Launcher.Presentation.ViewModel;
+using Launcher.Protocol;
 using Launcher.Protocol.Model;
 
-// Capture headless de la MainWindow : dotnet run -- <sortie.png> [nav-id] [--dump]
+// Capture headless de la MainWindow : dotnet run -- <sortie.png> [library|system] [--dump]
 var outputPath = args.Length > 0 ? args[0] : "screenshot.png";
-var navId = args.Length > 1 && !args[1].StartsWith('-') ? args[1] : MainWindowViewModel.NavAccueilId;
+var navId = args.Length > 1 && !args[1].StartsWith('-') ? args[1] : "library";
 var dump = args.Any(argument => argument == "--dump");
 
 AppBuilder.Configure<HarnessApplication>()
@@ -126,12 +128,15 @@ foreach (var child in bare.GetVisualDescendants().OfType<Button>())
 
 bare.Close();
 
-var viewModel = new MainWindowViewModel(new StubFacade());
-var window = new MainWindow { DataContext = viewModel };
+var shell = new LauncherShellViewModel(new StubFacade());
+var window = new MainWindow { DataContext = shell };
 window.Show();
-viewModel.NavigateCommand.Execute(navId);
-viewModel.RefreshFromRegistry();
-viewModel.RefreshExperiences();
+shell.InitializeAsync().GetAwaiter().GetResult();
+if (string.Equals(navId, "system", StringComparison.OrdinalIgnoreCase))
+{
+    shell.OpenSystemDrawerAsync().GetAwaiter().GetResult();
+}
+
 Dispatcher.UIThread.RunJobs();
 
 using var frame = window.CaptureRenderedFrame();
@@ -691,12 +696,27 @@ public sealed class HarnessApplication : Application
     public override void Initialize() => Styles.Add(new FluentTheme());
 }
 
-/// <summary>Façade factice : les données de référence de la maquette.</summary>
-public sealed class StubFacade : IOrchestrationFacade
+/// <summary>Façade factice de la coquille : aucune composition, aucune écriture réelle.</summary>
+public sealed class StubFacade : IShellFacade
 {
-    public event EventHandler<CampaignProgress>? CampaignProgressChanged { add { } remove { } }
+    private readonly string _dataRoot = Path.Combine(Path.GetTempPath(), "livex-screenshot", "data");
+    private readonly string _workspaceRoot = Path.Combine(Path.GetTempPath(), "livex-screenshot", "workspace");
 
-    /// <inheritdoc />
+    public StubFacade()
+    {
+        Directory.CreateDirectory(_workspaceRoot);
+        Paths = new SystemPaths(
+            _dataRoot,
+            _workspaceRoot,
+            Path.Combine(_dataRoot, "packages"),
+            Path.Combine(_workspaceRoot, "runs"),
+            Path.Combine(_workspaceRoot, "checkpoints"),
+            Path.Combine(_workspaceRoot, "sessions"),
+            Path.Combine(Path.GetTempPath(), "livex-screenshot-logs"));
+    }
+
+    public SystemPaths Paths { get; }
+
     public IReadOnlyList<ComponentRowViewModel> SnapshotComponents()
     {
         var rows = new List<ComponentRowViewModel>
@@ -738,91 +758,52 @@ public sealed class StubFacade : IOrchestrationFacade
 
         rows[0].Update("Actif", string.Empty, 4821);
         rows[1].Update("Actif", string.Empty, 4937);
-        rows[2].Update("Arrêté", string.Empty, null);
+        rows[2].Update("Arrêté", "installation absente", null);
         return rows;
     }
 
-    /// <inheritdoc />
-    public (string GlobalState, string MainCause) AggregateHealth(IReadOnlyList<string> requiredComponents) =>
-        ("Sain", "SYNE et ECHOS démarrés, hôte PRISM arrêté");
+    public Task<SystemPanel> ReadSystemPanelAsync(CancellationToken cancellationToken = default) =>
+        Task.FromResult(new SystemPanel
+        {
+            Components =
+            [
+                new SystemComponentStatus { Role = SystemComponentRole.Syne, ComponentId = "syne", DisplayName = "SYNE", Installed = true, Version = "0.1.0", State = ComponentState.Actif },
+                new SystemComponentStatus { Role = SystemComponentRole.Prism, ComponentId = "prism-host", DisplayName = "PRISM", Installed = false, State = ComponentState.Inactif, Cause = "installation absente" },
+                new SystemComponentStatus { Role = SystemComponentRole.Echos, ComponentId = "echos", DisplayName = "ECHOS", Installed = true, Version = "0.1.0", State = ComponentState.Actif },
+                new SystemComponentStatus { Role = SystemComponentRole.Viewer, ComponentId = "prism-viewer", DisplayName = "Viewer", Installed = false, State = ComponentState.Inactif, Cause = "installation absente" },
+            ],
+            PacksCause = "aucun pack PRISM détecté",
+        });
 
-    /// <inheritdoc />
-    public ProfileResolution ResolveProfile(string profileId, SessionKind session, IReadOnlyCollection<string>? extraComponents = null) => new() { Satisfiable = true, StartupOrder = { "syne" } };
-
-    /// <inheritdoc />
-    public ReportReadResult ReadEmergenceReport(string packagePath) => new(null, null);
-
-    /// <inheritdoc />
     public Task<string?> ToggleComponentAsync(string componentId, bool start) => Task.FromResult<string?>(null);
 
-    /// <inheritdoc />
-    public Task<PrismEngineStart> StartPrismHostAsync(double ticksPerSecond) =>
-        Task.FromResult(new PrismEngineStart("hôte PRISM arrêté dans la maquette", null, null, null));
-
-    /// <inheritdoc />
-    public Task<PrismEngineStart> StartPrismViewerSessionAsync(
-        string? restoreCheckpointId,
-        double ticksPerSecond,
-        int agentCount,
-        long seed,
-        string? configOverlayJson = null,
-        RunPlanAutoSave? autoSave = null) =>
-        Task.FromResult(new PrismEngineStart("session viewer non démarrée dans la maquette", null, null, null));
-
-    /// <inheritdoc />
     public Task<RunCheckpointListResult> ListPrismCheckpointsAsync() =>
         Task.FromResult(new RunCheckpointListResult(new RunCheckpointList(), null));
 
-    /// <inheritdoc />
     public Task<string?> PrismRunControlAsync(string action) => Task.FromResult<string?>(null);
 
-    /// <inheritdoc />
-    public Task<string?> SetPrismSpeedAsync(double ticksPerSecond) => Task.FromResult<string?>(null);
-
-    /// <inheritdoc />
     public Task<string?> SavePrismCheckpointAsync(string checkpointId) => Task.FromResult<string?>(null);
 
-    /// <inheritdoc />
+    public Task<string?> SetPrismSpeedAsync(double ticksPerSecond) => Task.FromResult<string?>(null);
+
     public Task StopPrismSessionAsync() => Task.CompletedTask;
 
-    /// <inheritdoc />
-    public ResourceSnapshot SampleResources() => new(42, 28, 31);
+    public Task<ShellBoundedRunResult> RunBoundedAsync(string planJson, string overlayJson, Action<string>? progress, CancellationToken cancellationToken) =>
+        Task.FromResult(new ShellBoundedRunResult(false, false, "non utilisé dans la capture", null, null));
 
-    /// <inheritdoc />
+    public Task<ShellContinuousStartResult> StartContinuousAsync(string planJson, string overlayJson, CancellationToken cancellationToken) =>
+        Task.FromResult(new ShellContinuousStartResult(false, "non utilisé dans la capture", null, null));
+
     public IReadOnlyList<LogEntryViewModel> RecentLogs() => new List<LogEntryViewModel>
     {
         new() { Level = "Info", Message = "SYNE démarré (PID 4821)", Timestamp = "27 sept. 2026 14:32:17" },
         new() { Level = "Info", Message = "ECHOS démarré (PID 4937)", Timestamp = "27 sept. 2026 14:32:21" },
         new() { Level = "Info", Message = "PRISM arrêté", Timestamp = "27 sept. 2026 12:17:03" },
-        new() { Level = "Warn", Message = "Tentative de démarrage de PRISM ignorée (mode Standard)", Timestamp = "27 sept. 2026 12:16:59" },
-        new() { Level = "Info", Message = "Campagne « Test Emergence 03 » terminée", Timestamp = "27 sept. 2026 11:48:32" },
     };
 
-    public string SessionLogDirectory => Path.Combine(Path.GetTempPath(), "livex-screenshot-logs");
+    public string SessionLogDirectory => Paths.SessionJournalRoot;
 
     public Task ExportSessionLogsAsync(string destinationPath) => Task.CompletedTask;
-    public IReadOnlyList<PackageLogFileViewModel> ListPackageRunLogs(string packagePath) => [];
-    public string ReadPackageRunLog(string packagePath, string entryPath) => string.Empty;
-    public Task ExportPackageRunLogAsync(string packagePath, string entryPath, string destinationPath) => Task.CompletedTask;
-    public IReadOnlyList<ComponentInstallationOption> ListComponentInstallations() => [];
-    public void SetActiveInstallation(string componentId, string location) => throw new NotSupportedException();
-    public ComponentInstallationOption RegisterComponentInstallation(string location) => throw new NotSupportedException();
-
-    /// <inheritdoc />
-    public IReadOnlyList<ExperienceRowViewModel> ListExperiences() => new List<ExperienceRowViewModel>
-    {
-        new() { ExperimentId = "e1", PackagePath = "e1.livexp", Name = "Test Emergence 03", Date = "27 sept. 2026 14:32", Duration = "10 000 ticks", Status = "Terminée" },
-        new() { ExperimentId = "e2", PackagePath = "e2.livexp", Name = "Campagne Biodiversite", Date = "26 sept. 2026 22:17", Duration = "5 runs", Status = "Terminée" },
-        new() { ExperimentId = "e3", PackagePath = "e3.livexp", Name = "Exploration Comportements", Date = "25 sept. 2026 16:03", Duration = "8 000 ticks", Status = "En cours" },
-        new() { ExperimentId = "e4", PackagePath = "e4.livexp", Name = "Test Performance", Date = "24 sept. 2026 11:48", Duration = "3 000 ticks", Status = "Récupérable" },
-        new() { ExperimentId = "e5", PackagePath = "e5.livexp", Name = "Campagne Longue Duree", Date = "22 sept. 2026 09:12", Duration = "15 runs", Status = "Terminée" },
-    };
-
-    public Task<string> RunCampaignAsync(Launcher.Domain.Model.ExperimentDefinition definition, CancellationToken cancellationToken) =>
-        Task.FromResult(string.Empty);
-
-    public Task<string> ResumeCampaignAsync(string packagePath, CancellationToken cancellationToken) =>
-        Task.FromResult(packagePath);
 
     public IReadOnlyList<DocumentationItemViewModel> ListDocumentation() => [];
 

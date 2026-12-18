@@ -666,6 +666,7 @@ public sealed class LauncherShellViewModelTests : IDisposable
 
         Assert.True(shell.CanOpenAnalysis);
         Assert.Equal(string.Empty, shell.AnalysisDisabledCause);
+        Assert.False(shell.ShowAnalysisCause);
         ShellAnalysisRequest? request = null;
         shell.AnalysisRequested += (_, value) => request = value;
         shell.OpenAnalysisCommand.Execute(null);
@@ -684,6 +685,7 @@ public sealed class LauncherShellViewModelTests : IDisposable
         await corruptShell.OpenRunAsync(corruptRow.Key);
 
         Assert.False(corruptShell.CanOpenAnalysis);
+        Assert.True(corruptShell.ShowAnalysisCause);
         Assert.Contains("paquet", corruptShell.AnalysisDisabledCause, StringComparison.OrdinalIgnoreCase);
         request = null;
         corruptShell.AnalysisRequested += (_, value) => request = value;

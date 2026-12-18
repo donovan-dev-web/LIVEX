@@ -10,7 +10,6 @@ using System.Text.Json;
 using Launcher.Domain;
 using Launcher.Domain.Model;
 using Launcher.Infrastructure;
-using Launcher.Presentation.ViewModel;
 using Launcher.Protocol.Model;
 using Xunit;
 
@@ -132,11 +131,10 @@ public sealed class SessionCompleteEndToEndTests : IDisposable
         Assert.Equal(expected, archived);
         Assert.Contains($"expérience : {definition.Id}", archived);
 
-        // 7. Présentation : la vue affiche le rapport tel qu'il est, sans interprétation (G5).
-        var viewModel = new MainWindowViewModel(composition.Facade);
-        viewModel.OpenPackage(sealedPath);
-        Assert.Equal(archived, viewModel.EmergenceReport);
-        Assert.Contains("tel quel", viewModel.ReportStatus);
+        // 7. Présentation : la fiche Run affiche le rapport tel qu'il est, sans interprétation (G5).
+        var sheet = new Launcher.Application.RunLibrary.RunSheetReader().Read(sealedPath, "RUN-0001");
+        Assert.True(sheet.HasReport);
+        Assert.Equal(archived, sheet.ReportMarkdown);
 
         // 8. Mode défaillant : ECHOS arrêté, la campagne suivante se déroule et se scelle
         //    entièrement — moteur intact, absence de rapport affichée, jamais un rapport approximatif.

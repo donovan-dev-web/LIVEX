@@ -28,7 +28,8 @@
                   ItemsSource="{Binding Drafts}"
                   SelectedItem="{Binding SelectedDraft, Mode=TwoWay}"
                   DisplayMemberBinding="{Binding Name}"/>
-        <Button Classes="plan-btn" Content="Charger" Command="{Binding LoadSelectedDraftCommand}"/>
+        <Button Classes="plan-btn" Content="Charger" Command="{Binding LoadSelectedDraftCommand}"
+                ToolTip.Tip="{Binding SelectedDraftWarning}"/>
         <Button Classes="plan-btn" Content="Nouveau" Command="{Binding NewPlanCommand}"/>
       </StackPanel>
     </Grid>
@@ -122,6 +123,7 @@
 
     <!-- Résumé, cause des actions désactivées et dernier statut. -->
     <StackPanel Grid.Row="3" Margin="0,10,0,10" Spacing="4">
+      <TextBlock Text="{Binding SelectedDraftWarning}" IsVisible="{Binding HasSelectedDraftWarning}" Classes="plan-lock" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding SummaryText}" IsVisible="{Binding IsValid}" Classes="plan-valid" TextWrapping="Wrap"/>
       <TextBlock Text="{Binding DisabledCause}" IsVisible="{Binding IsInvalid}" Classes="plan-invalid"/>
       <TextBlock Text="{Binding StatusMessage}" IsVisible="{Binding HasStatus}" Classes="plan-muted" TextWrapping="Wrap"/>

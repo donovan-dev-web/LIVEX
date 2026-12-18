@@ -440,6 +440,59 @@ public sealed class RunPlanWindowViewModelTests : IDisposable
         Assert.Equal("Lancement refusé : pack absent", viewModel.StatusMessage);
     }
 
+    [Fact]
+    public void Brouillon_hors_dossier_des_plans_refuse_et_ecriture_confinée()
+    {
+        Directory.CreateDirectory(_store.PlansRoot);
+        string outsideDirectory = Path.Combine(_workspace, "hors-plans");
+        Directory.CreateDirectory(outsideDirectory);
+        string outside = Path.Combine(outsideDirectory, "evade.runplan.json");
+        File.WriteAllText(outside, "{}");
+
+        Assert.False(_store.IsWithinPlansRoot(outside));
+        Assert.Throws<InvalidDataException>(() => _store.Load(outside));
+        Assert.Throws<InvalidDataException>(() => _store.Load(Path.Combine(_store.PlansRoot, "..", "hors-plans", "evade.runplan.json")));
+
+        var fromOutside = new RunPlanWindowViewModel(_store, initialPath: outside);
+        Assert.Contains("hors du dossier des plans", fromOutside.StatusMessage, StringComparison.Ordinal);
+        RunPlanWindowViewModel viewModel = NewViewModel("Plan confiné");
+        Assert.False(viewModel.LoadDraft(outside));
+        Assert.Contains("hors du dossier des plans", viewModel.StatusMessage, StringComparison.Ordinal);
+
+        // Un nom traversant reste assaini sous plans/ ; aucune écriture ne sort du dossier.
+        viewModel.NameField.Text = "../../Évasion plan";
+        string expected = _store.PathFor(viewModel.NameField.Text);
+        Assert.True(_store.IsWithinPlansRoot(expected));
+        Assert.False(_store.IsWithinPlansRoot(Path.Combine(_workspace, "evasion-plan.runplan.json")));
+        viewModel.Save();
+        Assert.Equal(expected, viewModel.CurrentPath);
+        Assert.True(File.Exists(expected));
+        Assert.False(File.Exists(Path.Combine(_workspace, "evasion-plan.runplan.json")));
+        Assert.False(File.Exists(Path.Combine(_workspace, "..", "evasion-plan.runplan.json")));
+    }
+
+    [Fact]
+    public void Reprise_refuse_plan_incomplet_avec_cause_sans_ouvrir_de_fenetre()
+    {
+        var incomplete = new RunPlanCheckpointIdentity(
+            RunId: string.Empty,
+            Name: string.Empty,
+            AgentCount: 0,
+            Seed: 77,
+            WorldSeed: 77,
+            Coupled: true,
+            PackId: "livex_minimal",
+            PackVersion: "0.1.0",
+            ContentHash: Origin().ContentHash);
+
+        Assert.False(RunPlanWindowViewModel.TryForResume(_store, incomplete, "manual-9", out RunPlanWindowViewModel? viewModel, out string? cause));
+        Assert.Null(viewModel);
+        Assert.Contains("reprise refusée", cause, StringComparison.Ordinal);
+        Assert.Contains("plan de reprise", cause, StringComparison.Ordinal);
+        Assert.Throws<InvalidOperationException>(() => RunPlanWindowViewModel.ForResume(_store, incomplete, "manual-9"));
+        Assert.Empty(_store.ListDrafts());
+    }
+
     public void Dispose()
     {
         try

@@ -85,12 +85,19 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var viewModel = RunPlanWindowViewModel.ForResume(
-            _shell.DraftStore,
-            request.Origin,
-            request.CheckpointId,
-            _shell.LaunchContext);
-        OpenPlanWindow(viewModel);
+        if (!RunPlanWindowViewModel.TryForResume(
+                _shell.DraftStore,
+                request.Origin,
+                request.CheckpointId,
+                out RunPlanWindowViewModel? viewModel,
+                out string? cause,
+                _shell.LaunchContext))
+        {
+            _shell.SetStatusMessage(cause ?? "reprise refusée : plan de reprise illisible ou incomplet");
+            return;
+        }
+
+        OpenPlanWindow(viewModel!);
     }
 
     private void OnAnalysisRequested(object? sender, ShellAnalysisRequest request)

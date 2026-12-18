@@ -658,6 +658,9 @@ public sealed class LauncherShellViewModel : ObservableObject
                 OnPropertyChanged(nameof(HasDetail));
                 OnPropertyChanged(nameof(IsLibraryVisible));
                 OnPropertyChanged(nameof(IsRunSheetVisible));
+                OnPropertyChanged(nameof(CanOpenAnalysis));
+                OnPropertyChanged(nameof(AnalysisDisabledCause));
+                OnPropertyChanged(nameof(ShowAnalysisCause));
                 NotifyResumeState();
                 CommandManager.InvalidateRequerySuggested();
             }
@@ -777,6 +780,9 @@ public sealed class LauncherShellViewModel : ObservableObject
             return "aucune donnée d'analyse dans ce run : ni flux, ni rapport, ni journal";
         }
     }
+
+    /// <summary>Vrai si l'action « Ouvrir l'analyse » est désactivée pour le run affiché.</summary>
+    public bool ShowAnalysisCause => Detail is not null && !CanOpenAnalysis;
 
     public RelayCommand NewRunCommand { get; }
 

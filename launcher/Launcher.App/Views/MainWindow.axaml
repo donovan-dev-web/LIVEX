@@ -107,7 +107,8 @@
           <TextBlock Text="LIVEX" Classes="shell-brand" VerticalAlignment="Center"/>
           <StackPanel VerticalAlignment="Center">
             <TextBlock Text="LAUNCHER" Classes="shell-brand-sub"/>
-            <TextBlock Text="{Binding GlobalStateText}" Foreground="{DynamicResource LivexGoldBrush}" FontSize="11" Margin="0,2,0,0"/>
+            <TextBlock Text="{Binding GlobalStateText}" Foreground="{DynamicResource LivexGoldBrush}" FontSize="11" Margin="0,2,0,0"
+                       ToolTip.Tip="{Binding GlobalStateCause}"/>
           </StackPanel>
         </StackPanel>
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="10" Margin="0,0,16,0">
@@ -231,6 +232,7 @@
           <StackPanel Grid.Row="2" Margin="0,0,0,8">
             <TextBlock Text="{Binding ResumeDisabledCause}" Classes="plan-lock" TextWrapping="Wrap" Margin="0,0,0,2"/>
             <TextBlock Text="{Binding OpenRunFolderDisabledCause}" Classes="plan-lock" TextWrapping="Wrap"/>
+            <TextBlock Text="{Binding AnalysisDisabledCause}" IsVisible="{Binding ShowAnalysisCause}" Classes="plan-lock" TextWrapping="Wrap"/>
           </StackPanel>
           <Border Grid.Row="3" Classes="shell-card" IsVisible="{Binding HasActiveRun}" Padding="10" Margin="0,0,0,8">
             <StackPanel Spacing="6">
@@ -247,15 +249,15 @@
                         Command="{Binding StopRunCommand}"/>
                 <Button Classes="plan-btn" Content="Arrêter la session" IsEnabled="{Binding CanStopSession}" ToolTip.Tip="{Binding StopSessionDisabledCause}"
                         Command="{Binding StopSessionCommand}"/>
-                <TextBlock Text="Checkpoint :" Classes="plan-muted" VerticalAlignment="Center"/>
+                <TextBlock Text="Nom du checkpoint :" Classes="plan-muted" VerticalAlignment="Center"/>
                 <TextBox Classes="plan-input" Width="130"
                          Text="{Binding CheckpointIdText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                <Button Classes="plan-btn" Content="Enregistrer" IsEnabled="{Binding CanSaveCheckpoint}" ToolTip.Tip="{Binding SaveCheckpointDisabledCause}"
+                <Button Classes="plan-btn" Content="Enregistrer le checkpoint" IsEnabled="{Binding CanSaveCheckpoint}" ToolTip.Tip="{Binding SaveCheckpointDisabledCause}"
                         Command="{Binding SaveCheckpointCommand}"/>
-                <TextBlock Text="Cadence :" Classes="plan-muted" VerticalAlignment="Center"/>
+                <TextBlock Text="Cadence (ticks/s) :" Classes="plan-muted" VerticalAlignment="Center"/>
                 <TextBox Classes="plan-input" Width="80"
                          Text="{Binding SpeedText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                <Button Classes="plan-btn" Content="OK" IsEnabled="{Binding CanApplySpeed}" ToolTip.Tip="{Binding ApplySpeedDisabledCause}"
+                <Button Classes="plan-btn" Content="Appliquer" IsEnabled="{Binding CanApplySpeed}" ToolTip.Tip="{Binding ApplySpeedDisabledCause}"
                         Command="{Binding ApplySpeedCommand}"/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsBoundedActive}">
@@ -413,7 +415,7 @@
                             <TextBlock Text="{Binding RoleLabel}" Classes="plan-label"/>
                             <TextBlock Text="{Binding StateLabel}" Foreground="{Binding StateColor}" FontSize="12"/>
                             <TextBlock Text="{Binding Version}" Classes="plan-muted"/>
-                            <TextBlock Text="{Binding ProcessId, StringFormat='PID {0}'}" Classes="plan-muted"/>
+                            <TextBlock Text="{Binding ProcessId, StringFormat='processus {0}'}" Classes="plan-muted"/>
                           </StackPanel>
                           <TextBlock Text="{Binding DisplayCause}" IsVisible="{Binding HasCause}" Classes="plan-error" TextWrapping="Wrap"/>
                           <StackPanel Orientation="Horizontal" Spacing="6">
@@ -441,7 +443,7 @@
                             <TextBlock Text="{Binding Version}" Classes="plan-muted"/>
                             <TextBlock Text="{Binding Valid}" Classes="plan-muted"/>
                           </StackPanel>
-                          <TextBlock Text="{Binding ContentHash}" Classes="plan-muted" TextWrapping="Wrap"/>
+                          <TextBlock Text="{Binding ContentHash, StringFormat='Empreinte : {0}'}" Classes="plan-muted" TextWrapping="Wrap"/>
                         </StackPanel>
                       </Border>
                     </DataTemplate>

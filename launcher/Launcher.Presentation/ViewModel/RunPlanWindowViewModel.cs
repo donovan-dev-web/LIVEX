@@ -413,11 +413,64 @@ public sealed class RunPlanWindowViewModel : ObservableObject
         string checkpointId,
         RunPlanLaunchContext? launchContext = null)
     {
-        RunPlanDraft draft = RunPlanDraft.CreateForResume(origin, checkpointId);
-        var viewModel = new RunPlanWindowViewModel(store, draft, initialPath: null, launchContext: launchContext);
-        viewModel.StatusMessage = $"Reprise du checkpoint « {checkpointId} » : champs d'origine verrouillés.";
-        viewModel.NotifyStatus();
-        return viewModel;
+        if (!TryForResume(store, origin, checkpointId, out RunPlanWindowViewModel? viewModel, out string? cause, launchContext))
+        {
+            throw new InvalidOperationException(cause);
+        }
+
+        return viewModel!;
+    }
+
+    /// <summary>
+    /// Prépare la reprise sans exception : un plan de reprise illisible ou corrompu est refusé
+    /// avec sa cause, la fenêtre n'est pas ouverte.
+    /// </summary>
+    public static bool TryForResume(
+        RunPlanDraftStore store,
+        RunPlanCheckpointIdentity origin,
+        string checkpointId,
+        out RunPlanWindowViewModel? viewModel,
+        out string? cause,
+        RunPlanLaunchContext? launchContext = null)
+    {
+        viewModel = null;
+        cause = null;
+        if (string.IsNullOrWhiteSpace(origin.RunId)
+            || string.IsNullOrWhiteSpace(origin.Name)
+            || origin.AgentCount <= 0
+            || string.IsNullOrWhiteSpace(origin.PackId)
+            || string.IsNullOrWhiteSpace(origin.PackVersion)
+            || string.IsNullOrWhiteSpace(origin.ContentHash)
+            || !origin.Coupled)
+        {
+            cause = "reprise refusée : plan de reprise incomplet (run-id, nom, population, pack, empreinte et couplage PRISM requis)";
+            return false;
+        }
+
+        try
+        {
+            RunPlanDraft draft = RunPlanDraft.CreateForResume(origin, checkpointId);
+            if (!draft.IsValid)
+            {
+                cause = "reprise refusée : plan de reprise illisible ou incomplet (" +
+                    string.Join(" ; ", draft.Errors.Select(error => error.Message)) + ")";
+                return false;
+            }
+
+            viewModel = new RunPlanWindowViewModel(store, draft, initialPath: null, launchContext: launchContext);
+            viewModel.StatusMessage = $"Reprise du checkpoint « {checkpointId} » : champs d'origine verrouillés.";
+            viewModel.NotifyStatus();
+            return true;
+        }
+        catch (Exception exception) when (exception is InvalidOperationException
+            or ArgumentException
+            or IOException
+            or InvalidDataException
+            or JsonException)
+        {
+            cause = $"reprise refusée : plan de reprise illisible ou incomplet ({exception.Message})";
+            return false;
+        }
     }
 
     /// <summary>Brouillon sous-jacent (lot 4).</summary>
@@ -547,10 +600,19 @@ public sealed class RunPlanWindowViewModel : ObservableObject
         {
             if (SetProperty(ref _selectedDraft, value))
             {
+                OnPropertyChanged(nameof(SelectedDraftWarning));
+                OnPropertyChanged(nameof(HasSelectedDraftWarning));
                 CommandManager.InvalidateRequerySuggested();
             }
         }
     }
+
+    /// <summary>Cause visible du brouillon sélectionné quand il est illisible ; vide sinon.</summary>
+    public string SelectedDraftWarning => SelectedDraft is { Readable: false }
+        ? SelectedDraft.Cause ?? "brouillon illisible"
+        : string.Empty;
+
+    public bool HasSelectedDraftWarning => !string.IsNullOrWhiteSpace(SelectedDraftWarning);
 
     public string StatusMessage
     {

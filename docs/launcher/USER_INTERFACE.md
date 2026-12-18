@@ -1,14 +1,14 @@
 # USER_INTERFACE.md — Interface du Launcher : fonction, écrans et repères visuels
 
 **Composant** : LIVEX (Launcher)
-**Statut** : [DRAFT — spécification de la refonte d'interface, lot 0]
+**Statut** : [ACTIF — implémenté (lots 0 à 9 livrés)]
 **Version cible** : 0.1.0
 **Dernière mise à jour** : 18 décembre 2026
 **Dépend de** : `VISION.md`, `COMPONENTS.md`, `ARCHITECTURE.md`, `OBSERVABILITY.md`, `EXPERIMENTS.md`, `PACKAGE_FORMAT.md`
 **Décisions** : [`DECISIONS-INTERFACE-2026-12-18.md`](DECISIONS-INTERFACE-2026-12-18.md) — validées par Donovan le 18/12/2026.
 **Audit d'origine** : [`../reviews/AUDIT-UI-UX-LAUNCHER-2026-12-18.md`](../reviews/AUDIT-UI-UX-LAUNCHER-2026-12-18.md).
 
-Ce document décrit l'interface cible du Launcher. Il remplace la description des neuf écrans et des quatre modes de lancement. Le code actuel ne l'implémente pas encore : le §12 dit ce qui existe aujourd'hui et ce qui relève des lots suivants.
+Ce document décrit l'interface du Launcher. Il remplace la description des neuf écrans et des quatre modes de lancement. Le §12 dit ce qui est livré et le §13 liste les points de recette manuelle restants.
 
 ---
 
@@ -240,7 +240,7 @@ Quand le déroulement est **Continu** et que la reprise est choisie :
 - Un paquet sans rapport affiche son absence avec la cause : run arrêté (`Annule`), run échoué, ou run terminé sans rapport produit par ECHOS ; la fiche garde les autres onglets lisibles.
 - Un paquet corrompu affiche « lecture du paquet impossible : … » et la fenêtre d'analyse donne la même cause au lieu d'un écran blanc.
 - **Fenêtre d'analyse intégrée (lot 8)** : ouverte par **Ouvrir l'analyse** depuis la fiche, elle lit uniquement l'archive `.livexp` ou le dossier local du run — `runs/<run>/data/stream.jsonl` en flux, les journaux du run et le rapport — sans ingestion ni appel à ECHOS. Elle montre la courbe de population publiée (`aliveCount` par instantané, sans interpolation), les instantanés en tableau (tick, population, agents, actions, temps simulé), les événements marquants du flux (issue et cause), le dernier état publié des agents, les causes d'échec/émergence comptées telles quelles (actions du snapshot et événements), le rapport et les journaux (extrait de fin, lignes, troncature ou illisibilité éventuelle). Un flux vide, absent, incomplet ou avec lignes illisibles affiche sa cause ; les données valides restent lues. Une archive `Annule` scellée à l'arrêt reste analysable.
-- L'ancienne fenêtre d'analyse alimentée par l'API REST d'ECHOS (§10.2) reste présente dans l'application jusqu'à la finition (lot 9) ; la fenêtre intégrée du lot 8 n'en dépend pas.
+- L'ancienne fenêtre d'analyse alimentée par l'API REST d'ECHOS (§10.2) n'est plus ouverte par la coquille ; la fenêtre intégrée du §5.3 est le seul parcours d'analyse depuis la fiche Run.
 
 ---
 
@@ -310,8 +310,8 @@ Ils sont affichés dans le Panneau Système, avec **Ouvrir le dossier**. Un expo
 
 ### 7.3 Fermeture et instance unique
 
-- Fermer la fenêtre principale pendant un run ou une session demande confirmation et annule proprement le run en cours (paquet marqué récupérable).
-- Un second lancement du Launcher affiche un message visible ou ramène la fenêtre existante au premier plan.
+- Fermer la fenêtre principale pendant une session l'arrête proprement et scelle le paquet avant fermeture, sans dialogue modal.
+- Un second lancement du Launcher ne doit pas ouvrir une seconde instance ; le message visible ou le retour au premier plan restent à vérifier en recette manuelle (§13).
 - La version affichée en pied vient de l'assemblage, jamais d'une valeur codée en dur.
 
 ### 7.4 Erreurs et causes
@@ -388,7 +388,7 @@ Gouttière 17 px, marge interne de panneau 16 px.
 | Action destructive explicitée | Arrêter le run, Arrêter la session, Annuler et Supprimer sont distingués |
 | Pas de mensonge visuel | Une valeur absente s'affiche « — » ; un rapport absent n'est jamais approximé |
 
-L'interface n'a aucun rendu temps réel : elle affiche des états et des progressions échantillonnées. Les coordonnées pixel de la nouvelle structure (Bibliothèque, fiche Run, tiroir, fenêtre de configuration) sont à fixer au lot 6, avec contrôle visuel à 1280 × 720 et à l'échelle Windows.
+L'interface n'a aucun rendu temps réel : elle affiche des états et des progressions échantillonnées. La structure (Bibliothèque, fiche Run, tiroir, fenêtre « Plan de run ») est implémentée ; le contrôle visuel à 1280 × 720 et aux échelles Windows 125 %/150 % reste un point de recette manuelle (§13).
 
 ---
 
@@ -426,7 +426,9 @@ Le Launcher est multi-fenêtre : consoles de composant et fenêtre d'analyse par
 | Journaux | Bouton vers le dossier persistant de l'instance |
 | Fermeture | Fermer la fenêtre principale arrête tout, après confirmation si un run tourne |
 
-### 10.2 Fenêtre d'analyse
+### 10.2 Fenêtre d'analyse ECHOS historique
+
+Cette fenêtre n'est plus ouverte depuis la coquille ; le parcours d'analyse est la fenêtre intégrée du §5.3 (lecture de l'archive sans ECHOS). Le descriptif ci-dessous reste celui du composant et de ses tests de ViewModel.
 
 | Règle | Comportement |
 | :-- | :-- |
@@ -470,39 +472,62 @@ Aucune infrastructure de traduction n'est prévue en V0.1. Les chaînes sont cen
 
 ## 12. État de réalisation
 
-Cette spécification décrit la cible. Le code actuel implémente encore l'ancienne interface (neuf écrans, quatre modes dans le ViewModel, surcouche JSON seule, pas de plan de run). Le tableau ci-dessous dit ce qui existe et ce qui reste à faire, avec le lot correspondant.
+La cible est implémentée par les lots 0 à 9. Le tableau ci-dessous dit ce qui est livré et ce qui reste en recette manuelle.
 
 | Élément de la cible | État au 18 décembre 2026 | Lot |
 | :-- | :-- | :-- |
 | Spécification datée et décisions | Fait (ce document et `DECISIONS-INTERFACE-2026-12-18.md`) | 0 |
-| Validation d'un plan avant lancement (`--validate-config`) | À faire côté SYNE | 1 |
-| Surcouche `--config` et `--prism-seed` en mode continu | À faire : la session viewer ne transmet ni l'un ni l'autre à SYNE | 1 |
-| Contrat « plan de run » | À faire | 1 |
-| Preuve de reprise bit-à-bit (REV-12) | Ouverte | 2 |
-| Liste des checkpoints et statut fiable de sauvegarde | À faire | 2 |
-| Options de sauvegarde automatique PRISM (intervalle, rétention) | En dur (500 ticks, 3 conservés) | 2 |
-| Archive `.livexp` d'un run continu | À faire : la session viewer n'archive rien aujourd'hui | 3 |
-| Modèle de plan et service de configuration | À faire | 4 |
-| Fenêtre « Plan de run » | À faire | 5 |
-| Bibliothèque, fiche Run, barre de pile, Panneau Système | À faire ; l'interface actuelle a neuf écrans | 6 |
+| Validation d'un plan avant lancement (`--validate-config`) | Fait : préflight de la fenêtre « Plan de run » (SYNE, pack, empreinte, surcouche) avec causes lisibles | 1, 7 |
+| Surcouche `--config` et `--prism-seed` en mode continu | Fait : transmis à SYNE au lancement continu depuis le plan | 1, 7 |
+| Contrat « plan de run » | Fait : `RunPlan`, `RunPlanDraft`, `RunPlanDraftStore` confiné à `<espace>/plans/` | 1, 4 |
+| Preuve de reprise bit-à-bit (REV-12) | Partiel : identité verrouillée et garde-fou dans la coquille ; preuve manuelle bit-à-bit non rejouée | 2 |
+| Liste des checkpoints et statut fiable de sauvegarde | Fait : checkpoints listés depuis PRISM et statut de sauvegarde lisible dans la fiche | 2 |
+| Options de sauvegarde automatique PRISM (intervalle, rétention) | Fait : portées par le plan de run | 2, 4 |
+| Archive `.livexp` d'un run continu | Fait : archive scellée à l'arrêt (remplacement atomique sur reprise, même identité) | 3, 7 |
+| Modèle de plan et service de configuration | Fait : modèle, validation, brouillons, configuration résolue | 4 |
+| Fenêtre « Plan de run » | Fait : création, chargement/sauvegarde des brouillons, reprise verrouillée ; refus d'un plan corrompu avec cause | 5, 9 |
+| Bibliothèque, fiche Run, barre de pile, Panneau Système | Fait : nouvelle coquille ; l'ancien `MainWindowViewModel` et ses neuf écrans sont supprimés | 6, 9 |
 | Exécution des deux déroulements depuis le plan | Fait : `RunBoundedAsync` (headless, archive, annulation) et `StartContinuousAsync` (hôte PRISM + SYNE + viewer, contrôles Play/Pause/arrêt/checkpoint/cadence), préflight avec causes, reprise même identité/archive, lancements réels vérifiés en E2E gaté | 7 |
 | Résultats et analyse dans la fiche Run | Fait : fiche complète (identité, déroulement, graine, population, pack, tick final, statut, flux, rapport présent ou absent avec cause) ; fenêtre d'analyse intégrée lisant le flux archivé, les journaux et le rapport sans ECHOS (courbe de population, instantanés, événements, agents, causes, journaux) ; archive `Annule` et flux vide/incomplet expliqués | 8 |
-| Finition, accessibilité, recette | À faire | 9 |
-| Détection des composants, ajout d'un dossier, chemins | Existe (écran Configuration, `WorkspaceLayout`) | — |
-| Rapport d'émergence et fenêtre d'analyse | Rapport lu depuis le paquet dans la fiche et la fenêtre d'analyse intégrée (lot 8) ; ancienne fenêtre ECHOS encore présente jusqu'au lot 9 | 8 |
-| Journaux de session et de run, export | Existent (écran Logs) | — |
+| Finition, accessibilité, recette | Fait côté code : code mort retiré, causes visibles, libellés clarifiés, focus clavier stylé ; recette manuelle en fenêtre réelle restante (§13) | 9 |
+| Détection des composants, ajout d'un dossier, chemins | Existe (Panneau Système, `WorkspaceLayout`) | — |
+| Rapport d'émergence et fenêtre d'analyse | Rapport lu depuis le paquet dans la fiche et la fenêtre d'analyse intégrée (lot 8) ; l'ancienne fenêtre ECHOS n'est plus ouverte par la coquille | 8 |
+| Journaux de session et de run, export | Existent (Panneau Système, journaux du run dans la fiche et l'analyse) | — |
 | Consoles de composant, arrêt ordonné, processus enfants | Existent | — |
-| Packs PRISM : liste et `contentHash` | À faire : pack `content/minimal` codé en dur dans la session viewer | 1 ou 3 |
+| Packs PRISM : liste et `contentHash` | Fait : packs listés par PRISM et empreinte comparée au préflight | 1, 7 |
 
 ---
 
-## 13. Points restés ouverts
+## 13. Recette et points restés ouverts
 
-- **Coordonnées pixel de la nouvelle structure** : à fixer au lot 6, avec contrôle visuel à 1280 × 720 et à l'échelle Windows.
-- **Durée réelle de démarrage d'une session continue** : l'attente de disponibilité de SYNE est fixée à 3 minutes dans le code ; le rendu de l'attente est à valider au lot 7.
-- **Comportement à la fermeture du viewer pendant un run** : la règle est écrite (§5.1) ; le choix entre arrêt de la pile et message avec bouton Arrêter reste à confirmer au lot 7.
-- **Sortie d'un run continu** : le principe (paquet `.livexp` scellé à l'arrêt) est décidé ; le format exact du flux archivé et le délai d'ingestion ECHOS restent à mesurer au lot 3.
-- **Grain de fond et dégradé du footer** : hérités de la maquette historique ; à trancher lors de la passe visuelle.
+### 13.1 Vérifications faites le 18 décembre 2026 (lot 9)
+
+- Build Release complète `Launcher.sln` : 0 avertissement, 0 erreur.
+- Tests unitaires Launcher : 209/209 verts (245 cas avant le lot 9, moins 38 cas historiques de l'ancien interface, plus 2 tests de confinement/reprise).
+- E2E gatés `PlanLaunchRealEndToEndTests` : 2/2 verts.
+- E2E `SessionCompleteEndToEndTests` (migré vers `RunSheetReader`) : 2/2 verts avec le staging.
+
+### 13.2 Recette manuelle restante pour Donovan (vraie fenêtre)
+
+Aucune mesure visuelle ou d'accessibilité n'a été inventée : ces points n'ont pas été vérifiés sans fenêtre graphique.
+
+- **Mise en page et accessibilité** : rendu à 1280 × 720, à 125 % et 150 % d'échelle Windows ; absence de texte tronqué ou de bouton hors cadre ; navigation clavier complète (Tab, Entrée, Échap, flèches) et focus visible ; contraste de la charte sombre or/graphite sur textes d'état, libellés et boutons désactivés.
+- **Onglet Résumé et `RunAnalysisWindow`** : rendu de la fiche complète et de la fenêtre d'analyse intégrée, y compris la courbe, les tableaux et les journaux.
+- **Bouton « Ouvrir l'analyse »** : actif quand une archive lisible est sélectionnée, grisé avec sa cause visible sinon.
+- **Run `Annule`** : paquet scellé à l'annulation, fiche lisible et analyse possible avec la cause affichée.
+- **Flux vide ou incomplet** : cause explicite, aucun écran blanc ni exception.
+- **Paquet corrompu** : refus propre, cause lisible, bouton d'analyse grisé avec sa cause.
+- **Fermeture de la fenêtre « Plan de run »** : comportement attendu pendant la saisie ou un chargement (pas de perte silencieuse).
+- **Fiche Run active** : Play/Pause, Arrêter, checkpoint manuel et cadence à chaud, avec cause des boutons grisés.
+- **Bouton « Reprendre »** : actif avec reprise valide, grisé avec sa cause sinon ; reprise d'un plan incomplet ou corrompu refusée avec message.
+- **Fermeture de la fenêtre principale pendant une session continue** : arrêt propre et paquet scellé.
+- **Fermeture du viewer PRISM pendant un run** : comportement de la pile à confirmer.
+- **Deuxième lancement** : vérifier que le message visible ou le retour au premier plan fonctionne.
+
+### 13.3 Limites connues
+
+- **Durée réelle de démarrage d'une session continue** : l'attente de disponibilité de SYNE est fixée à 3 minutes dans le code ; le rendu de l'attente reste à valider en fenêtre réelle.
+- **Ancienne fenêtre d'analyse ECHOS** : elle n'est plus ouverte depuis la coquille ; son ViewModel et ses tests restent présents, sa suppression n'entre pas dans le lot 9.
 - **Référence de production visuelle** : la maquette `maquettes/livex-launcher.html` décrit l'ancienne structure ; elle reste un repère de charte, pas de disposition.
 
 ---

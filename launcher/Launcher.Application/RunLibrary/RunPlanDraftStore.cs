@@ -40,11 +40,32 @@ public sealed class RunPlanDraftStore
     /// <summary>Dossier des brouillons de plan.</summary>
     public string PlansRoot { get; }
 
-    /// <summary>Chemin de fichier clair pour un nom de plan (sans date ni aléa).</summary>
+    /// <summary>Chemin de fichier clair pour un nom de plan (sans date ni aléa), toujours dans le dossier des plans.</summary>
     public string PathFor(string planName)
     {
         string slug = Slugify(planName);
-        return Path.Combine(PlansRoot, slug + FileExtension);
+        string path = Path.Combine(PlansRoot, slug + FileExtension);
+        if (!IsWithinPlansRoot(path))
+        {
+            throw new InvalidOperationException("chemin de plan hors du dossier des plans");
+        }
+
+        return path;
+    }
+
+    /// <summary>Vrai si le chemin, une fois résolu, reste dans le dossier des plans.</summary>
+    public bool IsWithinPlansRoot(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        string root = Path.GetFullPath(PlansRoot);
+        string candidate = Path.GetFullPath(path);
+        StringComparison comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        string rootWithSeparator = root.EndsWith(Path.DirectorySeparatorChar) ? root : root + Path.DirectorySeparatorChar;
+        return candidate.StartsWith(rootWithSeparator, comparison);
     }
 
     /// <summary>Enregistre le plan sous son nom courant. Un même nom remplace le brouillon précédent.</summary>
@@ -52,15 +73,25 @@ public sealed class RunPlanDraftStore
     {
         ArgumentNullException.ThrowIfNull(draft);
         string path = PathFor(draft.Plan.Identity.Name);
+        if (!IsWithinPlansRoot(path))
+        {
+            throw new InvalidOperationException("écriture refusée hors du dossier des plans");
+        }
+
         draft.SaveToFile(path);
         return Describe(path);
     }
 
-    /// <summary>Charge un brouillon depuis son chemin.</summary>
+    /// <summary>Charge un brouillon depuis son chemin, uniquement dans le dossier des plans.</summary>
     public RunPlanDraft Load(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        return RunPlanDraft.LoadFromFile(path);
+        if (!IsWithinPlansRoot(path))
+        {
+            throw new InvalidDataException($"chemin hors du dossier des plans : {path}");
+        }
+
+        return RunPlanDraft.LoadFromFile(Path.GetFullPath(path));
     }
 
     /// <summary>Liste les brouillons présents, du plus récent au plus ancien. Un fichier illisible reste listé avec sa cause.</summary>

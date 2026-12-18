@@ -21,13 +21,13 @@
   dispose d'une lane séparée (LAUNCHER-200/201/202) : host et viewer sont
   découvrables par manifeste et la session V2 est opérationnelle (modes
   Hôte/Viewer, run gaté jusqu'au Play, contrôles relayés à l'hôte). Le cycle de
-  paquet `.livexp` et l'archivage du flux restent à intégrer.
+  paquet `.livexp` et l'archivage du flux sont intégrés par les lots 3 et 7.
 - **Refonte d'interface (18 décembre 2026)** : la cible d'interface est
   `USER_INTERFACE.md` (une seule action « Nouveau run », Bibliothèque, fiche Run,
   tiroir Panneau Système, fenêtre « Plan de run », barre de pile). Les décisions
-  et les lots 0 à 9 sont dans `DECISIONS-INTERFACE-2026-12-18.md`. Les mentions
-  des quatre modes et des neuf écrans ci-dessous décrivent l'état antérieur et
-  sont remplacées par cette cible.
+  et les lots 0 à 9 sont dans `DECISIONS-INTERFACE-2026-12-18.md`. Les lots 0 à 9
+  sont livrés (§6.10). Les mentions des quatre modes et des neuf écrans ci-dessous
+  décrivent les jalons antérieurs et sont remplacées par cette cible.
 
 ## 2. Position dans la feuille de route du projet
 
@@ -225,10 +225,13 @@ un arrange). Le détail et les preuves sont dans le `CHANGELOG.md` et le
 ### 6.10 Refonte de l'interface (18 décembre 2026)
 
 La refonte validée par Donovan le 18/12/2026 est découpée en lots 0 à 9, décrits dans
-`DECISIONS-INTERFACE-2026-12-18.md` §3 : spécification datée (lot 0, fait), contrat de
+`DECISIONS-INTERFACE-2026-12-18.md` §3 : spécification datée (lot 0), contrat de
 configuration moteur, reprise sûre (REV-12), archivage d'un run continu, modèle de plan,
 fenêtre « Plan de run », coquille Bibliothèque / fiche Run / Panneau Système, exécution des
-deux déroulements, résultats et analyse, finition et recette. Chaque lot porte sa vérification.
+deux déroulements, résultats et analyse, finition et recette. **Les lots 0 à 9 sont livrés au
+18 décembre 2026** : build Release 0/0, 209 tests unitaires Launcher verts, E2E gatés
+`PlanLaunchRealEndToEndTests` 2/2. La recette visuelle et d'accessibilité en fenêtre réelle
+reste à faire par Donovan ; la liste est dans `USER_INTERFACE.md` §13.
 
 ## 7. Définition de terminé pour V1
 

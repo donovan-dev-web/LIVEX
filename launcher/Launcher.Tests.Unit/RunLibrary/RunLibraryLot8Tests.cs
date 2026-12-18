@@ -203,9 +203,11 @@ public sealed class RunLibraryLot8Tests : IDisposable
     [Fact]
     public void Analyse_lit_le_flux_reel_le_rapport_et_les_journaux_du_paquet()
     {
-        string packagePath = WritePackage("RUN-LOT8-1", StreamText(), reportText: "# Rapport d'émergence\n\nGroupes formés.\n");
+        const string reportText = "# Rapport d'émergence\n\nGroupes formés.\n";
+        string packagePath = WritePackage("RUN-LOT8-1", StreamText(), reportText: reportText);
 
         RunSheet sheet = new RunSheetReader().Read(packagePath, "RUN-0001");
+        Assert.Equal(reportText, sheet.ReportMarkdown);
         Assert.True(sheet.HasStream);
         Assert.Equal("runs/RUN-0001/data/stream.jsonl", sheet.StreamEntryPath);
         Assert.Null(sheet.StreamCause);
@@ -277,7 +279,7 @@ public sealed class RunLibraryLot8Tests : IDisposable
 
         Assert.True(analysis.ReportPresent);
         Assert.Equal(PackageConstants.EmergenceReportEntry, analysis.ReportEntryPath);
-        Assert.Contains("# Rapport d'émergence", analysis.ReportText, StringComparison.Ordinal);
+        Assert.Equal(reportText, analysis.ReportText);
         Assert.Null(analysis.ReportCause);
     }
 
