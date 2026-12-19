@@ -139,12 +139,17 @@ public static class WorldGenerator
                 : 0;
 
             // REV-80 : les piles de départ sont posées après la sélection des sites
-            // d'apparition, et recentrées sur eux.
+            // d'apparition, et recentrées sur eux. Elles sont filtrées sur les
+            // composantes peuplées quand les règles de marche sont connues.
+            MovementRules? initialMovementRules = config.SpawnResources is null
+                ? null
+                : new MovementRules(config.SpawnResources.SolidMaterials, [config.WaterMaterialId]);
             var initialGroundItems = InitialGroundResourceGenerator.Generate(
                 surface.Grid,
                 seed,
                 config.InitialResources ?? [],
-                spawnSites).ToList();
+                spawnSites,
+                initialMovementRules).ToList();
 
             // REV-142 (loi du 13 décembre) : chaque composante de marche praticable reçoit
             // au moins un accès à l'eau et une nourriture atteignables. La couronne de
