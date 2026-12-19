@@ -223,7 +223,7 @@ constantes d'intégration. `--serve` active aussi le flux WebSocket ; utiliser
 | `agents.actions.interruption.enabled` | true | n°15 | Interruptions d'action actives |
 | `agents.actions.interruption.utilityExcessMargin` | 10.0 | n°15 | Marge d'utilité requise pour interrompre (besoin critique) |
 | `agents.actions.interruption.criticalHunger` | 85.0 | n°6 | Seuil de faim critique (COGNITIVE_ARCHITECTURE §6) |
-| `agents.actions.interruption.criticalThirst` | 85.0 | n°6 | Seuil de soif critique ; une soif au-dessus interrompt l'action courante comme la faim |
+| `agents.actions.interruption.criticalThirst` | 85.0 | n°6 | Seuil de soif critique déclaré et validé ; il ne déclenche plus le bonus critique global ni l'interruption (la soif est retirée de `BodyNeeds.IsCriticalFor` le 19 décembre 2026 ; `InterruptionTrigger` ne traite pas la soif) |
 | `agents.actions.interruption.criticalEnergy` | 10.0 | n°6 | Seuil d'énergie critique |
 
 ### 6.2 Clés d'actions déclaratives + seuils de besoins (jalon SYNE ph4)
