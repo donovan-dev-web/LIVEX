@@ -44,7 +44,7 @@ Chaque clé ci-dessous indique le fichier qui la lit. Une clé absente n'est lue
 
 | Clé | Effet | Fichier qui lit |
 | :-- | :-- | :-- |
-| `updates.enabled` | Active les mises à jour aléatoires par région | `prism/Prism.Host/Hosting/PrismHostRuntime.cs` |
+| `updates.enabled` | Entier **0 ou 1** (le booléen `true` est refusé par le contrôle de plage) ; actif si 1, absent d'un groupe `updates` présent vaut 1, un pack sans groupe `updates` est refusé au démarrage (`updates.required`) | `prism/Prism.Content/ContentPackCompiler.cs`, `prism/Prism.Host/Hosting/PrismHostRuntime.cs` |
 | `updates.randomTicksPerRegionPerTick` | Nombre de tirages aléatoires par région et par tick | `prism/Prism.Content/ContentPackCompiler.cs`, `prism/Prism.Host/Hosting/PrismHostRuntime.cs` |
 | `updates.grassSpreadChancePermille` | Chance de propagation d'herbe, en pour mille | `prism/Prism.Content/GrassSpreadRuleRuntimeCompiler.cs` |
 | `growth.<type>.stageTicks` | Durée d'un stade de croissance | `prism/Prism.Content/GrowthRuleRuntimeCompiler.cs` |
