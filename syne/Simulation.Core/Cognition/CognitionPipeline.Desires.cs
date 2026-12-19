@@ -44,6 +44,7 @@ public sealed partial class CognitionPipeline
         if (kind == DesireKind.Cultivate && knowledgeFresh)
         {
             GoalTarget? farmGoal = AgriculturalDesires.Evaluate(mind, knowledge);
+            bool canAct = AgriculturalDesires.CanAct(mind, knowledge);
             // REV-98 : lecture seule. Ce que la sonde dit décide de la suite ;
             // elle ne change aucune décision.
             AgriProbe.Emit(
@@ -52,12 +53,12 @@ public sealed partial class CognitionPipeline
                 knowledge?.Parcel is not null,
                 knowledge?.SeedSource is not null,
                 mind.CarriedCount(AgriculturalDesires.SeedItemKey) > 0,
-                farmGoal is null
+                farmGoal is null || !canAct
                     ? "abandon"
                     : string.Equals(farmGoal.Value.TargetType, "seed", StringComparison.Ordinal)
                         ? "graine"
                         : "parcelle");
-            return farmGoal is { } farm
+            return farmGoal is { } farm && canAct
                 ? new Goal(kind, currentTick, farm)
                 : null;
         }
@@ -66,6 +67,13 @@ public sealed partial class CognitionPipeline
         // simplement parce qu'on n'a pas relu le monde ce tick.
         if (!knowledgeFresh && mind.Intention is { } held && held.Kind == kind)
         {
+            if (kind == DesireKind.Cultivate &&
+                mind.CarriedCount(AgriculturalDesires.SeedItemKey) > 0 &&
+                !AgriculturalDesires.CarriesTool(mind))
+            {
+                return null;
+            }
+
             return held;
         }
 
@@ -529,6 +537,12 @@ public sealed partial class CognitionPipeline
             return [];
         }
 
+        if (intention.Kind == DesireKind.Cultivate &&
+            !AgriculturalDesires.CanAct(mind, knowledge))
+        {
+            return [];
+        }
+
         bool stillNeeded = intention.Kind == DesireKind.SecureFood
             ? _instrumental is { } instrumental && !InstrumentalDesires.IsSecure(mind, instrumental)
             : mind.Needs.IsTriggered(intention.Kind, _options.Agents.Needs);
@@ -691,16 +705,21 @@ public sealed partial class CognitionPipeline
         double? Override(DesireKind kind) =>
             benefitOverrides is { } map && map.TryGetValue(kind, out double value) ? value : null;
 
-        // REV-106 : la loi de faisabilité, en une entrée uniforme. L'horizon de
-        // survie restant vient des lois du monde (dérive des besoins) ; le délai
-        // vient du trajet vers le lieu du paiement plus la durée de réalisation
-        // déclarée par le contenu. Aucun nom de désir dans la règle.
-        double horizon = FeasibilityLaw.HorizonTicks(mind.Needs, _options.Agents.Needs);
+        // REV-106 : la loi de faisabilité, en une entrée uniforme. Le délai vient
+        // du trajet vers le lieu du paiement plus la durée de réalisation déclarée
+        // par le contenu. Pour un bénéfice différé (délai déclaré > 0), l'horizon
+        // est la limite létale réelle (énergie) : faim et soif à 100 ne tuent pas
+        // et restent récupérables, et leur plafond de 142 ticks ne peut jamais
+        // couvrir une culture de 450 ticks. Un bénéfice immédiat garde l'horizon
+        // des besoins courants. Aucun nom de désir dans la règle.
         Feasibility Verdict(Goal goal)
         {
             double declared = actions.BenefitDelayTicks.TryGetValue(goal.Kind.ToString(), out double ticks)
                 ? ticks
                 : 0.0;
+            double horizon = declared > 0.0
+                ? FeasibilityLaw.SurvivalHorizonTicks(mind.Needs, actions, _options.Agents.Life)
+                : FeasibilityLaw.HorizonTicks(mind.Needs, _options.Agents.Needs);
             double travel = goal.Target is { } target
                 ? Math.Max(
                     Math.Abs(target.Position.X - self.X),
