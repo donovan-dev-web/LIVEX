@@ -1304,12 +1304,25 @@ public static class Program
                 return true;
             }
 
-            return string.Equals(envelope.Kind, "action_completed", StringComparison.Ordinal) &&
-                   envelope.Payload.ValueKind == JsonValueKind.Object &&
-                   envelope.Payload.TryGetProperty("result", out JsonElement result) &&
-                   result.ValueKind == JsonValueKind.Object &&
-                   result.TryGetProperty("completed", out JsonElement completed) &&
-                   completed.ValueKind == JsonValueKind.True;
+            if (!string.Equals(envelope.Kind, "action_completed", StringComparison.Ordinal) ||
+                envelope.Payload.ValueKind != JsonValueKind.Object ||
+                !envelope.Payload.TryGetProperty("result", out JsonElement result) ||
+                result.ValueKind != JsonValueKind.Object)
+            {
+                return false;
+            }
+
+            if (result.TryGetProperty("completed", out JsonElement completed) &&
+                completed.ValueKind == JsonValueKind.True)
+            {
+                return true;
+            }
+
+            // Action instantanée (Consommer) : l'hôte publie un seul action_completed
+            // sans `started` ni `completed`. Un accusé de macro porte `started: true`
+            // et n'est donc pas une fin.
+            return !result.TryGetProperty("started", out JsonElement started) ||
+                   started.ValueKind != JsonValueKind.True;
         }
         // Macro-action en vol par agent (REV-77) : une acquisition dure des dizaines de
         // ticks ; la réémettre pendant ce temps ne fait que la faire refuser
@@ -2127,7 +2140,8 @@ public static class Program
                     }
 
                     string payload = command.Payload.GetRawText();
-                    if (lastCommands.TryGetValue((command.AgentId, command.Kind), out var previous) &&
+                    if (command.Kind != "Consommer" &&
+                        lastCommands.TryGetValue((command.AgentId, command.Kind), out var previous) &&
                         string.Equals(previous.Payload, payload, StringComparison.Ordinal) &&
                         tick - previous.Tick < PrismCommandRefreshTicks)
                     {
@@ -2149,7 +2163,10 @@ public static class Program
                         continue;
                     }
 
-                    lastCommands[(command.AgentId, command.Kind)] = (payload, tick);
+                    if (command.Kind != "Consommer")
+                    {
+                        lastCommands[(command.AgentId, command.Kind)] = (payload, tick);
+                    }
                     if (command.Kind == "Aller")
                     {
                         pendingMove[command.AgentId] = (command.CommandId, tick, payload);
@@ -2420,26 +2437,34 @@ public static class Program
                             // fin de la macro et par la mémoire de refus, pas par le temps.
                             lastCommands.Remove((done, "ObtenirObjet"));
                             pendingMacro.Remove(done);
+                            if (hintCell is { } doneCell)
+                            {
+                                resourceSites.RemoveByApproach(doneCell);
+                            }
                         }
                     }
 
                     // Consommation exécutée par PRISM (REV-76) : la faim ou la soif
-                    // baisse quand l'hôte confirme le `Consommer`, pas à l'émission de
-                    // la commande. Une commande refusée sort de l'attente sans effet.
+                    // baisse quand l'hôte confirme la fin du `Consommer`, pas à
+                    // l'émission de la commande. Une commande refusée sort de
+                    // l'attente sans effet.
                     if (envelope.Payload.ValueKind == JsonValueKind.Object &&
                         envelope.Payload.TryGetProperty("commandId", out JsonElement consumedIdElement) &&
                         consumedIdElement.ValueKind == JsonValueKind.String &&
                         consumedIdElement.GetString() is { } consumedCommandId &&
                         pendingConsumption.TryGetValue(consumedCommandId, out var consumption))
                     {
-                        if (envelope.Kind == "action_completed")
+                        if (envelope.Kind == "action_completed" && IsMacroFinished(envelope))
                         {
                             loop?.Cognition.ApplyExternalConsumption(consumption.AgentId, consumption.Kind);
-                        }
-
-                        if (envelope.Kind is "action_completed" or "action_failed")
-                        {
                             pendingConsumption.Remove(consumedCommandId);
+                            lastCommands.Remove((consumption.AgentId, "Consommer"));
+                        }
+                        else if (envelope.Kind == "action_failed")
+                        {
+                            // Refus : sortir de l'attente sans appliquer la consommation.
+                            pendingConsumption.Remove(consumedCommandId);
+                            lastCommands.Remove((consumption.AgentId, "Consommer"));
                         }
                     }
 
@@ -2493,6 +2518,10 @@ public static class Program
                                         ? doneFeet
                                         : null,
                                     "ok");
+                                if (doneGather.Hint is { } doneHint)
+                                {
+                                    resourceSites.RemoveByApproach(doneHint);
+                                }
                             }
 
                             production?.MarkCompleted(pending.AgentId, productionId, result.Tick);
@@ -2522,8 +2551,10 @@ public static class Program
 
                             // Une macro abandonnée écarte aussi sa case pour cet agent : sinon
                             // il repart vers le même point qui vient d'échouer (REV-43).
-                            if (string.Equals(reason, "macro_stalled", StringComparison.Ordinal) &&
-                                pending.Command is GatherProductionCommand stalledGather &&
+                            // Le cooldown vaut pour tous les refus d'une récolte
+                            // (source_not_found, macro_stalled, not_perceived,
+                            // not_adjacent, support_required, etc.).
+                            if (pending.Command is GatherProductionCommand stalledGather &&
                                 stalledGather.Hint is { } stalledCell)
                             {
                                 NoteApproachFailure(pending.AgentId, stalledCell, result.Tick);
