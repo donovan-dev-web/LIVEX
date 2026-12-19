@@ -2,7 +2,7 @@
 
 **Composant** : SYNE
 **Statut** : [STABLE]
-**Dernière mise à jour** : 22 septembre 2026
+**Dernière mise à jour** : 19 décembre 2026
 **Dépend de** : `DATA_MODEL.md`, `COGNITIVE_ARCHITECTURE.md`, `COMMUNICATION_PROTOCOL.md`, `API_CONTRACTS.md`
 **Source Monographie** : §3.17 (groupes), §6.7 (réseau social), ADR-008 ; décisions n°23 (relations 2 dimensions), n°24 (groupes par cohésion émergente)
 
@@ -54,6 +54,12 @@ fréquence `groups.reviewIntervalTicks` (défaut **10** ticks) :
   émergent). Le bilan de vie émet `lifetime` (tick courant − tick de formation),
   `success` (le groupe a-t-il produit au moins une décision collective ?),
   `membersOut`/`membersIn` (turnover brut).
+- **Aucune expiration temporelle** : un groupe ne se dissout pas à l'âge. Il persiste tant que
+  l'ensemble de ses membres est identique d'une révision à l'autre ; la seule cause de
+  dissolution est un changement de composition (membres liés qui sortent ou entrent, y compris
+  par décès via `PurgeDeceased`). Un lien social disparaît lorsque la confiance réciproque
+  passe sous `groups.trustThreshold` (0.3) — la confiance décroît ×0.9 par tick sans
+  interaction si la règle de co-présence ne la maintient pas.
 
 ## 4. Leader émergent (SYNE-061)
 
@@ -108,6 +114,13 @@ même seed + config produisent exactement la même séquence de groupes (`GroupB
 | `groups.sharedBeliefBonus` | 0.10 | n°24 | Bonus d'affinité par croyance partagée |
 | `groups.goalAlignmentBonus` | 0.20 | n°24 | Bonus d'affinité par but partagé |
 | `groups.consensusThreshold` | 0.5 | n°24 | Quorum pondéré d'une décision collective |
+| `groups.coPresenceTrust.enabled` | true | REV-02, REV-73 | Active la confiance par co-présence (une fois par tick) ; `--disable co-presence` la retire |
+| `groups.coPresenceTrust.radius` | 6.0 | REV-02 | Distance horizontale maximale (en blocs) entre deux agents co-présents |
+| `groups.coPresenceTrust.bonusPerTick` | 0.08 | REV-02 | Confiance ajoutée par tick et par paire présente, dans chaque sens |
+| `groups.coPresenceTrust.ceiling` | 0.5 | REV-02 | Plafond du bonus de co-présence, dans [0, 1] |
+
+Aucune clé d'expiration de groupe n'existe : la dissolution se fait uniquement sur changement
+de composition (ou passage sous `minGroupSize`).
 
 ## Points restés ouverts
 

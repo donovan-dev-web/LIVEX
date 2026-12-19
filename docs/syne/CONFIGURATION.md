@@ -346,6 +346,13 @@ Les deux dérives ont été recalibrées une seconde fois après 0.15.0 : elles 
 | `groups.sharedBeliefBonus` | 0.10 | n°24 | Bonus d'affinité par croyance partagée |
 | `groups.goalAlignmentBonus` | 0.20 | n°24 | Bonus d'affinité par but partagé |
 | `groups.consensusThreshold` | 0.5 | n°24 | Quorum pondéré d'une décision collective |
+| `groups.coPresenceTrust.enabled` | true | REV-02, REV-73 | Confiance par co-présence active (une fois par tick) ; `--disable co-presence` la retire |
+| `groups.coPresenceTrust.radius` | 6.0 | REV-02 | Distance horizontale maximale (en blocs) entre deux agents co-présents |
+| `groups.coPresenceTrust.bonusPerTick` | 0.08 | REV-02 | Confiance ajoutée par tick et par paire présente, dans chaque sens |
+| `groups.coPresenceTrust.ceiling` | 0.5 | REV-02 | Plafond du bonus de co-présence, dans [0, 1] |
+
+Aucune clé d'expiration de groupe n'existe : un groupe se dissout uniquement sur changement de
+composition (ou passage sous `groups.minGroupSize`), jamais par l'écoulement du temps.
 
 (`SOCIAL_NETWORK.md` §9)
 

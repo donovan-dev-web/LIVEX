@@ -72,10 +72,12 @@ Spécifications fonctionnelles des **sous-systèmes** du moteur SYNE. Chaque sec
 
 ## 5. Groupes (Monographie §3.17, §6.7)
 
-- Formation émergente par **cohésion** (proximité sociale/représentation partagée).
-- Leader désigné par dynamique (attributs, confiance, contribution).
-- Décisions collectives; rôles; dissolution.
-- Récupération dans le SQLite : `groups`, `group_memberships`.
+- Formation émergente par **cohésion** : arête si `min(confiance(P→Q), confiance(Q→P)) ≥ groups.trustThreshold` (0.3) et affinité > 1 (croyance partagée ou but partagé) ; composantes connexes de taille ≥ `groups.minGroupSize` (3), révisées tous les `groups.reviewIntervalTicks` (10) ticks.
+- **Leader émergent** : membre dont la somme des confiances internes entrantes est maximale, départage par identifiant minimal.
+- **Décisions collectives** : vote pondéré par la confiance envers le leader, adopté si la part ≥ `groups.consensusThreshold` (0.5). Aucun rôle attribué aux membres.
+- **Dissolution** : uniquement sur changement de composition (ou passage sous `minGroupSize`, décès compris) ; aucune expiration temporelle.
+- Confiance par co-présence : `groups.coPresenceTrust` (`enabled=true`, `radius=6.0`, `bonusPerTick=0.08`, `ceiling=0.5`).
+- Récupération dans le SQLite : `groups`, `group_memberships`. Détail : `SOCIAL_NETWORK.md`.
 
 ## 6. Conflits (Monographie §6.8)
 
