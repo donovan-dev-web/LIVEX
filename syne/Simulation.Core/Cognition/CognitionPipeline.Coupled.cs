@@ -113,6 +113,16 @@ public sealed partial class CognitionPipeline
 
         MindState mind = MindOf(entityId);
         ActionDefinition definition = _catalog[kind];
+        if (definition.EnergyCost > 0.0)
+        {
+            mind.Needs.ExertEnergy(definition.EnergyCost);
+        }
+
+        if (definition.EnergyRecovery > 0.0)
+        {
+            mind.Needs.RecoverEnergy(definition.EnergyRecovery);
+        }
+
         if (kind == DesireKind.Eat)
         {
             double before = mind.Needs.Hunger;
