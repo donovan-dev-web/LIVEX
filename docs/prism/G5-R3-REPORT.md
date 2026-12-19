@@ -150,3 +150,12 @@ Même scénario G5 que le § 9 (pack minimal `0E29A101…B56EE1`, graine 7, 100 
 - **Coût moyen** (ms/tick) : décision 37,6–40,3, PRISM 93,6–102,4, application 35,9–37,8, total 167,1–180,4. Budget de 50 ms/tick non touché.
 - **Production** : 38 chaînes terminées [chest, stone_hoe, stone_pickaxe, wooden_bucket], 4 abandons, prélèvements log 100 / stone 93, fabrications 153, `source_not_found` durable 143, cibles écartées 115.
 - **Run complet de référence** (2 000 ticks, `full.json` + 5 objectifs) : 60 chaînes terminées [chest, furnace, stone_hoe, stone_pickaxe, wooden_bucket], 12 abandons, log 119 / stone 192, fabrications 208, empreinte **`2e8c6ee434bfe6a5`**. Détail : [`../reviews/REV-93-GRAINE-2026-12-13.md`](../reviews/REV-93-GRAINE-2026-12-13.md) § 9.
+
+## 11. Relevé après correctif du 19 décembre 2026 — agriculture débloquée et `criticalThirst` retiré
+
+Même scénario G5 que le § 10, après `SurvivalHorizonTicks`, `Cultivate = 450`, `AgriculturalDesires.CanAct` et le retrait du seuil configurable `criticalThirst` (`REV-93` § 10).
+
+- **Empreinte couplée** : **`7a36720ea1a6fffe`** (ancienne valeur `438af576bdc2d5cc`), deux mesures identiques. 49 450 décisions dont 48 973 ciblées [Produce 19 282, SeekWater 10 852, Socialize 7 120, SeekFood 4 595, Eat 1 761], 7 715 commandes émises (contre 7 367), `source_not_found` durable 137, cibles écartées 109.
+- **Production** : 36 chaînes terminées [chest, stone_hoe, wooden_bucket], 10 abandons, prélèvements log 117 / stone 77, fabrications 193.
+- **Run complet de référence** (500 ticks, `full.json`) : **`6e19d36b3d81ddd1`** (deux mesures identiques), 5 chaînes [stone_hoe, stone_pickaxe], 12 abandons, log 90 / stone 83, fabrications 191, `source_not_found` durable 353. Le coût de compétition de l'agriculture (échecs `no_water`) est un point ouvert.
+- **Run 2 000 ticks** (2 000 ticks, `full.json` + 5 objectifs) : **`7552dd605a815982`** (trois mesures identiques), 20 plantations et 13 récoltes réussies (16 / 11 agents), 58 chaînes [chest, stone_hoe, stone_pickaxe, wooden_bucket], 41 abandons, log 149 / stone 140, fabrications 306 ; faim moyenne 90,7 / 81 à 100 et soif 96,3 / 91 à 100 au tick 1999. Détail : [`../reviews/REV-93-GRAINE-2026-12-13.md`](../reviews/REV-93-GRAINE-2026-12-13.md) § 10.
