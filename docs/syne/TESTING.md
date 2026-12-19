@@ -2,7 +2,7 @@
 
 **Composant** : SYNE
 **Statut** : [STABLE]
-**Dernière mise à jour** : 15 novembre 2026
+**Dernière mise à jour** : 19 décembre 2026
 **Dépend de** : `DETERMINISM.md`, `ARCHITECTURE.md`
 **Source Monographie** : §7.1 (xUnit), Annexe J (jalons de validation, 160+ tests), Annexe I (benchmarks)
 
@@ -10,7 +10,7 @@
 
 ## 1. Objectif
 
-Les comptes de tests vivent dans la source unique [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3 (dernière mesure connue pour SYNE : 890 tests, 0 échec, 13 décembre 2026, commit `b69a3af`). Le pourcentage de couverture n'a pas été recalculé depuis le relevé du 15 novembre 2026 ; les valeurs anciennes restent datées et ne doivent pas être lues comme une mesure courante. La validation de la release V1 et ses compteurs détaillés sont conservés dans [`../governance/archive/LIVEX-STATUS.md`](../governance/archive/LIVEX-STATUS.md).
+Les comptes de tests vivent dans la source unique [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3 (dernière mesure connue pour SYNE : 936 tests, 0 échec, 19 décembre 2026, Core 657 + Console 279). Le pourcentage de couverture n'a pas été recalculé depuis le relevé du 15 novembre 2026 ; les valeurs anciennes restent datées et ne doivent pas être lues comme une mesure courante. La validation de la release V1 et ses compteurs détaillés sont conservés dans [`../governance/archive/LIVEX-STATUS.md`](../governance/archive/LIVEX-STATUS.md).
 
 ## 2. Stack de tests (Monographie §7.1)
 
@@ -51,6 +51,7 @@ Les comptes de tests vivent dans la source unique [`../governance/CHIFFRES-CANON
 
 ## 5. Tests de performance
 
+- **Mesure couplée du 19 décembre 2026 (hors suite xUnit)** : run complet 2 000 ticks, graine 7, 100 agents, pack minimal (`full.json` + 5 objectifs, hors ECHOS) — décision **72,2 ms/tick**, PRISM côté client 56,2 ms, application 36,2 ms, total profilé 164,6 ms/tick ; coût propre à SYNE (décision + application) **108,4 ms/tick**, au-dessus du budget de 50 ms/tick mais en baisse de 39,4 % par rapport au 18 décembre (178,8 ms). Mur 388,2 s (194,1 ms/tick). Scénario G5 500 ticks : 56,8 / 84,8 / 39,8 / total 181,4 ms/tick. Détail et écarts : [`../reviews/REV-93-GRAINE-2026-12-13.md`](../reviews/REV-93-GRAINE-2026-12-13.md) § 8.2 et § 8.8.
 - Les benchmarks (Annexe I) sont des **tests intégrés** : débit, mémoire, CPU.
 - Seuil d'échec = objectifs de ticks/s (Annexe I.3).
 - **Jalon ph9 (SYNE-090…093)** : `TickBudgetTests` (part computation ≥ 30 % @250 entités/50 ticks, collecte n'altère pas la trajectoire, golden épinglé `0x27fad50065d8c4a4`), `ObjectPoolTests` (Rent/Return, équilibre des buffers de tri), `ScaleTargetsTests` (planchers anti-régression **50 → ≥ 120 t/s, 500 → ≥ 30 t/s, 1000 → ≥ 20 t/s**, meilleur de 3 ; checksum d'état reproductible à 500 entités × 30 ticks). Les planchers retiennent une **marge × ~7 en-deçà des mesures réelles** (PERFORMANCE.md §9.4) pour absorber la contention CI.
