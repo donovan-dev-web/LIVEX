@@ -18,6 +18,9 @@ public sealed class InterruptionSettings
     /// <summary>Seuil de faim critique (défaut 85).</summary>
     public double CriticalHunger { get; set; } = 85.0;
 
+    /// <summary>Seuil de soif critique (défaut 85).</summary>
+    public double CriticalThirst { get; set; } = 85.0;
+
     /// <summary>Seuil d'énergie critique (défaut 10).</summary>
     public double CriticalEnergy { get; set; } = 10.0;
 }
