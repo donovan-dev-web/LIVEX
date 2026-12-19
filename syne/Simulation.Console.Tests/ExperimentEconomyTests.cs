@@ -112,8 +112,13 @@ public sealed class ExperimentEconomyTests
         foreach ((string item, (int Stacks, int Units) control) in abundantGround)
         {
             (int Stacks, int Units) reference = scarceGround[item];
-            Assert.Equal(reference.Stacks * 4, control.Stacks);
-            Assert.Equal(reference.Units * 4, control.Units);
+            // Les piles de départ sont filtrées sur les composantes peuplées et complétées
+            // par la garantie par composante (identique dans les deux bras) : l'écart au sol
+            // entre les bras vaut exactement les trois quarts déclarés en plus.
+            Assert.Equal(reference.Stacks + (abundant[item].Count - scarce[item].Count), control.Stacks);
+            Assert.Equal(
+                reference.Units + (abundant[item].Count - scarce[item].Count) * abundant[item].Quantity,
+                control.Units);
         }
 
         _output.WriteLine(
