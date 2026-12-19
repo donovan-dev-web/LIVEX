@@ -117,7 +117,7 @@ public sealed class PrismResourceSites
     public int Count => _nodes.Count;
 
     /// <summary>Nombre de gisements buvables (seuls à porter une cible <c>Consommer</c>).</summary>
-    public int DrinkableCount { get; }
+    public int DrinkableCount { get; private set; }
 
     /// <summary>Nombre de gisements d'une famille (compteur de diagnostic, REV-43).</summary>
     public int CountOf(ResourceKind kind) => _nodes.Count(node => node.Kind == kind);
@@ -377,6 +377,48 @@ public sealed class PrismResourceSites
         label = string.Empty;
         approach = default;
         return false;
+    }
+
+    /// <summary>
+    /// Retire un gisement épuisé par son libellé : le bloc n'est plus proposé comme
+    /// indice après un prélèvement réussi. Rend <c>true</c> si le site existait.
+    /// </summary>
+    public bool Remove(string label)
+    {
+        if (string.IsNullOrEmpty(label) ||
+            !_byLabel.Remove(label, out Site site))
+        {
+            return false;
+        }
+
+        _byBlock.Remove((site.Block.X, site.Block.Y, site.Block.Z));
+        _nodes.RemoveAll(node => string.Equals(node.Id, label, StringComparison.Ordinal));
+        if (site.Kind == ResourceKind.Water)
+        {
+            DrinkableCount = Math.Max(0, DrinkableCount - 1);
+        }
+
+        return true;
+    }
+
+    /// <summary>Retire les sites dont la case d'approche vient d'être épuisée.</summary>
+    public int RemoveByApproach(PrismBlockPosition approach)
+    {
+        string[] labels = _byLabel
+            .Where(pair => pair.Value.Approach == approach)
+            .Select(static pair => pair.Key)
+            .OrderBy(static label => label, StringComparer.Ordinal)
+            .ToArray();
+        int removed = 0;
+        foreach (string label in labels)
+        {
+            if (Remove(label))
+            {
+                removed++;
+            }
+        }
+
+        return removed;
     }
 
     /// <summary>
