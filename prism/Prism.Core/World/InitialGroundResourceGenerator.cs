@@ -6,6 +6,10 @@ public static class InitialGroundResourceGenerator
 {
     private const string RandomStreamPrefix = "world.initial-resources";
 
+    // Les piles de départ sont filtrées sur les composantes peuplées (celles qui
+    // contiennent au moins un site d'apparition) : une pile sur un plateau isolé
+    // n'est atteignable par aucun agent.
+
     /// <summary>
     /// Pose les piles déclarées. Quand des sites d'apparition sont fournis (REV-80), la
     /// zone de chaque ressource est <b>recentrée</b> sur leur moyenne : le monde (mares,
@@ -17,7 +21,8 @@ public static class InitialGroundResourceGenerator
         WorldGrid world,
         ulong seed,
         IReadOnlyList<InitialGroundResourceDefinition> resources,
-        IReadOnlyList<BlockCoordinate>? spawnSites = null)
+        IReadOnlyList<BlockCoordinate>? spawnSites = null,
+        MovementRules? movementRules = null)
     {
         ArgumentNullException.ThrowIfNull(world);
         ArgumentNullException.ThrowIfNull(resources);
@@ -66,6 +71,26 @@ public static class InitialGroundResourceGenerator
                     {
                         candidates.Add(position);
                     }
+                }
+            }
+
+            if (spawnSites is { Count: > 0 } && movementRules is not null)
+            {
+                var components = ComponentLabels.Build(world, new MovementGraph(world, movementRules));
+                var populated = new HashSet<int>();
+                foreach (BlockCoordinate site in spawnSites)
+                {
+                    int label = components.LabelOf(site.X, site.Y);
+                    if (label >= 0)
+                    {
+                        populated.Add(label);
+                    }
+                }
+
+                if (populated.Count > 0)
+                {
+                    candidates.RemoveAll(candidate =>
+                        !populated.Contains(components.LabelOf(candidate.X, candidate.Y)));
                 }
             }
 
