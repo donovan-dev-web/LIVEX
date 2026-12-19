@@ -75,6 +75,21 @@ public class UtilityEvaluatorTests
     }
 
     [Fact]
+    public void Urgency_ThirstAlone_DoesNotTriggerCriticalBonus()
+    {
+        // La soif seule ne passe pas par l'état critique d'interruption : le
+        // déclencheur ne traite pas encore la soif, et un bonus critique global
+        // ferait gagner Rest (46,84) contre Produce non aligné (46,75).
+        var actions = new ActionSettings();
+        double low = UtilityEvaluator.UrgencyOf(
+            DesireKind.SeekWater, BodyNeeds.FromState(thirst: 80), goalAge: 0, actions);
+        double high = UtilityEvaluator.UrgencyOf(
+            DesireKind.SeekWater, BodyNeeds.FromState(thirst: 95), goalAge: 0, actions);
+
+        Assert.True(high - low < 4.0);
+    }
+
+    [Fact]
     public void PersonalityModifier_StaysAboveMinimum()
     {
         var factors = new AgentFactors(new TraitSet(
