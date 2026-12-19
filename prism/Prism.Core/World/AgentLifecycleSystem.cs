@@ -796,6 +796,18 @@ public sealed class AgentLifecycleSystem
         return moved;
     }
 
+    /// <summary>Vrai si la colonne (x, y) est dans la composante de marche de l'agent.</summary>
+    public bool IsColumnInAgentComponent(ulong agentId, int x, int y)
+    {
+        if (!_agents.TryGet(agentId, out var agent))
+        {
+            return false;
+        }
+
+        ComponentLabels components = EnsureComponents();
+        return components.SameComponent(agent!.Position.CellX, agent.Position.CellY, x, y);
+    }
+
     /// <summary>
     /// The walkable cell from which <paramref name="block"/> is adjacent, or null when none
     /// exists. Deterministic: nearest to the agent, then lowest Y, then lowest X.
