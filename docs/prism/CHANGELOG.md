@@ -8,6 +8,13 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
+### Fixed — **agriculture débloquée et `criticalThirst` retiré (SYNE seul, PRISM inchangé ; REV-93 § 10)**
+
+- **Correctifs** : `FeasibilityLaw.SurvivalHorizonTicks` pour les bénéfices différés, `BenefitDelayTicks["Cultivate"]` à 450 ticks, `AgriculturalDesires.CanAct` contre l'hystérésis sans houe ; `criticalThirst` câblé dans `InterruptionTrigger` mesuré négatif sur G5 500 (26 chaînes, 117 fabrications contre 36, 193) puis retiré (seuil, validation, branche, tests).
+- **Mesures (2 000 ticks, `full.json` + 5 objectifs, graine 7, 100 agents)** : **20 plantations / 13 récoltes** contre 0 / 0, 58 chaînes contre 60, 306 fabrications contre 208, log 149 / stone 140 contre 119 / 192, `source_not_found` durable 394 contre 1 239 ; faim 90,7 / 81 à 100, soif 96,3 / 91 à 100 ; 1 009 refus `no_water` résiduels. Empreinte `7552dd605a815982` contre `2e8c6ee434bfe6a5`.
+- **Recalage** : référence `full.json` 500 ticks `e35350ca9c15c84c` → **`6e19d36b3d81ddd1`** (18 → 5 chaînes), G5 500 `438af576bdc2d5cc` → **`7a36720ea1a6fffe`** (38 → 36 chaînes), run 2 000 `2e8c6ee434bfe6a5` → **`7552dd605a815982`** (deux mesures identiques pour les 500, trois pour le 2 000). `contentHash`, empreintes de monde, neuf dorées, R1 et fixtures inchangés.
+- **Tests** : SYNE **941/941** (Core 662, Console 279) ; PRISM non rejoué (code inchangé), 637/637 au relevé antérieur.
+
 ### Fixed — **correctif du recul de production du 19 décembre 2026 : soif retirée de `BodyNeeds.IsCriticalFor` (REV-93 § 9)**
 
 - **Cause et correctif (SYNE seul, PRISM inchangé)** : la soif dans `BodyNeeds.IsCriticalFor` donnait le bonus critique global (+10 à tout désir) à presque tous les agents ; `Rest` (46,84) passait devant `Produce` (46,75). La soif est retirée de `IsCriticalFor` ; test `Urgency_ThirstAlone_DoesNotTriggerCriticalBonus` ajouté.
