@@ -68,7 +68,10 @@ public sealed class BodyNeeds
     /// et faim uniquement, les seuls besoins que le déclencheur d'interruption sait
     /// traiter. La soif est exclue : l'ajouter ici rendait critique pour tous les
     /// agents assoiffés (soif > 85) et donnait +10 d'urgence à tout désir, y compris
-    /// Rest et Socialize, au détriment de Produce.
+    /// Rest et Socialize, au détriment de Produce. Le seuil configurable
+    /// <c>criticalThirst</c> a été retiré le 19 décembre 2026 (câblé dans
+    /// <c>InterruptionTrigger</c>, il dégradait la production : 26 chaînes contre 36
+    /// à 500 ticks, sans houe ni pioche).
     /// </summary>
     public bool IsCriticalFor(InterruptionSettings settings)
     {
