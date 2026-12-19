@@ -63,13 +63,18 @@ public sealed class BodyNeeds
     /// <summary>Indicateur « état critique » (énergie &lt; 10, faim &gt; 90 ou soif &gt; 90).</summary>
     public bool IsCritical => Energy < CriticalEnergy || Hunger > CriticalHunger || Thirst > CriticalThirst;
 
-    /// <summary>État critique selon les seuils configurables (agents.interruption.*).</summary>
+    /// <summary>
+    /// État critique selon les seuils configurables (agents.interruption.*) : énergie
+    /// et faim uniquement, les seuls besoins que le déclencheur d'interruption sait
+    /// traiter. La soif est exclue : l'ajouter ici rendait critique pour tous les
+    /// agents assoiffés (soif > 85) et donnait +10 d'urgence à tout désir, y compris
+    /// Rest et Socialize, au détriment de Produce.
+    /// </summary>
     public bool IsCriticalFor(InterruptionSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
         return Energy < settings.CriticalEnergy ||
-               Hunger > settings.CriticalHunger ||
-               Thirst > settings.CriticalThirst;
+               Hunger > settings.CriticalHunger;
     }
 
     /// <summary>Le besoin est au-dessus de son seuil de déclenchement (génère un désir).</summary>
