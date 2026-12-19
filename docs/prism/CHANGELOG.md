@@ -2,11 +2,20 @@
 
 **Composant** : PRISM
 **Statut** : [STABLE]
-**Dernière mise à jour** : 18 décembre 2026
+**Dernière mise à jour** : 19 décembre 2026
 
 Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
+
+### Fixed — **passe technique du 19 décembre 2026 : production PRISM, ressources initiales filtrées, pack minimal et empreintes recalées**
+
+- **Production PRISM** : la cible est validée avant d'armer la macro ; une case d'approche est choisie et la cible est réservée ; les sites minés sont rafraîchis ou retirés ; le cooldown s'applique à tous les refus de source (`source_not_found`, `not_perceived`, `not_adjacent`) — `MacroActionSystem`, `AgentLifecycleSystem`, `MacroPerceptionCompiler`, `MacroActionCommandHandler`, `MacroActionTickPhase`. Côté SYNE, `PrismResourceSites` ajoute `Remove`/`RemoveByApproach` et un cooldown sur tous les refus de collecte.
+- **Survie** : `Consommer` est retiré de `lastCommands` ; `pendingConsumption` n'est appliqué que sur `IsMacroFinished` (et nettoyé sur `action_failed`) ; soif ajoutée à `BodyNeeds.IsCriticalFor` (`criticalThirst`, défaut 85) ; `EnergyCost`/`EnergyRecovery` appliqués dans `ApplyExternalConsumption`.
+- **Pack minimal et génération** : `prism/content/minimal/params.json` passe à **417 piles de 8 galettes = 3 336 unités** ; `InitialGroundResourceGenerator` filtre les ressources initiales sur les composantes peuplées (`MovementRules`) ; `WorldGenerator` et `PrismHostRuntime` suivent pour la génération et la restauration ; furnace gardé à 8 pierres.
+- **Recalage** : `contentHash` `4C73929B…9DDB6` → **`0E29A101C51AAA5EC883CF6471D9E11C3C1FFEA29F2644902851912E41B56EE1`** ; trois empreintes de monde recalées, neuf dorées, R1 `4e3e534497ef5f5c`, référence `full.json` `87c239645d919abd` (deux mesures identiques), G5 `a1ab393458283fb7`, run complet 2 000 ticks `8c26d9460dcd12ee`. Détail : `DETERMINISM.md` table du 19 décembre et `TESTING.md` §3.3.
+- **Mesures** : run complet 2 000 ticks, 0 décès, 100/100 esprits ; croyances 805 405 → 110 985, expirées 0 (contre 444 477 au tick 499), checkpoints ~59 Mo (contre 186,6–264,7 Mo), décision 125,0 → 72,2 ms/tick, coût propre SYNE 178,8 → 108,4 ms/tick ; **production en recul** (28 chaînes contre 41, `source_not_found` 1 467 contre 338) et faim/soif encore hautes (60/100 à faim 100, 88/100 à soif 100 au tick 1999) : écarts ouverts, détail dans `../reviews/REV-93-GRAINE-2026-12-13.md` § 8.
+- **Tests Release** : PRISM **637/637** (Core 276, Content 85, Host 104, Viewer 113, Contracts 25, Architecture 10, Bots 24) ; SYNE **936/936** (Core 657, Console 279).
 
 ### Fixed — **commande du run couplé de référence et empreinte `full.json` recalée (18 décembre 2026)**
 
