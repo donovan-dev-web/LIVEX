@@ -31,6 +31,11 @@ public static class NeedsProbe
     /// <summary>Valeur courante des trois besoins, une ligne par tick et par agent.</summary>
     public static void Emit(ulong tick, ulong agentId, BodyNeeds needs, NeedsSettings settings)
     {
+        if (ConsumptionProbe.IsEnabled)
+        {
+            ConsumptionProbe.ObserveNeeds(tick, agentId, needs);
+        }
+
         if (!Enabled)
         {
             return;

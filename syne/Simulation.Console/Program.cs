@@ -1340,6 +1340,12 @@ public static class Program
         // Consommations en vol (REV-76) : la satisfaction d'un `Consommer` exécuté par
         // PRISM s'applique quand l'hôte publie `action_completed` pour cette commande.
         var pendingConsumption = new Dictionary<string, (ulong AgentId, DesireKind Kind)>(StringComparer.Ordinal);
+        // Sonde de consommation (REV-93 § 16, lecture seule) : contexte de la commande
+        // émettrice, rempli seulement si `LIVEX_CONSUMPTION_PROBE` est présent.
+        var probeConsumptionContexts = ConsumptionProbe.IsEnabled
+            ? new Dictionary<string, (string Kind, string Chosen, string State, string? Label, string? TargetType)>(
+                StringComparer.Ordinal)
+            : null;
         // Inventaire observé par agent (étape 3b) : la seule source honnête de « ce
         // que je porte » en mode couplé, puisque l'inventaire local n'est pas autoritaire.
         var carriedItems = new Dictionary<ulong, IReadOnlyList<ushort>>();
@@ -1656,6 +1662,7 @@ public static class Program
             }
 
             pendingConsumption.Clear();
+            probeConsumptionContexts?.Clear();
             foreach (BridgePendingConsumption entry in snapshot.PendingConsumption)
             {
                 pendingConsumption[entry.CommandId] = (entry.AgentId, (DesireKind)entry.Kind);
@@ -1781,6 +1788,16 @@ public static class Program
             // passe pas par `AdvanceOneTick`, donc sans cet appel le suivi restait
             // mort. L'appel ne dépend pas du flux d'observabilité.
             loop?.TrackCoupledObservations();
+            if (ConsumptionProbe.IsEnabled)
+            {
+                ConsumptionProbe.FlushTick(
+                    tick,
+                    agentId => carriedByKey.TryGetValue(agentId, out IReadOnlyDictionary<string, int>? inventory) &&
+                               inventory.TryGetValue("flatbread", out int quantity)
+                        ? quantity
+                        : 0);
+            }
+
             if (coupledEmitter is not null)
             {
                 await coupledEmitter.EmitCurrentTickAsync().ConfigureAwait(false);
@@ -2183,6 +2200,15 @@ public static class Program
                     if (decision.Chosen is DesireKind.Eat or DesireKind.Drink)
                     {
                         pendingConsumption[command.CommandId] = (command.AgentId, decision.Chosen);
+                        if (probeConsumptionContexts is not null)
+                        {
+                            probeConsumptionContexts[command.CommandId] = (
+                                command.Kind,
+                                decision.Chosen.ToString(),
+                                decision.State.ToString(),
+                                decision.Target?.Label,
+                                decision.Target?.TargetType);
+                        }
                     }
 
                     commands.Add(command);
@@ -2456,14 +2482,37 @@ public static class Program
                     {
                         if (envelope.Kind == "action_completed" && IsMacroFinished(envelope))
                         {
-                            loop?.Cognition.ApplyExternalConsumption(consumption.AgentId, consumption.Kind);
+                            ConsumptionProbeContext? probeContext = null;
+                            if (probeConsumptionContexts is not null &&
+                                probeConsumptionContexts.TryGetValue(consumedCommandId, out var probeMeta))
+                            {
+                                bool itemConsumed = result.Events.Any(static e => e.Kind == "item_consumed") &&
+                                    result.Events.Any(e => e.Kind == "item_consumed" &&
+                                        (string.Equals(e.EventId, consumedCommandId + ":item_consumed", StringComparison.Ordinal) ||
+                                         e.EventId.StartsWith(consumedCommandId + ":", StringComparison.Ordinal)));
+                                probeContext = new ConsumptionProbeContext(
+                                    consumedCommandId,
+                                    probeMeta.Kind,
+                                    envelope.Kind,
+                                    probeMeta.Chosen,
+                                    probeMeta.State,
+                                    probeMeta.Label,
+                                    probeMeta.TargetType,
+                                    itemConsumed,
+                                    "Simulation.Core/Cognition/CognitionPipeline.Coupled.cs:ApplyExternalConsumption");
+                            }
+
+                            loop?.Cognition.ApplyExternalConsumption(
+                                consumption.AgentId, consumption.Kind, probeContext);
                             pendingConsumption.Remove(consumedCommandId);
+                            probeConsumptionContexts?.Remove(consumedCommandId);
                             lastCommands.Remove((consumption.AgentId, "Consommer"));
                         }
                         else if (envelope.Kind == "action_failed")
                         {
                             // Refus : sortir de l'attente sans appliquer la consommation.
                             pendingConsumption.Remove(consumedCommandId);
+                            probeConsumptionContexts?.Remove(consumedCommandId);
                             lastCommands.Remove((consumption.AgentId, "Consommer"));
                         }
                     }
@@ -2715,6 +2764,7 @@ public static class Program
             ticksPerSecond: pace.TicksPerSecond,
             initialObservations: restoredPreviousObservations,
             cancellationToken: shutdown.Token);
+        ConsumptionProbe.WriteSummary();
         if (run.Stopped)
         {
             System.Console.WriteLine($"SYNE couplé : arrêt propre demandé, {run.TicksCompleted} tick(s) achevé(s).");

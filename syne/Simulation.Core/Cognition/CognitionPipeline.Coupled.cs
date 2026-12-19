@@ -104,7 +104,10 @@ public sealed partial class CognitionPipeline
     /// contenu de monde, et le pack ne peut donc pas la modifier.
     /// </para>
     /// </remarks>
-    public void ApplyExternalConsumption(ulong entityId, DesireKind kind)
+    public void ApplyExternalConsumption(
+        ulong entityId,
+        DesireKind kind,
+        ConsumptionProbeContext? probeContext = null)
     {
         if (kind is not (DesireKind.Eat or DesireKind.Drink) || !HasMind(entityId))
         {
@@ -129,6 +132,17 @@ public sealed partial class CognitionPipeline
             mind.Needs.RecoverHunger(definition.HungerRecovery);
             NeedsProbe.EmitRecovery(
                 NeedsProbe.CurrentTick, entityId, "faim", definition.HungerRecovery, before, mind.Needs.Hunger);
+            if (probeContext is not null)
+            {
+                ConsumptionProbe.RecordHungerDrop(
+                    NeedsProbe.CurrentTick,
+                    entityId,
+                    "faim",
+                    before,
+                    mind.Needs.Hunger,
+                    mind.CarriedCount("flatbread"),
+                    probeContext);
+            }
         }
         else
         {
