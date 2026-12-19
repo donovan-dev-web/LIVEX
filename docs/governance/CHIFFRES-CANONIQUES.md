@@ -40,7 +40,7 @@ Les valeurs ne sont pas arrêtées tant que la revue technique de décembre 2026
 | :-- | :-- | :-- | :-- | :-- |
 | Total projet | les commandes ci-dessous, puis somme | non établi pour la revue en cours | — | ne pas présenter de total recopié |
 | PRISM V2 | `dotnet test prism/Prism.sln -c Release` | 637 tests, 0 échec | 19 décembre 2026 | `docs/reviews/REV-93-GRAINE-2026-12-13.md` § 8.7 |
-| SYNE | `dotnet test syne/Syne.sln -c Release` | 937 tests, 0 échec (Core 658, Console 279) | 19 décembre 2026 | `docs/reviews/REV-93-GRAINE-2026-12-13.md` § 9 |
+| SYNE | `dotnet test syne/Syne.sln -c Release` | 941 tests, 0 échec (Core 662, Console 279) | 19 décembre 2026 | `docs/reviews/REV-93-GRAINE-2026-12-13.md` § 10 |
 | ECHOS | `pytest echos` | 419 réussis, 14 ignorés (433 cas), couverture 91,14 % | 15 novembre 2026 | `docs/echos/TESTING.md` |
 | Launcher | `dotnet test launcher/Launcher.sln -c Release` | 182 tests unitaires et 36 tests d'intégration/bout en bout verts | 12 décembre 2026 | `docs/reviews/REV-71-RECETTE-G6-CORRECTIONS-2026-12-12.md` (un relevé antérieur du 15 novembre 2026 figure dans `docs/launcher/TESTING.md`) |
 | Installateur | `dotnet test installer/Setup.sln -c Release` | 127 réussis | 12 décembre 2026 | `docs/reviews/REV-70-ECHOS-AUTONOME-2026-12-12.md` |
