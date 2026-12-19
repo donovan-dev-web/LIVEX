@@ -194,6 +194,18 @@ Les cinq autres empreintes dorées, la R1 réduite (`9caa1ae9ceb79bb8`), les tro
 | V6 | Pas de blocage | < 5 % des agents sans action utile pendant 200 ticks consécutifs |
 | V7 | Exploration | Couverture de ≥ 60 % des chunks par la mémoire spatiale collective |
 
+**État au 19 décembre 2026 (commit `1c69ff9`).** La campagne complète 3 graines × 5 000 ticks n'a pas été rejouée au commit courant ; les seules mesures disponibles sont un run `full.json` 500 ticks (`3779779060bdff5f`) et un run 2 000 ticks (`a4549cd9be8ca3c0`, graine 7, 100 agents, `full.json` + 5 objectifs, hors ECHOS). Sur ces mesures :
+
+| # | Critère | État | Ce qui est mesuré / ce qui manque |
+| :-- | :-- | :-- | :-- |
+| V1 | Pas d'extinction | partiel | 0 décès, 100/100 vivants sur le run de 2 000 ticks (1 graine) ; les 3 graines × 5 000 ticks ne sont pas mesurées au commit courant |
+| V2 | Survie | non mesuré | Non mesuré à 5 000 ticks ; 100/100 vivants à 2 000 ticks (1 graine) |
+| V3 | Les chaînes sont jouées | **non atteint** | 500 ticks : 9 chaînes `[stone_hoe]` ; 2 000 ticks : 66 chaînes pour 100 agents (`[chest, stone_hoe, stone_pickaxe, wooden_bucket]`), donc au plus 66 % des agents avec une chaîne terminée, sous le seuil de 80 % ; aucun outil de palier 2 attesté |
+| V4 | Agriculture effective | **non atteint** | 2 000 ticks : 32 plantations / 17 récoltes (seuil ≥ 1 récolte complète par saison non évalué sur 5 000 ticks) ; le volet « ≥ 50 % de la nourriture consommée issue de production » n'est pas atteint (2 638 repas réels sur des galettes initiales) |
+| V5 | Pas de duplication | atteint | Audit de conservation vert par tests |
+| V6 | Pas de blocage | non mesuré | Non mesuré au commit courant |
+| V7 | Exploration | non mesuré | Non mesuré au commit courant |
+
 ## 6. Expériences d'ablation (test de l'hypothèse)
 
 Chaque expérience compare le profil `reference` à un profil où **un mécanisme** est désactivé (`CONFIGURATION.md` §3), sur ≥ 5 graines, 10 000 ticks.
