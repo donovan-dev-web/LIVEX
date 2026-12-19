@@ -88,6 +88,23 @@ public sealed class PrismProductionExecutiveTests
     }
 
     [Fact]
+    public void TryNext_DoesNotSkipAGatherWhenCarriedItemIsReservedByALaterCraft()
+    {
+        // L'agent porte déjà 1 pierre ; la fabrication suivante en demande 2.
+        // Le planificateur a réduit le prélèvement à 1 (le manque), donc la pierre
+        // brute ne couvre pas cette étape : elle est réservée par la fabrication.
+        IReadOnlyList<ProductionRecipe> recipes =
+        [
+            Recipe("make_stone_head", "stone_head", 1, null, ("stone", 2)),
+        ];
+        var executive = new PrismProductionExecutive(recipes);
+
+        Assert.True(executive.TryNext(1, "stone_head", Carried(("stone", 1)), 0, out ProductionCommand command));
+
+        Assert.Equal(new GatherProductionCommand("stone", 1), command);
+    }
+
+    [Fact]
     public void TryNext_PlacesTheWorkbenchBeforeTheStationedCraft()
     {
         var executive = new PrismProductionExecutive(ToolRecipes());

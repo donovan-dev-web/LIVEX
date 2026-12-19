@@ -317,7 +317,7 @@ public sealed class PrismProductionExecutive
         {
             ProductionStep step = run.Plan.Steps[run.Index];
             if (step is GatherStep gather &&
-                carried.GetValueOrDefault(gather.Item) >= gather.Quantity)
+                carried.GetValueOrDefault(gather.Item) >= RequiredGather(run.Plan, run.Index, gather))
             {
                 run.Index++;
                 run.StepGathered = 0;
@@ -362,6 +362,49 @@ public sealed class PrismProductionExecutive
         _runs.Remove(agentId);
         AbandonedRuns++;
         return false;
+    }
+
+    /// <summary>
+    /// Quantité que l'inventaire doit porter pour que l'étape de prélèvement
+    /// <paramref name="step"/> soit sautée : sa quantité, et ce que les pas suivants
+    /// du plan réservent déjà de la matière (entrées des fabrications à venir,
+    /// moins les sorties et les prélèvements ultérieurs du même objet). Une matière
+    /// portée mais réservée par un pas suivant ne fait donc pas sauter le prélèvement.
+    /// </summary>
+    private int RequiredGather(ProductionPlan plan, int index, GatherStep step)
+    {
+        int reserved = 0;
+        for (int next = index + 1; next < plan.Steps.Count; next++)
+        {
+            switch (plan.Steps[next])
+            {
+                case GatherStep later when string.Equals(later.Item, step.Item, StringComparison.Ordinal):
+                    reserved -= later.Quantity;
+                    break;
+                case CraftStep craft:
+                    ProductionRecipe? recipe = _recipes.FirstOrDefault(
+                        candidate => string.Equals(candidate.Id, craft.RecipeId, StringComparison.Ordinal));
+                    if (recipe is not null)
+                    {
+                        foreach (ProductionIngredient input in recipe.Inputs)
+                        {
+                            if (string.Equals(input.Item, step.Item, StringComparison.Ordinal))
+                            {
+                                reserved += input.Quantity;
+                            }
+                        }
+                    }
+
+                    if (string.Equals(craft.OutputItem, step.Item, StringComparison.Ordinal))
+                    {
+                        reserved -= craft.OutputQuantity;
+                    }
+
+                    break;
+            }
+        }
+
+        return Math.Max(step.Quantity, reserved);
     }
 
     /// <summary>
