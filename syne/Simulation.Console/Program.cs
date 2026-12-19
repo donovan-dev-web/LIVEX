@@ -2197,7 +2197,7 @@ public static class Program
                             decision.Target is { } aimedTarget ? MapApproachCell(aimedTarget.Position) : null);
                     }
 
-                    if (decision.Chosen is DesireKind.Eat or DesireKind.Drink)
+                    if (PrismConsumptionGate.ShouldAwaitConsumption(command.Kind, decision.Chosen))
                     {
                         pendingConsumption[command.CommandId] = (command.AgentId, decision.Chosen);
                         if (probeConsumptionContexts is not null)
@@ -2482,14 +2482,13 @@ public static class Program
                     {
                         if (envelope.Kind == "action_completed" && IsMacroFinished(envelope))
                         {
+                            bool itemConsumed = result.Events.Any(e => e.Kind == "item_consumed" &&
+                                (string.Equals(e.EventId, consumedCommandId + ":item_consumed", StringComparison.Ordinal) ||
+                                 e.EventId.StartsWith(consumedCommandId + ":", StringComparison.Ordinal)));
                             ConsumptionProbeContext? probeContext = null;
                             if (probeConsumptionContexts is not null &&
                                 probeConsumptionContexts.TryGetValue(consumedCommandId, out var probeMeta))
                             {
-                                bool itemConsumed = result.Events.Any(static e => e.Kind == "item_consumed") &&
-                                    result.Events.Any(e => e.Kind == "item_consumed" &&
-                                        (string.Equals(e.EventId, consumedCommandId + ":item_consumed", StringComparison.Ordinal) ||
-                                         e.EventId.StartsWith(consumedCommandId + ":", StringComparison.Ordinal)));
                                 probeContext = new ConsumptionProbeContext(
                                     consumedCommandId,
                                     probeMeta.Kind,
@@ -2502,8 +2501,12 @@ public static class Program
                                     "Simulation.Core/Cognition/CognitionPipeline.Coupled.cs:ApplyExternalConsumption");
                             }
 
-                            loop?.Cognition.ApplyExternalConsumption(
-                                consumption.AgentId, consumption.Kind, probeContext);
+                            if (PrismConsumptionGate.ShouldApplyExternalConsumption(consumption.Kind, itemConsumed))
+                            {
+                                loop?.Cognition.ApplyExternalConsumption(
+                                    consumption.AgentId, consumption.Kind, probeContext);
+                            }
+
                             pendingConsumption.Remove(consumedCommandId);
                             probeConsumptionContexts?.Remove(consumedCommandId);
                             lastCommands.Remove((consumption.AgentId, "Consommer"));
