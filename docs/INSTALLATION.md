@@ -100,13 +100,17 @@ Pour **regarder l’analyse en direct**, lancez le Launcher : chaque composant d
 
 Le script ne démarre **aucune simulation**. SYNE reste à l’état `Idle` jusqu’à la commande `Start`. Pour arrêter toute la pile, utilisez `Ctrl+C` dans le terminal du script.
 
-> **À noter (calibration B1, SYNE 0.15.0)** : les **défauts intégrés** du moteur
-> sont désormais le scénario calibré (ADR-016) — un run lancé **sans surcouche**
-> (dont les runs du Launcher, qui ne poussent que `agents.initialCount`) est stable
-> sur 2500 ticks à 50 et 100 agents : récupération d'énergie à manger/boire, coût de
-> déplacement abaissé, réserves et régénération dimensionnées pour l'horizon, dérives
-> des besoins sociaux ralenties. Le profil `reference.json` rejoue les mêmes valeurs.
-> **Relevé couplé du 19 décembre 2026** (pack minimal, graine 7, 100 agents, 2 000 ticks, `full.json` + 5 objectifs, hors ECHOS) : 100/100 agents vivants et 0 décès, mais la faim reste à 100 pour 60 agents et la soif à 100 pour 88 agents au tick 1999, et l'énergie reste à 100 partout. Le stock initial de 3 336 galettes (417 piles de 8) et 2 640 repas consommés ne suffisent donc pas à faire baisser durablement la faim : « stable sur 2500 ticks » ne veut pas dire « besoins satisfaits ».
+> **À noter (mesure historique, calibration B1, SYNE 0.15.0)** : la campagne du
+> 7 octobre 2026 (ADR-016) mesure un run lancé **sans surcouche** (dont les runs du
+> Launcher, qui ne poussent que `agents.initialCount`) sur 2 500 ticks, 3 graines
+> (`12345`, `424242`, `999`) et 50 comme 100 agents : 0 extinction, 0 mort,
+> population finale égale à la population initiale (détail et tableau dans
+> `syne/adr/ADR-016-calibration-stabilite-2500-ticks.md` ; viabilité sur 10 graines,
+> 2 500 ticks et checksum `0xdb5979d695a2dc6a` dans
+> `governance/realignment/EXPERIMENTAL-VALIDATION-2026-10.md`). Ces chiffres sont
+> ceux de SYNE 0.15.0 : au-delà de 2 500 ticks la stabilité n'était pas démontrée, et
+> l'arbre courant (SYNE 0.32.0) ne les rejoue pas. Le profil `reference.json` rejoue
+> les mêmes valeurs. **Relevé couplé du 19 décembre 2026** (pack minimal, graine 7, 100 agents, 2 000 ticks, `full.json` + 5 objectifs, hors ECHOS) : 100/100 agents vivants et 0 décès, mais la faim reste à 100 pour 60 agents et la soif à 100 pour 88 agents au tick 1999, et l'énergie reste à 100 partout. Le stock initial de 3 336 galettes (417 piles de 8) et 2 640 repas consommés ne suffisent donc pas à faire baisser durablement la faim : « stable sur 2500 ticks » ne veut pas dire « besoins satisfaits ».
 > `raw.json` reste le jalon historique **non calibré** (extinction ~t300), utile comme
 > point de comparaison — ne le présentez pas comme un scénario viable.
 > **Le Launcher exécute le binaire publié** (`Simulation.Console/bin/Release/net10.0/publish`,
