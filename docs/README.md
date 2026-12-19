@@ -92,9 +92,7 @@ complet.
 exécute déjà le tick, les actions et les
 chaînes de contenu ; son contrat `1.0.0` échange commandes, observations,
 événements et flux de lecture. La boucle couplée avec SYNE applique les
-observations aux croyances et est reproductible : run R2 (50 agents × 5 000
-ticks), reprise couplée bit-identique et run R3 (100 agents × 5 000 ticks,
-porte G5). L'extraction de l'ancien monde SYNE est achevée et
+observations aux croyances ; sa reproductibilité a été mesurée lors des campagnes datées : run R2 (50 agents × 5 000 ticks, 6 novembre 2026), reprise couplée bit-identique et run R3 (100 agents × 5 000 ticks, 14 novembre 2026, porte G5). Les empreintes couplées courantes sont dans `prism/DETERMINISM.md` §4. L'extraction de l'ancien monde SYNE est achevée et
 `PrismWorldAdapter` est la seule implémentation de `IWorld`. Le viewer
 Silk.NET/OpenGL est un client facultatif, **livré en P11 le 15 novembre 2026** :
 modes client (`--connect`), embarqué et rejeu, atlas procédural, entités live,

@@ -78,11 +78,14 @@ Les comptes de tests ne sont pas recopiés ici. La source unique est [`CHIFFRES-
   `Attempt = 0` et un site d'apparition dès la première tentative. Rapport daté
   [`../prism/G2-REPORT.md`](../prism/G2-REPORT.md).
 - **G3** : franchie — rapport [`../prism/G3-CONTRACT-REPORT.md`](../prism/G3-CONTRACT-REPORT.md).
-  Contrat gelé puis versionné (`1.2.0`), R2 reproductible (`0bf833f4bcfc1e5e` × 3 hôtes),
-  reprise couplée bit-identique, write-back BDI → commandes validé, garde-fou de
-  déterminisme vert. Le rejeu interplateforme (PRISM-079) reste reporté.
+  Contrat gelé puis versionné (`1.2.0`). Mesures datées : R2 reproductible
+  (`0bf833f4bcfc1e5e` × 3 hôtes, 6 novembre 2026), reprise couplée bit-identique,
+  write-back BDI → commandes validé, garde-fou de déterminisme vert. Le rejeu
+  interplateforme (PRISM-079) reste reporté ; les empreintes couplées courantes
+  se lisent dans [`../prism/DETERMINISM.md`](../prism/DETERMINISM.md) §4.
 - **G4** : franchie le 9 novembre 2026 — 5/5 chaînes par bots, audit de
-  conservation vert, campagne reproductible (`abab272bd13e6ba3`). Détail dans
+  conservation vert, campagne reproductible à cette date (`abab272bd13e6ba3`,
+  re-mesurée `bf5c477bf9f57153` le 10 décembre 2026, REV-39). Détail dans
   [`../prism/G4-R1-REPORT.md`](../prism/G4-R1-REPORT.md).
 - **G5** : **franchie le 14 novembre 2026.** R3 pleine échelle (100 agents ×
   5 000 ticks) est produite et reproductible : empreinte `855fdc2e1387e8d3` sur

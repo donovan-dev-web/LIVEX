@@ -53,7 +53,7 @@ Source : Monographie §2.3, Partie 3.
 - **Rôle V1 autonome** : moteur de simulation et de cognition, avec son monde historique. **En couplage V2** : SYNE porte la cognition ; PRISM possède l'état physique faisant autorité. L'extraction des systèmes de monde de SYNE est achevée : `Simulation.Core` ne contient plus de classes de monde et `PrismWorldAdapter` est l'unique implémentation de `IWorld`.
 - **Contraintes** : indépendant du rendu, fonctionne headless, déterministe pour un seed, une configuration et une version identiques, persistant.
 - **Sous-systèmes** : World, Agents, Cognition, Actions, Interaction, Spatial (grille spatiale), Nav (pathfinding).
-- **Contrats V1** : `WorldSnapshot` et `ExternalEvent` via WebSocket 5180 ; contrôle HTTP 5181. **Couplage V2** : adaptateur SYNE consomme les observations PRISM, les mappe en observations cognitives et les applique aux croyances. La boucle CLI `--prism-url` est reproductible sur 5 000 ticks (R2) et à 100 agents (R3, porte G5).
+- **Contrats V1** : `WorldSnapshot` et `ExternalEvent` via WebSocket 5180 ; contrôle HTTP 5181. **Couplage V2** : adaptateur SYNE consomme les observations PRISM, les mappe en observations cognitives et les applique aux croyances. La boucle CLI `--prism-url` a été mesurée reproductible à 5 000 ticks (R2, 6 novembre 2026) et à 100 agents (R3, 14 novembre 2026, porte G5) ; ces mesures datent d'avant l'arbre courant, dont les empreintes couplées vivent dans `prism/DETERMINISM.md` §4.
 
 Voir `syne/ARCHITECTURE.md`.
 
@@ -75,7 +75,7 @@ Voir `echos/ARCHITECTURE.md`.
 Source : Monographie Partie 5.
 
 - **Rôle V2** : autorité de l'espace, de la matière et du temps physique ; monde 2,5D borné, défini par des packs, avec navigation, actions, cultures, fabrication et structures.
-- **Implémentation actuelle** : solution .NET avec `Prism.Core`, contrats, compilateur de contenu, host headless, viewer optionnel et bots déterministes. L'hôte raccorde les actions, les cultures, la construction, les conteneurs et plusieurs effets de structure. La campagne réduite est épinglée et le run couplé R2 (5 000 ticks) est reproductible.
+- **Implémentation actuelle** : solution .NET avec `Prism.Core`, contrats, compilateur de contenu, host headless, viewer optionnel et bots déterministes. L'hôte raccorde les actions, les cultures, la construction, les conteneurs et plusieurs effets de structure. La campagne réduite est épinglée ; le run couplé R2 (5 000 ticks) a été mesuré reproductible le 6 novembre 2026.
 - **Contrat `1.0.0`** : commandes SYNE→PRISM, observations/événements PRISM→SYNE et flux de lecture PRISM→ECHOS/viewer. SYNE est l'horloge maîtresse ; le viewer ne fait pas avancer la simulation. Le contrat est gelé, mais l'intégration et plusieurs portes de validation restent en cours.
 
 Voir `prism/ARCHITECTURE.md`.
@@ -94,7 +94,7 @@ Détaillé dans `COMMUNICATION.md`. Résumé contractuel :
 
 | Flux | Transport | Port | Payload (JSON camelCase) |
 | :-- | :-- | :-- | :-- |
-| SYNE ↔ PRISM V2 | HTTP de contrôle et WebSocket de tick/lecture, contrat versionné | Configuré par le host | Commandes, observations, événements et resynchronisation ; boucle couplée reproductible sur 5 000 ticks (R2) et à 100 agents (R3) |
+| SYNE ↔ PRISM V2 | HTTP de contrôle et WebSocket de tick/lecture, contrat versionné | Configuré par le host | Commandes, observations, événements et resynchronisation ; boucle couplée mesurée reproductible à 5 000 ticks (R2) et à 100 agents (R3), mesures datées (6 et 14 novembre 2026) |
 | PRISM → ECHOS / viewer V2 | WebSocket de lecture ; ingestion ECHOS dédiée | Configuré par le host | Snapshots, deltas, entités, métriques et chantiers ; ingestion ECHOS persistante, production continue à raccorder |
 | SYNE → ECHOS (V1) | WebSocket | 5180 par défaut | `world_initialized` 1.1, snapshots et événements (contrat 0.5.0 de la release V1 ; développement courant : contrat 0.9.0) |
 | Contrôle de SYNE | HTTP REST | 5181 par défaut | `prepare/ready/start/pause/resume/stop/reset`, état (moteur **0.17.0** en release V1 ; **0.19.0** sur la branche V2) |
@@ -176,8 +176,10 @@ sequenceDiagram
 
 En V1, le déterminisme s'appuyait sur le `WorldSnapshot` de SYNE. En V2, PRISM
 fixe l'état physique et ses empreintes ; SYNE fixe l'état cognitif. La boucle
-couplée et la reprise partagée sont implémentées et reproductibles (R2, 5 000
-ticks).
+couplée et la reprise partagée sont implémentées ; leur reproductibilité a été
+mesurée en R2 (5 000 ticks, 6 novembre 2026). L'empreinte couplée courante se
+lit dans `prism/DETERMINISM.md` §4 ; la preuve interplateforme reste à produire
+(PRISM-079).
 Le contrat SYNE↔PRISM versionne les commandes, observations, événements et
 références de run conformément à `../VERSIONING.md`.
 

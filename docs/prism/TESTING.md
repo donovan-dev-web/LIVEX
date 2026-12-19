@@ -36,11 +36,11 @@
 | Test | Critère |
 | :-- | :-- |
 | **Monde doré** | Empreinte du monde généré inchangée pour `(seed, worldGenVersion, contentHash)` de référence |
-| **Run doré** | Empreintes de run (bots, 5 000 ticks, 3 seeds) inchangées |
+| **Run doré** | Empreintes d'octets des neuf cas réduits (3 graines × 3 bots × 200 ticks) et de la R1 réduite (5 agents × 200 ticks) inchangées ; la campagne 3 graines × 5 000 ticks est un gate manuel non épinglé |
 | **Conservation** | `MatterLedger` équilibré à chaque intervalle pour tous les runs de test |
 | **Reprise** | Run restauré = run continu (empreintes) |
 | **Parallélisme** | 1, 2, 8 threads → même résultat |
-| **Plateformes** | Windows = Linux |
+| **Plateformes** | Windows = Linux : non vérifié (mesures locales Windows uniquement, rejeu interplateforme PRISM-079 ouvert) |
 | **Ablation sans effet de bord** | Un mécanisme désactivé ne modifie pas ce qui n'en dépend pas |
 | **Contenu minimal** | Les 5 chaînes sont jouables par un bot scripté de bout en bout |
 | **Couverture** | ≥ 80 % sur `Prism.Core` et `Prism.Content` (même seuil que le projet) |
@@ -69,10 +69,10 @@ Une seule empreinte confondait deux questions : « la simulation se comporte-t-e
 
 | Test | Empreintes | Niveau |
 | :-- | :-- | :-- |
-| `DeterministicCampaignTests` | neuf cas (3 graines × 3 bots), relevé du 18 décembre 2026 (REV-39, passe résiduelle ; cause : REV-109 et REV-113 ; puis REV-142 suite pour `random` graine 2 : `46f6b6d83296b737` → `76daccc187271d6f`) : `98a5144e303a773d`, `76daccc187271d6f`, `48448921cb9e262d` (random, graines 1, 2, 3) ; `77a4cbdb9196ac4e`, `19e76a0785130115`, `2671392dae358ba3` (greedy) ; `674e6bc387d6fe30`, `329acfe3fd6016c2`, `5a500512724e76c9` (planner). Cause et valeurs antérieures dans le commentaire du test et dans `DETERMINISM.md` (table datée) | octets |
-| `R1CampaignTests` | `fc292f0405b7b5bf` (5 agents, 200 ticks, graine 1), valeur REV-142 suite du 18 décembre 2026 (ancienne `9caa1ae9ceb79bb8`) ; audit de matière vert, deux passes identiques | octets |
+| `DeterministicCampaignTests` | neuf cas (3 graines × 3 bots), relevés le 19 décembre 2026 (passe technique, lot production/survie et 5 correctifs tranchés ; cause et valeurs antérieures dans §3.3, le commentaire du test et la table datée de `DETERMINISM.md`) : `f1adf4bbe343cf1d`, `77f0c0b7351c5189`, `65ca7d50bae1b401` (random, graines 1, 2, 3) ; `a3d8b03c2639e683`, `68c8a1b5f3087d38`, `f2f5e349890f46da` (greedy) ; `fe7c18d0ad1d5c62`, `56d2f5c5f4e634dc`, `eda12ff8a5414bd8` (planner) | octets |
+| `R1CampaignTests` | `4e3e534497ef5f5c` (5 agents, 200 ticks, graine 1), valeur du 19 décembre 2026 (ancienne `fc292f0405b7b5bf`) ; audit de matière vert, deux passes identiques | octets |
 
-Toutes datent d'avant la séparation et ont été produites par le flux sérialisé : elles sont donc au niveau octets. Elles ont été re-épinglées le 9 novembre 2026, le 10 décembre 2026 (REV-39 : budget de déplacement, portée de communication), puis à chaque changement de comportement daté (REV-42, REV-43, PRISM-145, REV-76/77/79/80/86/89) et enfin le 18 décembre 2026 (REV-39, passe résiduelle : REV-109 et REV-113). L'historique complet des valeurs et de leurs causes vit dans la table datée de `DETERMINISM.md` ; aucun rapport daté n'est réécrit. Aucune empreinte de **trajectoire** n'est épinglée à ce jour : elle se compare entre deux exécutions (même seed, même contenu), ce que fait `TwoLevelFingerprintTests` et ce que feront les tickets de performance.
+Toutes datent d'avant la séparation et ont été produites par le flux sérialisé : elles sont donc au niveau octets. Elles ont été re-épinglées le 9 novembre 2026, le 10 décembre 2026 (REV-39 : budget de déplacement, portée de communication), puis à chaque changement de comportement daté (REV-42, REV-43, PRISM-145, REV-76/77/79/80/86/89), le 18 décembre 2026 (REV-39, passe résiduelle : REV-109 et REV-113) et le 19 décembre 2026 (passe technique, lot production/survie et 5 correctifs tranchés). L'historique complet des valeurs et de leurs causes vit dans la table datée de `DETERMINISM.md` ; aucun rapport daté n'est réécrit. Aucune empreinte de **trajectoire** n'est épinglée à ce jour : elle se compare entre deux exécutions (même seed, même contenu), ce que fait `TwoLevelFingerprintTests` et ce que feront les tickets de performance.
 
 ## 3.2 Vérification des caches — `PRISM_VERIFY_CACHES=1` (PRISM-108)
 
