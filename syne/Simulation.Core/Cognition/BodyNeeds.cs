@@ -28,6 +28,7 @@ public sealed class BodyNeeds
     public const double SocialThreshold = 0.7;
     public const double CuriosityThreshold = 0.3;
     public const double CriticalHunger = 90.0;
+    public const double CriticalThirst = 90.0;
     public const double CriticalEnergy = 10.0;
 
     public double Hunger { get; private set; }
@@ -59,14 +60,16 @@ public sealed class BodyNeeds
         _ => 0.0,
     };
 
-    /// <summary>Indicateur « état critique » (énergie &lt; 10 ou faim &gt; 90).</summary>
-    public bool IsCritical => Energy < CriticalEnergy || Hunger > CriticalHunger;
+    /// <summary>Indicateur « état critique » (énergie &lt; 10, faim &gt; 90 ou soif &gt; 90).</summary>
+    public bool IsCritical => Energy < CriticalEnergy || Hunger > CriticalHunger || Thirst > CriticalThirst;
 
     /// <summary>État critique selon les seuils configurables (agents.interruption.*).</summary>
     public bool IsCriticalFor(InterruptionSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        return Energy < settings.CriticalEnergy || Hunger > settings.CriticalHunger;
+        return Energy < settings.CriticalEnergy ||
+               Hunger > settings.CriticalHunger ||
+               Thirst > settings.CriticalThirst;
     }
 
     /// <summary>Le besoin est au-dessus de son seuil de déclenchement (génère un désir).</summary>
