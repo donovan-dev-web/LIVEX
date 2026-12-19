@@ -50,7 +50,7 @@ Six besoins montent à leurs rythmes. Tous comportent un mécanisme de satisfact
 | Faim | 0,5 | 50 | SeekFood, puis Eat si la réserve est disponible |
 | Soif | 0,7 | 50 | SeekWater, puis Drink si la réserve est disponible |
 | Fatigue | 0,3 | 70 | Rest |
-| Sécurité | 0,001 | 0,5 | Flee |
+| Sécurité | 0,0002 | 0,5 | Flee |
 | Social | 0,003 | 0,7 | Socialize |
 | Curiosité | 0,002 | 0,3 | Explore |
 

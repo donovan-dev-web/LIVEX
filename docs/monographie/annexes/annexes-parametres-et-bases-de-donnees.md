@@ -46,9 +46,9 @@ Les huit traits ont pour valeur par défaut 1,0 (le neutre). Leur plage est de 0
 | `hungerRate` | 0,5 | Faim gagnée par tick |
 | `thirstRate` | 0,7 | Soif gagnée par tick |
 | `fatigueRate` | 0,3 | Fatigue gagnée par tick |
-| `safetyDriftRate` | 0,001 | Insécurité gagnée par tick |
-| `socialDriftRate` | 0,0002 | Besoin social gagné par tick |
-| `curiosityDriftRate` | 0,0005 | Ennui gagné par tick |
+| `safetyDriftRate` | 0,0002 | Insécurité gagnée par tick |
+| `socialDriftRate` | 0,003 | Besoin social gagné par tick |
+| `curiosityDriftRate` | 0,002 | Ennui gagné par tick |
 | `hungerTriggerThreshold` | 50 | Seuil de déclenchement de la faim |
 | `thirstTriggerThreshold` | 50 | Seuil de déclenchement de la soif |
 | `fatigueTriggerThreshold` | 70 | Seuil de déclenchement du repos |

@@ -57,6 +57,8 @@ La différence la plus intéressante entre le prototype et la version décrite n
 | Dérive du besoin social | 0,001 | 0,0002 | sans mécanisme de satisfaction, la socialisation occupait jusqu'à 96 % des décisions |
 | Dérive de la curiosité | 0,002 | 0,0005 | même cause : un besoin sans exutoire devient une tyrannie |
 
+Ces deux dernières valeurs (0,0002 et 0,0005) sont celles de la calibration B1 ; le réalignement, avec l'exutoire Socialize/Explore à l'arrivée, a rétabli en valeur par défaut 0,003 pour le social et 0,002 pour la curiosité (voir chapitre 10).
+
 La leçon transversale est reprise à plusieurs endroits du livre : un mécanisme peut être juste localement et toxique globalement, et seule une mesure sur une campagne révèle l'écart. Un paramètre n'est pas un réglage cosmétique, c'est une loi du monde.
 
 ## 5. Ce que la comparaison ne permet pas de conclure

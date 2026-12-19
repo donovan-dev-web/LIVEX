@@ -47,7 +47,7 @@ r_{\text{hunger}} = 0.5 \quad r_{\text{thirst}} = 0.7 \quad r_{\text{fatigue}} =
 ```
 
 ```math
-r_{\text{safety}} = 0.001 \quad r_{\text{social}} = 0.003 \quad r_{\text{curiosity}} = 0.002
+r_{\text{safety}} = 0.0002 \quad r_{\text{social}} = 0.003 \quad r_{\text{curiosity}} = 0.002
 ```
 
 **Pourquoi cette équation** : Une dérive linéaire est la loi la plus sobre possible : elle ne dépend pas de l'état passé, ne se souvient de rien, et produit un comportement parfaitement prévisible en l'absence d'action. C'est exactement ce qu'on attend d'une **loi fondamentale** : une règle aveugle dont les conséquences ne sont pas écrites. Le taux est ce qui règle la cadence du monde. Une faim qui monte de 0,5 par tick atteint son seuil de déclenchement au bout de cent ticks ; la soif, plus rapide, au bout d'environ soixante-et-onze ; la fatigue, au bout de deux cent trente-trois. Le monde a donc plusieurs horloges simultanées, et c'est cette désynchronisation qui empêche toutes les entités de chercher la même chose au même moment.
@@ -105,5 +105,5 @@ La synchronisation des besoins produit d'ailleurs, à elle seule, un phénomène
 
 - Les taux de dérive ne sont pas calibrés biologiquement : ce sont des choix de rythme, à l'échelle d'une vie simulée.
 - Le besoin de sécurité n'a pas d'action qui le **restaure** directement : Flee apaise la sécurité à l'arrivée hors menace, mais le conflit la dégrade — la sécurité reste le besoin le moins closes de la boucle homéostatique. Le social et la curiosité, eux, ont désormais un exutoire à l'arrivée (Socialize et Explore), ce qui les fait passer de « besoins sans retour » à des cycles complets — mesurés sur le run de référence (cycle social : premier franchissement vers le tick 230).
-- Le seuil de sécurité à 0,5 et la dérive de sécurité à 0,001 restent des valeurs héritées, non éprouvées par une campagne.
+- Le seuil de sécurité à 0,5 et la dérive de sécurité à 0,0002 restent des valeurs héritées, non éprouvées par une campagne.
 - Rien ne démontre qu'une dérive linéaire soit préférable à une dérive non linéaire ; le choix de la simplicité n'est pas un résultat expérimental.

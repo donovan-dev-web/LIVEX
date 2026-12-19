@@ -30,7 +30,7 @@ La configuration est un **contrat reproductible** : le même `config.json` + mê
     "traits": { "bravery": 1.0, "curiosity": 1.0, "sociability": 1.0, "greed": 1.0,
                  "pessimism": 1.0, "aggressiveness": 1.0, "strength": 1.0, "speed": 1.0 },
     "needs": { "hungerRate": 0.5, "thirstRate": 0.7, "fatigueRate": 0.3,
-               "safetyDriftRate": 0.001, "socialDriftRate": 0.003, "curiosityDriftRate": 0.002,
+               "safetyDriftRate": 0.0002, "socialDriftRate": 0.003, "curiosityDriftRate": 0.002,
                "hungerTriggerThreshold": 50, "thirstTriggerThreshold": 50, "fatigueTriggerThreshold": 70 },
     "perception": { "radius": 50, "confidenceFalloff": 0.3, "rotationInterval": 4, "lineOfSight": true },
     "memory": { "maxCapacity": 1000, "recallThreshold": 0.01,
