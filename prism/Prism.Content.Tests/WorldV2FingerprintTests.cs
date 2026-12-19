@@ -35,9 +35,13 @@ public sealed class WorldV2FingerprintTests
     // passe d'une mare à huit et les empreintes de monde sont recalées une fois ; le
     // `contentHash` du pack ne change pas. Anciennes valeurs (REV-142) :
     // 1 609 441 484 941 450 332 / 16 542 610 147 175 108 735 / 14 775 798 478 994 139 528.
-    private const ulong Seed12345Hash = 6_687_859_431_950_343_370UL;
-    private const ulong Seed424242Hash = 3_793_211_542_493_685_483UL;
-    private const ulong Seed999Hash = 15_843_328_827_675_763_657UL;
+    // 19 décembre 2026 (lot 2, décision Donovan) : 417 piles initiales de galettes (3 336
+    // unités) et filtre des ressources initiales sur les composantes peuplées. contentHash et
+    // empreintes re-mesurés. Anciennes valeurs (REV-144) :
+    // 6 687 859 431 950 343 370 / 3 793 211 542 493 685 483 / 15 843 328 827 675 763 657.
+    private const ulong Seed12345Hash = 13_299_013_960_493_768_570UL;
+    private const ulong Seed424242Hash = 15_968_916_071_318_242_691UL;
+    private const ulong Seed999Hash = 16_943_263_418_596_290_129UL;
 
     [Fact]
     public void MinimalPackGeneratesWorldGenVersion2()
