@@ -162,11 +162,17 @@ unique de REV-142 en `(0,0)`, approche `(1,0)`. Après : 5 992 cases, **8 mares 
 23 cases d'approche, distance de marche maximale à une approche **63** (≤ 64). Distances de marche
 minimales depuis les positions de départ des quatre agents de la mesa jusqu'à une approche d'eau
 (avant, ancienne approche `(1,0)` → après) : a1 `(1,0)` 0 → **8**, a5 `(3,92)` 92 → **30**,
-a9 `(5,172)` 172 → **48**, a12 `(255,236)` 480 → **18**. Les 4 piles de nourriture de la
-composante restent inchangées (règle « ne rien ajouter si la composante a déjà de la nourriture ») :
-`(252,170)`, `(254,74)`, `(255,244)`, `(255,248)`, distances de marche minimales depuis a1 / a5 /
-a9 / a12 318 / 401 / 328 / 8 (avant et après). Les neuf packs (huit existants + `e1-colonies`)
-ont **0 défaut** eau/nourriture sur la graine 23. Le test `Prism.Content.Tests/WorldComponentResourceLawTests`
+a9 `(5,172)` 172 → **48**, a12 `(255,236)` 480 → **18**.
+
+**État au 19 décembre 2026 (commit `1c69ff9`).** Depuis le filtre des ressources initiales sur
+les composantes peuplées (`InitialGroundResourceGenerator`), la mesa — composante 0 — ne porte
+plus les 4 piles initiales qui s'y trouvaient au 18 décembre (`(252,170)`, `(254,74)`,
+`(255,244)`, `(255,248)`) : la mesa n'a pas de site d'apparition, donc elle n'est pas une
+composante peuplée. `ComponentResourceGuarantee` y pose alors **1 pile garantie** (premier
+`initialResources` comestible, galette × 8), à 64 pas de marche au plus d'une approche d'eau ; le
+ledger en tient compte (417 piles initiales de 8 = 3 336 unités, plus les 8 unités de la pile
+garantie = 3 344). Les **8 mares garanties** de la mesa restent celles du 18 décembre. Les neuf
+packs (huit existants + `e1-colonies`) ont **0 défaut** eau/nourriture sur la graine 23. Le test `Prism.Content.Tests/WorldComponentResourceLawTests`
 vérifie la loi sur les neuf packs et ses cas limites (composante ≤ 64 pas, > 64 pas, sans eau avec
 nourriture, sans nourriture avec eau, déterminisme bit à bit, eau garantie à nourriture garantie
 ≤ 64 pas).
