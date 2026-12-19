@@ -29,7 +29,8 @@ public sealed record PerceivedMacroSource(
     BlockCoordinate Position,
     ushort ItemTypeId,
     int AvailableQuantity,
-    IReadOnlySet<string> Tags);
+    IReadOnlySet<string> Tags,
+    BlockCoordinate? Approach = null);
 
 public sealed record ObtainObjectRequest(
     ushort? ItemTypeId,
@@ -67,6 +68,21 @@ public sealed class MacroActionSystem
 
     public IReadOnlyCollection<ulong> ActiveAgentIds =>
         _active.Keys.Concat(_sequences.Keys).Distinct().Order().ToArray();
+
+    /// <summary>Sources actuellement réservées par les macros actives des autres agents.</summary>
+    public HashSet<ulong> ReservedSourceIds(ulong exceptAgentId)
+    {
+        var reserved = new HashSet<ulong>();
+        foreach ((ulong agentId, ObtainState state) in _active)
+        {
+            if (agentId != exceptAgentId && state.Source is { } source)
+            {
+                reserved.Add(source.SourceId);
+            }
+        }
+
+        return reserved;
+    }
 
     public bool IsWaitingForHarvest(ulong agentId) =>
         _sequences.TryGetValue(agentId, out var state) && state.WaitingForHarvest;
@@ -113,7 +129,8 @@ public sealed class MacroActionSystem
                             source.Position,
                             source.ItemTypeId,
                             source.AvailableQuantity,
-                            source.Tags.Order(StringComparer.Ordinal).ToArray())
+                            source.Tags.Order(StringComparer.Ordinal).ToArray(),
+                            source.Approach)
                         : null,
                     entry.Value.CurrentStep,
                     entry.Value.ExhaustedSources.Order().ToArray(),
@@ -174,7 +191,8 @@ public sealed class MacroActionSystem
                         source.Position,
                         source.ItemTypeId,
                         source.AvailableQuantity,
-                        new HashSet<string>(source.Tags, StringComparer.Ordinal))
+                        new HashSet<string>(source.Tags, StringComparer.Ordinal),
+                        source.Approach)
                     : null,
                 CurrentStep = obtain.CurrentStep,
             };
@@ -421,11 +439,31 @@ public sealed class MacroActionSystem
         // cube there, a block beside the agent's head was "far" to the macro and "adjacent" to
         // Miner, so the macro emitted a move that moved nothing and looped until the plan died.
         state.Source = source;
-        if (!BlockActionSystem.IsAdjacent(position, source.Position))
+        bool supportedBySelf = source.Kind == MacroSourceKind.Block &&
+                               source.Position.X == position.CellX &&
+                               source.Position.Y == position.CellY &&
+                               source.Position.Z == position.FeetZ - 1;
+        bool badApproach = supportedBySelf &&
+                           source.Approach is { } supportApproach &&
+                           supportApproach.X == position.CellX &&
+                           supportApproach.Y == position.CellY &&
+                           supportApproach.Z == position.FeetZ;
+        if (badApproach)
         {
+            state.ExhaustedSources.Add(source.SourceId);
+            state.Source = null;
+            state.CurrentStep = null;
+            return GetNextStep(agentId, position, perceivedSources);
+        }
+
+        if (!BlockActionSystem.IsAdjacent(position, source.Position) || supportedBySelf)
+        {
+            // La marche vise la case d'approche standable, pas le bloc ressource
+            // (jamais praticable) ni le bloc de support sous les pieds.
+            BlockCoordinate moveTarget = source.Approach ?? source.Position;
             state.CurrentStep ??= new MacroActionStep(
                 MacroStepKind.Move,
-                source.Position,
+                moveTarget,
                 source.SourceId,
                 state.Request.ItemTypeId ?? source.ItemTypeId,
                 0);
@@ -688,5 +726,6 @@ public sealed class MacroActionSystem
         BlockCoordinate Position,
         ushort ItemTypeId,
         int AvailableQuantity,
-        string[] Tags);
+        string[] Tags,
+        BlockCoordinate? Approach = null);
 }
