@@ -141,3 +141,12 @@ Ce relevé n'est pas la porte R3 historique du §6 : il rejoue le scénario coup
 - **Coût moyen** : décision 56,8–57,1 ms/tick, PRISM 84,8–85,7, application 39,8–39,9, total 181,4–182,7 ms/tick (deux mesures). Le coût propre à SYNE (décision + application) reste au-dessus du budget de 50 ms/tick. Sur le scénario complet de 2 000 ticks (`full.json` + 5 objectifs), le coût propre à SYNE est 108,4 ms/tick (décision 72,2 + application 36,2), contre 178,8 ms/tick au relevé du 18 décembre.
 - **Production** : 28 chaînes terminées (chest 10, wooden_bucket 18), 4 abandons, prélèvements log 89 / stone 64, fabrications 118, `source_not_found` 210 (durable 143). Aucun outil en pierre, aucun workbench, aucun furnace.
 - **Comportement des croyances** (Run complet 2 000 ticks, checkpoint du tick 499) : stock 112 431 contre 547 123 avant la passe (−79,4 %), expirées 0 contre 444 477 (81,2 %), checkpoint 58,8 Mo contre 186,6 Mo. Détail complet et comparaison 2 000 ticks : [`../reviews/REV-93-GRAINE-2026-12-13.md`](../reviews/REV-93-GRAINE-2026-12-13.md) § Passe du 19 décembre.
+
+## 10. Relevé après correctif du 19 décembre 2026 — soif retirée de `BodyNeeds.IsCriticalFor`
+
+Même scénario G5 que le § 9 (pack minimal `0E29A101…B56EE1`, graine 7, 100 agents, 500 ticks, config par défaut, `--production stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`), après le retrait de la soif du test critique global (`REV-93` § 9).
+
+- **Empreinte couplée** : **`438af576bdc2d5cc`** (ancienne valeur `a1ab393458283fb7`), deux mesures identiques. 49 450 décisions dont 47 325 ciblées [Produce 17 784, SeekWater 10 445, Socialize 7 982, SeekFood 4 954, Explore 2 050], 7 367 commandes émises (contre 8 459).
+- **Coût moyen** (ms/tick) : décision 37,6–40,3, PRISM 93,6–102,4, application 35,9–37,8, total 167,1–180,4. Budget de 50 ms/tick non touché.
+- **Production** : 38 chaînes terminées [chest, stone_hoe, stone_pickaxe, wooden_bucket], 4 abandons, prélèvements log 100 / stone 93, fabrications 153, `source_not_found` durable 143, cibles écartées 115.
+- **Run complet de référence** (2 000 ticks, `full.json` + 5 objectifs) : 60 chaînes terminées [chest, furnace, stone_hoe, stone_pickaxe, wooden_bucket], 12 abandons, log 119 / stone 192, fabrications 208, empreinte **`2e8c6ee434bfe6a5`**. Détail : [`../reviews/REV-93-GRAINE-2026-12-13.md`](../reviews/REV-93-GRAINE-2026-12-13.md) § 9.
