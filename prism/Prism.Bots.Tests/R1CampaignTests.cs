@@ -61,7 +61,10 @@ public sealed class R1CampaignTests
         // réparties dans la composante de bordure ; l'agent 1 (outils), à (247,131), voit la
         // nouvelle mare (250,127) à 5 blocs dans la perception 2D. L'empreinte octets bouge
         // (ancienne valeur 9caa1ae9ceb79bb8) ; audit de matière toujours vert, deux passes.
-        Assert.Equal("fc292f0405b7b5bf", first.Run.FingerprintHex);
+        // 19 décembre 2026 (lot 2, décision Donovan) : 417 piles initiales de galettes et
+        // filtre des ressources initiales sur les composantes peuplées ; contentHash et monde
+        // changent. Ancienne valeur : fc292f0405b7b5bf. Audit de matière toujours vert.
+        Assert.Equal("4e3e534497ef5f5c", first.Run.FingerprintHex);
         Assert.Equal(R1Campaign.Chains.Count, first.Agents.Count);
         Assert.Contains(first.Agents, agent => agent.Chain == "tools");
         Assert.Contains(first.Agents, agent => agent.Chain == "agriculture");
