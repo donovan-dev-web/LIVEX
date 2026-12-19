@@ -55,6 +55,24 @@ public static class AgriculturalDesires
     }
 
     /// <summary>
+    /// Capacité effective de l'étape agricole : obtenir la graine si elle n'est
+    /// pas portée, sinon semer exige la graine <b>et</b> la houe (REV-105). Sans
+    /// cette garde, l'hystérésis conservait l'intention `Cultivate` après l'entrée
+    /// en possession de la graine et lançait `Cultiver` sans houe, refusé en
+    /// `tool_missing` en boucle.
+    /// </summary>
+    public static bool CanAct(MindState mind, CognitionKnowledge? knowledge)
+    {
+        ArgumentNullException.ThrowIfNull(mind);
+        if (mind.CarriedCount(SeedItemKey) > 0)
+        {
+            return CarriesTool(mind) && knowledge?.Parcel is not null;
+        }
+
+        return knowledge?.SeedSource is not null;
+    }
+
+    /// <summary>
     /// Prochaine étape de l'intention agricole, ou <c>null</c> si la capacité
     /// n'est pas disponible : aucune parcelle crue, et aucune graine ni source de
     /// graine crue. Aucune autre condition.
