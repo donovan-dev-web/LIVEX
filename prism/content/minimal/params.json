@@ -21,6 +21,6 @@
   "updates": { "enabled": 1, "randomTicksPerRegionPerTick": 3, "grassSpreadChancePermille": 100 },
   "wear": { "structure": { "decayPerTickPermille": 0 } },
   "initialResources": [
-    { "id": "default-flatbread", "item": "flatbread", "quantity": 8, "count": 80, "area": [16, 16, 224, 224] }
+    { "id": "default-flatbread", "item": "flatbread", "quantity": 8, "count": 417, "area": [16, 16, 224, 224] }
   ]
 }
