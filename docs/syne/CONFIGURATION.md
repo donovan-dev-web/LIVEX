@@ -2,7 +2,7 @@
 
 **Composant** : SYNE
 **Statut** : [STABLE]
-**Dernière mise à jour** : 22 septembre 2026
+**Dernière mise à jour** : 19 décembre 2026
 **Dépend de** : `DATA_MODEL.md`, `DETERMINISM.md`
 **Source Monographie** : Annexe H (configuration et paramètres), §3.6.2 (seed), §3.4 (scheduler)
 
@@ -202,7 +202,7 @@ constantes d'intégration. `--serve` active aussi le flux WebSocket ; utiliser
   - `agents.desires.instrumental.anticipateTicks` >= 1 ; `reserveTarget` >= 1 ; la section est refusée quand `agents.actions.inventory.enabled` est faux (un stock sans contenant) (SYNE-222) ;
   - `agents.knowledge.recipes[]` : `id` non vide et unique ; `station` non vide quand elle est fournie ; au moins une entrée et une sortie ; `item` non vide, unique dans sa liste ; `quantity` ≥ 1 (SYNE-222). **Un contenu déclaré sur une section éteinte n'est plus une erreur** (REV-73) : `--disable knowledge` doit rester valide sur le profil par défaut, qui déclare ses recettes — la section éteinte ignore son contenu ;
   - `actions.deliberation.intervalTicks` ≥ 1 ; `alignBonus` > 0 ; `actionSwitchMargin`/`conflictTieMargin` ≥ 0 ;
-  - `actions.interruption.utilityExcessMargin` ≥ 0 ; `criticalHunger` ∈ (0, 100] ; `criticalEnergy` ∈ [0, 100) ;
+  - `actions.interruption.utilityExcessMargin` ≥ 0 ; `criticalHunger` ∈ (0, 100] ; `criticalThirst` ∈ (0, 100] ; `criticalEnergy` ∈ [0, 100) ;
   - `needs.hungerTriggerThreshold`/`thirstTriggerThreshold`/`fatigueTriggerThreshold` ∈ (0, 100] ;
   - `actions.catalog` complet : une entrée **obligatoire** pour chaque action (`idle`, `seekFood`, `seekWater`, `eat`, `drink`, `rest`, `flee`, `socialize`, `explore`, `take`, `give`, `trade`, `attack`, `defend`, `secureFood` — les 5 primitives atomiques D7 depuis engineVersion 0.14.0, `secureFood` depuis SYNE-222) — échec déclaratif si une clé manque.
   - `communication.transmissionRange` ∈ [1, 70] (`syne/Simulation.Core/Configuration/SimulationOptionsValidator.cs:144-147` : seul contrôle, `< = 0` ou `> 70`) ; `maxSendsPerTick`/`maxReceivesPerTick` ≥ 0 ; `maxHops` ≥ 1 ; `incomprehensionRate`/`hopConfidenceDecay`/`trustDecay` ∈ [0, 1] ; coûts (base + facteurs) ≥ 0 (SYNE-052/053). **Aucun contrôle croisé avec la perception** : `transmissionRange` > `perceptionRange` est une configuration **acceptée**, et c'est celle de `configs/simulation/reference.json` (50 contre 50 — voir § 6.3).
@@ -223,6 +223,7 @@ constantes d'intégration. `--serve` active aussi le flux WebSocket ; utiliser
 | `agents.actions.interruption.enabled` | true | n°15 | Interruptions d'action actives |
 | `agents.actions.interruption.utilityExcessMargin` | 10.0 | n°15 | Marge d'utilité requise pour interrompre (besoin critique) |
 | `agents.actions.interruption.criticalHunger` | 85.0 | n°6 | Seuil de faim critique (COGNITIVE_ARCHITECTURE §6) |
+| `agents.actions.interruption.criticalThirst` | 85.0 | n°6 | Seuil de soif critique ; une soif au-dessus interrompt l'action courante comme la faim |
 | `agents.actions.interruption.criticalEnergy` | 10.0 | n°6 | Seuil d'énergie critique |
 
 ### 6.2 Clés d'actions déclaratives + seuils de besoins (jalon SYNE ph4)
@@ -240,6 +241,8 @@ constantes d'intégration. `--serve` active aussi le flux WebSocket ; utiliser
 | `agents.actions.catalog.<action>.thirstRecovery` | 0 | n°4 | Soif réduite (ex. drink : 30) |
 | `agents.actions.catalog.<action>.reserve` | — | n°4 | Réserve globale requise/consommée (ex. eat → `food`, drink → `water`) |
 | `agents.actions.catalog.<action>.reserveConsumption` | 1.0 | n°4 | Quantité consommée de la réserve par exécution |
+
+En mode couplé, `ApplyExternalConsumption` applique désormais `energyCost` puis `energyRecovery` de l'action déclenchée (`eat` : 0,2 / 2,0 ; `drink` : 0,2 / 1,0) en même temps que la récupération de faim ou de soif ; ces deux termes ne sont plus réservés à la boucle locale (correctif du 19 décembre 2026).
 
 Chaque action du catalogue doit être déclarée (liste fermée §6) ; `Eat`/`Drink` sont les
 **actions terminales** résolues depuis SeekFood/SeekWater quand la réserve est disponible
@@ -458,6 +461,8 @@ Exemple (extrait) :
 ```
 
 Validation §6 : par zone : `id` non vide et unique, `radius` &gt; 0, `centerX`/`centerY` dans le monde ; une section éteinte ignore ses zones au lieu de les refuser (REV-73, ablation). Le suivi est **purement observationnel** (aucun comportement agentique, aucune revendication) — les **sources spatiales de ressources** du territoire restent **hors V0.1** (§6.7).
+
+Le champ `territories[]` vit dans le snapshot d'observabilité et dans les checkpoints complets ; le point de reprise couplé SYNE est cognitif et ne porte pas le monde PRISM, donc pas `territories[]` (l'appartenance se relit depuis les positions des esprits ou dans le snapshot PRISM).
 
 
 ### 6.11 Livres — retirés de la configuration
