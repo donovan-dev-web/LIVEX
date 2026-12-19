@@ -341,6 +341,11 @@ public sealed partial class CognitionPipeline
                 // objectif vient d'être accompli (cible atteinte) — comparer le
                 // nouveau choix à un objectif terminé bloquerait l'action terminale.
                 DesireKind? hysteresisReference = TargetReached(entity, mind) ? null : mind.Intention?.Kind;
+                if (hysteresisReference == DesireKind.Cultivate &&
+                    !AgriculturalDesires.CanAct(mind, current))
+                {
+                    hysteresisReference = null;
+                }
                 (IReadOnlyList<UtilityScore> scores, UtilityScore best) = Deliberate(
                     mind, candidates, currentTick, entity.Id.Value, entity.Position, current,
                     hysteresisReference, benefitOverrides);
