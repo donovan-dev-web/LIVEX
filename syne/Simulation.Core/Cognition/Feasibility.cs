@@ -48,9 +48,9 @@ public static class FeasibilityLaw
     public const double StepsPerTick = 1.0;
 
     /// <summary>
-    /// Horizon de survie restant : ticks avant la limite irréversible du besoin
-    /// le plus proche. Lue des taux de dérive et de l'état courant, sans croyance
-    /// nouvelle. Un taux nul ne borne rien (infini).
+    /// Horizon de survie restant des besoins courants : ticks avant la limite
+    /// irréversible du besoin le plus proche. Lue des taux de dérive et de l'état
+    /// courant, sans croyance nouvelle. Un taux nul ne borne rien (infini).
     /// </summary>
     public static double HorizonTicks(BodyNeeds needs, NeedsSettings settings)
     {
@@ -64,6 +64,32 @@ public static class FeasibilityLaw
             ? (BodyNeeds.MaxResource - needs.Thirst) / settings.ThirstRate
             : double.PositiveInfinity;
         return Math.Min(hunger, thirst);
+    }
+
+    /// <summary>
+    /// Horizon de survie pour un bénéfice différé : ticks avant la seule limite
+    /// létale réelle du monde, la mort par épuisement d'énergie. La faim et la
+    /// soif à 100 ne tuent pas et restent récupérables par <c>Consommer</c> :
+    /// elles ne peuvent pas servir de plafond à une culture qui mûrit en 450
+    /// ticks. Plancher pessimiste : énergie restante divisée par le coût de
+    /// déplacement par tick (le repos et les repas l'étendent). Un coût nul ne
+    /// borne rien (infini).
+    /// </summary>
+    public static double SurvivalHorizonTicks(BodyNeeds needs, ActionSettings actions, LifeSettings life)
+    {
+        ArgumentNullException.ThrowIfNull(needs);
+        ArgumentNullException.ThrowIfNull(actions);
+        ArgumentNullException.ThrowIfNull(life);
+
+        double aboveFatal = needs.Energy - life.DeathEnergyThreshold;
+        if (aboveFatal <= 0.0)
+        {
+            return 0.0;
+        }
+
+        return actions.MoveEnergyCost > 0.0
+            ? aboveFatal / actions.MoveEnergyCost
+            : double.PositiveInfinity;
     }
 
     /// <summary>
