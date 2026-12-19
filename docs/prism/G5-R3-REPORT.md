@@ -132,3 +132,12 @@ Rien pour G5 : les quatre critères sont atteints. Les chantiers qui restent son
 - R3 pleine échelle : 2 passes, 10 000 ticks au total, empreinte `855fdc2e1387e8d3` reproduite.
 
 Aucune empreinte PRISM n'est ré-épinglée par cette passe ; les correctifs de capacité vivent côté SYNE, dans le write-back couplé. L'empreinte de run R3 (`855fdc2e1387e8d3`) est la nouvelle référence de la porte G5.
+
+## 9. Relevé du 19 décembre 2026 — scénario G5 courant (500 ticks)
+
+Ce relevé n'est pas la porte R3 historique du §6 : il rejoue le scénario couplé **G5** sur le pack minimal du 19 décembre 2026 (`contentHash` `0E29A101C51AAA5EC883CF6471D9E11C3C1FFEA29F2644902851912E41B56EE1`), graine 7, 100 agents, 500 ticks, config par défaut (sans partage, sans zone) et `--production stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`.
+
+- **Empreinte couplée** : **`a1ab393458283fb7`** (ancienne valeur `3b9be7371b73c000` ; 49 450 décisions dont 44 900 ciblées [SeekWater 12 910, Produce 11 683, Socialize 9 459, SeekFood 5 036, Rest 4 379], 8 459 commandes émises) — deux mesures identiques, y compris après reconstruction finale des binaires.
+- **Coût moyen** : décision 56,8–57,1 ms/tick, PRISM 84,8–85,7, application 39,8–39,9, total 181,4–182,7 ms/tick (deux mesures). Le coût propre à SYNE (décision + application) reste au-dessus du budget de 50 ms/tick. Sur le scénario complet de 2 000 ticks (`full.json` + 5 objectifs), le coût propre à SYNE est 108,4 ms/tick (décision 72,2 + application 36,2), contre 178,8 ms/tick au relevé du 18 décembre.
+- **Production** : 28 chaînes terminées (chest 10, wooden_bucket 18), 4 abandons, prélèvements log 89 / stone 64, fabrications 118, `source_not_found` 210 (durable 143). Aucun outil en pierre, aucun workbench, aucun furnace.
+- **Comportement des croyances** (Run complet 2 000 ticks, checkpoint du tick 499) : stock 112 431 contre 547 123 avant la passe (−79,4 %), expirées 0 contre 444 477 (81,2 %), checkpoint 58,8 Mo contre 186,6 Mo. Détail complet et comparaison 2 000 ticks : [`../reviews/REV-93-GRAINE-2026-12-13.md`](../reviews/REV-93-GRAINE-2026-12-13.md) § Passe du 19 décembre.
