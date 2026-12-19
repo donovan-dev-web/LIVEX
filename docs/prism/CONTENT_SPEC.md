@@ -202,21 +202,22 @@ Le pack `minimal` est celui que l'hôte PRISM compile **quand aucun `--content` 
 de nourriture de départ, déclarée dans `prism/content/minimal/params.json` :
 
 ```json
-{ "id": "default-flatbread", "item": "flatbread", "quantity": 8, "count": 80, "area": [16, 16, 224, 224] }
+{ "id": "default-flatbread", "item": "flatbread", "quantity": 8, "count": 417, "area": [16, 16, 224, 224] }
 ```
 
 | Élément | Valeur | Rôle |
 | :-- | :-- | :-- |
-| Piles | 80 | réparties sur `[16, 16, 224, 224]` par le flux déterministe du champ |
-| Quantité par pile | 8 | 640 galettes au total |
+| Piles | 417 | réparties sur `[16, 16, 224, 224]` par le flux déterministe du champ, dans les composantes peuplées |
+| Quantité par pile | 8 | 3 336 galettes au total |
 | Fraîcheur | `shelfLifeTicks` 2 400 | tient les 2 000 ticks d'un run de référence |
 
-**Pourquoi 640.** `agents.needs.hungerRate` vaut 0,5 point/tick : 12 agents × 2 000 ticks
-= 12 000 points de faim, et une consommation `Eat` rend 30 points
-(`agents.actions.catalog.eat.hungerRecovery`) → environ 400 consommations. 640 laisse 60 % de
-marge pour les trajets, les piles non trouvées et les agents qui n'ont pas faim. Sans cette
-réserve, le désir `SecureFood` n'avait aucune cible et la faim montait à 100 sans jamais
-redescendre (REV-74).
+**Pourquoi 3 336.** Décision de Donovan du 19 décembre 2026 : pour le run borné (100 agents,
+2 000 ticks), le stock initial passe à ~3 333 galettes, soit 417 piles de 8 = 3 336. C'est un
+**palliatif de court terme** : l'agriculture reste la voie de pérennité dans un run non borné,
+et les taux de faim/soif restent 0,5 et 0,7 point/tick. Avec 100 agents × 2 000 ticks × 0,5 =
+100 000 points de faim et 30 points par `Eat`, il faut ~3 333 consommations ; l'ancien stock de
+640 galettes (80 piles) ne couvrait que le début du run et la faim atteignait 100 pour tous les
+agents. Les piles ne sont posées que dans les composantes peuplées.
 
 **L'eau n'est pas une pile d'objets.** Elle vient de la génération du monde (couche 5,
 `seaLevelZ = 26`, bassins et lacs). Le pack minimal déclare `water` avec le tag `drinkable`
@@ -247,8 +248,8 @@ mare, packs existants inchangés).
 
 **Changer.** Éditer `initialResources` pour la nourriture, `effects/food.json` pour les valeurs,
 ou la génération pour l'eau. La densité des ressources et la durée de run de référence sont des
-décisions de Donovan : les valeurs ci-dessus sont les plus simples qui rendent le run jouable,
-et elles sont **réversibles** (aucun code de SYNE ne les suppose).
+décisions de Donovan : les valeurs ci-dessus sont les plus simples qui rendent le run borné
+jouable, et elles sont **réversibles** (aucun code de SYNE ne les suppose).
 
 ### 5.2 Pack de l'expérience E1 — Colonies (REV-49, 18 décembre 2026)
 
@@ -384,6 +385,7 @@ Les valeurs de §7 sont calibrées en phase P12. La liste du contenu minimal peu
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 19 décembre 2026 | Pack minimal : `default-flatbread` passe de 80 à 417 piles de 8 (3 336 galettes) ; `contentHash` `0E29A101C51AAA5EC883CF6471D9E11C3C1FFEA29F2644902851912E41B56EE1` | Décision de Donovan : stock du run borné 100 agents × 2 000 ticks ; palliatif, l'agriculture reste la pérennité |
 | 2 novembre 2026 | Pack minimal v0 compilé ; schéma des paramètres, hiérarchie des tags, versions/identifiants, recettes et drops validés | PRISM-021/022 |
 | 2 novembre 2026 | Compilateur initial : manifest, tags, matériaux, objets, recettes, références, cycles et hash SHA-256 ; couverture restante explicitée | PRISM-021 |
 | 10 décembre 2026 | `updates.enabled` entier 0/1 ; refus `updates.required` au démarrage sans groupe `updates` ; refus `updates.materials_missing` pour `enabled: 1` sans `grass`/`dirt` ; phase coupée par `enabled: 0` ; clé `randomTicksPerChunkPerTick` préfixée dans le tableau | REV-04, décisions V1 à V3 |
