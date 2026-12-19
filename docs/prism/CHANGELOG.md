@@ -8,6 +8,13 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
+### Fixed — **correctif du recul de production du 19 décembre 2026 : soif retirée de `BodyNeeds.IsCriticalFor` (REV-93 § 9)**
+
+- **Cause et correctif (SYNE seul, PRISM inchangé)** : la soif dans `BodyNeeds.IsCriticalFor` donnait le bonus critique global (+10 à tout désir) à presque tous les agents ; `Rest` (46,84) passait devant `Produce` (46,75). La soif est retirée de `IsCriticalFor` ; test `Urgency_ThirstAlone_DoesNotTriggerCriticalBonus` ajouté.
+- **Mesures (2 000 ticks, `full.json` + 5 objectifs, graine 7, 100 agents)** : 60 chaînes contre 28, 208 fabrications contre 120, log 119 / stone 192 contre 90 / 81, `furnace`, `stone_hoe` et `stone_pickaxe` sortis ; `source_not_found` 1 332 (durable 1 239) contre 1 467 (1 374). Empreinte `2e8c6ee434bfe6a5` contre `8c26d9460dcd12ee`.
+- **Recalage** : référence `full.json` `87c239645d919abd` → **`e35350ca9c15c84c`**, G5 `a1ab393458283fb7` → **`438af576bdc2d5cc`**, run 2 000 `8c26d9460dcd12ee` → **`2e8c6ee434bfe6a5`** (deux mesures identiques pour chacun). `contentHash`, empreintes de monde, neuf dorées, R1 et fixtures inchangés.
+- **Tests** : SYNE **937/937** (Core 658, Console 279) ; PRISM non rejoué (code inchangé), 637/637 au relevé antérieur.
+
 ### Fixed — **passe technique du 19 décembre 2026 : production PRISM, ressources initiales filtrées, pack minimal et empreintes recalées**
 
 - **Production PRISM** : la cible est validée avant d'armer la macro ; une case d'approche est choisie et la cible est réservée ; les sites minés sont rafraîchis ou retirés ; le cooldown s'applique à tous les refus de source (`source_not_found`, `not_perceived`, `not_adjacent`) — `MacroActionSystem`, `AgentLifecycleSystem`, `MacroPerceptionCompiler`, `MacroActionCommandHandler`, `MacroActionTickPhase`. Côté SYNE, `PrismResourceSites` ajoute `Remove`/`RemoveByApproach` et un cooldown sur tous les refus de collecte.
