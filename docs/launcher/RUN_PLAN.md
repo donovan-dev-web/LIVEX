@@ -187,7 +187,7 @@ Imprime un JSON `livex.prism.packs.v1` :
       "id": "livex_minimal",
       "version": "0.1.0",
       "directory": "…/content/minimal",
-      "contentHash": "4C73929B…",
+      "contentHash": "0E29A101…",
       "valid": true,
       "errors": []
     }
