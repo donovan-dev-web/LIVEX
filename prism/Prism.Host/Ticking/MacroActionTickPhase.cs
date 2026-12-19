@@ -163,6 +163,12 @@ public sealed class MacroActionTickPhase : IOptionalCheckpointableWorldTickPhase
                 _world,
                 _cropRules,
                 _containers);
+            var reserved = _macros.ReservedSourceIds(agentId);
+            if (reserved.Count > 0)
+            {
+                sources = sources.Where(source => !reserved.Contains(source.SourceId)).ToArray();
+            }
+
             var next = _macros.GetNextStep(agentId, agent!.Position, sources);
             if (!next.Succeeded)
             {
