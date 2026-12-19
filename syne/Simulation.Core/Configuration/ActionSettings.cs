@@ -23,10 +23,12 @@ public sealed class ActionSettings
     /// le début de l'action et le paiement du bénéfice. <b>Donnée de contenu</b>,
     /// pas une règle : une culture mûrit, une fabrication dure. La loi de
     /// faisabilité ne nomme aucun désir — elle additionne ce délai au trajet.
+    /// Le blé passe par quatre stades, soit trois intervalles de 150 ticks
+    /// (450 ticks de référence, avant facteur saisonnier).
     /// </summary>
     public Dictionary<string, double> BenefitDelayTicks { get; set; } = new(StringComparer.Ordinal)
     {
-        ["Cultivate"] = 150.0,
+        ["Cultivate"] = 450.0,
     };
 
     /// <summary>Énergie regagnée par Repos — calibration B1 (hérité de D1).</summary>
