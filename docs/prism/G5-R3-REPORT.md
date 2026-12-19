@@ -3,9 +3,11 @@
 **Composant** : SYNE (cognition) couplé à l'hôte PRISM
 **Porte** : G5 — « SYNE est-il allégé et capable ? »
 **Runs** : production par agents SYNE sur l'hôte réel ; forme réduite (10 novembre 2026) et R3 pleine échelle (14 novembre 2026)
-**Statut** : **G5 franchie** — les quatre critères sont atteints. R3 (100 agents × 5 000 ticks) est produite et reproductible (empreinte `855fdc2e1387e8d3`, deux passes identiques), et le coût propre à SYNE est de **30,5 ms/tick**, sous le budget de 50 ms. Le coût de l'hôte relève de G1 (`PERFORMANCE.md` §2) et reste tracé dans `PERF-P9-PROFILE.md`.
+**Statut** : **G5 franchie** — les quatre critères sont atteints. R3 (100 agents × 5 000 ticks) est produite et reproductible (empreinte `855fdc2e1387e8d3`, deux passes identiques), et le coût propre à SYNE était de **30,5 ms/tick** lors de la mesure R3 du 14 novembre 2026 (conditions § 6), sous le budget de 50 ms. Cette mesure est historique : au 19 décembre 2026, le run complet de 2 000 ticks coûte **164,6 ms/tick au total, dont 108,4 ms pour SYNE**, au-dessus du budget de 50 ms (voir la note « Portée de la mesure » ci-dessous). Le coût de l'hôte relève de G1 (`PERFORMANCE.md` §2) et reste tracé dans `PERF-P9-PROFILE.md`.
 **Matériel / build** : Windows, `Release`, pack minimal `256 × 256`, contenu `4001351FC64C28AE03E83289960963684096ECFBAB926FA024FAF4CC57A5DF4F`
 
+> **Portée de la mesure (note du 19 décembre 2026).** Le chiffre de 30,5 ms/tick est celui de R3 : 100 agents × 5 000 ticks, pack minimal, production `stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`, graine 7, hôte + transport + cognition, mesuré le 14 novembre 2026 sur le commit `34e6ba5`. Il se décompose en délibération 25,3 ms + application du write-back 5,2 ms ; l'aller-retour hôte est de 8,4 ms. La promesse « sous 50 ms/tick » ne vaut donc que pour cette mesure R3 datée : elle ne décrit pas le run complet de 2 000 ticks du 19 décembre 2026 (commit `1c69ff9`, `full.json` + 5 objectifs), qui mesure 164,6 ms/tick au total dont 108,4 ms pour SYNE (72,2 décision + 36,2 application).
+>
 > **Historique.** Le 10 novembre 2026, la porte était « capacité prouvée, porte non franchie » : trois critères sur quatre atteints, R3 pleine échelle non produite au coût du tick couplé alors mesuré (≈ 7 h par passe). Après PRISM-104/105/119 et les optimisations d'observation du 14 novembre (charges utiles typées, diff de fenêtre propre), le tick couplé coûte **348 ms à 100 agents** (aller-retour 357 ms) et **560 ms à 1 000 agents**, dont **23,5 ms de coût propre à SYNE**. R3 pleine échelle demande donc ≈ 30 à 90 min par passe et non ≈ 7 h : le critère bloquant est devenu exécutable. La procédure complète, avec la commande unique et le brouillon de rapport automatique, est dans [`G5-R3-PROCEDURE.md`](G5-R3-PROCEDURE.md). Voir aussi [`PERF-P9-PROFILE.md`](PERF-P9-PROFILE.md) §5 quater et §5 quinquies et `benchmarks/B9-coupled-tick-2026-11-14-v8-clean-window-diff.json`.
 
 ---
@@ -17,7 +19,7 @@
 | `Simulation.Core` sans classe de monde | ✅ depuis le 7 novembre 2026 (`PrismWorldAdapter` seule implémentation de `IWorld`) |
 | Agents SYNE accomplissent ≥ 3 chaînes **sans plan scripté** | ✅ 25 chaînes par passe (100 agents × 5 000 ticks), 3 chaînes sur 6 agents × 1 500 ticks, 5 chaînes sur 20 agents × 120 ticks |
 | R3 reproductible | ✅ **produite** — 2 passes (100 agents × 5 000 ticks), empreintes identiques `855fdc2e1387e8d3` |
-| Budget SYNE tenu (50 ms/tick à 100 agents) | ✅ coût propre à SYNE **30,5 ms/tick** (délibération 25,3 ms + application 5,2 ms), aller-retour hôte 8,4 ms ; le tick hôte relève de G1 |
+| Budget SYNE tenu (50 ms/tick à 100 agents) | ✅ pour la mesure R3 du 14 novembre 2026 (100 agents × 5 000 ticks, pack minimal, production 5 objectifs, graine 7) : coût propre à SYNE **30,5 ms/tick** (délibération 25,3 ms + application 5,2 ms), aller-retour hôte 8,4 ms ; le tick hôte relève de G1. Ce chiffre ne décrit pas le run courant du 19 décembre 2026 (164,6 ms/tick au total, 108,4 ms pour SYNE, budget de 50 ms dépassé) |
 
 La porte est donc **franchie**. Ce rapport consigne la preuve de capacité (§3–§4), l'historique du coût (§5) et la run R3 pleine échelle (§6).
 
@@ -109,7 +111,7 @@ R3 est désormais produite et reproductible. Deux passes complètes (100 agents 
 | **Coût propre à SYNE** | **30,5 ms** |
 | Aller-retour hôte | 8,4 ms |
 
-Le coût propre à SYNE (30,5 ms) est sous le budget de 50 ms/tick à 100 agents (`PERFORMANCE.md` §1). L'aller-retour hôte (8,4 ms) relève du budget de G1.
+Le coût propre à SYNE (30,5 ms) est sous le budget de 50 ms/tick à 100 agents (`PERFORMANCE.md` §1) **pour cette mesure R3 du 14 novembre 2026** (100 agents × 5 000 ticks, pack minimal, production 5 objectifs, graine 7, hôte + transport + cognition). L'aller-retour hôte (8,4 ms) relève du budget de G1. Cette valeur ne vaut pas pour le commit courant : le run complet de 2 000 ticks du 19 décembre 2026 (`1c69ff9`, `full.json` + 5 objectifs) mesure **164,6 ms/tick au total dont 108,4 ms pour SYNE** (72,2 décision + 36,2 application), soit 2,17× le budget de 50 ms (`REV-93` § 8, `../syne/TESTING.md` § 3.3).
 
 > **Note de vérification.** La mesure de l'aller-retour hôte dans R3 (8,4 ms) est sensiblement plus basse que le relevé du harnais B9 du 14 novembre 2026 (≈ 357 ms à 100 agents, `B9-coupled-tick-2026-11-14-v8-clean-window-diff.json`). L'écart dépasse l'erreur-type du harnais et n'est pas encore expliqué : il peut venir de la portée de la mesure (`prismMs` côté client SYNE vs tick hôte complet), de la charge réelle du run de production, ou d'une différence de configuration. Il doit être rapproché avant de conclure sur le coût de l'hôte ; il ne remet pas en cause le critère de budget de G5, qui se lit sur le coût propre à SYNE. Suivi : PRISM-106 / `PERF-P9-PROFILE.md`.
 
