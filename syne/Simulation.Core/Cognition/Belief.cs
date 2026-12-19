@@ -167,11 +167,11 @@ public sealed class BeliefSet
 
     /// <summary>
     /// Croyances sans copie (parcours chaud : construction de la connaissance,
-    /// recherche de faits justificatifs). Ordre d'insertion du dictionnaire —
-    /// identique à <see cref="All"/> ; réservé aux parcours qui ne comparent que des
-    /// minima (l'ordre ne tranche alors que des égalités stables).
+    /// recherche de faits justificatifs, lecture des occupations). Ordre d'insertion
+    /// du dictionnaire — identique à <see cref="All"/> ; réservé aux parcours qui ne
+    /// comparent que des minima (l'ordre ne tranche alors que des égalités stables).
     /// </summary>
-    internal IReadOnlyCollection<Belief> AllInPlace => _beliefs.Values;
+    public IReadOnlyCollection<Belief> AllInPlace => _beliefs.Values;
 
     /// <summary>Toutes les croyances triées par fait (sujet, prédicat, valeur — ordinal, déterminisme d'émission).</summary>
     public IReadOnlyList<Belief> OrderedByFact() =>
@@ -307,25 +307,37 @@ public sealed class BeliefSet
     }
 
     /// <summary>
-    /// Passe temporel : décroissance (× <c>timeDecayPerTick</c>) puis, si la
-    /// croyance est expirée, plafonnement à <c>expiredCap</c> (0.4).
+    /// Passe temporel : retire les croyances expirées (elles ne sont plus lisibles
+    /// par la décision), puis applique la décroissance (× <c>timeDecayPerTick</c>)
+    /// aux croyances encore vivantes.
     /// </summary>
     public void Tick(ulong currentTick, BeliefSettings settings)
     {
-        foreach (Belief belief in _beliefs.Values)
+        List<(string Subject, string Predicate)>? expired = null;
+        foreach (((string Subject, string Predicate) key, Belief belief) in _beliefs)
         {
+            if (belief.IsExpired(currentTick))
+            {
+                (expired ??= []).Add(key);
+                continue;
+            }
+
             if (belief.UpdatedTick == currentTick || belief.IsDurable)
             {
                 continue;
             }
 
-            double value = belief.Confidence * settings.TimeDecayPerTick;
-            if (belief.IsExpired(currentTick))
-            {
-                value = Math.Min(value, settings.ExpiredCap);
-            }
+            belief.SetConfidence(belief.Confidence * settings.TimeDecayPerTick);
+        }
 
-            belief.SetConfidence(value);
+        if (expired is null)
+        {
+            return;
+        }
+
+        foreach ((string subject, string predicate) in expired)
+        {
+            _beliefs.Remove((subject, predicate));
         }
     }
 
