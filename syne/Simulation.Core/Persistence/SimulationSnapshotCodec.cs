@@ -152,7 +152,7 @@ public static class SimulationSnapshotCodec
         var minds = new List<MindSnapshotDto>();
         foreach ((ulong entityId, MindState mind) in loop.Cognition.MindPairsSorted())
         {
-            minds.Add(CaptureMind(entityId, mind));
+            minds.Add(CaptureMind(entityId, mind, loop.CurrentTick));
         }
 
         return minds;
@@ -179,11 +179,16 @@ public static class SimulationSnapshotCodec
         return groups;
     }
 
-    private static MindSnapshotDto CaptureMind(ulong entityId, MindState mind)
+    private static MindSnapshotDto CaptureMind(ulong entityId, MindState mind, ulong currentTick)
     {
         var beliefs = new List<BeliefSnapshotDto>();
         foreach (Belief belief in mind.Beliefs.OrderedByFact())
         {
+            if (belief.IsExpired(currentTick))
+            {
+                continue;
+            }
+
             beliefs.Add(new BeliefSnapshotDto(
                 belief.Fact.Subject,
                 belief.Fact.Predicate,
