@@ -8,10 +8,14 @@ Format : Keep a Changelog. Ce fichier retrace la **documentation** de PRISM V2.
 
 ## [Unreleased] — Documentation V2
 
+### Changed — **recalage du scénario couplé G5 500 ticks (SYNE seul, PRISM inchangé ; REV-93 § 14)**
+
+- Sur `22b2aed`, sans autre changement, deux mesures identiques donnent **`6f2bd59da5310f66`** (49 450 décisions dont 48 963 ciblées, 7 728 commandes, 39 chaînes `[chest, stone_hoe, wooden_bucket]`, 4 abandons, 207 fabrications, log 121 / stone 81, `source_not_found` durable 134, cibles écartées 106) contre `7a36720ea1a6fffe` avant (49 450 décisions, 7 715 commandes, 36 chaînes, 10 abandons, 193 fabrications, log 117 / stone 77). Aucun code PRISM ni configuration modifiés ; `contentHash`, empreintes de monde, neuf dorées, R1 et fixtures inchangés.
+
 ### Fixed — **pas de prélèvement sauté sur une matière réservée par un pas suivant (SYNE seul, PRISM inchangé ; REV-93 § 14)**
 
 - **Correctif** : `PrismProductionExecutive.RequiredGather` fait entrer dans le contrôle du saut d'étape `Gather` ce que les pas suivants du plan réservent déjà de la matière (entrées des fabrications à venir, moins leurs sorties du même objet et les prélèvements ultérieurs) ; une matière portée mais réservée par un pas suivant ne fait plus sauter le prélèvement. Test `TryNext_DoesNotSkipAGatherWhenCarriedItemIsReservedByALaterCraft` ajouté. Aucun changement de pondération, de seuil ou de comportement.
-- **Mesures (deux passes identiques par run)** : `full.json` 500 ticks `input_missing` 143 → **0**, abandons 12 → **5**, chaînes 5 → **8**, fabrications 191 → **204**, log 93 / stone 97 ; run 2 000 ticks (5 objectifs) `input_missing` 0, abandons 41 → **4**, chaînes 58 → **66**, fabrications 306 → **352**, 35 plantations / 16 récoltes, log 164 / stone 172. Empreintes recalées : référence `6e19d36b3d81ddd1` → **`06dddb76c9f87980`**, run 2 000 `93ba7a4a4936772a` → **`7cbb1f95c2fbe7ba`** ; G5 500 ticks non remesuré.
+- **Mesures (deux passes identiques par run)** : `full.json` 500 ticks `input_missing` 143 → **0**, abandons 12 → **5**, chaînes 5 → **8**, fabrications 191 → **204**, log 93 / stone 97 ; run 2 000 ticks (5 objectifs) `input_missing` 0, abandons 41 → **4**, chaînes 58 → **66**, fabrications 306 → **352**, 35 plantations / 16 récoltes, log 164 / stone 172. Empreintes recalées : référence `6e19d36b3d81ddd1` → **`06dddb76c9f87980`**, run 2 000 `93ba7a4a4936772a` → **`7cbb1f95c2fbe7ba`** ; G5 500 ticks recalé au commit de recalage (`6f2bd59da5310f66`).
 - **Tests** : SYNE **942/942** (Core 662, Console 280) ; PRISM non rejoué (code inchangé), 637/637 au relevé antérieur.
 
 ### Fixed — **agriculture débloquée et `criticalThirst` retiré (SYNE seul, PRISM inchangé ; REV-93 § 10)**

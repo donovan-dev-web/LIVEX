@@ -159,3 +159,11 @@ Même scénario G5 que le § 10, après `SurvivalHorizonTicks`, `Cultivate = 450
 - **Production** : 36 chaînes terminées [chest, stone_hoe, wooden_bucket], 10 abandons, prélèvements log 117 / stone 77, fabrications 193.
 - **Run complet de référence** (500 ticks, `full.json`) : **`6e19d36b3d81ddd1`** (deux mesures identiques), 5 chaînes [stone_hoe, stone_pickaxe], 12 abandons, log 90 / stone 83, fabrications 191, `source_not_found` durable 353. Le coût de compétition de l'agriculture (échecs `no_water`) est un point ouvert.
 - **Run 2 000 ticks** (2 000 ticks, `full.json` + 5 objectifs) : **`7552dd605a815982`** (trois mesures identiques), 20 plantations et 13 récoltes réussies (16 / 11 agents), 58 chaînes [chest, stone_hoe, stone_pickaxe, wooden_bucket], 41 abandons, log 149 / stone 140, fabrications 306 ; faim moyenne 90,7 / 81 à 100 et soif 96,3 / 91 à 100 au tick 1999. Détail : [`../reviews/REV-93-GRAINE-2026-12-13.md`](../reviews/REV-93-GRAINE-2026-12-13.md) § 10.
+
+## 12. Relevé après correctif du 19 décembre 2026 — saut de prélèvement `Gather` corrigé (étape 9)
+
+Même scénario G5 que le § 11 (pack minimal `0E29A101…B56EE1`, graine 7, 100 agents, 500 ticks, config par défaut, `--production stone_pickaxe,chest,wooden_bucket,stone_hoe,furnace`), sur l'arbre `22b2aed` après le correctif du saut de prélèvement (`REV-93` § 14), sans autre changement.
+
+- **Empreinte couplée** : **`6f2bd59da5310f66`** (ancienne valeur `7a36720ea1a6fffe`), deux mesures identiques. 49 450 décisions dont 48 963 ciblées [Produce 19 214, SeekWater 10 827, Socialize 7 121, SeekFood 4 612, Cultivate 1 804], 7 728 commandes émises (contre 7 715), `source_not_found` durable 134, cibles écartées 106.
+- **Production** : 39 chaînes terminées [chest, stone_hoe, wooden_bucket], 4 abandons, prélèvements log 121 / stone 81, fabrications 207.
+- **Comparaison** : 36 → 39 chaînes, 10 → 4 abandons, 193 → 207 fabrications, log 117 → 121 / stone 77 → 81 ; les signaux `source_not_found` durable (137 → 134) et cibles écartées (109 → 106) baissent aussi. Aucune dégradation.
