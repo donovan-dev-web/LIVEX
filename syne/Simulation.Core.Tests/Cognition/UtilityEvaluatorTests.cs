@@ -77,9 +77,9 @@ public class UtilityEvaluatorTests
     [Fact]
     public void Urgency_ThirstAlone_DoesNotTriggerCriticalBonus()
     {
-        // La soif seule ne passe pas par l'état critique d'interruption : le
-        // déclencheur ne traite pas encore la soif, et un bonus critique global
-        // ferait gagner Rest (46,84) contre Produce non aligné (46,75).
+        // Le seuil critique de soif est retiré : la soif reste hors de
+        // IsCriticalFor, donc aucun bonus critique global (qui ferait gagner Rest
+        // 46,84 contre Produce non aligné 46,75).
         var actions = new ActionSettings();
         double low = UtilityEvaluator.UrgencyOf(
             DesireKind.SeekWater, BodyNeeds.FromState(thirst: 80), goalAge: 0, actions);
@@ -137,6 +137,36 @@ public class UtilityEvaluatorTests
         Assert.Equal(48.0 * 1.2, aligned.Benefit, 10);
         Assert.Equal(48.0, otherwise.Benefit, 10);
         Assert.True(aligned.Utility > otherwise.Utility);
+    }
+
+    [Fact]
+    public void Feasibility_SurvivalHorizon_CoversCropDelay_UntilEnergyDeath()
+    {
+        var needs = BodyNeeds.FromState(energy: 100.0, hunger: 95.0, thirst: 100.0);
+        var actions = new ActionSettings();
+        var life = new LifeSettings();
+
+        double horizon = FeasibilityLaw.SurvivalHorizonTicks(needs, actions, life);
+
+        // Faim et soif à 100 ne tuent pas : la culture de 450 ticks reste dans
+        // l'horizon létal réel (énergie / coût de déplacement).
+        Assert.True(horizon > actions.BenefitDelayTicks["Cultivate"]);
+        Assert.True(new Feasibility(actions.BenefitDelayTicks["Cultivate"], horizon).Permits);
+    }
+
+    [Fact]
+    public void Feasibility_SurvivalHorizon_BlocksCropAtFatalEnergy()
+    {
+        var actions = new ActionSettings();
+        var life = new LifeSettings();
+
+        double horizon = FeasibilityLaw.SurvivalHorizonTicks(
+            BodyNeeds.FromState(energy: life.DeathEnergyThreshold, hunger: 0.0, thirst: 0.0),
+            actions,
+            life);
+
+        Assert.Equal(0.0, horizon, 10);
+        Assert.False(new Feasibility(actions.BenefitDelayTicks["Cultivate"], horizon).Permits);
     }
 
     [Fact]
