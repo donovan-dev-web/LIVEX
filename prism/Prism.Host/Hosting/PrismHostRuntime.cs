@@ -1267,7 +1267,9 @@ public sealed class PrismHostRuntime : IWorldHost
             : InitialGroundResourceGenerator.Generate(
                 grid,
                 snapshot.Seed,
-                Prism.Content.WorldGenerationConfigCompiler.Compile(contentPack).InitialResources ?? []);
+                Prism.Content.WorldGenerationConfigCompiler.Compile(contentPack).InitialResources ?? [],
+                snapshot.SpawnSites,
+                MovementRuleRuntimeCompiler.Compile(contentPack));
         var restoredHash = WorldGridHasher.ComputeWorldHash(
             grid,
             snapshot.WorldGenVersion,
