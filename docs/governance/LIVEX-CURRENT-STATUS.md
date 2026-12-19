@@ -3,9 +3,9 @@
 > **Fait foi ailleurs.** Cette page décrit ; elle ne fixe pas les valeurs. [compteurs de tests](./CHIFFRES-CANONIQUES.md) · [version du contrat SYNE↔PRISM](../prism/CONTRAT-VERSIONS.md) · [statut des portes](./PORTES-G0-G8.md) · [empreintes et leur historique](../prism/DETERMINISM.md).
 
 **Composant** : LIVEX (général)
-**Statut** : [V1 LIVRÉE (1.0.0) ; V2 EN COURS — G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 OUVERTE (PREUVE DE SESSION AUTOMATISÉE `REV-65` DU 12 DÉCEMBRE 2026, RECETTE D'INSTALLATION MACHINE PROPRE NON FAITE) ; G1 OUVERTE NON BLOQUANTE ; G7–G8 REPORTÉES ; PASSE TECHNIQUE DU 19 DÉCEMBRE 2026 : EMPREINTES RECALÉES, ÉCARTS PRODUCTION / SURVIE / COÛT OUVERTS]
+**Statut** : [V1 LIVRÉE (1.0.0) ; V2 EN COURS — G2 FRANCHIE LE 29 NOVEMBRE 2026 ; G6 OUVERTE (PREUVE DE SESSION AUTOMATISÉE `REV-65` DU 12 DÉCEMBRE 2026, RECETTE D'INSTALLATION MACHINE PROPRE NON FAITE) ; G1 OUVERTE NON BLOQUANTE ; G7–G8 REPORTÉES ; PASSE TECHNIQUE DU 19 DÉCEMBRE 2026 : EMPREINTES RECALÉES, PRODUCTION CORRIGÉE, ÉCARTS SURVIE / COÛT OUVERTS]
 **Date du relevé** : 19 décembre 2026
-**Sources** : `syne/component.json`, `prism/component.json`, `echos/component.json`, `launcher/Directory.Build.props`, [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md), [`PORTES-G0-G8.md`](PORTES-G0-G8.md), `docs/reviews/REV-65-PREUVE-G6-SESSION-AUTOMATISEE-2026-12-12.md`, `docs/reviews/REV-93-GRAINE-2026-12-13.md` § 8 et l'historique Git de la branche `review/projet-v2`. Le relevé du 19 décembre inclut les suites Release PRISM (637/637) et SYNE (936/936) et le run couplé complet 2 000 ticks.
+**Sources** : `syne/component.json`, `prism/component.json`, `echos/component.json`, `launcher/Directory.Build.props`, [`CHIFFRES-CANONIQUES.md`](CHIFFRES-CANONIQUES.md), [`PORTES-G0-G8.md`](PORTES-G0-G8.md), `docs/reviews/REV-65-PREUVE-G6-SESSION-AUTOMATISEE-2026-12-12.md`, `docs/reviews/REV-93-GRAINE-2026-12-13.md` § 8, § 9 et l'historique Git de la branche `review/projet-v2`. Le relevé du 19 décembre inclut les suites Release PRISM (637/637) et SYNE (937/937) et le run couplé complet 2 000 ticks après correctif (`REV-93` § 9).
 
 > **Relevé de release V1.** Le détail de la release 1.0.0 (compteurs, couverture,
 > inventaire du code) reste dans [`docs/governance/archive/LIVEX-STATUS.md`](archive/LIVEX-STATUS.md), figé au
