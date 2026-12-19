@@ -283,6 +283,11 @@ public static partial class SimulationOptionsValidator
             errors.Add($"agents.actions.interruption.criticalHunger doit être dans (0, 100] (reçu : {options.Agents.Actions.Interruption.CriticalHunger}).");
         }
 
+        if (options.Agents.Actions.Interruption.CriticalThirst is <= 0.0 or > 100.0)
+        {
+            errors.Add($"agents.actions.interruption.criticalThirst doit être dans (0, 100] (reçu : {options.Agents.Actions.Interruption.CriticalThirst}).");
+        }
+
         if (options.Agents.Actions.Interruption.CriticalEnergy is < 0.0 or >= 100.0)
         {
             errors.Add($"agents.actions.interruption.criticalEnergy doit être dans [0, 100) (reçu : {options.Agents.Actions.Interruption.CriticalEnergy}).");
