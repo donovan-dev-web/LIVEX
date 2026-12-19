@@ -1204,7 +1204,7 @@ public static class Program
             if (loop is not null && loop.Cognition.HasMind(agentId))
             {
                 MindState mind = loop.Cognition.MindOf(agentId);
-                foreach (Belief belief in mind.Beliefs.All)
+                foreach (Belief belief in mind.Beliefs.AllInPlace)
                 {
                     if (!string.Equals(
                             belief.Fact.Predicate,
@@ -1361,7 +1361,9 @@ public static class Program
         var loggedInvalidPayloads = new HashSet<string>(StringComparer.Ordinal);
 
         // REV-95 : commandes d'acquisition de graine en vol, indexees par leur
-        // `commandId` : agent et inventaire cru au dispatch.
+        // `commandId` : agent et inventaire cru au dispatch. La trace stderr
+        // correspondante est opt-in (PRISM_DEBUG_SEED=1).
+        bool seedTrace = Environment.GetEnvironmentVariable("PRISM_DEBUG_SEED") == "1";
         var seedProbes = new Dictionary<string, (ulong Agent, string Carried)>(StringComparer.Ordinal);
 
         // REV-96 : agents dont l'incohérence d'inventaire a déjà été dite.
@@ -1840,7 +1842,7 @@ public static class Program
                     // REV-96 : une fois, au premier tour, on dit si le catalogue
                     // du pack sait nommer la graine. Sans elle, aucune demande ne
                     // part et l'on ne saurait pas si c'est le pont ou le monde.
-                    if (!seedCatalogReported)
+                    if (seedTrace && !seedCatalogReported)
                     {
                         seedCatalogReported = true;
                         System.Console.Error.WriteLine(
@@ -2039,7 +2041,8 @@ public static class Program
                     // l'indice transmis ET l'inventaire cru au dispatch ; l'issue
                     // de l'hote sera jointe par `commandId`. Sans cette jointure,
                     // on ne sait pas ou la prise se perd.
-                    if (command.Kind == "ObtenirObjet" &&
+                    if (seedTrace &&
+                        command.Kind == "ObtenirObjet" &&
                         itemCatalog.TryGetId(
                             Simulation.Core.Cognition.AgriculturalDesires.SeedItemKey,
                             out ushort seedProbeItem) &&
@@ -2573,25 +2576,32 @@ public static class Program
                         seedProbeIdElement.GetString() is { } seedProbeCommandId &&
                         seedProbes.TryGetValue(seedProbeCommandId, out (ulong Agent, string Carried) seedProbe))
                     {
-                        string quantityAcquired = envelope.Payload.TryGetProperty(
-                            "quantityAcquired", out JsonElement quantityElement) &&
-                            quantityElement.ValueKind == JsonValueKind.Number
-                            ? quantityElement.GetRawText()
-                            : "-";
-                        string stepName = envelope.Payload.TryGetProperty("step", out JsonElement stepElement) &&
-                                          stepElement.ValueKind == JsonValueKind.String
-                            ? stepElement.GetString()!
-                            : "-";
-                        System.Console.Error.WriteLine(
-                            $"SYNE - graine issue t={result.Tick} agent={seedProbe.Agent} " +
-                            $"commandId={seedProbeCommandId} kind={envelope.Kind} " +
-                            $"reason={(reason.Length == 0 ? "-" : reason)} step={stepName} " +
-                            $"quantityAcquired={quantityAcquired} " +
-                            $"inventaire_avant=[{seedProbe.Carried}] " +
-                            $"inventaire_apres=[{string.Join(",", carriedItems.GetValueOrDefault(seedProbe.Agent) ?? [])}]");
                         if (envelope.Kind is "action_completed" or "action_failed")
                         {
-                            seedProbes.Remove(seedProbeCommandId);
+                            if (seedTrace)
+                            {
+                                string quantityAcquired = envelope.Payload.TryGetProperty(
+                                    "quantityAcquired", out JsonElement quantityElement) &&
+                                    quantityElement.ValueKind == JsonValueKind.Number
+                                    ? quantityElement.GetRawText()
+                                    : "-";
+                                string stepName = envelope.Payload.TryGetProperty("step", out JsonElement stepElement) &&
+                                                  stepElement.ValueKind == JsonValueKind.String
+                                    ? stepElement.GetString()!
+                                    : "-";
+                                System.Console.Error.WriteLine(
+                                    $"SYNE - graine issue t={result.Tick} agent={seedProbe.Agent} " +
+                                    $"commandId={seedProbeCommandId} kind={envelope.Kind} " +
+                                    $"reason={(reason.Length == 0 ? "-" : reason)} step={stepName} " +
+                                    $"quantityAcquired={quantityAcquired} " +
+                                    $"inventaire_avant=[{seedProbe.Carried}] " +
+                                    $"inventaire_apres=[{string.Join(",", carriedItems.GetValueOrDefault(seedProbe.Agent) ?? [])}]");
+                            }
+
+                            if (IsMacroFinished(envelope))
+                            {
+                                seedProbes.Remove(seedProbeCommandId);
+                            }
                         }
                     }
 
