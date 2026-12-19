@@ -461,7 +461,7 @@ Exemple (extrait) :
 
 Validation §6 : par zone : `id` non vide et unique, `radius` &gt; 0, `centerX`/`centerY` dans le monde ; une section éteinte ignore ses zones au lieu de les refuser (REV-73, ablation). Le suivi est **purement observationnel** (aucun comportement agentique, aucune revendication) — les **sources spatiales de ressources** du territoire restent **hors V0.1** (§6.7).
 
-Le champ `territories[]` vit dans le snapshot d'observabilité et dans les checkpoints complets ; le point de reprise couplé SYNE est cognitif et ne porte pas le monde PRISM, donc pas `territories[]` (l'appartenance se relit depuis les positions des esprits ou dans le snapshot PRISM).
+Le champ `territories[]` vit dans le snapshot d'observabilité et dans les checkpoints complets (`SimulationSnapshotCodec.Capture`, qui embarque le `World` et l'appartenance des zones). Le point de reprise couplé SYNE est produit par `SimulationSnapshotCodec.CaptureCognition` : il est cognitif, n'embarque pas le monde (le `WorldSnapshotDto` est remplacé par une référence PRISM, `world = null`) et ne porte donc pas `territories[]` — l'appartenance se relit depuis les positions des esprits ou dans le snapshot PRISM.
 
 
 ### 6.11 Livres — retirés de la configuration
