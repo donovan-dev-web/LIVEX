@@ -111,17 +111,31 @@ public class BeliefTests
     }
 
     [Fact]
-    public void Tick_ExpiryCapsConfidenceAtFortyPercent()
+    public void Tick_ExpiredBeliefIsRemoved()
     {
         var settings = new BeliefSettings { ExpiryTicks = 10, ExpiredCap = 0.4, TimeDecayPerTick = 0.999 };
         var set = new BeliefSet();
         var fact = new Fact("entity-2", "alive", "true");
         set.ApplyEvidence(fact, signal: 0.9, source: "perception-1", settings, tick: 0);
 
+        set.Tick(currentTick: 10, settings);
+
+        Assert.False(set.TryGet(fact, out _));
+        Assert.Equal(0, set.Count);
+    }
+
+    [Fact]
+    public void Tick_DurableBeliefIsKept()
+    {
+        var settings = new BeliefSettings { ExpiryTicks = 10, TimeDecayPerTick = 0.999 };
+        var set = new BeliefSet();
+        var fact = new Fact("recipe-1", "inputs", "wood");
+        set.Upsert(new Belief(fact, 0.9, "config", 0, 10, durable: true));
+
         set.Tick(currentTick: 11, settings);
 
         Assert.True(set.TryGet(fact, out Belief? belief));
-        Assert.True(belief!.Confidence <= 0.4);
+        Assert.Equal(0.9, belief!.Confidence, 10);
     }
 
     [Fact]
