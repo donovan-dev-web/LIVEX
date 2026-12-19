@@ -48,12 +48,21 @@
 
 **Composant** : SYNE
 **Statut** : [DRAFT]
-**Dernière mise à jour** : 18 décembre 2026
+**Dernière mise à jour** : 19 décembre 2026
 **Dépend de** : `../../VERSIONING.md`
 
 Format : [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versionnement : SemVer (`syne-vX.Y.Z`).
 
 ## [Unreleased]
+
+### Changed — **passe technique du 19 décembre 2026 : croyances purgées (voie 1), production et survie corrigées, stock initial de 3 336 galettes** — engineVersion inchangé
+
+- **Croyances (voie 1 acceptée)** : `Belief.Tick` purge les croyances expirées ; leur disparition change la réobservation (`ApplyObservation`/`ApplyEvidence` n'utilisent plus une expirée comme prior), donc l'empreinte G5 passe de `3b9be7371b73c000` à **`a1ab393458283fb7`** et les fixtures sont recalées. Run complet 2 000 ticks : croyances 805 405 → **110 985** au tick 1999 (112 431 dès le tick 499), expirées 444 477 → **0**, `radius` 53 010 → **0**, checkpoints 264,7 → **59,19 Mo** ; décision 125,0 → **72,2 ms/tick**, application 53,8 → **36,2 ms/tick**, coût propre 178,8 → **108,4 ms/tick** (−39,4 %).
+- **Production (pont SYNE + PRISM)** : validation de cible avant armement, case d'approche et réservation, rafraîchissement/retrait des sites minés, cooldown sur tous les refus de source ; `PrismResourceSites.Remove`/`RemoveByApproach` et cooldown sur tous les refus de collecte. `Consommer` est retiré de `lastCommands` ; `pendingConsumption` n'est appliqué que sur `IsMacroFinished` et nettoyé sur `action_failed`.
+- **Survie** : `criticalThirst` (défaut 85, constante 90) entre dans `BodyNeeds.IsCriticalFor` ; `EnergyCost` puis `EnergyRecovery` entrent dans `ApplyExternalConsumption` (`eat` 0,2/2,0, `drink` 0,2/1,0). Taux de faim/soif inchangés (0,5 / 0,7).
+- **Pack minimal (PRISM)** : 417 piles × 8 = **3 336 galettes** (3 344 au ledger avec la garantie de 8 unités) ; `InitialGroundResourceGenerator` filtre les ressources initiales sur les composantes peuplées ; furnace gardé à 8 pierres. L'agriculture reste la voie de pérennité hors run borné.
+- **Mesure et écarts** : 0 décès, 100/100 esprits sur 2 000 ticks ; 2 640 galettes et 2 163 boissons consommées (4 803 `item_consumed`), mais faim 100 pour 60 agents et soif 100 pour 88 agents au tick 1999 ; **production en recul** (28 chaînes contre 41, `source_not_found` 1 467 contre 338, 0 outil/workbench/furnace) ; énergie figée à 100 malgré le correctif. Détail : `docs/reviews/REV-93-GRAINE-2026-12-13.md` § 8.
+- **Recalage et tests** : `contentHash` minimal `0E29A101C51AAA5EC883CF6471D9E11C3C1FFEA29F2644902851912E41B56EE1` ; empreintes de monde, neuf dorées, R1 `4e3e534497ef5f5c`, référence `full.json` `87c239645d919abd` (deux mesures identiques), G5 `a1ab393458283fb7`, run 2 000 ticks `8c26d9460dcd12ee`. Tests Release : SYNE **936/936** (Core 657, Console 279) ; PRISM **637/637**.
 
 ### Added — **option de permutation des places d'apparition et surcouches E1–E7 prêtes (REV-146, 18 décembre 2026)** — engineVersion inchangé
 
