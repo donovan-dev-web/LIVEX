@@ -10,7 +10,7 @@
 
 ## 1. Objectif
 
-Les comptes de tests vivent dans la source unique [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3 (dernière mesure connue pour SYNE : 937 tests, 0 échec, 19 décembre 2026, Core 658 + Console 279). Le pourcentage de couverture n'a pas été recalculé depuis le relevé du 15 novembre 2026 ; les valeurs anciennes restent datées et ne doivent pas être lues comme une mesure courante. La validation de la release V1 et ses compteurs détaillés sont conservés dans [`../governance/archive/LIVEX-STATUS.md`](../governance/archive/LIVEX-STATUS.md).
+Les comptes de tests vivent dans la source unique [`../governance/CHIFFRES-CANONIQUES.md`](../governance/CHIFFRES-CANONIQUES.md) § 3 (dernière mesure connue pour SYNE : 941 tests, 0 échec, 19 décembre 2026, Core 662 + Console 279). Le pourcentage de couverture n'a pas été recalculé depuis le relevé du 15 novembre 2026 ; les valeurs anciennes restent datées et ne doivent pas être lues comme une mesure courante. La validation de la release V1 et ses compteurs détaillés sont conservés dans [`../governance/archive/LIVEX-STATUS.md`](../governance/archive/LIVEX-STATUS.md).
 
 ## 2. Stack de tests (Monographie §7.1)
 
