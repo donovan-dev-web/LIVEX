@@ -93,7 +93,11 @@ public sealed class MacroActionCommandHandler : IWorldCommandHandler
                 }
 
                 obtainRequest = request;
-                result = _macros.StartObtainObject(agent!, request, sources);
+                var reserved = _macros.ReservedSourceIds(command.AgentId);
+                PerceivedMacroSource[] obtainSources = reserved.Count == 0
+                    ? sources
+                    : sources.Where(source => !reserved.Contains(source.SourceId)).ToArray();
+                result = _macros.StartObtainObject(agent!, request, obtainSources);
                 break;
             case "FabriquerMacro":
                 if (!TryReadId(command.Payload, ["recipe", "recipeId"], _content.Registries.Recipes, out var recipeId) ||
@@ -374,11 +378,18 @@ internal static class MacroPerceptionCompiler
         var materialById = content.Materials.ToDictionary(
             material => content.Registries.Materials.GetId(material.Id));
         var cropByMaterial = cropRules.CropRules.ToDictionary(rule => rule.Growth.CropMaterialId);
+        AgentPosition? agentPosition = lifecycle.TryGetAgent(agentId, out var agent) ? agent!.Position : null;
         var sources = new List<PerceivedMacroSource>();
         foreach (var entry in lifecycle.GetPerceivedEntries(agentId))
         {
             if (entry.Kind == PerceptionEntityKind.GroundItem)
             {
+                if (agentPosition is not null &&
+                    !lifecycle.IsColumnInAgentComponent(agentId, entry.X, entry.Y))
+                {
+                    continue;
+                }
+
                 sources.Add(new PerceivedMacroSource(
                     entry.Id,
                     MacroSourceKind.GroundItem,
@@ -395,6 +406,19 @@ internal static class MacroPerceptionCompiler
             }
 
             var position = new BlockCoordinate(entry.X, entry.Y, entry.Z);
+            BlockCoordinate? approach = null;
+            if (agentPosition is { } positionOfAgent)
+            {
+                // Valider la cible avant d'armer la macro : une case d'approche
+                // praticable et dans la composante de marche de l'agent.
+                approach = lifecycle.FindApproachCell(positionOfAgent, position);
+                if (approach is not { } validApproach ||
+                    !lifecycle.IsColumnInAgentComponent(agentId, validApproach.X, validApproach.Y))
+                {
+                    continue;
+                }
+            }
+
             if (cropByMaterial.TryGetValue(entry.MaterialId, out var crop))
             {
                 AddDropSources(
@@ -403,7 +427,8 @@ internal static class MacroPerceptionCompiler
                     GetSourceId(world, content, position, crop.Growth.CropMaterialId, crop: true),
                     position,
                     crop.HarvestDrops,
-                    tagsByItem);
+                    tagsByItem,
+                    approach);
             }
             else if (materialById.TryGetValue(entry.MaterialId, out var material))
             {
@@ -419,7 +444,8 @@ internal static class MacroPerceptionCompiler
                     GetSourceId(world, content, position, entry.MaterialId, crop: false),
                     position,
                     drops,
-                    tagsByItem);
+                    tagsByItem,
+                    approach);
             }
 
             if (containers is not null && containers.TryGet(position, out var container))
@@ -452,7 +478,8 @@ internal static class MacroPerceptionCompiler
         ulong sourceId,
         BlockCoordinate position,
         IEnumerable<ActionDropRule> drops,
-        IReadOnlyDictionary<ushort, IReadOnlySet<string>> tagsByItem)
+        IReadOnlyDictionary<ushort, IReadOnlySet<string>> tagsByItem,
+        BlockCoordinate? approach)
     {
         foreach (var drop in drops.Where(static drop => drop.ChancePermille > 0))
         {
@@ -462,7 +489,8 @@ internal static class MacroPerceptionCompiler
                 position,
                 drop.ItemTypeId,
                 drop.MaximumQuantity,
-                tagsByItem.GetValueOrDefault(drop.ItemTypeId) ?? new HashSet<string>()));
+                tagsByItem.GetValueOrDefault(drop.ItemTypeId) ?? new HashSet<string>(),
+                approach));
         }
     }
 
