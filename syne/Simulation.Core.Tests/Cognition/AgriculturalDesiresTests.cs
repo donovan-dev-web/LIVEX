@@ -68,4 +68,22 @@ public class AgriculturalDesiresTests
     {
         Assert.Null(AgriculturalDesires.Evaluate(Mind(), Knowledge(Parcel, null)));
     }
+
+    [Fact]
+    public void CanAct_WithSeedButNoTool_IsFalse_EvenWithParcel()
+    {
+        // REV-105 : sans houe, semer serait refuse en tool_missing ; l'agent doit
+        // d'abord produire la houe, pas lancer Cultiver.
+        Assert.False(AgriculturalDesires.CanAct(
+            Mind(("wheat_seed", 1)), Knowledge(Parcel, SeedBlock)));
+        Assert.True(AgriculturalDesires.CanAct(
+            Mind(("wheat_seed", 1), ("stone_hoe", 1)), Knowledge(Parcel, SeedBlock)));
+    }
+
+    [Fact]
+    public void CanAct_WithoutSeed_NeedsTheBelievedSeedSource()
+    {
+        Assert.True(AgriculturalDesires.CanAct(Mind(), Knowledge(Parcel, SeedBlock)));
+        Assert.False(AgriculturalDesires.CanAct(Mind(), Knowledge(Parcel, null)));
+    }
 }
