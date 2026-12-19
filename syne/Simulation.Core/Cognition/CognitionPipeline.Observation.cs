@@ -386,17 +386,6 @@ public sealed partial class CognitionPipeline
                 string.Concat(CanonicalPosition(observation.Position), ",", amount));
             mind.Beliefs.ApplyObservation(state, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
         }
-        else if (observation.EntityType == "obstacle")
-        {
-            // Le rayon n'est pas toujours fourni (une observation PRISM décrit un
-            // bloc par son matériau et son altitude) : un index manquant levait une
-            // KeyNotFoundException qui faisait échouer tout le tick couplé.
-            string radius = observation.Attributes.TryGetValue("radius", out string? knownRadius)
-                ? knownRadius
-                : "0";
-            Fact obstacle = new($"obstacle-{observation.EntityId}", "radius", radius);
-            mind.Beliefs.ApplyObservation(obstacle, observation.Confidence, source, _options.Agents.Beliefs, currentTick);
-        }
 
         if (storeInMemory)
         {
