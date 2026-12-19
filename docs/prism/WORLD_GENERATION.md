@@ -55,11 +55,13 @@ Les clés réellement lisibles dans un `params.json` sont dans [`CONFIGURATION.m
 | 5 | **Eau** | Nappes : bassins sous `seaLevelZ = 26` remplis de `water` (bloc source statique) ; **lacs** dans les cuvettes par seuil local | `seaLevelZ`, `lakeMinDepth` |
 | 6 | **Forêts** | Arbres (gabarits de `templates/trees`) placés en surcharges clairsemées sur une grille à gigue (cellule 5 × 5) avec densité par zone | `forestDensity` par zone, `treeSpacing` |
 | 7 | **Sites d'apparition** | Cases de départ choisies en plaine, à portée d'eau, de bois et de roche | `spawnMinSpacing`, `spawnCandidates` |
-| 8 | **Ressources initiales** | Piles d'objets configurées par `initialResources` dans `params.json`, placées sur des cases libres au sol | `id`, `item`, `quantity`, `count`, `area` |
+| 8 | **Ressources initiales** | Piles d'objets configurées par `initialResources` dans `params.json`, placées sur des cases libres au sol des **composantes peuplées** (celles qui contiennent au moins un site d'apparition) | `id`, `item`, `quantity`, `count`, `area` |
 
 La couche 8 est posée **après** la couche 7 : l'aire d'un champ est recentrée sur la moyenne des
 sites d'apparition (même taille, bornée au monde), pour que la réserve suive les agents là où le
-monde les place (REV-80). Elle utilise un flux dérivé de la seed et de l'identifiant unique du
+monde les place (REV-80). Depuis le 19 décembre 2026, les candidates sont aussi filtrées sur les
+composantes de marche qui contiennent au moins un site d'apparition : une pile posée sur un
+plateau isolé n'est atteignable par aucun agent (décision de Donovan). Elle utilise un flux dérivé de la seed et de l'identifiant unique du
 champ, afin qu'un champ ajouté ne décale pas les placements des autres. Les positions et piles sont exposées
 dans l'instantané du monde par PRISM et persistent dans les checkpoints. Elles sont incluses
 dans le stock initial du ledger de conservation, et non comptées comme une production par
@@ -76,13 +78,14 @@ d'approche, jamais par le premier bloc rencontré. Mesure graine 7 : 4 957 blocs
 voisin praticable, 713 à ±1 niveau, **262 gisements buvables avant, 652 après**. Aucune tolérance de
 pente n'est ajoutée : un bloc sous 30 niveaux de berge reste hors d'atteinte.
 
-**Pack par défaut (REV-76, 12 décembre 2026).** Le pack `minimal` déclare désormais un champ
-`initialResources` — `default-flatbread`, `flatbread` × 8, 80 piles sur `[16, 16, 224, 224]`,
-soit 640 galettes. C'est la couche 8 ci-dessus, sans code nouveau : sans elle, un run couplé
-n'avait aucune cible `SecureFood` et la faim montait à 100 sans redescendre. L'eau reste celle
-de la couche 5 (tag `drinkable`, effet `drink_water`) ; elle n'est pas une pile d'objets et son
-volume n'est pas consommé. Valeurs par défaut, réversibles, détaillées dans
-[`CONTENT_SPEC.md`](CONTENT_SPEC.md) §5.1.
+**Pack par défaut (REV-76, 12 décembre 2026 ; stock recalé le 19 décembre 2026).** Le pack `minimal`
+déclare un champ `initialResources` — `default-flatbread`, `flatbread` × 8, **417 piles** sur
+`[16, 16, 224, 224]`, soit **3 336 galettes** (le multiple de 8 le plus proche des ~3 333
+demandées). C'est la couche 8 ci-dessus, sans code nouveau. Ce stock est un palliatif du run
+borné de 2 000 ticks ; l'agriculture reste la voie de pérennité d'un run non borné, et les taux
+de faim/soif restent 0,5 et 0,7. L'eau reste celle de la couche 5 (tag `drinkable`, effet
+`drink_water`) ; elle n'est pas une pile d'objets et son volume n'est pas consommé. Valeurs par
+défaut, réversibles, détaillées dans [`CONTENT_SPEC.md`](CONTENT_SPEC.md) §5.1.
 
 ### 3.1 Bordure
 
@@ -198,6 +201,7 @@ Les valeurs de bruit (fréquences, seuils) se fixent par itération visuelle dan
 
 | Date | Changement | Motif |
 | :-- | :-- | :-- |
+| 19 décembre 2026 | **Ressources initiales filtrées sur les composantes peuplées ; stock du pack minimal à 417 piles de 8 (3 336 galettes).** Les candidates sont restreintes aux composantes de marche contenant au moins un site d'apparition ; `contentHash` minimal `0E29A101…B56EE1`, empreintes de monde et de campagnes recalées. | Décision de Donovan : aucune pile sur un plateau isolé, palliatif du run borné (l'agriculture reste la pérennité) |
 | 18 décembre 2026 | **Loi du 13 décembre, répartition décidée le 18 décembre (REV-142 suite, REV-144)** : `ComponentResourceGuarantee` pose la mare garantie au centre de graphe de la composante (distance de marche maximale minimale), puis une mare de plus toutes les fois qu'une partie dépasse 64 pas de marche d'une case d'approche, toujours hors point d'articulation et avec case d'approche à portée de boisson ; la nourriture garantie est posée à 64 pas de marche au plus d'une approche d'eau garantie (ou de l'eau existante). Graine 23, pack minimal, mesa : 1 → 8 mares garanties, distance maximale à une approche 63, a1/a5/a9/a12 à 8/30/48/18 pas d'une approche (0/92/172/480 avant) ; 4 piles inchangées. `contentHash` des neuf packs inchangé ; trois empreintes de monde recalées. | Décision de Donovan du 18 décembre 2026 (constat REV-144 : une mare unique au bord est ne sert pas une composante de 6 000 cases) |
 | 18 décembre 2026 | **Loi du 13 décembre (REV-142)** : étape `ComponentResourceGuarantee` après les piles initiales — chaque composante de marche praticable reçoit au moins un accès à l'eau et une nourriture atteignables. Huit packs, graine 23 : composante de bordure 0 (6 000 cases) sans eau → 1 mare ; composantes sans nourriture → 1 pile. `contentHash` inchangé, trois empreintes de monde recalées. | Défaut de génération constaté en REV-141 (mesa sans eau) : les mares et les sites d'apparition ne couvraient pas la couronne de bordure ni les petites composantes où un client peut incarner un agent |
 | 5 décembre 2026 | Ajout des ressources initiales configurables, déterministes, persistées et prises en compte par l'audit de conservation | Préparation technique des mondes E1/E2; aucune campagne exécutée |
