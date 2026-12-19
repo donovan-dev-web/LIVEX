@@ -4,7 +4,7 @@
 
 **Composant** : LIVEX (général)
 **Statut** : [STABLE]
-**Dernière mise à jour** : 15 novembre 2026
+**Dernière mise à jour** : 19 décembre 2026
 **Dépend de** : `governance/ROADMAP.md`, `COMMUNICATION.md`
 
 > **Versions de la release V1 (référence datée)** : moteur **SYNE 0.17.0** (défauts intégrés calibrés B1,
@@ -16,10 +16,10 @@
 > ECHOS **schéma v6**. Les versions évoluent indépendamment par composant
 > (`../VERSIONING.md`).
 >
-> **Développement courant (branche V2, 15 novembre 2026)** : SYNE est en
-> **0.19.0** avec le contrat d'observabilité **0.9.0** ; PRISM V2 vise `2.0.0`
-> et le contrat SYNE↔PRISM `1.0.0`. Les chiffres de la release V1 ci-dessus ne
-> décrivent donc pas l'arbre de travail : voir
+> **Développement courant (branche V2, 19 décembre 2026)** : SYNE est en
+> **0.32.0** avec le contrat d'observabilité **0.10.0** ; PRISM V2 est en
+> **2.0.0-preview.3** et le contrat SYNE↔PRISM en **1.2.0**. Les chiffres de la
+> release V1 ci-dessus ne décrivent donc pas l'arbre de travail : voir
 > [`governance/LIVEX-CURRENT-STATUS.md`](governance/LIVEX-CURRENT-STATUS.md).
 
 LIVEX **1.0.0** est également disponible en installateurs Windows et Linux dans la [release publique](https://github.com/donovan-dev-web/LIVEX/releases/tag/livex-v1.0.0). Pour installer la version publiée, suivez le [guide utilisateur de l'installateur](installer/GUIDE-UTILISATEUR.md). Ce guide-ci décrit le démarrage local depuis les sources de **SYNE**, **ECHOS** et du **Launcher**.
@@ -106,6 +106,7 @@ Le script ne démarre **aucune simulation**. SYNE reste à l’état `Idle` jusq
 > sur 2500 ticks à 50 et 100 agents : récupération d'énergie à manger/boire, coût de
 > déplacement abaissé, réserves et régénération dimensionnées pour l'horizon, dérives
 > des besoins sociaux ralenties. Le profil `reference.json` rejoue les mêmes valeurs.
+> **Relevé couplé du 19 décembre 2026** (pack minimal, graine 7, 100 agents, 2 000 ticks, `full.json` + 5 objectifs, hors ECHOS) : 100/100 agents vivants et 0 décès, mais la faim reste à 100 pour 60 agents et la soif à 100 pour 88 agents au tick 1999, et l'énergie reste à 100 partout. Le stock initial de 3 336 galettes (417 piles de 8) et 2 640 repas consommés ne suffisent donc pas à faire baisser durablement la faim : « stable sur 2500 ticks » ne veut pas dire « besoins satisfaits ».
 > `raw.json` reste le jalon historique **non calibré** (extinction ~t300), utile comme
 > point de comparaison — ne le présentez pas comme un scénario viable.
 > **Le Launcher exécute le binaire publié** (`Simulation.Console/bin/Release/net10.0/publish`,
